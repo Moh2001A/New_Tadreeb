@@ -22,6 +22,9 @@ export default function Login() {
   const [ssoNotice, setSsoNotice] = useState(false);
   const [errors, setErrors] = useState({});
 
+  // TODO (Backend): إعادة تفعيل حالة خطأ تسجيل الدخول.
+  // const [loginError, setLoginError] = useState("");
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -39,6 +42,9 @@ export default function Login() {
       ...prev,
       [name]: "",
     }));
+
+    // TODO (Backend): إعادة تفعيل مسح خطأ المصادقة.
+    // setLoginError("");
   };
 
   const handleSubmit = (e) => {
@@ -48,7 +54,9 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "هذا الحقل مطلوب";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+    ) {
       newErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
     }
 
@@ -60,7 +68,20 @@ export default function Login() {
 
     if (Object.keys(newErrors).length > 0) return;
 
-    // وضع تجريبي مؤقت لعرض المشروع أمام الدكتور
+    /*
+     * TODO (Backend): تفعيل تسجيل الدخول الحقيقي.
+     *
+     * عند ربط الـ API:
+     * 1. إرسال البريد وكلمة المرور لخدمة المصادقة.
+     * 2. التحقق من بيانات الدخول ودور المستخدم.
+     * 3. إنشاء جلسة مصادقة آمنة.
+     * 4. التعامل مع أخطاء تسجيل الدخول.
+     * 5. تفعيل خيار "تذكرني".
+     * 6. الانتقال للداشبورد بعد نجاح المصادقة فقط.
+     */
+
+    // TEMP: تسجيل دخول تجريبي للعرض أمام الدكتور.
+    // لا يتم التحقق من كلمة المرور أو إنشاء جلسة حقيقية.
     navigate("/training-provider/dashboard", {
       replace: true,
     });
@@ -167,6 +188,20 @@ export default function Login() {
           </button>
         </div>
 
+        {/*
+          TODO (Backend): إعادة تفعيل تنبيه فشل المصادقة.
+
+          {loginError && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-6 text-red-600">
+              <AlertCircle
+                size={17}
+                className="mt-1 shrink-0"
+              />
+              {loginError}
+            </div>
+          )}
+        */}
+
         {/* LOGIN */}
         <button
           type="submit"
@@ -210,14 +245,14 @@ export default function Login() {
             </h2>
 
             <p className="mt-3 text-[14px] leading-7 text-[#64748B]">
-              سيتم تحويلك إلى صفحة المصادقة الخاصة بمؤسستك، ثم العودة
-              إلى البوابة. (محاكاة)
+              سيتم تحويلك إلى صفحة المصادقة الخاصة بمؤسستك، ثم
+              العودة إلى البوابة. (محاكاة)
             </p>
 
             {ssoNotice && (
               <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-700">
-                المصادقة الموحدة غير مربوطة بعد. يلزم إعداد خدمة SSO
-                مع الجهة.
+                المصادقة الموحدة غير مربوطة بعد. يلزم إعداد خدمة
+                SSO مع الجهة.
               </p>
             )}
 
