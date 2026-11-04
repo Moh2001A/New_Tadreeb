@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   Building2,
-  Check,
   AlertCircle,
 } from "lucide-react";
 
@@ -22,7 +21,6 @@ export default function Login() {
   const [showSSO, setShowSSO] = useState(false);
   const [ssoNotice, setSsoNotice] = useState(false);
   const [errors, setErrors] = useState({});
-  const [loginError, setLoginError] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -41,8 +39,6 @@ export default function Login() {
       ...prev,
       [name]: "",
     }));
-
-    setLoginError("");
   };
 
   const handleSubmit = (e) => {
@@ -64,8 +60,10 @@ export default function Login() {
 
     if (Object.keys(newErrors).length > 0) return;
 
-    // سيتم ربط المصادقة بالـ Backend لاحقاً.
-    setLoginError("تعذر التحقق من بيانات الدخول. خدمة تسجيل الدخول غير مفعّلة بعد.");
+    // وضع تجريبي مؤقت لعرض المشروع أمام الدكتور
+    navigate("/training-provider/dashboard", {
+      replace: true,
+    });
   };
 
   return (
@@ -96,7 +94,10 @@ export default function Login() {
               className={inputClass(!!errors.email, "left")}
             />
 
-            <Mail className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#64748B]" size={20} />
+            <Mail
+              className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#64748B]"
+              size={20}
+            />
           </div>
 
           <ErrorMessage>{errors.email}</ErrorMessage>
@@ -117,15 +118,26 @@ export default function Login() {
               className={inputClass(!!errors.password, "right")}
             />
 
-            <LockKeyhole className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[#64748B]" size={20} />
+            <LockKeyhole
+              className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[#64748B]"
+              size={20}
+            />
 
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+              aria-label={
+                showPassword
+                  ? "إخفاء كلمة المرور"
+                  : "إظهار كلمة المرور"
+              }
               className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9]"
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              {showPassword ? (
+                <EyeOff size={19} />
+              ) : (
+                <Eye size={19} />
+              )}
             </button>
           </div>
 
@@ -146,19 +158,14 @@ export default function Login() {
 
           <button
             type="button"
-            onClick={() => navigate("/training-provider/forgot-password")}
+            onClick={() =>
+              navigate("/training-provider/forgot-password")
+            }
             className="text-[13px] text-[#09379A] hover:underline"
           >
             نسيت كلمة المرور؟
           </button>
         </div>
-
-        {loginError && (
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-6 text-red-600">
-            <AlertCircle size={17} className="mt-1 shrink-0" />
-            {loginError}
-          </div>
-        )}
 
         {/* LOGIN */}
         <button
@@ -188,7 +195,9 @@ export default function Login() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setShowSSO(false);
+            if (e.target === e.currentTarget) {
+              setShowSSO(false);
+            }
           }}
         >
           <div className="w-full max-w-[520px] rounded-[14px] bg-white p-7 shadow-xl sm:p-9">
@@ -201,13 +210,14 @@ export default function Login() {
             </h2>
 
             <p className="mt-3 text-[14px] leading-7 text-[#64748B]">
-              سيتم تحويلك إلى صفحة المصادقة الخاصة بمؤسستك، ثم العودة إلى البوابة.
-              (محاكاة)
+              سيتم تحويلك إلى صفحة المصادقة الخاصة بمؤسستك، ثم العودة
+              إلى البوابة. (محاكاة)
             </p>
 
             {ssoNotice && (
               <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-700">
-                المصادقة الموحدة غير مربوطة بعد. يلزم إعداد خدمة SSO مع الجهة.
+                المصادقة الموحدة غير مربوطة بعد. يلزم إعداد خدمة SSO
+                مع الجهة.
               </p>
             )}
 
@@ -257,7 +267,9 @@ function ErrorMessage({ children }) {
 
 function inputClass(hasError, direction) {
   return `h-[44px] w-full rounded-[7px] border bg-white text-[14px] text-[#1E293B] outline-none transition focus:border-[#09379A] focus:ring-2 focus:ring-[#09379A]/10 ${
-    direction === "left" ? "pl-[45px] pr-4 text-left" : "pl-[45px] pr-[45px] text-right"
+    direction === "left"
+      ? "pl-[45px] pr-4 text-left"
+      : "pl-[45px] pr-[45px] text-right"
   } ${
     hasError ? "border-red-500" : "border-[#CBD5E1]"
   }`;
