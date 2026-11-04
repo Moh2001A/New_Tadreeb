@@ -36,6 +36,7 @@ import Notifications from "./pages/student/Notifications";
 import Profile from "./pages/student/Profile";
 import StudentSettings from "./pages/student/StudentSettings";
 
+
 // ========================================
 // ADMIN PAGES
 // ========================================
@@ -79,6 +80,31 @@ import AdminProfile from "./pages/admin/Profile";
 import AdminSettings from "./pages/admin/Settings";
 import AddTrainingOrganization from "./pages/admin/AddTrainingOrganization";
 import EditTrainingOrganization from "./pages/admin/EditTrainingOrganization";
+import AdminLogin from "./pages/admin/auth/Login";
+import AdminForgotPassword from "./pages/admin/auth/ForgotPassword";
+import AdminResetPassword from "./pages/admin/auth/ResetPassword";
+
+// ========================================
+// STUDENT PAGES
+// ========================================
+
+import TrainingProviderLogin from "./pages/training-provider/Login";
+import TrainingProviderForgotPassword from "./pages/training-provider/ForgotPassword";
+import TrainingProviderResetPassword from "./pages/training-provider/ResetPassword";
+import TrainingProviderDashboard from "./pages/training-provider/Dashboard";
+import TrainingProviderOpportunities from "./pages/training-provider/Opportunities";
+import TrainingProviderOpportunityDetails from "./pages/training-provider/OpportunityDetails";
+import TrainingProviderOpportunityForm from "./pages/training-provider/OpportunityForm";
+import TrainingProviderRequests from "./pages/training-provider/Requests";
+import TrainingProviderTrainees from "./pages/training-provider/Trainees";
+import TrainingProviderTraineeDetails from "./pages/training-provider/TraineeDetails";
+import TrainingProviderSettings from "./pages/training-provider/Settings";
+import TrainingProviderNotifications from "./pages/training-provider/Notifications";
+import TrainingProviderEvaluations from "./pages/training-provider/Evaluations";
+import TrainingProviderStatistics from "./pages/training-provider/Statistics";
+import TrainingProviderProfile from "./pages/training-provider/Profile";
+import TrainingProviderSupervisors from "./pages/training-provider/Supervisors";
+import TrainingProviderAttendance from "./pages/training-provider/Attendance";
 
 // ========================================
 // MAIN APP
@@ -233,6 +259,10 @@ function App() {
         />
 
         {/* Admin Dashboard */}
+
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+        <Route path="/admin/reset-password" element={<AdminResetPassword />} />
 
         <Route
           path="/admin/dashboard/performance-reports"
@@ -433,6 +463,104 @@ function App() {
         <Route
           path="/admin/training-organizations/:id/edit"
           element={<EditTrainingOrganization />}
+        />
+
+
+        {/* =================================
+            Training Provider ROUTES
+        ================================= */}
+
+
+        {/* Training Provider Authentication */}
+
+        <Route
+          path="/training-provider/login"
+          element={<TrainingProviderLogin />}
+        />
+
+        <Route
+          path="/training-provider/forgot-password"
+          element={<TrainingProviderForgotPassword />}
+        />
+
+        <Route
+          path="/training-provider/reset-password/:token"
+          element={<TrainingProviderResetPassword />}
+        />
+
+        <Route
+          path="/training-provider/dashboard"
+          element={<TrainingProviderDashboard />}
+        />
+
+        <Route
+          path="/training-provider/opportunities"
+          element={<TrainingProviderOpportunities />}
+        />
+
+        <Route
+          path="/training-provider/opportunities/add"
+          element={<TrainingProviderOpportunityForm />}
+        />
+
+        <Route
+          path="/training-provider/opportunities/:id/edit"
+          element={<TrainingProviderOpportunityForm />}
+        />
+
+        <Route
+          path="/training-provider/opportunities/:id"
+          element={<TrainingProviderOpportunityDetails />}
+        />
+
+        <Route
+          path="/training-provider/requests"
+          element={<TrainingProviderRequests />}
+        />
+
+        <Route
+          path="/training-provider/trainees"
+          element={<TrainingProviderTrainees />}
+        />
+
+        <Route
+          path="/training-provider/trainees/:id"
+          element={<TrainingProviderTraineeDetails />}
+        />
+
+        <Route
+          path="/training-provider/settings"
+          element={<TrainingProviderSettings />}
+        />
+
+        <Route
+          path="/training-provider/notifications"
+          element={<TrainingProviderNotifications />}
+        />
+
+        <Route
+          path="/training-provider/evaluations"
+          element={<TrainingProviderEvaluations />}
+        />
+
+        <Route
+          path="/training-provider/statistics"
+          element={<TrainingProviderStatistics />}
+        />
+
+        <Route
+          path="/training-provider/profile"
+          element={<TrainingProviderProfile />}
+        />
+
+        <Route
+          path="/training-provider/supervisors"
+          element={<TrainingProviderSupervisors />}
+        />
+
+        <Route
+          path="/training-provider/attendance"
+          element={<TrainingProviderAttendance />}
         />
 
         {/* =================================
