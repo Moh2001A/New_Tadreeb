@@ -1,4 +1,5 @@
-import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
+import AcademicFooter from "../../components/shared/AcademicFooter";
+import { getOrganizations, refreshOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import AdminHeader from "../../components/admin/Header";
 
 import { useEffect, useMemo, useState } from "react";
@@ -58,6 +59,7 @@ export default function TrainingOrganizations() {
   const successMessage = location.state?.successMessage;
 
   useEffect(() => {
+    if (typeof refreshOrganizations === 'function') refreshOrganizations();
     setOrganizations(readOrganizations());
   }, [location.key]);
 
@@ -524,7 +526,7 @@ export default function TrainingOrganizations() {
               </div>
             </section>
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -589,10 +591,4 @@ function StatCard({ label, value, unit, icon: Icon, color = "blue" }) {
 
 
 
-function Footer() {
-  return (
-    <footer className="mt-9 pb-3 text-center text-[11px] text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة - جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

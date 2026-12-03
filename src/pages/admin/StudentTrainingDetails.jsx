@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 
 import { useEffect, useState } from "react";
@@ -243,7 +244,7 @@ export default function StudentTrainingDetails() {
               </>
             )}
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -416,7 +417,7 @@ function AttendanceTab({ student }) {
         record.checkIn,
         record.checkOut,
         record.duration,
-        record.status === "present" ? "حاضر" : "غائب",
+        record.status === "present" ? "حاضر" : record.status === "late" ? "متأخر" : "غائب",
       ]),
     ];
 
@@ -480,7 +481,7 @@ function AttendanceTab({ student }) {
             <tbody>
               {records.map((record) => (
                 <tr
-                  key={record.id}
+                  key={record.id || record.date}
                   className="border-t border-[#E6EBF5]"
                 >
                   <td className="px-4 py-5">{record.date}</td>
@@ -492,12 +493,12 @@ function AttendanceTab({ student }) {
                       className={`rounded-full px-3 py-1.5 ${
                         record.status === "present"
                           ? "bg-[#DCFCE7] text-[#15803D]"
-                          : "bg-[#FEE2E2] text-[#DC2626]"
+                          : record.status === "late" ? "bg-amber-50 text-amber-700" : "bg-[#FEE2E2] text-[#DC2626]"
                       }`}
                     >
                       {record.status === "present"
                         ? "حاضر"
-                        : "غائب"}
+                        : record.status === "late" ? "متأخر" : "غائب"}
                     </span>
                   </td>
                 </tr>
@@ -773,11 +774,4 @@ function StatusBadge({ status }) {
 
 
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

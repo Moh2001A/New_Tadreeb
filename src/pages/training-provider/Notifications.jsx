@@ -34,15 +34,15 @@ export default function Notifications(){
   const notify=text=>setNotice(text);
   const handleOpen=item=>{
     markProviderNotificationRead(item.id);
-    const enabled=['/training-provider/requests','/training-provider/trainees','/training-provider/settings','/training-provider/opportunities'];
+    const enabled=['/training-provider/requests','/training-provider/trainees','/training-provider/settings','/training-provider/opportunities','/training-provider/profile','/training-provider/attendance','/training-provider/evaluations'];
     if(enabled.includes(item.path)) navigate(item.path);
     else notify('تفاصيل هذا الإشعار ستكون متاحة عند تجهيز الصفحة المرتبطة به.');
   };
   const markAll=()=>{markAllProviderNotificationsRead();notify('تم تحديد جميع الإشعارات كمقروءة');};
   return (
-    <div dir="rtl" className="flex min-h-dvh bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
       <Sidebar open={mobile} onClose={()=>setMobile(false)} onLogout={()=>setLogoutOpen(true)} onUnavailable={name=>notify(`صفحة «${name}» لم تجهز بعد.`)}/>
-      <div className="min-w-0 flex-1">
+      <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
         <Header onMenu={()=>setMobile(true)} onLogout={()=>setLogoutOpen(true)} onUnavailable={name=>notify(`صفحة «${name}» لم تجهز بعد.`)}/>
         <main className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:px-8">
           <div className="flex flex-wrap items-start justify-between gap-4">

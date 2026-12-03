@@ -1,18 +1,23 @@
-import { getTrainees } from './traineesStore';
-import { getOpportunities } from './opportunitiesStore';
+import { getTrainees } from './traineesStore.js';
+import { getCurrentProviderOpportunities } from './opportunitiesStore.js';
+import { getActiveProviderOrganizationId } from '../../services/providerOrganization.js';
 
 const KEY = 'cis-provider-supervisors-v1';
 const EVENT = 'cis-provider-supervisors-updated';
 export const initialSupervisors = [
-  { id:'sup-ahmad', name:'أحمد شحادة', title:'رئيس قسم الدعم الفني', department:'الدعم الفني', capacity:4, email:'ahmad@alquds-tel.ps', phone:'0599444555' },
-  { id:'sup-khaled', name:'خالد عودة', title:'مدير تطوير البرمجيات', department:'تطوير البرمجيات', capacity:6, email:'khaled@alquds-tel.ps', phone:'0599000111' },
-  { id:'sup-rana', name:'رنا الحلو', title:'مسؤولة تحليل البيانات', department:'البيانات والشبكات', capacity:8, email:'rana@alquds-tel.ps', phone:'0599222333' },
+  { id:'sup-ahmad', organizationId:'1', name:'أحمد شحادة', title:'رئيس قسم الدعم الفني', department:'الدعم الفني', capacity:4, email:'ahmad@alquds-tel.ps', phone:'0599444555' },
+  { id:'sup-khaled', organizationId:'1', name:'خالد عودة', title:'مدير تطوير البرمجيات', department:'تطوير البرمجيات', capacity:6, email:'khaled@alquds-tel.ps', phone:'0599000111' },
+  { id:'sup-rana', organizationId:'1', name:'رنا الحلو', title:'مسؤولة تحليل البيانات', department:'البيانات والشبكات', capacity:8, email:'rana@alquds-tel.ps', phone:'0599222333' },
 ];
 const hasWindow = () => typeof window !== 'undefined';
+function getAllSupervisors() {
+  if (!hasWindow()) return initialSupervisors.map(x=>({...x}));
+  try { const raw=localStorage.getItem(KEY); if(raw===null)return initialSupervisors.map(x=>({...x})); const rows=JSON.parse(raw); return Array.isArray(rows)?rows:initialSupervisors.map(x=>({...x})); }
+  catch { return initialSupervisors.map(x=>({...x})); }
+}
 export function getSupervisors() {
-  if (!hasWindow()) return initialSupervisors;
-  try { const raw = localStorage.getItem(KEY); if (raw === null) return initialSupervisors.map(x=>({...x})); const rows = JSON.parse(raw); return Array.isArray(rows) ? rows : initialSupervisors; }
-  catch { return initialSupervisors; }
+  const active=String(getActiveProviderOrganizationId());
+  return getAllSupervisors().filter(row=>String(row.organizationId??"1")===active);
 }
 function commit(rows) {
   try { localStorage.setItem(KEY, JSON.stringify(rows)); window.dispatchEvent(new Event(EVENT)); return { ok: true }; }
@@ -28,7 +33,7 @@ export function superviseesFor(supervisor) {
   return getTrainees().filter(t => t.supervisor === supervisor.name);
 }
 export function vacanciesFor(supervisor) {
-  return getOpportunities().filter(o => o.supervisor === supervisor.name);
+  return getCurrentProviderOpportunities().filter(o => o.supervisor === supervisor.name);
 }
 export function supervisorWorkload(supervisor) {
   const trainees = superviseesFor(supervisor).filter(t => t.status !== 'completed');
@@ -52,14 +57,14 @@ export function validateSupervisor(data, existingId = null) {
 }
 export function saveSupervisor(data, existingId=null) {
   const errors=validateSupervisor(data,existingId); if(Object.keys(errors).length)return {ok:false,errors};
-  const rows=getSupervisors(); if(existingId && !rows.some(s=>s.id===existingId))return {ok:false,message:'المشرف غير موجود'};
-  const record={id:existingId||`sup-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:data.name.trim(),title:data.title.trim(),department:data.department.trim(),capacity:Number(data.capacity),email:data.email.trim(),phone:data.phone.replace(/[\s-]/g,'')};
-  return commit(existingId?rows.map(s=>s.id===existingId?record:s):[...rows,record]);
+  const allRows=getAllSupervisors(); const rows=getSupervisors(); if(existingId && !rows.some(s=>s.id===existingId))return {ok:false,message:'المشرف غير موجود'};
+  const record={id:existingId||`sup-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,organizationId:String(getActiveProviderOrganizationId()),name:data.name.trim(),title:data.title.trim(),department:data.department.trim(),capacity:Number(data.capacity),email:data.email.trim(),phone:data.phone.replace(/[\s-]/g,'')};
+  return commit(existingId?allRows.map(s=>s.id===existingId?record:s):[...allRows,record]);
 }
 export function deleteSupervisor(id){
-  const rows=getSupervisors(), found=rows.find(s=>s.id===id);
+  const allRows=getAllSupervisors(), rows=getSupervisors(), found=rows.find(s=>s.id===id);
   if(!found)return {ok:false,message:'المشرف غير موجود'};
   const workload=supervisorWorkload(found);
   if(workload.trainees.length || workload.opportunities.length) return {ok:false,message:'لا يمكن حذف مشرف لديه متدربون أو فرص مسندة. أعد إسنادها أولًا.'};
-  return commit(rows.filter(s=>s.id!==id));
+  return commit(allRows.filter(s=>s.id!==id));
 }

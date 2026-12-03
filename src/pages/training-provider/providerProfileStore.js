@@ -1,15 +1,22 @@
+import { ACADEMIC_PROGRAMS } from "../../constants/academicPrograms.js";
+import { getActiveProviderOrganization, updateActiveProviderOrganization } from "../../services/providerOrganization.js";
 // بيانات توضيحية لواجهة جهة التدريب فقط؛ ليست بيانات اعتماد رسمية.
 export const PROFILE_KEY = 'cis-provider-profile-v1';
 export const RENEWAL_KEY = 'cis-provider-renewals-v1';
 export const PROFILE_EVENT = 'cis-provider-profile-updated';
+// Keep each organization's draft profile and renewal requests isolated in the demo browser.
+// The backend will replace these keys with authenticated organization-scoped APIs.
+const profileKey = (id) => `${PROFILE_KEY}:${String(id)}`;
+const renewalKey = (id) => `${RENEWAL_KEY}:${String(id)}`;
+const activeId = () => String(getActiveProviderOrganization()?.id || '1');
+const providerDefaults = (organization) => String(organization?.id ?? '1') === '1'
+  ? DEFAULT_PROFILE
+  : { ...DEFAULT_PROFILE, name: '', activity: '', location: '', established: '', email: '', phone: '', capacity: 0, currentTrainees: 0, bio: '', specialties: [] };
+function readLegacyForDefaultOrganization(key) {
+  return activeId() === '1' ? localStorage.getItem(key) : null;
+}
 
-export const SPECIALTIES = [
-  'البرمجيات وقواعد البيانات',
-  'الاتصالات وإنترنت الأشياء',
-  'تكنولوجيا علم البيانات',
-  'الدعم الفني',
-  'التصميم والمونتاج',
-];
+export const SPECIALTIES = ACADEMIC_PROGRAMS;
 
 export const DEFAULT_PROFILE = {
   name: 'شركة القدس للاتصالات',
@@ -41,36 +48,83 @@ export const DEFAULT_STAGES = [
 
 function canStore() { return typeof window !== 'undefined' && !!window.localStorage; }
 export function getProviderProfile() {
-  if (!canStore()) return { ...DEFAULT_PROFILE, specialties: [...DEFAULT_PROFILE.specialties] };
+  const organization = getActiveProviderOrganization();
+  const defaults = providerDefaults(organization);
+  const organizationProfile = organization ? {
+    organizationId: organization.id,
+    name: organization.name,
+    activity: organization.type || defaults.activity,
+    location: organization.location || defaults.location,
+    email: organization.email || defaults.email,
+    phone: organization.phone || defaults.phone,
+    capacity: Number(organization.capacity ?? organization.seats ?? defaults.capacity),
+    approvalStatus: organization.status || "pending",
+    reviewNote: organization.reviewNote || "",
+    established: organization.established || defaults.established,
+    bio: organization.bio || defaults.bio,
+    specialties: Array.isArray(organization.specializations) && organization.specializations.length
+      ? organization.specializations : [...defaults.specialties],
+  } : {};
+  if (!canStore()) return { ...defaults, ...organizationProfile, specialties: [...(organizationProfile.specialties || defaults.specialties)] };
   try {
-    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw Error('invalid');
+    const saved = JSON.parse(localStorage.getItem(profileKey(activeId())) || readLegacyForDefaultOrganization(PROFILE_KEY) || "null");
+    const localProfile = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     return {
-      ...DEFAULT_PROFILE, ...saved,
-      specialties: Array.isArray(saved.specialties) ? saved.specialties.filter(x => SPECIALTIES.includes(x)) : [...SPECIALTIES],
-      capacity: Number.isFinite(Number(saved.capacity)) && Number(saved.capacity) > 0 ? Number(saved.capacity) : DEFAULT_PROFILE.capacity,
-      currentTrainees: DEFAULT_PROFILE.currentTrainees,
+      ...defaults,
+      ...localProfile,
+      ...organizationProfile,
+      specialties: Array.isArray(organizationProfile.specialties)
+        ? organizationProfile.specialties
+        : Array.isArray(localProfile.specialties)
+          ? localProfile.specialties.filter(x => SPECIALTIES.includes(x))
+          : [...defaults.specialties],
+      capacity: Number.isFinite(Number(organizationProfile.capacity ?? localProfile.capacity))
+        && Number(organizationProfile.capacity ?? localProfile.capacity) > 0
+        ? Number(organizationProfile.capacity ?? localProfile.capacity)
+        : defaults.capacity,
+      currentTrainees: Number(organization?.currentTrainees ?? 0),
     };
-  } catch { return { ...DEFAULT_PROFILE, specialties: [...SPECIALTIES] }; }
+  } catch {
+    return { ...defaults, ...organizationProfile, specialties: [...(organizationProfile.specialties || defaults.specialties)] };
+  }
 }
 export function saveProviderProfile(patch) {
   const next = { ...getProviderProfile(), ...patch };
-  if (!canStore()) throw Error('storage-unavailable');
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+  if (!canStore()) throw Error("storage-unavailable");
+  updateActiveProviderOrganization({
+    name: next.name,
+    type: next.activity,
+    location: next.location,
+    email: next.email,
+    phone: next.phone,
+    capacity: Number(next.capacity),
+    seats: Number(next.capacity),
+    supervisor: next.supervisor || "",
+    bio: next.bio,
+    specializations: next.specialties,
+  });
+  localStorage.setItem(profileKey(activeId()), JSON.stringify(next));
   window.dispatchEvent(new Event(PROFILE_EVENT));
   return next;
+}
+export function resubmitProviderAccreditation() {
+  const current = getActiveProviderOrganization();
+  if (!current || current.status !== "rejected") return false;
+  updateActiveProviderOrganization({}, { resubmit: true });
+  window.dispatchEvent(new Event(PROFILE_EVENT));
+  return true;
 }
 export function getRenewalRequests() {
   if (!canStore()) return [];
   try {
-    const result = JSON.parse(localStorage.getItem(RENEWAL_KEY) || '[]');
+    const result = JSON.parse(localStorage.getItem(renewalKey(activeId())) || readLegacyForDefaultOrganization(RENEWAL_KEY) || '[]');
     return Array.isArray(result) ? result : [];
   } catch { return []; }
 }
 export function saveRenewalRequest({ documentName, notes }) {
   if (!canStore()) throw Error('storage-unavailable');
-  const request = { id: `renewal-${Date.now()}`, documentName: documentName.trim(), notes: notes.trim(), status: 'local-draft', createdAt: new Date().toISOString() };
-  localStorage.setItem(RENEWAL_KEY, JSON.stringify([request, ...getRenewalRequests()]));
+  const request = { id: `renewal-${Date.now()}`, organizationId: activeId(), documentName: documentName.trim(), notes: notes.trim(), status: 'local-draft', createdAt: new Date().toISOString() };
+  localStorage.setItem(renewalKey(activeId()), JSON.stringify([request, ...getRenewalRequests()]));
   window.dispatchEvent(new Event(PROFILE_EVENT));
   return request;
 }

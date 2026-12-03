@@ -1,3 +1,5 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
+import { ACADEMIC_PROGRAMS } from "../../constants/academicPrograms";
 import { getOrganization as getSharedOrganization, saveOrganization } from "./trainingOrganizationsStore";
 import AdminHeader from "../../components/admin/Header";
 
@@ -26,18 +28,7 @@ import Sidebar from "../../components/admin/Sidebar";
 
 const STORAGE_KEY = "cis-training-organizations-v1";
 
-const SPECIALIZATIONS = [
-  "تكنولوجيا علم البيانات",
-  "الاتصالات وإنترنت الأشياء",
-  "التصميم الجرافيكي والفنون الرقمية",
-  "الدعم الفني",
-  "الميدرويك والنيوماتيك",
-  "إلكترونيات صناعية وتحكم",
-  "تكنولوجيا الهواتف النقالة",
-  "صيانة الحاسب الآلي",
-  "البرمجيات وقواعد البيانات",
-  "التصميم والمونتاج",
-];
+const SPECIALIZATIONS = ACADEMIC_PROGRAMS;
 
 const TYPES = [
   "تقنية معلومات واتصالات",
@@ -603,20 +594,7 @@ export default function EditTrainingOrganization() {
               </div>
             </form>
 
-            <footer className="mt-8 flex flex-col gap-3 pb-2 text-[11px] text-[#64748B] sm:flex-row sm:items-center sm:justify-between">
-              <p className="m-0">
-                جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة - جامعة الأزهر - غزة
-              </p>
-              <div className="flex items-center gap-3">
-                <span className="text-[#09379A]">
-                  الدعم الفني والأكاديمي
-                </span>
-                <span>•</span>
-                <span className="text-[#09379A]">
-                  دليل بوابة التدريب الميداني
-                </span>
-              </div>
-            </footer>
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>

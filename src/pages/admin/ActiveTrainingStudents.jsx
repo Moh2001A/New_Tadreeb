@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -1171,47 +1172,7 @@ export default function ActiveTrainingStudents() {
                 FOOTER
             ============================================== */}
 
-            <footer
-              className="
-                mt-[220px]
-
-                flex
-                flex-col
-                gap-3
-
-                pb-2
-
-                text-[11px]
-                text-[#64748B]
-
-                sm:flex-row
-                sm:items-center
-                sm:justify-between
-              "
-            >
-              <p className="m-0">
-                جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة - جامعة الأزهر - غزة
-              </p>
-
-              <div
-                className="
-                  flex
-                  flex-wrap
-                  items-center
-                  gap-3
-                "
-              >
-                <span className="text-[#09379A]">
-                  الدعم الفني والأكاديمي
-                </span>
-
-                <span>•</span>
-
-                <span className="text-[#09379A]">
-                  دليل بوابة التدريب الميداني
-                </span>
-              </div>
-            </footer>
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>

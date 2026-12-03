@@ -1,3 +1,6 @@
+import { getApplicationDraft, getSelectedOpportunity, clearApplicationDraft } from "./studentApplicationDraft";
+import { applyForTraining, updateProfile, uploadApplicationDocument } from "../../api/student";
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -21,6 +24,10 @@ import Sidebar from "../../components/student/Sidebar";
 
 export default function TrainingDocuments() {
   const navigate = useNavigate();
+  const [submissionError, setSubmissionError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  // The chosen files, uploaded to the backend when the application is sent.
+  const filesRef = useRef({});
 
   /* =========================================================
      INPUT REFS
@@ -39,18 +46,18 @@ export default function TrainingDocuments() {
 
   const [documents, setDocuments] = useState({
     transcript: {
-      uploaded: true,
-      fileName: "transcript_amal_2025.pdf",
-      size: "1.6 MB",
-      progress: 100,
+      uploaded: false,
+      fileName: "",
+      size: "",
+      progress: 0,
       error: "",
     },
 
     idCard: {
-      uploaded: true,
-      fileName: "national_id_card.pdf",
-      size: "550 KB",
-      progress: 100,
+      uploaded: false,
+      fileName: "",
+      size: "",
+      progress: 0,
       error: "",
     },
 
@@ -206,6 +213,8 @@ export default function TrainingDocuments() {
       return;
     }
 
+    filesRef.current[documentKey] = file;
+
     setUploadingKey(
       documentKey
     );
@@ -324,17 +333,49 @@ export default function TrainingDocuments() {
      NEXT
   ========================================================= */
 
-  const handleNext = () => {
+  const DOCUMENT_TITLES = {
+    transcript: "كشف الدرجات",
+    idCard: "البطاقة الشخصية",
+    photo: "صورة شخصية",
+    recommendation: "خطاب توصية",
+    cv: "السيرة الذاتية",
+    extra: "مستند إضافي",
+  };
+
+  const handleNext = async () => {
     if (
       !requiredDocumentsComplete ||
-      isUploading
+      isUploading ||
+      submitting
     ) {
       return;
     }
+    const opportunityId = Number(getSelectedOpportunity());
+    if (!opportunityId) {
+      setSubmissionError("اختر فرصة تدريب أولًا.");
+      return;
+    }
 
-    navigate(
-      "/student/applications"
-    );
+    setSubmitting(true);
+    setSubmissionError("");
+    try {
+      // The backend checks eligibility, the specialization and the open application (FR-06, FR-08).
+      const draft = getApplicationDraft() || {};
+      if (draft.phone || draft.email) {
+        await updateProfile({ phone: draft.phone, email: draft.email });
+      }
+      const application = await applyForTraining([opportunityId], { submit: false });
+      for (const [key, file] of Object.entries(filesRef.current)) {
+        await uploadApplicationDocument(application.id, DOCUMENT_TITLES[key] || key, file);
+      }
+      await applyForTraining([opportunityId]);
+      clearApplicationDraft();
+      navigate("/student/applications");
+    } catch (error) {
+      setSubmissionError(error.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   /* =========================================================
@@ -1624,7 +1665,10 @@ export default function TrainingDocuments() {
               </button>
             </section>
           </div>
-        </main>
+        
+            {submissionError && <div role="alert" className="my-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{submissionError}</div>}
+            <AcademicFooter audience="student" />
+          </main>
       </div>
     </div>
   );

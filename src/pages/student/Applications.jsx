@@ -1,1230 +1,173 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-
-import {
-  ArrowLeft,
-  Building2,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  FileCheck2,
-  FilePenLine,
-  FileText,
-  MapPin,
-  Search,
-  SlidersHorizontal,
-  Timer,
-} from "lucide-react";
-
+import { useApi } from "../../api/useApi";
+import { fetchMyApplications } from "../../api/student";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import AcademicFooter from "../../components/shared/AcademicFooter";
+import {
+  ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText,
+  Info, MapPin, X, AlertTriangle, Hourglass,
+} from "lucide-react";
 
-export default function Applications() {
-  const navigate = useNavigate();
+const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
+const REJECTED = ["rejected", "withdrawn"];
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeFilter, setActiveFilter] = useState("الكل");
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("en-CA");
+}
 
-  /* =========================================================
-     FILTERS
-  ========================================================= */
-
-  const filters = [
-    "الكل",
-    "قيد المراجعة",
-    "قيد الانتظار",
-    "مقبول",
-    "يحتاج تعديل",
-  ];
-
-  /* =========================================================
-     APPLICATIONS DATA
-  ========================================================= */
-
-  const applications = [
-    {
-      id: "TR-2025-045",
-      title: "تدريب في شركة القدس للاتصالات",
-      organization: "شركة القدس للاتصالات (Paltel)",
-      location: "غزة - الرمال الجنوبي",
-      submittedAt: "2025/09/10",
-      updatedAt: "2025/09/14",
-      hours: "120 ساعة",
-      status: "قيد الانتظار",
-      statusType: "waiting",
-      description:
-        "تمت مراجعة البيانات والمستندات، والطلب بانتظار المصادقة النهائية.",
-    },
-
-    {
-      id: "TR-2025-031",
-      title: "تدريب في شركة التقنية الحديثة",
-      organization: "شركة التقنية الحديثة",
-      location: "غزة - الرمال",
-      submittedAt: "2025/08/18",
-      updatedAt: "2025/08/25",
-      hours: "100 ساعة",
-      status: "مقبول",
-      statusType: "accepted",
-      description:
-        "تم اعتماد الطلب وقبول الطالب للبدء بإجراءات التدريب الميداني.",
-    },
-
-    {
-      id: "TR-2025-018",
-      title: "تدريب في مركز فلسطين للتطوير",
-      organization: "مركز فلسطين للتطوير",
-      location: "غزة",
-      submittedAt: "2025/07/12",
-      updatedAt: "2025/07/15",
-      hours: "90 ساعة",
-      status: "يحتاج تعديل",
-      statusType: "revision",
-      description:
-        "يرجى تحديث أحد المستندات المطلوبة لإكمال إجراءات مراجعة الطلب.",
-    },
-  ];
-
-  /* =========================================================
-     FILTER APPLICATIONS
-  ========================================================= */
-
-  const filteredApplications = useMemo(() => {
-    return applications.filter((application) => {
-      const search =
-        searchTerm.trim().toLowerCase();
-
-      const matchesSearch =
-        application.title
-          .toLowerCase()
-          .includes(search) ||
-        application.organization
-          .toLowerCase()
-          .includes(search) ||
-        application.id
-          .toLowerCase()
-          .includes(search);
-
-      const matchesFilter =
-        activeFilter === "الكل" ||
-        application.status === activeFilter;
-
-      return matchesSearch && matchesFilter;
-    });
-  }, [searchTerm, activeFilter]);
-
-  /* =========================================================
-     STATS
-  ========================================================= */
-
-  const stats = [
-    {
-      label: "إجمالي الطلبات",
-      value: applications.length,
-      icon: FileText,
-    },
-    {
-      label: "قيد المتابعة",
-      value: applications.filter(
-        (item) =>
-          item.statusType === "waiting" ||
-          item.statusType === "review"
-      ).length,
-      icon: Clock3,
-    },
-    {
-      label: "طلبات مقبولة",
-      value: applications.filter(
-        (item) =>
-          item.statusType === "accepted"
-      ).length,
-      icon: CheckCircle2,
-    },
-    {
-      label: "تحتاج إجراء",
-      value: applications.filter(
-        (item) =>
-          item.statusType === "revision"
-      ).length,
-      icon: FilePenLine,
-    },
-  ];
-
-  /* =========================================================
-     STATUS DESIGN
-  ========================================================= */
-
-  const getStatusStyle = (
-    statusType
-  ) => {
-    switch (statusType) {
-      case "accepted":
-        return {
-          wrapper:
-            "bg-[#ECFDF3] text-[#16844C] border-[#BBE8C9]",
-          dot: "bg-[#10B981]",
-        };
-
-      case "revision":
-        return {
-          wrapper:
-            "bg-[#FFF1F2] text-[#DC2626] border-[#FECDD3]",
-          dot: "bg-[#EF4444]",
-        };
-
-      case "waiting":
-        return {
-          wrapper:
-            "bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]",
-          dot: "bg-[#F97316]",
-        };
-
-      default:
-        return {
-          wrapper:
-            "bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]",
-          dot: "bg-[#2563EB]",
-        };
-    }
-  };
-
+function Detail({ label, value }) {
   return (
-    <div
-      dir="rtl"
-      className="
-        flex
-        h-dvh
-        w-full
-        overflow-hidden
-        bg-[#F8FAFC]
-        font-['Cairo']
-        text-[#1E293B]
-      "
-    >
-      {/* =====================================================
-          SIDEBAR
-      ====================================================== */}
-      <Sidebar />
-
-      {/* =====================================================
-          MAIN AREA
-      ====================================================== */}
-      <div
-        className="
-          flex
-          h-dvh
-          min-w-0
-          flex-1
-          flex-col
-          overflow-hidden
-          bg-[#F8FAFC]
-        "
-      >
-        {/* =====================================================
-            HEADER
-        ====================================================== */}
-        <div className="relative shrink-0">
-          <Header />
-        </div>
-
-        {/* =====================================================
-            CONTENT
-        ====================================================== */}
-        <main
-          className="
-            min-h-0
-            flex-1
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            px-4
-            pb-8
-            pt-5
-
-            sm:px-5
-            sm:pt-6
-
-            md:px-6
-            md:pt-7
-
-            xl:px-[40px]
-            xl:pb-[40px]
-            xl:pt-[14px]
-          "
-        >
-          <div
-            className="
-              mx-auto
-              w-full
-              max-w-[1080px]
-            "
-          >
-            {/* =================================================
-                BREADCRUMB
-            ================================================== */}
-            <nav
-              aria-label="مسار التنقل"
-              className="
-                mb-2
-                flex
-                items-center
-                gap-[7px]
-                text-[11px]
-                font-medium
-
-                sm:text-[12px]
-
-                xl:text-[13px]
-              "
-            >
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(
-                    "/student/dashboard"
-                  )
-                }
-                className="
-                  border-0
-                  bg-transparent
-                  p-0
-                  text-[#64748B]
-                  transition
-
-                  hover:text-[#09379A]
-                "
-              >
-                الرئيسية
-              </button>
-
-              <span className="text-[#94A3B8]">
-                ›
-              </span>
-
-              <span
-                className="
-                  font-bold
-                  text-[#09379A]
-                "
-              >
-                طلباتي
-              </span>
-            </nav>
-
-            {/* =================================================
-                PAGE TITLE
-            ================================================== */}
-            <section className="text-right">
-              <h1
-                className="
-                  m-0
-                  text-[23px]
-                  font-bold
-                  leading-[34px]
-                  text-[#14213D]
-
-                  sm:text-[25px]
-
-                  xl:text-[28px]
-                  xl:leading-[40px]
-                "
-              >
-                طلباتي
-              </h1>
-
-              <p
-                className="
-                  m-0
-                  mt-[3px]
-                  max-w-[680px]
-                  text-[12px]
-                  leading-[21px]
-                  text-[#64748B]
-
-                  sm:text-[13px]
-
-                  xl:text-[14px]
-                  xl:leading-[22px]
-                "
-              >
-                تابع طلبات التدريب الميداني
-                وحالة كل طلب وآخر الإجراءات
-                المرتبطة به
-              </p>
-            </section>
-
-            {/* =================================================
-                STATISTICS
-            ================================================== */}
-            <section
-              className="
-                mt-5
-                grid
-                grid-cols-1
-                gap-3
-
-                min-[420px]:grid-cols-2
-
-                lg:grid-cols-4
-
-                xl:gap-4
-              "
-            >
-              {stats.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <article
-                    key={item.label}
-                    className="
-                      flex
-                      min-h-[86px]
-                      items-center
-                      gap-3
-                      rounded-[12px]
-                      border
-                      border-[#E2E8F0]
-                      bg-white
-                      px-4
-                      py-3
-                      shadow-[0_1px_2px_rgba(15,23,42,0.03)]
-                    "
-                  >
-                    <div
-                      className="
-                        flex
-                        h-[42px]
-                        w-[42px]
-                        shrink-0
-                        items-center
-                        justify-center
-                        rounded-[10px]
-                        bg-[#EEF3FF]
-                        text-[#09379A]
-                      "
-                    >
-                      <Icon
-                        size={21}
-                        strokeWidth={1.8}
-                      />
-                    </div>
-
-                    <div>
-                      <p
-                        className="
-                          m-0
-                          text-[10px]
-                          text-[#64748B]
-
-                          sm:text-[11px]
-                        "
-                      >
-                        {item.label}
-                      </p>
-
-                      <strong
-                        className="
-                          mt-[2px]
-                          block
-                          text-[20px]
-                          font-bold
-                          text-[#1E293B]
-
-                          sm:text-[22px]
-                        "
-                      >
-                        {item.value}
-                      </strong>
-                    </div>
-                  </article>
-                );
-              })}
-            </section>
-
-            {/* =================================================
-                SEARCH + FILTERS
-            ================================================== */}
-            <section
-              className="
-                mt-5
-                rounded-[14px]
-                border
-                border-[#E2E8F0]
-                bg-white
-                p-3
-
-                sm:p-4
-              "
-            >
-              {/* SEARCH */}
-              <div
-                className="
-                  flex
-                  flex-col
-                  gap-3
-
-                  md:flex-row
-                  md:items-center
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-[44px]
-                    min-w-0
-                    flex-1
-                    items-center
-                    rounded-[8px]
-                    border
-                    border-[#D9E2EC]
-                    bg-white
-                    px-3
-                    transition
-
-                    focus-within:border-[#09379A]
-                    focus-within:ring-2
-                    focus-within:ring-[#09379A]/10
-                  "
-                >
-                  <Search
-                    size={18}
-                    strokeWidth={1.8}
-                    className="
-                      shrink-0
-                      text-[#64748B]
-                    "
-                  />
-
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(event) =>
-                      setSearchTerm(
-                        event.target.value
-                      )
-                    }
-                    placeholder="ابحث باسم الفرصة أو الجهة أو رقم الطلب..."
-                    className="
-                      mr-2
-                      h-full
-                      min-w-0
-                      flex-1
-                      border-0
-                      bg-transparent
-                      font-['Cairo']
-                      text-[11px]
-                      text-[#334155]
-                      outline-none
-
-                      placeholder:text-[#94A3B8]
-
-                      sm:text-[12px]
-                    "
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  className="
-                    flex
-                    h-[44px]
-                    w-full
-                    shrink-0
-                    items-center
-                    justify-center
-                    gap-[7px]
-                    rounded-[8px]
-                    border
-                    border-[#D9E2EC]
-                    bg-white
-                    px-4
-                    text-[11px]
-                    font-bold
-                    text-[#475569]
-                    transition
-
-                    hover:bg-[#F8FAFC]
-
-                    md:w-auto
-                  "
-                >
-                  <SlidersHorizontal
-                    size={16}
-                  />
-
-                  تصفية
-                </button>
-              </div>
-
-              {/* FILTERS */}
-              <div
-                className="
-                  mt-3
-                  flex
-                  flex-wrap
-                  gap-[7px]
-                "
-              >
-                {filters.map((filter) => {
-                  const isActive =
-                    activeFilter === filter;
-
-                  return (
-                    <button
-                      key={filter}
-                      type="button"
-                      onClick={() =>
-                        setActiveFilter(
-                          filter
-                        )
-                      }
-                      className={`
-                        min-h-[34px]
-                        rounded-[9px]
-                        border
-                        px-3
-                        text-[10px]
-                        font-bold
-                        transition
-
-                        sm:text-[11px]
-
-                        ${
-                          isActive
-                            ? `
-                              border-[#09379A]
-                              bg-[#09379A]
-                              text-white
-                            `
-                            : `
-                              border-[#E2E8F0]
-                              bg-white
-                              text-[#64748B]
-
-                              hover:border-[#B8C8DF]
-                              hover:bg-[#F8FAFC]
-                            `
-                        }
-                      `}
-                    >
-                      {filter}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* =================================================
-                APPLICATIONS HEADER
-            ================================================== */}
-            <section
-              className="
-                mt-5
-                flex
-                items-center
-                justify-between
-                gap-3
-              "
-            >
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-[8px]
-                "
-              >
-                <span
-                  className="
-                    h-[23px]
-                    w-[4px]
-                    rounded-full
-                    bg-[#09379A]
-                  "
-                />
-
-                <h2
-                  className="
-                    m-0
-                    text-[15px]
-                    font-bold
-                    text-[#1E293B]
-
-                    sm:text-[16px]
-                  "
-                >
-                  طلبات التدريب
-                </h2>
-              </div>
-
-              <span
-                className="
-                  rounded-full
-                  bg-[#EEF2F7]
-                  px-[9px]
-                  py-[4px]
-                  text-[9px]
-                  text-[#64748B]
-                "
-              >
-                {filteredApplications.length} طلب
-              </span>
-            </section>
-
-            {/* =================================================
-                APPLICATION CARDS
-            ================================================== */}
-            <section
-              className="
-                mt-3
-                flex
-                flex-col
-                gap-4
-              "
-            >
-              {filteredApplications.length >
-              0 ? (
-                filteredApplications.map(
-                  (application) => {
-                    const statusStyle =
-                      getStatusStyle(
-                        application.statusType
-                      );
-
-                    return (
-                      <article
-                        key={application.id}
-                        className="
-                          rounded-[14px]
-                          border
-                          border-[#E2E8F0]
-                          bg-white
-                          p-4
-                          transition
-
-                          hover:border-[#C5D3E6]
-                          hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)]
-
-                          sm:p-5
-                        "
-                      >
-                        {/* =====================================
-                            TOP
-                        ====================================== */}
-                        <div
-                          className="
-                            flex
-                            flex-col
-                            gap-4
-
-                            md:flex-row
-                            md:items-start
-                            md:justify-between
-                          "
-                        >
-                          <div
-                            className="
-                              flex
-                              min-w-0
-                              items-start
-                              gap-3
-                            "
-                          >
-                            <div
-                              className="
-                                flex
-                                h-[46px]
-                                w-[46px]
-                                shrink-0
-                                items-center
-                                justify-center
-                                rounded-[11px]
-                                bg-[#EEF3FF]
-                                text-[#09379A]
-                              "
-                            >
-                              <FileCheck2
-                                size={22}
-                                strokeWidth={1.7}
-                              />
-                            </div>
-
-                            <div className="min-w-0">
-                              <div
-                                className="
-                                  flex
-                                  flex-wrap
-                                  items-center
-                                  gap-2
-                                "
-                              >
-                                <h3
-                                  className="
-                                    m-0
-                                    text-[15px]
-                                    font-bold
-                                    leading-[23px]
-                                    text-[#1E293B]
-
-                                    sm:text-[16px]
-
-                                    xl:text-[17px]
-                                  "
-                                >
-                                  {
-                                    application.title
-                                  }
-                                </h3>
-
-                                <span
-                                  className={`
-                                    inline-flex
-                                    min-h-[24px]
-                                    items-center
-                                    gap-[5px]
-                                    rounded-full
-                                    border
-                                    px-[9px]
-                                    text-[9px]
-                                    font-bold
-
-                                    ${statusStyle.wrapper}
-                                  `}
-                                >
-                                  <span
-                                    className={`
-                                      h-[5px]
-                                      w-[5px]
-                                      rounded-full
-
-                                      ${statusStyle.dot}
-                                    `}
-                                  />
-
-                                  {
-                                    application.status
-                                  }
-                                </span>
-                              </div>
-
-                              <p
-                                className="
-                                  m-0
-                                  mt-[3px]
-                                  text-[10px]
-                                  leading-[18px]
-                                  text-[#64748B]
-
-                                  sm:text-[11px]
-                                "
-                              >
-                                {
-                                  application.description
-                                }
-                              </p>
-                            </div>
-                          </div>
-
-                          <div
-                            className="
-                              flex
-                              shrink-0
-                              items-center
-                              rounded-[7px]
-                              bg-[#F8FAFC]
-                              px-[10px]
-                              py-[6px]
-                              text-[9px]
-                              font-bold
-                              text-[#64748B]
-                            "
-                            dir="ltr"
-                          >
-                            #{application.id}
-                          </div>
-                        </div>
-
-                        {/* =====================================
-                            DETAILS
-                        ====================================== */}
-                        <div
-                          className="
-                            mt-4
-                            grid
-                            grid-cols-1
-                            gap-3
-                            border-y
-                            border-[#EEF2F7]
-                            py-4
-
-                            sm:grid-cols-2
-
-                            lg:grid-cols-4
-                          "
-                        >
-                          <ApplicationInfo
-                            icon={Building2}
-                            label="جهة التدريب"
-                            value={
-                              application.organization
-                            }
-                          />
-
-                          <ApplicationInfo
-                            icon={MapPin}
-                            label="الموقع"
-                            value={
-                              application.location
-                            }
-                          />
-
-                          <ApplicationInfo
-                            icon={CalendarDays}
-                            label="تاريخ التقديم"
-                            value={
-                              application.submittedAt
-                            }
-                            ltr
-                          />
-
-                          <ApplicationInfo
-                            icon={Timer}
-                            label="الساعات التدريبية"
-                            value={
-                              application.hours
-                            }
-                          />
-                        </div>
-
-                        {/* =====================================
-                            BOTTOM
-                        ====================================== */}
-                        <div
-                          className="
-                            mt-4
-                            flex
-                            flex-col
-                            gap-3
-
-                            sm:flex-row
-                            sm:items-center
-                            sm:justify-between
-                          "
-                        >
-                          <div
-                            className="
-                              flex
-                              items-center
-                              gap-[6px]
-                              text-[9px]
-                              text-[#94A3B8]
-
-                              sm:text-[10px]
-                            "
-                          >
-                            <Clock3
-                              size={13}
-                            />
-
-                            آخر تحديث:
-
-                            <span
-                              dir="ltr"
-                              className="
-                                font-medium
-                                text-[#64748B]
-                              "
-                            >
-                              {
-                                application.updatedAt
-                              }
-                            </span>
-                          </div>
-
-                          <div
-                            className="
-                              flex
-                              flex-col
-                              gap-2
-
-                              min-[480px]:flex-row
-                              min-[480px]:flex-wrap
-                            "
-                          >
-                            {/* REVISION */}
-                            {application.statusType ===
-                              "revision" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  navigate(
-                                    "/student/apply-training/documents"
-                                  )
-                                }
-                                className="
-                                  flex
-                                  h-[38px]
-                                  items-center
-                                  justify-center
-                                  gap-[7px]
-                                  rounded-[8px]
-                                  border
-                                  border-[#FECACA]
-                                  bg-[#FFF7F7]
-                                  px-[13px]
-                                  text-[10px]
-                                  font-bold
-                                  text-[#DC2626]
-                                  transition
-
-                                  hover:bg-[#FFF1F2]
-                                "
-                              >
-                                <FilePenLine
-                                  size={14}
-                                />
-
-                                استكمال التعديل
-                              </button>
-                            )}
-
-                            {/* ACCEPTED */}
-                            {application.statusType ===
-                              "accepted" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  navigate(
-                                    `/student/applications/${application.id}/accepted`
-                                  )
-                                }
-                                className="
-                                  flex
-                                  h-[38px]
-                                  items-center
-                                  justify-center
-                                  gap-[7px]
-                                  rounded-[8px]
-                                  border
-                                  border-[#BBE8C9]
-                                  bg-[#F0FDF4]
-                                  px-[13px]
-                                  text-[10px]
-                                  font-bold
-                                  text-[#16844C]
-                                  transition
-
-                                  hover:bg-[#DCFCE7]
-                                "
-                              >
-                                <CheckCircle2
-                                  size={14}
-                                />
-
-                                تفاصيل القبول
-                              </button>
-                            )}
-
-                            {/* STATUS */}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                navigate(
-                                  `/student/applications/${application.id}/status`
-                                )
-                              }
-                              className="
-                                flex
-                                h-[38px]
-                                items-center
-                                justify-center
-                                gap-[7px]
-                                rounded-[8px]
-                                border-0
-                                bg-[#09379A]
-                                px-[15px]
-                                text-[10px]
-                                font-bold
-                                text-white
-                                transition
-
-                                hover:bg-[#072E81]
-                              "
-                            >
-                              متابعة حالة الطلب
-
-                              <ArrowLeft
-                                size={14}
-                              />
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  }
-                )
-              ) : (
-                /* =================================================
-                    EMPTY STATE
-                ================================================== */
-                <div
-                  className="
-                    flex
-                    min-h-[240px]
-                    flex-col
-                    items-center
-                    justify-center
-                    rounded-[14px]
-                    border
-                    border-[#E2E8F0]
-                    bg-white
-                    px-5
-                    py-8
-                    text-center
-                  "
-                >
-                  <div
-                    className="
-                      flex
-                      h-[48px]
-                      w-[48px]
-                      items-center
-                      justify-center
-                      rounded-[11px]
-                      bg-[#EEF3FF]
-                      text-[#09379A]
-                    "
-                  >
-                    <FileText
-                      size={22}
-                    />
-                  </div>
-
-                  <h3
-                    className="
-                      m-0
-                      mt-3
-                      text-[14px]
-                      font-bold
-                      text-[#1E293B]
-                    "
-                  >
-                    لا توجد طلبات مطابقة
-                  </h3>
-
-                  <p
-                    className="
-                      m-0
-                      mt-[4px]
-                      text-[10px]
-                      text-[#64748B]
-                    "
-                  >
-                    جرّب تغيير البحث أو حالة
-                    الطلب المحددة
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchTerm("");
-                      setActiveFilter("الكل");
-                    }}
-                    className="
-                      mt-4
-                      h-[36px]
-                      rounded-[8px]
-                      border
-                      border-[#09379A]
-                      bg-white
-                      px-4
-                      text-[10px]
-                      font-bold
-                      text-[#09379A]
-                      transition
-
-                      hover:bg-[#09379A]
-                      hover:text-white
-                    "
-                  >
-                    إعادة ضبط البحث
-                  </button>
-                </div>
-              )}
-            </section>
-          </div>
-        </main>
-      </div>
+    <div className="min-w-0 text-right">
+      <p className="mb-1 text-[11px] text-[#94A3B8]">{label}</p>
+      <p className="m-0 break-words text-[14px] font-bold text-[#263449]">{value || "—"}</p>
     </div>
   );
 }
 
-/* =========================================================
-   APPLICATION INFO
-========================================================= */
-
-function ApplicationInfo({
-  icon: Icon,
-  label,
-  value,
-  ltr = false,
-}) {
+function Progress({ status }) {
+  const rejected = REJECTED.includes(status);
+  const accepted = ACCEPTED.includes(status);
+  const steps = [
+    { label: "تم التقديم", state: "done" },
+    { label: "قيد المراجعة", state: "done" },
+    { label: accepted ? "تم القبول" : rejected ? "مرفوض" : "القرار", state: accepted ? "accepted" : rejected ? "rejected" : "pending" },
+  ];
   return (
-    <div
-      className="
-        flex
-        min-w-0
-        items-start
-        gap-[8px]
-      "
-    >
-      <div
-        className="
-          flex
-          h-[30px]
-          w-[30px]
-          shrink-0
-          items-center
-          justify-center
-          rounded-[7px]
-          bg-[#F3F6FB]
-          text-[#09379A]
-        "
-      >
-        <Icon
-          size={14}
-          strokeWidth={1.8}
-        />
-      </div>
+    <div className="mb-5 flex items-start" dir="rtl">
+      {steps.map((step, index) => (
+        <div key={step.label} className={`relative flex flex-1 flex-col items-center ${index < 2 ? "after:absolute after:right-1/2 after:top-[15px] after:h-[2px] after:w-full after:bg-[#17449D]" : ""}`}>
+          <span className={`relative z-[1] flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 text-[12px] font-bold ${
+            step.state === "accepted" ? "border-[#07865B] bg-[#07865B] text-white" :
+            step.state === "rejected" ? "border-[#B91C1C] bg-[#B91C1C] text-white" :
+            step.state === "done" ? "border-[#17449D] bg-[#17449D] text-white" :
+            "border-[#CBD5E1] bg-white text-[#64748B]"
+          }`}>
+            {step.state === "done" || step.state === "accepted" ? <Check size={17} /> : step.state === "rejected" ? <X size={17} /> : "3"}
+          </span>
+          <span className={`mt-2 text-[12px] ${step.state === "pending" ? "text-[#64748B]" : "font-semibold text-[#334155]"}`}>{step.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-      <div className="min-w-0">
-        <p
-          className="
-            m-0
-            text-[8px]
-            text-[#94A3B8]
+export default function Applications() {
+  const navigate = useNavigate();
+  const { data, loading, error } = useApi(fetchMyApplications, [], []);
+  const applications = useMemo(() => Array.isArray(data) ? data : [], [data]);
+  const application = applications[0] || null;
+  const status = String(application?.backendStatus || "").toLowerCase();
+  const accepted = ACCEPTED.includes(status);
+  const rejected = REJECTED.includes(status);
+  const pending = !!application && !accepted && !rejected;
+  const submitted = application?.submittedAt || application?.date || application?.created_at;
+  const startDate = application?.startDate || application?.placement?.start_date;
+  const hours = application?.requiredHours || application?.hours || application?.placement?.required_hours || "120 ساعة";
+  const reason = application?.statusReason || application?.reason || application?.note || "";
 
-            sm:text-[9px]
-          "
-        >
-          {label}
-        </p>
+  return (
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+      <Sidebar />
+      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+        <Header />
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-5 sm:px-6 lg:px-8 xl:px-[40px]">
+          <div className="mx-auto w-full max-w-[1080px]">
+            <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8]">
+              <button onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 text-inherit">الرئيسية</button>
+              <span>›</span><span className="font-semibold text-[#64748B]">طلبي</span>
+            </nav>
+            <header className="mb-6 text-right">
+              <h1 className="m-0 text-[28px] font-bold leading-tight text-[#17233B]">طلبي</h1>
+              <p className="mt-2 text-[14px] text-[#94A3B8]">تابع حالة طلب التدريب الحالي.</p>
+            </header>
 
-        <strong
-          dir={ltr ? "ltr" : "rtl"}
-          className="
-            mt-[3px]
-            block
-            text-[10px]
-            font-bold
-            leading-[17px]
-            text-[#334155]
+            {loading ? (
+              <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">جارٍ تحميل طلبك...</section>
+            ) : error && !application ? (
+              <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center">
+                <AlertTriangle className="mx-auto mb-3 text-amber-600" size={30} />
+                <h2 className="text-lg font-bold">تعذر تحميل الطلب</h2>
+                <p className="mt-2 text-sm text-[#64748B]">يرجى تحديث الصفحة والمحاولة مرة أخرى.</p>
+              </section>
+            ) : !application ? (
+              <>
+                <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-12 text-center">
+                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#17449D]"><FileText size={24} /></span>
+                  <h2 className="m-0 text-[20px] font-bold text-[#1E293B]">لم تقدّمي طلب تدريب بعد</h2>
+                  <p className="mt-4 text-[14px] text-[#94A3B8]">ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا.</p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <button onClick={() => navigate("/student/opportunities")} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">استكشاف فرص التدريب</button>
+                    <button onClick={() => navigate("/student/opportunities")} className="rounded-lg border border-[#D9E2EC] bg-white px-5 py-3 text-sm font-bold text-[#17449D]">اقتراح جهة تدريب</button>
+                  </div>
+                </section>
+                <section className="mt-5 rounded-xl bg-[#EAF0FF] p-5 text-right">
+                  <h3 className="mb-2 text-sm font-bold text-[#17449D]">طلب واحد في كل مرة</h3>
+                  <p className="m-0 text-[13px] leading-7 text-[#52627B]">يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. إذا لم تجدي فرصة مناسبة، يمكنك اقتراح جهة تدريب.</p>
+                </section>
+              </>
+            ) : (
+              <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="m-0 text-[18px] font-bold text-[#202B3D]">{application.opportunityTitle || application.organizationName || "طلب التدريب"}</h2>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold ${
+                    accepted ? "bg-[#D1FAE5] text-[#087A52]" : rejected ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#FEF3C7] text-[#B7791F]"
+                  }`}>
+                    {accepted ? <Check size={14}/> : rejected ? <X size={14}/> : <Hourglass size={14}/>}
+                    {accepted ? "مقبول" : rejected ? "مرفوض" : "قيد المراجعة"}
+                  </span>
+                </div>
 
-            sm:text-[11px]
-          "
-        >
-          {value}
-        </strong>
+                <Progress status={status} />
+
+                {pending && (
+                  <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#17449D]">
+                    <Info className="mt-0.5 shrink-0" size={19}/>
+                    <p className="m-0 text-[13px] leading-6">تتم مراجعة طلبك من جهة التدريب، وسيصلك إشعار فور صدور القرار.</p>
+                  </div>
+                )}
+                {accepted && (
+                  <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#6EE7B7] bg-[#D1FAE5] px-4 py-4 text-[#087A52]">
+                    <CheckCircle2 className="mt-0.5 shrink-0" size={19}/>
+                    <div className="text-[13px] leading-6"><p className="m-0 font-bold">تهانينا، تم قبول طلبك</p><p className="m-0">تبدأ فترة التدريب بتاريخ {formatDate(startDate)}، تواصلي مع المشرف قبل اليوم الأول.</p></div>
+                  </div>
+                )}
+                {rejected && (
+                  <>
+                    <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-4 text-[#B91C1C]">
+                      <AlertTriangle className="mt-0.5 shrink-0" size={19}/>
+                      <div className="text-[13px] leading-6"><p className="m-0 font-bold">لم يتم قبول طلبك</p><p className="m-0">سبب الرفض: {reason || "لم يتم توضيح سبب الرفض."}</p></div>
+                    </div>
+                    <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#17449D]">
+                      <Info className="mt-0.5 shrink-0" size={19}/>
+                      <p className="m-0 text-[13px] leading-6">يمكنك الآن التقديم على جهة تدريب أخرى.</p>
+                    </div>
+                  </>
+                )}
+
+                <div className="grid grid-cols-1 gap-x-8 gap-y-6 py-1 sm:grid-cols-3">
+                  <Detail label="جهة التدريب" value={application.organizationName}/>
+                  <Detail label="التخصص" value={application.specialization || "برمجيات وقواعد بيانات"}/>
+                  <Detail label="ساعات التدريب" value={typeof hours === "number" ? `${hours} ساعة` : hours}/>
+                  <Detail label="تاريخ التقديم" value={formatDate(submitted)}/>
+                  <Detail label="بداية التدريب" value={startDate ? formatDate(startDate) : "تُحدد عند القبول"}/>
+                  <Detail label="الموقع" value={application.location || "غزة - الرمال"}/>
+                </div>
+
+                <div className="mt-6 flex flex-wrap justify-start gap-3 border-t border-[#E2E8F0] pt-5">
+                  {accepted && <button onClick={() => navigate(`/student/applications/${encodeURIComponent(application.id)}/accepted`)} className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">الانتقال إلى تدريبي <ArrowLeft size={16}/></button>}
+                  {rejected && <button onClick={() => navigate("/student/opportunities")} className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">استعراض فرص أخرى <ArrowLeft size={16}/></button>}
+                  <button onClick={() => navigate("/student/opportunities/details", { state: { opportunityId: application.opportunityId } })} className="rounded-lg border border-[#17449D] bg-white px-5 py-3 text-sm font-semibold text-[#17449D]">عرض تفاصيل الفرصة</button>
+                </div>
+              </section>
+            )}
+            <AcademicFooter audience="student" />
+          </div>
+        </main>
       </div>
     </div>
   );

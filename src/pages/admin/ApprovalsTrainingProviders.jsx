@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import AdminHeader from "../../components/admin/Header";
 
@@ -523,9 +524,7 @@ export default function ApprovalsTrainingProviders() {
               </div>
             </section>
 
-            <footer className="mt-9 pb-3 text-center text-[11px] text-[#64748B]">
-              جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة - جامعة الأزهر - غزة
-            </footer>
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>

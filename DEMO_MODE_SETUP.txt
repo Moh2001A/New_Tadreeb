@@ -1,0 +1,27 @@
+TADREEB - FRONTEND DEMO MODE
+
+1) In the FRONTEND PROJECT ROOT (same folder as package.json), create or edit .env.local:
+
+   VITE_DEMO_MODE=true
+
+2) Stop and restart the Vite development server:
+   npm run dev
+
+3) Demo accounts (password for all accounts: Demo12345!):
+   Student: 120260010
+   Admin/coordinator: demo_coordinator
+   Training provider: demo_provider@demo.tadreeb.local
+
+4) Demo data is stored in browser localStorage under tadreeb-demo-db-v1.
+   It survives refreshes and browser restarts on the same browser profile.
+   Clearing browser site data will remove it.
+
+5) To return to the real backend later, set:
+   VITE_DEMO_MODE=false
+   Then restart/rebuild the frontend. Existing API code has been preserved.
+
+IMPORTANT:
+- Demo login and demo permissions are for local development only, not production security.
+- Do not deploy with VITE_DEMO_MODE=true.
+- Some specialized pages already use their own local stores; they remain intact.
+- This first phase routes API client calls to a local mock data layer and prevents fetch requests while Demo Mode is enabled.

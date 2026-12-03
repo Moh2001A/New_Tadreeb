@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 
 import { useEffect, useState } from "react";
@@ -301,7 +302,7 @@ export default function EvaluationDetails() {
         </div>
       </div>
 
-      <Footer />
+      <AcademicFooter audience="admin" />
     </PageShell>
   );
 }
@@ -419,11 +420,4 @@ function PageShell({ navigate, children }) {
 // FOOTER
 // =====================================================
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B] print:hidden">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

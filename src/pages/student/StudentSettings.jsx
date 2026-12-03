@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -520,7 +521,7 @@ export default function StudentSettings() {
               </div>
             </div>
 
-            <Footer />
+            <AcademicFooter audience="student" />
           </div>
         </main>
       </div>
@@ -719,11 +720,4 @@ function Tip({ text }) {
 // FOOTER
 // =====================================================
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[12px] leading-6 text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

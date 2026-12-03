@@ -1,1157 +1,387 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  BadgeCheck,
+  Award,
   CheckCircle2,
+  Clock3,
   Download,
   GraduationCap,
-  Share2,
-  ShieldCheck,
+  Info,
+  LockKeyhole,
+  Printer,
 } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import { getCurrentUser } from "../../api/auth";
+
+// بيانات تجريبية - تستبدل لاحقاً ببيانات Backend
+// const trainingProgress = {
+//   organization: "شركة التقنية الحديثة",
+//   major: "برمجيات وقواعد بيانات",
+//   studentName: "أمل أحمد ضياء أبو زيد",
+
+//   completedHours: 120,
+//   requiredHours: 150,
+
+//   weeklyReports: 3,
+//   requiredReports: 3,
+
+//   supervisorEvaluationCompleted: false,
+//   trainingCompleted: false,
+
+//   completionDate: "2027/02/15",
+// };
+const trainingProgress = {
+  completedHours: 150,
+  requiredHours: 150,
+  weeklyReports: 3,
+  requiredReports: 3,
+  supervisorEvaluationCompleted: true,
+  trainingCompleted: true,
+};
 
 export default function Certificate() {
   const navigate = useNavigate();
+  const user = getCurrentUser();
 
-  const [copied, setCopied] = useState(false);
+  const progress = trainingProgress;
 
-  const certificate = {
-    studentName: "أمل أحمد",
+  const isCertificateReady = useMemo(() => {
+    return (
+      progress.completedHours >= progress.requiredHours &&
+      progress.weeklyReports >= progress.requiredReports &&
+      progress.supervisorEvaluationCompleted &&
+      progress.trainingCompleted
+    );
+  }, [progress]);
 
-    organization:
-      "شركة القدس للاتصالات",
+  const percentage = Math.min(
+    100,
+    Math.round(
+      (progress.completedHours / progress.requiredHours) * 100
+    )
+  );
 
-    startDate:
-      "2025/10/01",
+  const studentName =
+    user?.full_name ||
+    user?.student_name ||
+    progress.studentName;
 
-    endDate:
-      "2025/12/01",
+  const remainingHours = Math.max(
+    0,
+    progress.requiredHours - progress.completedHours
+  );
 
-    hours: 120,
+  const requirements = [
+    {
+      label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل`,
+      completed:
+        progress.weeklyReports >= progress.requiredReports,
+    },
+    {
+      label: `إكمال ${progress.requiredHours} ساعة تدريب (متبقي ${remainingHours} ساعة)`,
+      completed:
+        progress.completedHours >= progress.requiredHours,
+    },
+    {
+      label: "تقييم المشرف",
+      completed: progress.supervisorEvaluationCompleted,
+    },
+    {
+      label: "إنهاء التدريب",
+      completed: progress.trainingCompleted,
+    },
+  ];
 
-    documentNumber:
-      "CIS-FT-2025-0842",
-
-    issueDate:
-      "2025/12/05",
-
-    finalScore: 4.5,
-
-    maxScore: 5.0,
-
-    grade:
-      "ممتاز",
-
-    signer:
-      "د. محمد الأسطل",
-
-    signerTitle:
-      "رئيس قسم التدريب الميداني",
-  };
-
-  /* =========================================================
-     DOWNLOAD CERTIFICATE
-     يفتح نافذة الطباعة ويمكن اختيار Save as PDF
-  ========================================================= */
-
-  const handleDownloadCertificate = () => {
+  const handleDownload = () => {
+    if (!isCertificateReady) return;
     window.print();
   };
 
-  /* =========================================================
-     SHARE CERTIFICATE
-  ========================================================= */
-
-  const handleShareCertificate = async () => {
-    const shareData = {
-      title:
-        "شهادة التدريب الميداني",
-
-      text:
-        `شهادة إتمام التدريب الميداني - ${certificate.studentName}`,
-
-      url:
-        window.location.href,
-    };
-
-    try {
-      if (navigator.share) {
-        await navigator.share(
-          shareData
-        );
-      } else {
-        await navigator.clipboard.writeText(
-          window.location.href
-        );
-
-        setCopied(true);
-
-        setTimeout(() => {
-          setCopied(false);
-        }, 2000);
-      }
-    } catch (error) {
-      console.log(error);
-    }
+  const handlePrint = () => {
+    if (!isCertificateReady) return;
+    window.print();
   };
 
   return (
     <div
       dir="rtl"
-      className="
-        flex
-        h-dvh
-        w-full
-        overflow-hidden
-        bg-[#F8FAFC]
-        font-['Cairo']
-        text-[#1E293B]
-      "
+      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]"
     >
-      {/* =========================================
-          SIDEBAR
-      ========================================== */}
+      <Sidebar />
 
-      <div className="print:hidden">
-        <Sidebar />
-      </div>
-
-      {/* =========================================
-          MAIN AREA
-      ========================================== */}
-
-      <div
-        className="
-          flex
-          h-dvh
-          min-w-0
-          flex-1
-          flex-col
-          overflow-hidden
-          bg-[#F8FAFC]
-        "
-      >
-        {/* =========================================
-            HEADER
-        ========================================== */}
-
-        <div className="relative shrink-0 print:hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="shrink-0">
           <Header />
         </div>
 
-        {/* =========================================
-            CONTENT
-        ========================================== */}
+        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-6 xl:px-10">
+          <div className="mx-auto w-full max-w-[1080px]">
 
-        <main
-          className="
-            min-h-0
-            flex-1
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            px-4
-            pb-8
-            pt-5
-
-            sm:px-5
-            sm:pt-6
-
-            md:px-6
-
-            xl:px-[40px]
-            xl:pb-[40px]
-            xl:pt-[14px]
-
-            print:overflow-visible
-            print:bg-white
-            print:p-0
-          "
-        >
-          <div
-            className="
-              mx-auto
-              w-full
-              max-w-[1080px]
-
-              print:max-w-none
-            "
-          >
-            {/* =====================================
-                BREADCRUMB
-            ====================================== */}
-
-            <nav
-              aria-label="مسار التنقل"
-              className="
-                flex
-                flex-wrap
-                items-center
-                gap-[7px]
-                text-[11px]
-                font-medium
-                leading-[20px]
-
-                sm:text-[12px]
-
-                xl:text-[13px]
-
-                print:hidden
-              "
-            >
+            {/* Breadcrumb */}
+            <nav className="flex items-center gap-2 text-[12px] text-[#64748B]">
               <button
-                type="button"
-                onClick={() =>
-                  navigate(
-                    "/student/dashboard"
-                  )
-                }
-                className="
-                  border-0
-                  bg-transparent
-                  p-0
-                  text-[#64748B]
-                  transition
-
-                  hover:text-[#09379A]
-                "
+                onClick={() => navigate("/student/dashboard")}
+                className="transition hover:text-[#103B9B]"
               >
                 الرئيسية
               </button>
-
-              <span
-                className="
-                  text-[#94A3B8]
-                "
-              >
-                ›
-              </span>
-
-              <span
-                className="
-                  font-bold
-                  text-[#09379A]
-                "
-              >
-                الشهادة
-              </span>
+              <span>›</span>
+              <span>الشهادة</span>
             </nav>
 
-            {/* =====================================
-                PAGE HEADER
-            ====================================== */}
+            {/* Page heading */}
+            <header className="mt-7 mb-6 text-right">
+              <h1 className="text-[26px] font-bold text-[#172338] sm:text-[29px]">
+                الشهادة
+              </h1>
 
-            <section
-              className="
-                mt-[6px]
-                flex
-                flex-col
-                gap-4
+              <p className="mt-4 text-[13px] leading-6 text-[#64748B]">
+                شهادة إنجاز التدريب الميداني الصادرة عن جهة التدريب
+              </p>
+            </header>
 
-                lg:flex-row
-                lg:items-start
-                lg:justify-between
+            {!isCertificateReady ? (
 
-                print:hidden
-              "
-            >
-              {/* TITLE */}
+              /* ===============================
+                 الحالة الأولى: غير مكتمل
+              =============================== */
 
-              <div className="min-w-0">
-                <h1
-                  className="
-                    m-0
-                    text-[25px]
-                    font-bold
-                    leading-[38px]
-                    text-[#09379A]
+              <section className="rounded-[13px] border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
 
-                    sm:text-[28px]
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-[18px] font-bold text-[#263244]">
+                    شهادة إنجاز التدريب
+                  </h2>
 
-                    xl:text-[30px]
-                    xl:leading-[42px]
-                  "
-                >
-                  الشهادة الرسمية للتدريب الميداني
-                </h1>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 py-1.5 text-[11px] font-semibold text-[#64748B]">
+                    <LockKeyhole size={14} />
+                    غير متاحة بعد
+                  </span>
+                </div>
 
-                <p
-                  className="
-                    m-0
-                    mt-[4px]
-                    max-w-[700px]
-                    text-[12px]
-                    leading-[22px]
-                    text-[#64748B]
+                {/* Hours progress */}
+                <div className="mt-7">
+                  <div className="mb-3 flex items-center justify-between gap-3 text-[13px]">
+                    <span className="font-semibold text-[#263244]">
+                      الساعات المنجزة
+                    </span>
 
-                    sm:text-[13px]
-                    sm:leading-[24px]
-                  "
-                >
-                  معاينة وتحميل الوثيقة الرسمية لإتمام
-                  متطلبات التدريب الميداني المعتمدة
-                  أكاديميا من كلية الدراسات المتوسطة.
-                </p>
-              </div>
+                    <span className="font-bold text-[#263244]" dir="ltr">
+                      {progress.completedHours} / {progress.requiredHours} ساعة
+                    </span>
+                  </div>
 
-              {/* CERTIFICATE STATE */}
-
-              <div
-                className="
-                  flex
-                  w-full
-                  flex-col
-                  gap-2
-                  rounded-[10px]
-                  border
-                  border-[#D9E2EC]
-                  bg-white
-                  px-[14px]
-                  py-[11px]
-
-                  sm:w-auto
-                  sm:min-w-[250px]
-                  sm:flex-row
-                  sm:items-center
-                  sm:justify-between
-                  sm:gap-[14px]
-                "
-              >
-                <div>
-                  <p
-                    className="
-                      m-0
-                      text-[10px]
-                      text-[#94A3B8]
-                    "
+                  <div
+                    className="h-[9px] w-full overflow-hidden rounded-full bg-[#EDF1F5]"
+                    role="progressbar"
+                    aria-valuenow={percentage}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
                   >
-                    محاكاة الحالة:
+                    <div
+                      className="h-full rounded-full bg-[#103B9B] transition-all duration-500"
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+
+                  <p className="mt-2 text-left text-[11px] text-[#64748B]" dir="rtl">
+                    نسبة الإنجاز: {percentage}%
                   </p>
                 </div>
 
-                <div
-                  className="
-                    flex
-                    min-h-[35px]
-                    items-center
-                    justify-center
-                    gap-[7px]
-                    rounded-[7px]
-                    border
-                    border-[#BFDBFE]
-                    bg-[#EFF6FF]
-                    px-[11px]
-                    text-[10px]
-                    font-bold
-                    text-[#09379A]
-
-                    sm:min-w-[155px]
-                    sm:text-[11px]
-                  "
-                >
-                  <BadgeCheck
-                    size={15}
-                  />
-
-                  الشهادة معتمدة وجاهزة
-                </div>
-              </div>
-            </section>
-
-            {/* =====================================
-                CERTIFICATE
-            ====================================== */}
-
-            <section
-              id="certificate-print-area"
-              className="
-                relative
-                mt-[24px]
-                overflow-hidden
-                rounded-[16px]
-                border-[2px]
-                border-[#0B4DBB]
-                bg-white
-                px-4
-                py-8
-                shadow-[0_2px_4px_rgba(15,23,42,0.03)]
-
-                sm:px-6
-                sm:py-10
-
-                md:px-[36px]
-                md:py-[42px]
-
-                xl:px-[44px]
-                xl:py-[44px]
-
-                print:mt-0
-                print:min-h-[185mm]
-                print:rounded-none
-                print:border-[2px]
-                print:px-[16mm]
-                print:py-[12mm]
-                print:shadow-none
-              "
-            >
-              {/* BACKGROUND WATERMARK */}
-
-              <div
-                className="
-                  pointer-events-none
-                  absolute
-                  left-1/2
-                  top-[53%]
-                  -translate-x-1/2
-                  -translate-y-1/2
-                  opacity-[0.035]
-
-                  print:opacity-[0.045]
-                "
-              >
-                <GraduationCap
-                  size={320}
-                  strokeWidth={0.9}
-                  className="
-                    text-[#09379A]
-                  "
-                />
-              </div>
-
-              {/* CERTIFICATE CONTENT */}
-
-              <div
-                className="
-                  relative
-                  z-10
-                  text-center
-                "
-              >
-                {/* COLLEGE */}
-
-                <h2
-                  className="
-                    m-0
-                    text-[20px]
-                    font-bold
-                    leading-[32px]
-                    text-[#1E293B]
-
-                    sm:text-[23px]
-
-                    md:text-[25px]
-
-                    xl:text-[27px]
-                  "
-                >
-                  كلية الدراسات المتوسطة - الأزهر
-                </h2>
-
-                <p
-                  className="
-                    m-0
-                    mt-[5px]
-                    text-[10px]
-                    leading-[18px]
-                    text-[#64748B]
-
-                    sm:text-[11px]
-                  "
-                >
-                  قسم التدريب الميداني والتطوير الأكاديمي
-                </p>
-
-                {/* CERTIFICATE TITLE */}
-
-                <h3
-                  className="
-                    m-0
-                    mt-[27px]
-                    text-[28px]
-                    font-bold
-                    leading-[40px]
-                    text-[#09379A]
-
-                    sm:mt-[30px]
-                    sm:text-[32px]
-
-                    md:text-[35px]
-
-                    xl:mt-[34px]
-                    xl:text-[38px]
-                    xl:leading-[48px]
-                  "
-                >
-                  شهادة إتمام تدريب
-                </h3>
-
-                <p
-                  className="
-                    m-0
-                    mt-[13px]
-                    text-[11px]
-                    text-[#64748B]
-
-                    sm:mt-[16px]
-                    sm:text-[13px]
-                  "
-                >
-                  تمنح هذه الشهادة للطالبة
-                </p>
-
-                {/* STUDENT NAME */}
-
-                <div
-                  className="
-                    mt-[8px]
-                    flex
-                    items-center
-                    justify-center
-                  "
-                >
-                  <div
-                    className="
-                      min-w-[180px]
-                      border-b
-                      border-[#BFDBFE]
-                      px-3
-                      pb-[4px]
-
-                      sm:min-w-[200px]
-                    "
-                  >
-                    <strong
-                      className="
-                        text-[25px]
-                        font-bold
-                        leading-[36px]
-                        text-[#09379A]
-
-                        sm:text-[28px]
-
-                        xl:text-[31px]
-                        xl:leading-[38px]
-                      "
-                    >
-                      {certificate.studentName}
-                    </strong>
-                  </div>
-                </div>
-
-                {/* DESCRIPTION */}
-
-                <p
-                  className="
-                    mx-auto
-                    mb-0
-                    mt-[23px]
-                    max-w-[690px]
-                    text-[11px]
-                    leading-[23px]
-                    text-[#475569]
-
-                    sm:mt-[26px]
-                    sm:text-[12px]
-                    sm:leading-[24px]
-                  "
-                >
-                  وذلك لإتمامها برنامج التدريب الميداني
-                  المعتمد في{" "}
-
-                  <strong
-                    className="
-                      text-[#1E293B]
-                    "
-                  >
-                    {certificate.organization}
-                  </strong>
-
-                  {" "}خلال الفترة من{" "}
-
-                  <strong
-                    dir="ltr"
-                    className="
-                      inline-block
-                      text-[#1E293B]
-                    "
-                  >
-                    {certificate.startDate}
-                  </strong>
-
-                  {" "}إلى{" "}
-
-                  <strong
-                    dir="ltr"
-                    className="
-                      inline-block
-                      text-[#1E293B]
-                    "
-                  >
-                    {certificate.endDate}
-                  </strong>
-
-                  ، بمجموع ساعات تدريبية معتمدة{" "}
-
-                  <strong
-                    className="
-                      text-[#1E293B]
-                    "
-                  >
-                    ({certificate.hours}) ساعة
-                  </strong>
-                  .
-                </p>
-
-                {/* =================================
-                    DOCUMENT DETAILS
-                ================================== */}
-
-                <div
-                  className="
-                    mx-auto
-                    mt-[26px]
-                    grid
-                    min-h-[52px]
-                    max-w-[760px]
-                    grid-cols-1
-                    items-center
-                    gap-3
-                    rounded-[9px]
-                    border
-                    border-[#E2E8F0]
-                    bg-[#F8FAFC]
-                    px-[14px]
-                    py-[11px]
-
-                    sm:grid-cols-2
-
-                    md:mt-[30px]
-                    md:grid-cols-3
-                    md:gap-[10px]
-                    md:px-[16px]
-                    md:py-[10px]
-                  "
-                >
-                  <CertificateMeta
-                    label="رقم الوثيقة"
-                    value={
-                      certificate.documentNumber
-                    }
-                  />
-
-                  <CertificateMeta
-                    label="تاريخ الإصدار"
-                    value={
-                      certificate.issueDate
-                    }
-                  />
-
-                  {/* GRADE */}
-
-                  <div
-                    className="
-                      flex
-                      items-center
-                      justify-center
-                      gap-[7px]
-
-                      sm:col-span-2
-
-                      md:col-span-1
-                    "
-                  >
-                    <span
-                      className="
-                        text-[10px]
-                        text-[#94A3B8]
-                      "
-                    >
-                      التقدير العام:
-                    </span>
-
-                    <span
-                      className="
-                        flex
-                        min-h-[27px]
-                        items-center
-                        rounded-[6px]
-                        border
-                        border-[#A7E6C4]
-                        bg-[#ECFDF5]
-                        px-[9px]
-                        text-[10px]
-                        font-bold
-                        text-[#047857]
-                      "
-                    >
-                      {certificate.grade}{" "}
-                      (
-                      {certificate.finalScore}
-                      /
-                      {certificate.maxScore}
-                      )
-                    </span>
-                  </div>
-                </div>
-
-                {/* =================================
-                    QR + SIGNATURE
-                ================================== */}
-
-                <div
-                  className="
-                    mt-[38px]
-                    grid
-                    grid-cols-1
-                    items-end
-                    gap-[32px]
-
-                    md:mt-[48px]
-                    md:grid-cols-2
-                    md:gap-[30px]
-                  "
-                >
-                  {/* QR */}
-
-                  <div
-                    className="
-                      flex
-                      justify-center
-
-                      md:justify-start
-                    "
-                  >
-                    <div>
-                      <div
-                        className="
-                          flex
-                          h-[82px]
-                          w-[82px]
-                          items-center
-                          justify-center
-                          rounded-[8px]
-                          border
-                          border-[#CBD5E1]
-                          bg-white
-                        "
-                      >
-                        <FakeQRCode />
-                      </div>
-
-                      <p
-                        className="
-                          m-0
-                          mt-[7px]
-                          text-[10px]
-                          text-[#64748B]
-                        "
-                      >
-                        التحقق من صحة الشهادة
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* SIGNATURE */}
-
-                  <div
-                    className="
-                      flex
-                      justify-center
-
-                      md:justify-end
-                    "
-                  >
+                {/* Requirements */}
+                <div className="mt-5 space-y-4">
+                  {requirements.map((item, index) => (
                     <div
-                      className="
-                        min-w-[190px]
-                        text-center
-                      "
+                      key={index}
+                      className="flex items-center gap-3 text-[13px] text-[#475569]"
                     >
-                      <p
-                        className="
-                          m-0
-                          text-[10px]
-                          text-[#64748B]
+                      {item.completed ? (
+                        <CheckCircle2
+                          size={21}
+                          className="shrink-0 text-[#07845B]"
+                        />
+                      ) : (
+                        <Clock3
+                          size={21}
+                          className="shrink-0 text-[#B7791F]"
+                        />
+                      )}
 
-                          sm:text-[11px]
-                        "
-                      >
-                        {certificate.signerTitle}
-                      </p>
+                      <span>{item.label}</span>
+                    </div>
+                  ))}
+                </div>
 
-                      <div
-                        className="
-                          mt-[12px]
-                          flex
-                          h-[40px]
-                          items-center
-                          justify-center
-                        "
-                      >
-                        <span
-                          className="
-                            -rotate-[7deg]
-                            font-serif
-                            text-[29px]
-                            italic
-                            text-[#09379A]
-                          "
-                        >
-                          مـحـمـد
-                        </span>
+                {/* Information */}
+                <div className="mt-6 flex items-center gap-3 rounded-[11px] border border-[#D8DDF5] bg-[#F0F2FF] px-4 py-4 text-[#244A9B]">
+                  <Info size={19} className="shrink-0" />
+
+                  <p className="text-[12px] leading-6">
+                    تصبح الشهادة متاحة للتحميل فور استكمال جميع الشروط أعلاه.
+                  </p>
+                </div>
+
+                {/* Disabled download */}
+                <div className="mt-4 flex justify-end">
+                  <button
+                    disabled
+                    className="inline-flex h-[44px] cursor-not-allowed items-center gap-2 rounded-[10px] bg-[#8299C7] px-6 text-[13px] font-semibold text-white opacity-90"
+                  >
+                    <Award size={17} />
+                    تحميل الشهادة
+                  </button>
+                </div>
+
+              </section>
+
+            ) : (
+
+              /* ===============================
+                 الحالة الثانية: مكتمل
+              =============================== */
+
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+
+                {/* Certificate preview */}
+                <section
+                  id="certificate-print"
+                  className="relative overflow-hidden rounded-[13px] border-2 border-[#103B9B] bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-10"
+                >
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]">
+                    <GraduationCap size={300} />
+                  </div>
+
+                  <div className="relative z-10">
+
+                    <div className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#103B9B] text-white">
+                      <GraduationCap size={43} />
+                    </div>
+
+                    <p className="mt-5 text-[13px] text-[#64748B]">
+                      جامعة الأزهر - كلية الدراسات المتوسطة
+                    </p>
+
+                    <h2 className="mt-7 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">
+                      شهادة إنجاز التدريب الميداني
+                    </h2>
+
+                    <p className="mt-6 text-[14px] leading-8 text-[#475569]">
+                      تشهد{" "}
+                      <strong className="text-[#103B9B]">
+                        {progress.organization}
+                      </strong>
+                      {" "}أن الطالبة
+                    </p>
+
+                    <h3 className="mt-2 text-[22px] font-bold text-[#103B9B] sm:text-[27px]">
+                      {studentName}
+                    </h3>
+
+                    <p className="mx-auto mt-5 max-w-[560px] text-[14px] leading-8 text-[#475569]">
+                      قد أنجزت {progress.requiredHours} ساعة في تدريب
+                      {" "}
+                      <strong className="text-[#103B9B]">
+                        {progress.major}
+                      </strong>
+                      {" "}لدى جهة التدريب، واستوفت جميع متطلبات التدريب الميداني.
+                    </p>
+
+                    <div className="mt-12 grid grid-cols-2 gap-5 text-[12px] text-[#64748B]">
+                      <div>
+                        <p>ختم جهة التدريب</p>
+                        <p className="mt-6 text-[#94A3B8]">
+                          __________________
+                        </p>
                       </div>
 
-                      <strong
-                        className="
-                          mt-[4px]
-                          block
-                          text-[11px]
-                          text-[#1E293B]
-
-                          sm:text-[12px]
-                        "
-                      >
-                        {certificate.signer}
-                      </strong>
+                      <div>
+                        <p>تاريخ إصدار الشهادة</p>
+                        <p className="mt-6 font-semibold text-[#263244]" dir="ltr">
+                          {progress.completionDate}
+                        </p>
+                      </div>
                     </div>
+
                   </div>
-                </div>
+                </section>
+
+                {/* Certificate actions */}
+                <aside className="rounded-[13px] border border-[#E0E5EC] bg-white p-5">
+
+                  <h3 className="text-[17px] font-bold text-[#263244]">
+                    حالة الشهادة
+                  </h3>
+
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]">
+                    <CheckCircle2 size={16} />
+                    جاهزة للتحميل
+                  </span>
+
+                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">
+                    أُصدرت الشهادة بعد إتمام التدريب واعتماد جميع المتطلبات.
+                  </p>
+
+                  <button
+                    onClick={handleDownload}
+                    className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition hover:bg-[#0B3286]"
+                  >
+                    <Download size={17} />
+                    تحميل PDF
+                  </button>
+
+                  <button
+                    onClick={handlePrint}
+                    className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                  >
+                    <Printer size={17} />
+                    طباعة
+                  </button>
+
+                </aside>
               </div>
-            </section>
+            )}
 
-            {/* =====================================
-                ACTION BUTTONS
-            ====================================== */}
-
-            <section
-              className="
-                mt-[24px]
-                flex
-                flex-col
-                items-stretch
-                justify-center
-                gap-[10px]
-
-                sm:flex-row
-                sm:flex-wrap
-                sm:items-center
-                sm:gap-[12px]
-
-                print:hidden
-              "
-            >
-              {/* SHARE */}
-
-              <button
-                type="button"
-                onClick={
-                  handleShareCertificate
-                }
-                className="
-                  flex
-                  min-h-[44px]
-                  w-full
-                  items-center
-                  justify-center
-                  gap-[8px]
-                  rounded-[8px]
-                  border-0
-                  bg-[#09379A]
-                  px-[20px]
-                  text-[11px]
-                  font-bold
-                  text-white
-                  shadow-[0_3px_7px_rgba(9,55,154,0.18)]
-                  transition
-
-                  hover:bg-[#072E81]
-
-                  sm:w-auto
-                  sm:min-w-[195px]
-                "
-              >
-                <Share2
-                  size={16}
-                  strokeWidth={1.8}
-                />
-
-                {copied
-                  ? "تم نسخ الرابط"
-                  : "مشاركة الشهادة"}
-              </button>
-
-              {/* DOWNLOAD */}
-
-              <button
-                type="button"
-                onClick={
-                  handleDownloadCertificate
-                }
-                className="
-                  flex
-                  min-h-[44px]
-                  w-full
-                  items-center
-                  justify-center
-                  gap-[8px]
-                  rounded-[8px]
-                  border
-                  border-[#D5DFEA]
-                  bg-white
-                  px-[20px]
-                  text-[11px]
-                  font-bold
-                  text-[#1E293B]
-                  transition
-
-                  hover:border-[#B7C8DA]
-                  hover:bg-[#F8FAFC]
-
-                  sm:w-auto
-                  sm:min-w-[225px]
-                "
-              >
-                <Download
-                  size={16}
-                  strokeWidth={1.8}
-                  className="
-                    text-[#09379A]
-                  "
-                />
-
-                تحميل الشهادة (PDF)
-              </button>
-            </section>
-
-            {/* =====================================
-                VALIDITY NOTICE
-            ====================================== */}
-
-            <section
-              className="
-                mt-[22px]
-                flex
-                min-h-[60px]
-                flex-col
-                gap-3
-                rounded-[11px]
-                border
-                border-[#DDE5EF]
-                bg-white
-                px-[16px]
-                py-[13px]
-
-                sm:flex-row
-                sm:flex-wrap
-                sm:items-center
-                sm:justify-between
-                sm:gap-[15px]
-
-                print:hidden
-              "
-            >
-              <div
-                className="
-                  flex
-                  items-start
-                  gap-[9px]
-
-                  sm:items-center
-                "
-              >
-                <ShieldCheck
-                  size={17}
-                  className="
-                    mt-[1px]
-                    shrink-0
-                    text-[#09379A]
-
-                    sm:mt-0
-                  "
-                />
-
-                <p
-                  className="
-                    m-0
-                    text-[10px]
-                    leading-[19px]
-                    text-[#64748B]
-
-                    sm:text-[11px]
-                    sm:leading-[20px]
-                  "
-                >
-                  هذه الوثيقة مشفرة رقميا ومسجلة في
-                  السجل الأكاديمي المركزي بجامعة الأزهر
-                  تحت كود الاعتماد المباشر.
-                </p>
-              </div>
-
-              <div
-                className="
-                  flex
-                  min-h-[27px]
-                  w-fit
-                  items-center
-                  gap-[6px]
-                  rounded-full
-                  border
-                  border-[#A7E6C4]
-                  bg-[#ECFDF5]
-                  px-[10px]
-                  text-[10px]
-                  font-bold
-                  text-[#047857]
-                "
-              >
-                <span
-                  className="
-                    h-[6px]
-                    w-[6px]
-                    rounded-full
-                    bg-[#10B981]
-                  "
-                />
-
-                شهادة سارية ومعتمدة
-              </div>
-            </section>
           </div>
         </main>
       </div>
 
-      {/* =========================================
-          PRINT STYLES
-      ========================================== */}
-
+      {/* Print styling */}
       <style>{`
         @media print {
           @page {
             size: A4 landscape;
-            margin: 10mm;
-          }
-
-          html,
-          body,
-          #root {
-            width: 100%;
-            height: auto;
-            overflow: visible !important;
-            background: #ffffff !important;
+            margin: 12mm;
           }
 
           body {
+            background: white !important;
+          }
+
+          body * {
+            visibility: hidden !important;
+          }
+
+          #certificate-print,
+          #certificate-print * {
+            visibility: visible !important;
+          }
+
+          #certificate-print {
+            position: absolute !important;
+            top: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            border: 2px solid #103B9B !important;
+            box-shadow: none !important;
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
           }
-
-          .print\\:hidden {
-            display: none !important;
-          }
-
-          main {
-            overflow: visible !important;
-            height: auto !important;
-          }
-
-          #certificate-print-area {
-            break-inside: avoid;
-            page-break-inside: avoid;
-          }
         }
       `}</style>
-    </div>
-  );
-}
-
-/* =========================================================
-   CERTIFICATE META
-========================================================= */
-
-function CertificateMeta({
-  label,
-  value,
-}) {
-  return (
-    <div
-      className="
-        flex
-        items-center
-        justify-center
-        gap-[6px]
-      "
-    >
-      <span
-        className="
-          text-[10px]
-          text-[#94A3B8]
-        "
-      >
-        {label}:
-      </span>
-
-      <strong
-        dir="ltr"
-        className="
-          text-[10px]
-          font-bold
-          text-[#1E293B]
-
-          sm:text-[11px]
-        "
-      >
-        {value}
-      </strong>
-    </div>
-  );
-}
-
-/* =========================================================
-   FRONTEND QR PLACEHOLDER
-========================================================= */
-
-function FakeQRCode() {
-  const cells = [
-    1, 1, 1, 0, 1, 0, 1,
-    1, 0, 1, 0, 0, 1, 0,
-    1, 1, 1, 0, 1, 1, 1,
-    0, 0, 0, 0, 0, 0, 0,
-    1, 0, 1, 1, 1, 0, 1,
-    0, 1, 0, 0, 1, 1, 0,
-    1, 0, 1, 1, 0, 1, 1,
-  ];
-
-  return (
-    <div
-      dir="ltr"
-      className="
-        grid
-        h-[56px]
-        w-[56px]
-        grid-cols-7
-        gap-[2px]
-      "
-    >
-      {cells.map(
-        (cell, index) => (
-          <span
-            key={index}
-            className={`
-              rounded-[1px]
-
-              ${
-                cell
-                  ? "bg-[#1E293B]"
-                  : "bg-transparent"
-              }
-            `}
-          />
-        )
-      )}
     </div>
   );
 }

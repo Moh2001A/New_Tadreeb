@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -1440,7 +1441,9 @@ export default function Reports() {
               </article>
             </section>
           </div>
-        </main>
+        
+            <AcademicFooter audience="student" />
+          </main>
       </div>
 
       {/* =====================================================

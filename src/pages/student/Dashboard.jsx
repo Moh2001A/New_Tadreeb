@@ -1,4 +1,14 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useNavigate } from "react-router-dom";
+import { selectOpportunity } from "./studentApplicationDraft";
+import { useApi } from "../../api/useApi";
+import { getCurrentUser } from "../../api/auth";
+import {
+  fetchCurrentTraining,
+  fetchMyApplications,
+  fetchNotifications,
+  fetchOpportunities,
+} from "../../api/student";
 
 import {
   Clock3,
@@ -8,7 +18,7 @@ import {
   ChevronLeft,
   Code2,
   BarChart3,
-  Heart,
+  Network,
   Bell,
   BellOff,
 } from "lucide-react";
@@ -17,83 +27,37 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 
 export default function Dashboard() {
+const user = getCurrentUser();
+const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username || "طالب";
+
   const navigate = useNavigate();
 
   const currentYear = new Date().getFullYear();
 
+  // All values below come from the backend.
+  const training = useApi(fetchCurrentTraining, []).data;
+  const myApplications = useApi(fetchMyApplications, [], []).data;
+  // A student who isn't eligible gets 403 for opportunities: show none.
+  const availableOpportunities = (useApi(fetchOpportunities, [], []).data || []).filter(o => ['published', 'open'].includes(o.status));
+  const recentNotifications = useApi(fetchNotifications, [], []).data || [];
   const statistics = [
-    {
-      title: "إجمالي الساعات",
-      value: "120",
-      icon: Clock3,
-    },
-    {
-      title: "تدريبي الحالي",
-      value: "1",
-      icon: BriefcaseBusiness,
-    },
-    {
-      title: "طلباتي الحالية",
-      value: "2",
-      icon: ClipboardList,
-    },
-    {
-      title: "فرص تدريب متاحة",
-      value: "12",
-      icon: Compass,
-    },
+    { title: 'الساعات المنجزة', value: Number(training?.completedHours) || 0, icon: Clock3 },
+    { title: 'تدريبي الحالي', value: training && ['active','not_started'].includes(training.status) ? 1 : 0, icon: BriefcaseBusiness },
+    { title: 'طلباتي الحالية', value: myApplications.length, icon: ClipboardList },
+    { title: 'فرص تدريب متاحة', value: availableOpportunities.length, icon: Compass },
   ];
-
-  const opportunities = [
-    {
-      title: "تدريب في شركة التقنية الحديثة",
-      field: "تقنية المعلومات",
-      type: "حضوري",
-      icon: Code2,
-      iconBg: "#E5F8FC",
-      iconBorder: "#AAE7F2",
-      chipBg: "rgba(0, 180, 216, 0.15)",
-      chipDot: "#00B4D8",
-    },
-    {
-      title: "تدريب في مركز فلسطين للتطوير",
-      field: "إدارة أعمال",
-      type: "عن بعد",
-      icon: BarChart3,
-      iconBg: "#FFF5E5",
-      iconBorder: "#FCD89B",
-      chipBg: "rgba(245, 158, 11, 0.15)",
-      chipDot: "#F59E0B",
-    },
-    {
-      title: "تدريب في مستشفى الشهيد الأزهر",
-      field: "خدمات طبية",
-      type: "حضوري",
-      icon: Heart,
-      iconBg: "#E9FBF5",
-      iconBorder: "#AFE9D6",
-      chipBg: "rgba(16, 185, 129, 0.15)",
-      chipDot: "#10B981",
-    },
-  ];
-
-  const notifications = [
-    {
-      title: "فتح باب التسجيل في دورات تدريبية جديدة",
-      date: "2025/10/01",
-      unread: true,
-    },
-    {
-      title: "إعلان عن فرص تدريب ميداني في عدة جهات",
-      date: "2025/09/28",
-      unread: true,
-    },
-    {
-      title: "تحديث سياسة التدريب الميداني",
-      date: "2025/09/25",
-      unread: false,
-    },
-  ];
+  const opportunities = availableOpportunities.slice(0,3).map((o,index) => ({
+    id: o.id, title: o.title, field: o.specialty || o.specialization_name || '—', type: o.mode || o.type || 'غير محدد',
+    icon: [Code2, BarChart3, Network][index % 3],
+    iconBg: ['#E5F8FC','#FFF5E5','#E9FBF5'][index % 3],
+    iconBorder: ['#AAE7F2','#FCD89B','#AFE9D6'][index % 3],
+    chipBg: ['rgba(0,180,216,0.15)','rgba(245,158,11,0.15)','rgba(16,185,129,0.15)'][index % 3],
+    chipDot: ['#00B4D8','#F59E0B','#10B981'][index % 3],
+  }));
+  const notifications = recentNotifications.slice(0, 3).map(n => ({
+    ...n,
+    date: new Date(n.time).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }),
+  }));
 
   return (
     <div
@@ -199,7 +163,7 @@ export default function Dashboard() {
                     xl:text-[24px]
                   "
                 >
-                  مرحباً أمل
+                   مرحباً {studentName}
                 </h1>
 
                 <p
@@ -468,7 +432,7 @@ export default function Dashboard() {
                       (notification, index) => (
                         <button
                           type="button"
-                          key={notification.title}
+                          key={notification.id}
                           onClick={() =>
                             navigate(
                               "/student/notifications"
@@ -730,11 +694,10 @@ export default function Dashboard() {
                         <button
                           type="button"
                           key={opportunity.title}
-                          onClick={() =>
-                            navigate(
-                              "/student/opportunities/details"
-                            )
-                          }
+                          onClick={() => {
+                            selectOpportunity(opportunity.id);
+                            navigate('/student/opportunities/details');
+                          }}
                           className={`
                             flex
                             min-h-[86px]
@@ -920,78 +883,7 @@ export default function Dashboard() {
             {/* =================================================
                 FOOTER
             ================================================== */}
-            <footer
-              className="
-                mt-5
-                flex
-                w-full
-                flex-col
-                items-center
-                gap-3
-                text-center
-                text-[11px]
-                font-normal
-                leading-[18px]
-                text-[#64748B]
-
-                sm:flex-row
-                sm:flex-wrap
-                sm:justify-between
-                sm:text-right
-                sm:text-[12px]
-
-                xl:mt-[24px]
-              "
-            >
-              <div
-                className="
-                  flex
-                  flex-wrap
-                  items-center
-                  justify-center
-                  gap-x-3
-                  gap-y-2
-
-                  sm:justify-start
-                  sm:gap-x-[16px]
-                "
-              >
-                <button
-                  type="button"
-                  className="
-                    cursor-pointer
-                    border-0
-                    bg-transparent
-                    p-0
-                    text-[#09379A]
-                    hover:underline
-                  "
-                >
-                  دليل الطالب للتدريب الميداني
-                </button>
-
-                <span>•</span>
-
-                <button
-                  type="button"
-                  className="
-                    cursor-pointer
-                    border-0
-                    bg-transparent
-                    p-0
-                    text-[#09379A]
-                    hover:underline
-                  "
-                >
-                  الدعم الفني والأكاديمي
-                </button>
-              </div>
-
-              <p className="m-0 text-center sm:text-right">
-                جميع الحقوق محفوظة © {currentYear} كلية
-                الدراسات المتوسطة - جامعة الأزهر - غزة
-              </p>
-            </footer>
+            <AcademicFooter audience="student" />
           </div>
         </main>
       </div>

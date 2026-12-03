@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 import { getReport, updateReport } from "./reportsStore";
 
@@ -263,7 +264,7 @@ export default function ReportDetails() {
               </div>
             </div>
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -367,11 +368,4 @@ function InfoItem({ label, value }) {
 // FOOTER
 // =====================================================
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

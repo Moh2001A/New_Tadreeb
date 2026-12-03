@@ -1,3 +1,6 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
+import { useEffect, useState } from "react";
+import { getSharedAttendance, subscribeSharedAttendance } from "../../services/sharedAttendance";
 import AdminHeader from "../../components/admin/Header";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -42,6 +45,22 @@ const attendanceRows = [
 export default function StudentAttendance() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [attendanceData, setAttendanceData] = useState(() => getSharedAttendance(id));
+  useEffect(() => {
+    const refresh = () => setAttendanceData(getSharedAttendance(id));
+    refresh();
+    return subscribeSharedAttendance(refresh);
+  }, [id]);
+  const attendanceRows = attendanceData.records.map((row, index) => ({
+    date: String(row.date).replaceAll("-", "/"),
+    inTime: row.inTime || "—",
+    outTime: row.outTime || "—",
+    hours: row.status === "absent" ? "—" : `${Number(row.hours ?? row.durationHours ?? 0)} ساعة`,
+    status: row.status,
+    key: row.id || `${row.date}-${index}`,
+  }));
+  const { trainee, stats } = attendanceData;
+
 
   const toggleSidebar = () => {
     window.dispatchEvent(
@@ -92,7 +111,7 @@ export default function StudentAttendance() {
                 </h1>
 
                 <p className="m-0 mt-1 text-[13px] text-[#64748B]">
-                  أمل أحمد حجام - ديسمبر 2025
+                  {trainee?.name || "بيانات المتدرب"} - سجل الحضور
                 </p>
               </div>
 
@@ -100,7 +119,7 @@ export default function StudentAttendance() {
                 <button
                   type="button"
                   onClick={() =>
-                    navigate(`/admin/visits/${id}`)
+                    navigate(`/admin/training-monitoring/${id}?tab=attendance`)
                   }
                   className="flex h-[44px] items-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-5 text-[12px]"
                 >
@@ -121,7 +140,7 @@ export default function StudentAttendance() {
             <section className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
               <AttendanceStat
                 title="أيام الحضور"
-                value="22"
+                value={String(stats.present)}
                 suffix="يوم"
                 icon={CalendarCheck}
                 iconClass="bg-[#DCFCE7] text-[#15803D]"
@@ -129,7 +148,7 @@ export default function StudentAttendance() {
 
               <AttendanceStat
                 title="أيام الغياب"
-                value="2"
+                value={String(stats.absent)}
                 suffix="يوم"
                 icon={CalendarX2}
                 iconClass="bg-[#FFE5D9] text-[#C2410C]"
@@ -137,7 +156,7 @@ export default function StudentAttendance() {
 
               <AttendanceStat
                 title="نسبة الحضور"
-                value="92"
+                value={String(stats.rate)}
                 suffix="%"
                 icon={Percent}
                 iconClass="bg-[#E8EEF9] text-[#09379A]"
@@ -145,7 +164,7 @@ export default function StudentAttendance() {
 
               <AttendanceStat
                 title="الساعات المنجزة"
-                value="72"
+                value={String(stats.hours)}
                 suffix="ساعة"
                 icon={Clock3}
                 iconClass="bg-[#DDF6FF] text-[#08759B]"
@@ -183,9 +202,11 @@ export default function StudentAttendance() {
                     </thead>
 
                     <tbody>
-                      {attendanceRows.map((row) => (
+                      {attendanceRows.length === 0 ? (
+                        <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-[#64748B]">لا توجد سجلات حضور مسجلة لهذا المتدرب حتى الآن.</td></tr>
+                      ) : attendanceRows.map((row) => (
                         <tr
-                          key={row.date}
+                          key={row.key || row.date}
                           className="border-t border-[#E6EBF5] text-[11px]"
                         >
                           <td className="px-4 py-5">
@@ -213,7 +234,7 @@ export default function StudentAttendance() {
 
                 <div className="mt-4 flex items-center justify-between">
                   <p className="m-0 text-[10px] text-[#64748B]">
-                    عرض 1 - 3 من 24 سجلًا
+                    عرض {attendanceRows.length} سجل حضور
                   </p>
 
                   <div className="flex gap-2">
@@ -315,7 +336,7 @@ export default function StudentAttendance() {
               </section>
             </div>
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -386,22 +407,3 @@ function AttendanceStatus({ status }) {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="mt-[180px] flex justify-between pb-2 text-[11px] text-[#64748B]">
-      <p>
-        جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة - جامعة الأزهر - غزة
-      </p>
-
-      <div className="flex gap-3">
-        <span className="text-[#09379A]">
-          الدعم الفني والأكاديمي
-        </span>
-        <span>•</span>
-        <span className="text-[#09379A]">
-          دليل الطالب للتدريب الميداني
-        </span>
-      </div>
-    </footer>
-  );
-}

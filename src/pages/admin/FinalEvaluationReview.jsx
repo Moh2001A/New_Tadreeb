@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 
 import { useEffect, useState } from "react";
@@ -44,7 +45,7 @@ export default function FinalEvaluationReview() {
   const approved = evaluation?.status === "approved";
   const finalScore = calculateFinalScore(evaluation);
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (!evaluation || !ready || approved) {
       setError("لا يمكن اعتماد هذا التقييم في حالته الحالية.");
       return;
@@ -55,11 +56,11 @@ export default function FinalEvaluationReview() {
       status: "approved",
       finalScore,
       approvedAt: new Date().toLocaleDateString("en-CA"),
-      approvedBy: "د. سامر يوسف",
+      approvedBy: null, // Authenticated reviewer will come from the backend.
     };
 
     try {
-      saveEvaluation(updated);
+      await saveEvaluation(updated);
       setEvaluation(updated);
       setShowConfirm(false);
       setError("");
@@ -71,8 +72,8 @@ export default function FinalEvaluationReview() {
             "تم اعتماد الدرجة النهائية بنجاح.",
         },
       });
-    } catch {
-      setError("تعذر حفظ الاعتماد. حاول مرة أخرى.");
+    } catch (err) {
+      setError(err?.message || "تعذر حفظ الاعتماد. حاول مرة أخرى.");
       setShowConfirm(false);
     }
   };
@@ -271,7 +272,7 @@ export default function FinalEvaluationReview() {
                             }
                             reviewer={
                               evaluation.academicSupervisor ||
-                              "د. سامر يوسف"
+                              "غير محدد"
                             }
                             completed={evaluation.academicScore != null}
                           />
@@ -355,7 +356,7 @@ export default function FinalEvaluationReview() {
               </>
             )}
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -460,11 +461,4 @@ function GradeRow({
 
 
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

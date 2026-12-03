@@ -2,151 +2,191 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowLeft,
-  Mail,
-  LockKeyhole,
   Eye,
   EyeOff,
-  Building2,
-  AlertCircle,
+  LockKeyhole,
+  Mail,
 } from "lucide-react";
 
-import AuthLayout from "./AuthLayout";
+import {
+  HOME_BY_ROLE,
+  login,
+  logout,
+} from "../../api/auth";
+
+import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
 
 export default function Login() {
   const navigate = useNavigate();
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [showSSO, setShowSSO] = useState(false);
-  const [ssoNotice, setSsoNotice] = useState(false);
-  const [errors, setErrors] = useState({});
-
-  // TODO (Backend): إعادة تفعيل حالة خطأ تسجيل الدخول.
-  // const [loginError, setLoginError] = useState("");
-
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState({
     email: "",
     password: "",
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
-    setFormData((prev) => ({
-      ...prev,
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((current) => ({
+      ...current,
       [name]: value,
     }));
 
-    setErrors((prev) => ({
-      ...prev,
+    setErrors((current) => ({
+      ...current,
       [name]: "",
+      form: "",
     }));
-
-    // TODO (Backend): إعادة تفعيل مسح خطأ المصادقة.
-    // setLoginError("");
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const submit = async (event) => {
+    event.preventDefault();
 
-    const newErrors = {};
+    const nextErrors = {};
 
-    if (!formData.email.trim()) {
-      newErrors.email = "هذا الحقل مطلوب";
+    if (!form.email.trim()) {
+      nextErrors.email = "هذا الحقل مطلوب";
     } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
     ) {
-      newErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
+      nextErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
     }
 
-    if (!formData.password.trim()) {
-      newErrors.password = "هذا الحقل مطلوب";
+    if (!form.password.trim()) {
+      nextErrors.password = "هذا الحقل مطلوب";
     }
 
-    setErrors(newErrors);
+    setErrors(nextErrors);
 
-    if (Object.keys(newErrors).length > 0) return;
+    if (Object.keys(nextErrors).length) return;
 
-    /*
-     * TODO (Backend): تفعيل تسجيل الدخول الحقيقي.
-     *
-     * عند ربط الـ API:
-     * 1. إرسال البريد وكلمة المرور لخدمة المصادقة.
-     * 2. التحقق من بيانات الدخول ودور المستخدم.
-     * 3. إنشاء جلسة مصادقة آمنة.
-     * 4. التعامل مع أخطاء تسجيل الدخول.
-     * 5. تفعيل خيار "تذكرني".
-     * 6. الانتقال للداشبورد بعد نجاح المصادقة فقط.
-     */
+    setSubmitting(true);
 
-    // TEMP: تسجيل دخول تجريبي للعرض أمام الدكتور.
-    // لا يتم التحقق من كلمة المرور أو إنشاء جلسة حقيقية.
-    navigate("/training-provider/dashboard", {
-      replace: true,
-    });
+    try {
+      const user = await login(
+        form.email.trim(),
+        form.password
+      );
+
+      if (user.role !== "provider") {
+        logout();
+
+        setErrors({
+          form: "هذا الحساب ليس حساب جهة تدريب. استخدم بوابة الدخول الخاصة بدورك.",
+        });
+
+        return;
+      }
+
+      navigate(HOME_BY_ROLE.provider, {
+        replace: true,
+      });
+
+    } catch (error) {
+      setErrors({
+        form:
+          error.message ||
+          "تعذر تسجيل الدخول. تحقق من بياناتك.",
+      });
+
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <AuthLayout>
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="text-right">
-          <h1 className="m-0 text-[26px] font-semibold leading-[38px] text-[#111C2D] sm:text-[29px] xl:text-[32px]">
-            مرحباً بك مجدداً
-          </h1>
+    <UnifiedAuthLayout
+      activeRole="provider"
+      subtitle="اختر دورك ثم أدخل بياناتك للمتابعة"
+    >
+      <form
+        onSubmit={submit}
+        noValidate
+        className="space-y-4"
+      >
 
-          <p className="m-0 mt-1 text-[14px] leading-[26px] text-[#64748B]">
-            سجل دخولك إلى بوابة جهة التدريب للمتابعة
-          </p>
-        </div>
+        {/* Email */}
+        <div>
+          <label
+            htmlFor="provider-email"
+            className="mb-2 block text-[13px] font-semibold text-[#172338]"
+          >
+            البريد الإلكتروني للجهة
+            <span className="mr-1 text-red-600">*</span>
+          </label>
 
-        {/* EMAIL */}
-        <div className="mt-6">
-          <FieldLabel>البريد الإلكتروني للجهة</FieldLabel>
-
-          <div className="relative mt-[9px]">
+          <div className="relative">
             <input
+              id="provider-email"
               name="email"
               type="email"
-              value={formData.email}
+              dir="ltr"
+              value={form.email}
               onChange={handleChange}
               placeholder="name@company.ps"
               autoComplete="username"
-              className={inputClass(!!errors.email, "left")}
+              className={`h-11 w-full rounded-[7px] border bg-white pl-11 pr-4 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
+                errors.email
+                  ? "border-red-500"
+                  : "border-[#CBD5E1]"
+              }`}
             />
 
             <Mail
-              className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#64748B]"
-              size={20}
+              size={19}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]"
             />
           </div>
 
-          <ErrorMessage>{errors.email}</ErrorMessage>
+          {errors.email && (
+            <ErrorMessage>{errors.email}</ErrorMessage>
+          )}
         </div>
 
-        {/* PASSWORD */}
-        <div className="mt-5">
-          <FieldLabel>كلمة المرور</FieldLabel>
+        {/* Password */}
+        <div>
+          <label
+            htmlFor="provider-password"
+            className="mb-2 block text-[13px] font-semibold text-[#172338]"
+          >
+            كلمة المرور
+            <span className="mr-1 text-red-600">*</span>
+          </label>
 
-          <div className="relative mt-[9px]">
+          <div className="relative">
             <input
+              id="provider-password"
               name="password"
+              dir="ltr"
               type={showPassword ? "text" : "password"}
-              value={formData.password}
+              value={form.password}
               onChange={handleChange}
               placeholder="أدخل كلمة المرور"
               autoComplete="current-password"
-              className={inputClass(!!errors.password, "right")}
+              className={`h-11 w-full rounded-[7px] border bg-white px-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
+                errors.password
+                  ? "border-red-500"
+                  : "border-[#CBD5E1]"
+              }`}
             />
 
             <LockKeyhole
-              className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[#64748B]"
-              size={20}
+              size={18}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]"
             />
 
             <button
               type="button"
-              onClick={() => setShowPassword((v) => !v)}
+              onClick={() =>
+                setShowPassword((value) => !value)
+              }
               aria-label={
                 showPassword
                   ? "إخفاء كلمة المرور"
@@ -162,17 +202,21 @@ export default function Login() {
             </button>
           </div>
 
-          <ErrorMessage>{errors.password}</ErrorMessage>
+          {errors.password && (
+            <ErrorMessage>{errors.password}</ErrorMessage>
+          )}
         </div>
 
-        {/* REMEMBER / FORGOT */}
-        <div className="mt-[18px] flex items-center justify-between gap-3">
-          <label className="flex cursor-pointer items-center gap-2 text-[13px]">
+        {/* Remember and Forgot Password */}
+        <div className="flex items-center justify-between gap-3 text-[12px]">
+          <label className="flex cursor-pointer items-center gap-2 text-[#334155]">
             <input
               type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 accent-[#09379A]"
+              checked={remember}
+              onChange={(event) =>
+                setRemember(event.target.checked)
+              }
+              className="h-4 w-4 accent-[#103B9B]"
             />
             تذكرني
           </label>
@@ -182,110 +226,54 @@ export default function Login() {
             onClick={() =>
               navigate("/training-provider/forgot-password")
             }
-            className="text-[13px] text-[#09379A] hover:underline"
+            className="font-semibold text-[#103B9B] hover:underline"
           >
             نسيت كلمة المرور؟
           </button>
         </div>
 
-        {/*
-          TODO (Backend): إعادة تفعيل تنبيه فشل المصادقة.
+        {/* General Error */}
+        {errors.form && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] leading-6 text-red-700"
+          >
+            {errors.form}
+          </p>
+        )}
 
-          {loginError && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-6 text-red-600">
-              <AlertCircle
-                size={17}
-                className="mt-1 shrink-0"
-              />
-              {loginError}
-            </div>
-          )}
-        */}
+        {/* Login + Registration Link */}
+        <div className="space-y-2">
 
-        {/* LOGIN */}
-        <button
-          type="submit"
-          className="mt-5 flex h-[48px] w-full items-center justify-center gap-2 rounded-[9px] bg-[#09379A] text-[14px] font-bold text-white transition hover:bg-[#072F86]"
-        >
-          <ArrowLeft size={17} />
-          تسجيل الدخول
-        </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting
+              ? "جارٍ تسجيل الدخول..."
+              : "تسجيل الدخول"}
 
-        {/* SSO */}
-        <button
-          type="button"
-          onClick={() => {
-            setShowSSO(true);
-            setSsoNotice(false);
-          }}
-          className="mt-3 flex h-[46px] w-full items-center justify-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white text-[13px] font-semibold text-[#09379A] transition hover:bg-[#F8FAFC]"
-        >
-          <Building2 size={18} />
-          الدخول عبر بريد الجهة
-        </button>
-      </form>
+            <ArrowLeft size={17} />
+          </button>
 
-      {/* SSO MODAL */}
-      {showSSO && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowSSO(false);
-            }
-          }}
-        >
-          <div className="w-full max-w-[520px] rounded-[14px] bg-white p-7 shadow-xl sm:p-9">
-            <div className="mb-5 flex h-[58px] w-[58px] items-center justify-center rounded-full bg-[#E6EBF5] text-[#09379A]">
-              <Building2 size={27} />
-            </div>
+          <p className="text-center text-[12px] text-[#64748B]">
+            جهة جديدة؟
 
-            <h2 className="text-[21px] font-bold text-[#111C2D]">
-              الدخول عبر بريد الجهة
-            </h2>
+            <button
+              type="button"
+              onClick={() =>
+                navigate("/training-provider/register")
+              }
+              className="mr-1 font-bold text-[#103B9B] hover:underline"
+            >
+              سجّل جهة التدريب
+            </button>
+          </p>
 
-            <p className="mt-3 text-[14px] leading-7 text-[#64748B]">
-              سيتم تحويلك إلى صفحة المصادقة الخاصة بمؤسستك، ثم
-              العودة إلى البوابة. (محاكاة)
-            </p>
-
-            {ssoNotice && (
-              <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-700">
-                المصادقة الموحدة غير مربوطة بعد. يلزم إعداد خدمة
-                SSO مع الجهة.
-              </p>
-            )}
-
-            <div className="mt-7 flex flex-row-reverse gap-3">
-              <button
-                type="button"
-                onClick={() => setShowSSO(false)}
-                className="h-[44px] flex-1 rounded-lg border border-[#E0E7F2]"
-              >
-                إلغاء
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSsoNotice(true)}
-                className="flex h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#09379A] text-white"
-              >
-                متابعة <ArrowLeft size={17} />
-              </button>
-            </div>
-          </div>
         </div>
-      )}
-    </AuthLayout>
-  );
-}
-
-function FieldLabel({ children }) {
-  return (
-    <label className="flex items-center gap-1 text-[14px] font-bold text-[#111C2D]">
-      {children}
-      <span className="text-red-600">*</span>
-    </label>
+      </form>
+    </UnifiedAuthLayout>
   );
 }
 
@@ -298,14 +286,4 @@ function ErrorMessage({ children }) {
       {children}
     </p>
   );
-}
-
-function inputClass(hasError, direction) {
-  return `h-[44px] w-full rounded-[7px] border bg-white text-[14px] text-[#1E293B] outline-none transition focus:border-[#09379A] focus:ring-2 focus:ring-[#09379A]/10 ${
-    direction === "left"
-      ? "pl-[45px] pr-4 text-left"
-      : "pl-[45px] pr-[45px] text-right"
-  } ${
-    hasError ? "border-red-500" : "border-[#CBD5E1]"
-  }`;
 }

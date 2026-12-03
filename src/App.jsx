@@ -5,6 +5,8 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import AuthGate from "./components/shared/AuthGate";
+import WorkshopsAnnouncements from "./pages/public/WorkshopsAnnouncements";
 
 // ========================================
 // STUDENT PAGES
@@ -33,6 +35,7 @@ import Evaluation from "./pages/student/Evaluation";
 import FinishTraining from "./pages/student/FinishTraining";
 import Certificate from "./pages/student/Certificate";
 import Notifications from "./pages/student/Notifications";
+import Messages from "./pages/student/Messages";
 import Profile from "./pages/student/Profile";
 import StudentSettings from "./pages/student/StudentSettings";
 
@@ -65,6 +68,7 @@ import Approvals from "./pages/admin/Approvals";
 import ApprovalDetails from "./pages/admin/ApprovalDetails";
 import TrainingMonitoring from "./pages/admin/TrainingMonitoring";
 import StudentTrainingDetails from "./pages/admin/StudentTrainingDetails";
+import AdminDailyTrainingLogs from "./pages/admin/DailyTrainingLogs";
 import CompleteTraining from "./pages/admin/CompleteTraining";
 import TrainingCertificate from "./pages/admin/TrainingCertificate";
 import ReportsAdmin from "./pages/admin/Reports";
@@ -80,7 +84,7 @@ import AdminProfile from "./pages/admin/Profile";
 import AdminSettings from "./pages/admin/Settings";
 import AddTrainingOrganization from "./pages/admin/AddTrainingOrganization";
 import EditTrainingOrganization from "./pages/admin/EditTrainingOrganization";
-import AdminLogin from "./pages/admin/auth/Login";
+import AdminLogin from "./pages/admin/auth/AdminLogin";
 import AdminForgotPassword from "./pages/admin/auth/ForgotPassword";
 import AdminResetPassword from "./pages/admin/auth/ResetPassword";
 
@@ -89,6 +93,7 @@ import AdminResetPassword from "./pages/admin/auth/ResetPassword";
 // ========================================
 
 import TrainingProviderLogin from "./pages/training-provider/Login";
+import TrainingProviderRegister from "./pages/training-provider/Register";
 import TrainingProviderForgotPassword from "./pages/training-provider/ForgotPassword";
 import TrainingProviderResetPassword from "./pages/training-provider/ResetPassword";
 import TrainingProviderDashboard from "./pages/training-provider/Dashboard";
@@ -113,16 +118,19 @@ import TrainingProviderAttendance from "./pages/training-provider/Attendance";
 function App() {
   return (
     <BrowserRouter>
+      <AuthGate>
       <Routes>
 
         {/* =================================
             AUTHENTICATION
         ================================= */}
 
-        <Route
-          path="/"
-          element={<Login />}
-        />
+        {/* Public landing page: workshops and announcements are visible without login. */}
+        <Route path="/" element={<WorkshopsAnnouncements />} />
+        <Route path="/workshops-announcements" element={<WorkshopsAnnouncements />} />
+        <Route path="/login" element={<Navigate to="/student/login" replace />} />
+
+        <Route path="/student/login" element={<Login />} />
 
         <Route
           path="/forgot-password"
@@ -231,6 +239,11 @@ function App() {
         <Route
           path="/student/notifications"
           element={<Notifications />}
+        />
+
+        <Route
+          path="/student/messages"
+          element={<Messages />}
         />
 
         <Route
@@ -382,10 +395,13 @@ function App() {
 
         {/* Training Visits */}
 
+        <Route path="/admin/daily-logs" element={<AdminDailyTrainingLogs />} />
+
         <Route
           path="/admin/training-monitoring"
           element={<TrainingMonitoring />}
         />
+        <Route path="/admin/visits" element={<Navigate to="/admin/training-monitoring" replace />} />
 
         <Route
           path="/admin/training-monitoring/:studentId"
@@ -476,6 +492,11 @@ function App() {
         <Route
           path="/training-provider/login"
           element={<TrainingProviderLogin />}
+        />
+
+        <Route
+          path="/training-provider/register"
+          element={<TrainingProviderRegister />}
         />
 
         <Route
@@ -588,6 +609,7 @@ function App() {
         />
 
       </Routes>
+      </AuthGate>
     </BrowserRouter>
   );
 }

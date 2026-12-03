@@ -122,9 +122,9 @@ export default function Statistics() {
   const unavailable = name => setToast(`صفحة «${name}» لم تُجهز بعد`);
 
   return (
-    <div dir="rtl" className="flex min-h-dvh bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
       <Sidebar open={mobile} onClose={()=>setMobile(false)} onLogout={()=>setLogout(true)} onUnavailable={unavailable}/>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col">
         <Header onMenu={()=>setMobile(true)} onLogout={()=>setLogout(true)} onUnavailable={unavailable}/>
         <main className="mx-auto w-full max-w-[1550px] flex-1 px-4 py-4 sm:px-6 lg:px-8">
           <div className="text-[12px] text-[#64748B]">لوحة التحكم　 ‹　 <b className="text-[#17233B]">الإحصائيات</b></div>

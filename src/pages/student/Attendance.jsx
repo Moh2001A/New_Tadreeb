@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -17,6 +18,26 @@ import {
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import { useApi } from "../../api/useApi";
+import { fetchAttendance } from "../../api/student";
+
+// FR-22: the backend works the rate out (confirmed days ÷ working days, excused days left out).
+async function loadAttendance() {
+  const data = await fetchAttendance().catch(() => null);
+  const records = (data?.daily_breakdown || [])
+    .filter(day => day.is_working_day)
+    .map(day => ({
+      id: day.date,
+      date: day.date,
+      // An excused day shows as an absence with an accepted excuse.
+      status: day.status_code === "present" ? "present" : "absent",
+      excused: day.status_code === "excused",
+      note: day.notes || day.status,
+      hours: day.hours,
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return { records, rate: data?.attendance_rate ?? 0, alert: Boolean(data?.alert) };
+}
 
 const initialAttendanceRows = [
   { id: 1, date: "2025/10/01", day: "الأربعاء", status: "present", note: "—" },
@@ -82,6 +103,9 @@ function getExcuseForDate(excuses, dateString) {
 
 export default function Attendance() {
   const navigate = useNavigate();
+  const sharedAttendance = useApi(loadAttendance, [], { records: [], rate: 0, alert: false }).data
+    || { records: [], rate: 0, alert: false };
+
 
   const [currentPage, setCurrentPage] = useState(1);
   const [filter, setFilter] = useState("all");
@@ -90,25 +114,32 @@ export default function Attendance() {
   );
 
   const [calendarDate, setCalendarDate] = useState(
-    new Date(2025, 9, 1)
+    () => new Date()
   );
 
   // ربط سجل الحضور بطلبات الأعذار المحفوظة
-  const attendanceRows = useMemo(
-    () =>
-      initialAttendanceRows.map((row) => {
-        const excuse = getExcuseForDate(savedExcuses, row.date);
-
-        return {
-          ...row,
-          justified: excuse?.status === "approved",
-          excuseSubmitted: Boolean(excuse),
-          excuseStatus: excuse?.status || "",
-          excuseReason: excuse?.reason || "",
-        };
-      }),
-    [savedExcuses]
-  );
+  const attendanceRows = useMemo(() => {
+    const source = sharedAttendance.records.map((record, index) => {
+      const date = String(record.date).replaceAll("-", "/");
+      const excuse = getExcuseForDate(savedExcuses, date);
+      const dayDate = new Date(`${String(record.date).slice(0,10)}T12:00:00`);
+      return {
+        id: record.id || `${record.date}-${index}`,
+        date,
+        day: Number.isNaN(dayDate.getTime()) ? "" : new Intl.DateTimeFormat("ar", { weekday: "long" }).format(dayDate),
+        status: record.status,
+        note: record.note || record.reason || "—",
+        inTime: record.inTime || "—",
+        outTime: record.outTime || "—",
+        hours: Number(record.hours ?? record.durationHours ?? 0),
+        justified: record.excused || excuse?.status === "approved",
+        excuseSubmitted: record.excused || Boolean(excuse),
+        excuseStatus: record.excused ? "approved" : excuse?.status || "",
+        excuseReason: excuse?.reason || "",
+      };
+    });
+    return source;
+  }, [sharedAttendance, savedExcuses]);
 
   const pageSize = 5;
 
@@ -156,11 +187,9 @@ export default function Attendance() {
       absenceDays,
       totalDays,
       justifiedAbsenceDays,
-      attendanceRate: totalDays
-        ? Math.round((presentDays / totalDays) * 100)
-        : 0,
+      attendanceRate: sharedAttendance.rate,
     };
-  }, [attendanceRows]);
+  }, [attendanceRows, sharedAttendance.rate]);
 
   // التنقل بين الأشهر
   const changeMonth = (amount) => {
@@ -732,7 +761,9 @@ export default function Attendance() {
               تنبيه: البيانات المعروضة تجريبية، وتحتاج الصفحة إلى الربط ببيانات الحضور الفعلية في النظام.
             </p>
           </div>
-        </main>
+        
+            <AcademicFooter audience="student" />
+          </main>
       </div>
 
       {/* تنسيق الطباعة */}

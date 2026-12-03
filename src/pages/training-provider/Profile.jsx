@@ -11,8 +11,10 @@ import ProviderFooter from '../../components/training-provider/ProviderFooter';
 import {
   DEFAULT_DOCUMENTS, DEFAULT_STAGES, DEFAULT_PROFILE, SPECIALTIES,
   PROFILE_EVENT, getProviderProfile, getRenewalRequests,
-  saveProviderProfile, saveRenewalRequest,
+  saveProviderProfile, saveRenewalRequest, resubmitProviderAccreditation,
 } from './providerProfileStore';
+import { getActiveProviderOrganization, PROVIDER_ORGANIZATION_EVENT } from '../../services/providerOrganization';
+import { ORGANIZATIONS_EVENT } from '../admin/trainingOrganizationsStore';
 
 const blue = '#09379A';
 const inputStyle = 'h-[47px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[13px] outline-none focus:border-[#09379A] focus:ring-2 focus:ring-[#09379A]/10';
@@ -142,15 +144,22 @@ export default function Profile() {
   const navigate = useNavigate();
   const [mobile, setMobile] = useState(false);
   const [profile, setProfile] = useState(getProviderProfile);
+  const [organization, setOrganization] = useState(getActiveProviderOrganization);
   const [tab, setTab] = useState('data');
   const [modal, setModal] = useState(null);
   const [notice, setNotice] = useState('');
   const [renewals, setRenewals] = useState(getRenewalRequests);
   const [logoPreview, setLogoPreview] = useState(null);
   useEffect(() => {
-    const reload = () => { setProfile(getProviderProfile()); setRenewals(getRenewalRequests()); };
+    const reload = () => { setProfile(getProviderProfile()); setOrganization(getActiveProviderOrganization()); setRenewals(getRenewalRequests()); };
     window.addEventListener(PROFILE_EVENT, reload);
-    return () => window.removeEventListener(PROFILE_EVENT, reload);
+    window.addEventListener(PROVIDER_ORGANIZATION_EVENT, reload);
+    window.addEventListener(ORGANIZATIONS_EVENT, reload);
+    return () => {
+      window.removeEventListener(PROFILE_EVENT, reload);
+      window.removeEventListener(PROVIDER_ORGANIZATION_EVENT, reload);
+      window.removeEventListener(ORGANIZATIONS_EVENT, reload);
+    };
   }, []);
   useEffect(() => () => { if (logoPreview) URL.revokeObjectURL(logoPreview); }, [logoPreview]);
   const onSaved = (_value, file) => {
@@ -158,10 +167,17 @@ export default function Profile() {
     setModal(null); setNotice('تم حفظ بيانات الجهة محليًا. رفع الشعار إلى الخادم غير مفعّل بعد.');
   };
   const onRenewed = () => { setModal(null); setNotice('تم حفظ طلب التجديد تجريبيًا في المتصفح، ولم يُرسل للكلية بعد.'); };
+  const resubmit = () => {
+    if (resubmitProviderAccreditation()) {
+      setOrganization(getActiveProviderOrganization());
+      setProfile(getProviderProfile());
+      setNotice('تمت إعادة إرسال طلب الاعتماد إلى الإدارة.');
+    }
+  };
   const unavailable = name => setNotice(`صفحة «${name}» غير متاحة حاليًا.`);
-  return <div dir="rtl" className="flex min-h-dvh bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+  return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
     <Sidebar open={mobile} onClose={() => setMobile(false)} onLogout={() => setModal('logout')} onUnavailable={unavailable}/>
-    <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+    <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col">
       <Header onMenu={() => setMobile(true)} onLogout={() => setModal('logout')} onUnavailable={unavailable}/>
       <main className="mx-auto w-full max-w-[1450px] flex-1 px-4 pb-8 pt-4 sm:px-6 lg:px-8">
         <div className="mb-1 flex items-center gap-2 text-[12px] text-[#64748B]"><button onClick={() => navigate('/training-provider/dashboard')}>لوحة التحكم</button><ChevronLeft size={15}/><strong className="text-[#17233B]">ملف الجهة</strong></div>
@@ -177,16 +193,48 @@ export default function Profile() {
             <Card title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{profile.specialties.map(value => <span key={value} className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] text-[#475569]">{value}</span>)}</div></Card>
           </div>
           <div className="space-y-6">
-            <Card title="شعار الجهة"><div className="flex items-center gap-3"><span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">{logoPreview ? <img src={logoPreview} alt="معاينة الشعار المختار" className="h-full w-full object-contain"/> : <Building2 size={30}/>}</span><div><p className="text-[13px] font-bold">{profile.name}</p><span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-[11px] text-[#15803D]">● معتمدة (بيانات تجريبية)</span></div></div></Card>
+            <Card title="شعار الجهة"><div className="flex items-center gap-3"><span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">{logoPreview ? <img src={logoPreview} alt="معاينة الشعار المختار" className="h-full w-full object-contain"/> : <Building2 size={30}/>}</span><div><p className="text-[13px] font-bold">{profile.name}</p><span className={`rounded-full px-3 py-1 text-[11px] ${organization?.status === 'approved' ? 'bg-[#DCFCE7] text-[#15803D]' : organization?.status === 'rejected' ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FFF0D9] text-[#B54708]'}`}>● {organization?.status === 'approved' ? 'معتمدة' : organization?.status === 'rejected' ? 'مرفوضة' : 'بانتظار الاعتماد'}</span></div></div></Card>
             <Card title="الطاقة الاستيعابية"><div className="grid grid-cols-2 gap-5"><Info label="الطاقة الاستيعابية" value={`${profile.capacity} متدربًا`}/><Info label="المتدربون الحاليون" value={profile.currentTrainees}/><div className="col-span-2"><Info label="المقاعد المتاحة" value={Math.max(0, profile.capacity - profile.currentTrainees)}/></div></div></Card>
           </div>
         </div> : <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-6">
-            <Card title="حالة الاعتماد"><div className="flex items-center gap-4 rounded-xl border border-[#93E4B5] bg-[#DCFCE7] p-5"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#14833D] text-white"><CheckCircle2 size={27}/></span><div><h3 className="text-[15px] font-bold">الجهة معتمدة للتدريب الميداني</h3><p className="mt-1 text-[12px] text-[#64748B]">صالح حتى 2026/08/31 • بيانات اعتماد تجريبية</p></div></div></Card>
-            <Card title="المستندات"><div className="divide-y divide-[#E0E7F2]">{DEFAULT_DOCUMENTS.map(doc => <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="flex items-center gap-3"><span className="rounded-lg bg-[#E7EDF8] p-3 text-[#09379A]"><FileText size={21}/></span><div><p className="text-[13px] font-bold">{doc.name}</p><p className="text-[11px] text-[#64748B]">{doc.note} {doc.expiration}</p></div></div><button type="button" onClick={() => setNotice('هذا المستند تجريبي، ولا يوجد ملف فعلي لتنزيله حاليًا.')} className="flex items-center gap-2 rounded-lg border border-[#E0E7F2] px-4 py-2 text-[12px] hover:bg-[#F8FAFC]"><Download size={16}/>تحميل</button></div>)}</div></Card>
+            <Card title="حالة الاعتماد"><div className={`flex items-center gap-4 rounded-xl border p-5 ${organization?.status === 'approved' ? 'border-[#93E4B5] bg-[#DCFCE7]' : organization?.status === 'rejected' ? 'border-red-200 bg-red-50' : 'border-[#F5D7A5] bg-[#FFF8E8]'}`}><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white ${organization?.status === 'approved' ? 'bg-[#14833D]' : organization?.status === 'rejected' ? 'bg-[#C81E1E]' : 'bg-[#B7791F]'}`}><CheckCircle2 size={27}/></span><div><h3 className="text-[15px] font-bold">{organization?.status === 'approved' ? 'الجهة معتمدة للتدريب الميداني' : organization?.status === 'rejected' ? 'طلب اعتماد الجهة مرفوض' : 'طلب الاعتماد بانتظار مراجعة الإدارة'}</h3><p className="mt-1 text-[12px] text-[#64748B]">{organization?.reviewNote || (organization?.status === 'approved' ? 'يمكن للجهة نشر فرص التدريب واستقبال الطلبات.' : 'يمكنك استكمال بيانات الجهة، وستتاح صلاحية النشر بعد الاعتماد.')}</p></div></div>{organization?.status === 'rejected' && <button type="button" onClick={resubmit} className="mt-4 flex h-10 items-center gap-2 rounded-lg bg-[#09379A] px-4 text-[12px] font-semibold text-white"><Send size={15}/>إعادة تقديم طلب الاعتماد</button>}</Card>
+            <Card title="المستندات">
+              {String(organization?.id) !== "1" ? (
+                <p className="py-5 text-[12px] leading-7 text-[#64748B]">
+                  لم تُرفق مستندات اعتماد بهذه الجهة بعد. يمكن استكمالها عند تفعيل رفع المستندات وربطها بالخادم.
+                </p>
+              ) : (
+                <div className="divide-y divide-[#E0E7F2]">
+                  {DEFAULT_DOCUMENTS.map((doc) => (
+                    <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="rounded-lg bg-[#E7EDF8] p-3 text-[#09379A]">
+                          <FileText size={21} />
+                        </span>
+                        <div>
+                          <p className="text-[13px] font-bold">{doc.name}</p>
+                          <p className="text-[11px] text-[#64748B]">
+                            {doc.note} {doc.expiration}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setNotice("هذا المستند تجريبي، ولا يوجد ملف فعلي لتنزيله حاليًا.")}
+                        className="flex items-center gap-2 rounded-lg border border-[#E0E7F2] px-4 py-2 text-[12px] hover:bg-[#F8FAFC]"
+                      >
+                        <Download size={16} />
+                        تحميل
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
             {!!renewals.length && <p className="text-[12px] text-[#64748B]">لديك {renewals.length} طلب تجديد تجريبي محفوظ محليًا، ولم يُرسل إلى الكلية.</p>}
           </div>
-          <Card title="مراحل الاعتماد"><div className="divide-y divide-[#E0E7F2]">{DEFAULT_STAGES.map(stage => <div key={stage.name} className="flex items-center gap-3 py-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#DCFCE7] text-[#15803D]"><Check size={20}/></span><div><p className="text-[13px] font-bold">{stage.name}</p><p className="text-[11px] text-[#64748B]">{stage.date}</p></div></div>)}</div></Card>
+          <Card title="مراحل الاعتماد"><div className="divide-y divide-[#E0E7F2]">{DEFAULT_STAGES.slice(0, organization?.status === 'approved' ? 4 : 2).map((stage, index) => <div key={stage.name} className="flex items-center gap-3 py-4"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${index === 0 ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FFF0D9] text-[#B54708]'}`}><Check size={20}/></span><div><p className="text-[13px] font-bold">{stage.name}</p><p className="text-[11px] text-[#64748B]">{stage.date}</p></div></div>)}</div></Card>
         </div>}
         <ProviderFooter/>
       </main>

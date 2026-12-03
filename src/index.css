@@ -60,3 +60,35 @@ body {
   direction: rtl;
   text-align: right;
 }
+
+/* Tadreeb: use a left-side vertical scrollbar across Arabic portal content.
+   The document direction is also set on <html dir="rtl"> in index.html,
+   so the browser's root scrollport follows the same direction.
+   Do not change horizontal table scroll or explicit LTR values (dates, codes).
+*/
+html,
+body,
+#root {
+  direction: rtl;
+}
+
+/* Independently scrollable page content (admin layouts, drawers and dialogs).
+   Exclude widgets explicitly marked dir="ltr". */
+main:not([dir="ltr"]),
+.overflow-y-auto:not([dir="ltr"]):not(.overflow-x-auto),
+.overflow-y-scroll:not([dir="ltr"]):not(.overflow-x-auto) {
+  direction: rtl;
+}
+
+/* Training provider: full-width RTL scrollport; keep LTR inputs/tables intact.
+   The page outer container is viewport-height, so the document itself does not scroll. */
+.provider-page-scroll {
+  direction: rtl;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+}
+.provider-page-scroll > :first-child {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}

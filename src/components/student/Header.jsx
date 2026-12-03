@@ -1,184 +1,75 @@
-import {
-  Bell,
-  Menu,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import PortalHeader from "../shared/PortalHeader";
+import { useNavigate } from "react-router-dom";
+import { clearActiveStudentId } from "../../services/studentTrainingEligibility";
+import { getCurrentUser } from "../../api/auth";
+
+const PHOTO_KEY = "tadreeb-student-profile-photo-v1";
+const PHOTO_EVENT = "student-profile-photo-updated";
+
+function getStoredPhoto(userKey) {
+  try {
+    return localStorage.getItem(`${PHOTO_KEY}:${userKey}`) || "";
+  } catch {
+    return "";
+  }
+}
 
 export default function Header() {
-  const openSidebar = () => {
-    window.dispatchEvent(
-      new Event(
-        "toggle-student-sidebar"
-      )
-    );
-  };
+  const navigate = useNavigate();
+  const user = getCurrentUser();
+  const userKey = user?.id || user?.username || "student";
+  const displayName = user?.full_name || (user ? `طالب ${user.username}` : "طالب");
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("");
+
+  const [avatar, setAvatar] = useState(() => getStoredPhoto(userKey));
+
+  useEffect(() => {
+    const handlePhotoUpdate = (event) => {
+      if (!event.detail || event.detail.userKey === userKey) {
+        setAvatar(event.detail?.photo || getStoredPhoto(userKey));
+      }
+    };
+
+    const handleStorage = (event) => {
+      if (event.key === `${PHOTO_KEY}:${userKey}`) {
+        setAvatar(event.newValue || "");
+      }
+    };
+
+    setAvatar(getStoredPhoto(userKey));
+    window.addEventListener(PHOTO_EVENT, handlePhotoUpdate);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(PHOTO_EVENT, handlePhotoUpdate);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [userKey]);
 
   return (
-    <header
-      className="
-        h-[72px]
-        w-full
-        bg-white
-        shadow-[0_1px_4px_rgba(0,0,0,0.16)]
-        flex
-        items-center
-        px-4
-        sm:px-6
-        lg:px-[43px]
-        shrink-0
-        relative
-        z-20
-      "
-      dir="ltr"
-    >
-      {/* =========================================
-          LEFT SIDE - ORIGINAL HEADER CONTENT
-      ========================================== */}
-      <div className="flex items-center min-w-0">
-        {/* Avatar */}
-        <div
-          className="
-            w-[40px]
-            h-[40px]
-            rounded-full
-            bg-[#09379A]/10
-            border
-            border-[#09379A]/20
-            flex
-            items-center
-            justify-center
-            text-[#09379A]
-            text-[14px]
-            font-semibold
-            font-['Cairo']
-            shrink-0
-          "
-        >
-          أح
-        </div>
-
-        {/* Student Data */}
-        <div
-          dir="rtl"
-          className="
-            mr-[12px]
-            min-w-[59px]
-            text-right
-            font-['Cairo']
-            shrink-0
-          "
-        >
-          <p
-            className="
-              m-0
-              text-[14px]
-              leading-[18px]
-              font-semibold
-              text-[#1E293B]
-              whitespace-nowrap
-            "
-          >
-            أمل أحمد
-          </p>
-
-          <p
-            className="
-              m-0
-              mt-[2px]
-              text-[12px]
-              leading-[14px]
-              font-normal
-              text-[#64748B]
-            "
-          >
-            طالبة
-          </p>
-        </div>
-
-        {/* Separator */}
-        <div
-          className="
-            w-px
-            h-[32px]
-            bg-[#E2E8F0]
-            ml-[16px]
-            mr-[15px]
-            shrink-0
-          "
-        />
-
-        {/* Notification */}
-        <button
-          type="button"
-          aria-label="الإشعارات"
-          className="
-            relative
-            w-[40px]
-            h-[40px]
-            rounded-[8px]
-            flex
-            items-center
-            justify-center
-            text-[#475569]
-            transition
-            hover:bg-[#F8FAFC]
-            hover:text-[#09379A]
-            shrink-0
-          "
-        >
-          <Bell
-            size={20}
-            strokeWidth={1.8}
-          />
-
-          <span
-            className="
-              absolute
-              top-[8px]
-              left-[8px]
-              w-[8px]
-              h-[8px]
-              rounded-full
-              bg-[#FF6B35]
-              ring-2
-              ring-white
-            "
-          />
-        </button>
-      </div>
-
-      {/* =========================================
-          MOBILE MENU BUTTON
-      ========================================== */}
-      <button
-        type="button"
-        aria-label="فتح القائمة"
-        onClick={openSidebar}
-        className="
-          ml-auto
-          w-[42px]
-          h-[42px]
-          rounded-[9px]
-          border
-          border-[#E2E8F0]
-          bg-white
-          text-[#09379A]
-          hidden
-          max-lg:flex
-          items-center
-          justify-center
-          shrink-0
-          cursor-pointer
-          transition
-          hover:bg-[#F8FAFC]
-          hover:border-[#C8D5E7]
-          active:scale-[0.97]
-        "
-      >
-        <Menu
-          size={22}
-          strokeWidth={1.8}
-        />
-      </button>
-    </header>
+    <PortalHeader
+      role="student"
+      name={displayName}
+      subtitle="طالب"
+      initials={initials || "ط"}
+      avatar={avatar}
+      toggleEvent="toggle-student-sidebar"
+      logoutPath="/student/login"
+      onLogout={() => {
+        clearActiveStudentId();
+        navigate("/student/login");
+      }}
+      onUnavailable={(name) =>
+        window.dispatchEvent(
+          new CustomEvent("portal-unavailable", { detail: name })
+        )
+      }
+    />
   );
 }

@@ -1,3 +1,4 @@
+import AcademicFooter from "../../../components/shared/AcademicFooter";
 
 import {
   CheckCircle2,
@@ -100,12 +101,7 @@ export default function AdminAuthLayout({ children }) {
           </main>
 
           {/* الفوتر */}
-          <footer className="flex min-h-[65px] shrink-0 items-center justify-center px-5 text-center">
-            <p className="m-0 text-[10px] leading-[18px] text-[#94A3B8] sm:text-[11px]">
-              © 2025 كلية الدراسات المتوسطة - جامعة الأزهر.
-              جميع الحقوق محفوظة.
-            </p>
-          </footer>
+          <div className="shrink-0 px-5 pb-3"><AcademicFooter audience="admin" compact /></div>
         </section>
       </div>
     </div>

@@ -1,1133 +1,160 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
-  BookOpenCheck,
-  Building2,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  FileCheck2,
-  FileText,
-  MapPin,
-  NotebookPen,
-  Star,
+  Award, Building2, CalendarDays, Check, CheckCircle2, Clock3, Download,
+  FileText, Mail, Plus, Pencil, ArrowRight, AlertCircle, ClipboardList,
+  XCircle, Hourglass, Info, Save
 } from "lucide-react";
-
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import AcademicFooter from "../../components/shared/AcademicFooter";
+import { getCurrentTraining } from "../../services/dailyTrainingLogs";
+import { getActiveStudentId } from "../../services/studentTrainingEligibility";
+import { useApi } from "../../api/useApi";
+import { fetchCurrentTraining, fetchAttendance, fetchProfile } from "../../api/student";
 
+const STORE = "cis-student-training-reports-v1";
+const demoReports = [
+  { id:"weekly-1", title:"التقرير الأسبوعي 1", from:"2026/12/15", to:"2026/12/21", submitted:"2026/12/21", hours:20, status:"approved", tasks:"تعرفت على بيئة العمل وأدوات الفريق، وراجعت متطلبات النظام مع المشرف. شاركت في إعداد مخطط قاعدة البيانات وتوثيق الجداول والعلاقات بينها، وتدرّبت على كتابة استعلامات استخراج البيانات واختبار نتائجها.", file:"التقرير_الأسبوعي_1.pdf", size:"1.4 MB", review:"تم اعتماد التقرير الأسبوعي. استمر في توثيق المهام والمهارات المكتسبة في التقارير القادمة." },
+  { id:"weekly-2", title:"التقرير الأسبوعي 2", from:"2026/12/22", to:"2026/12/28", submitted:"2026/12/28", hours:20, status:"pending", tasks:"شاركت في تطوير واجهات النظام واختبار وظائفها، وتابعت ملاحظات المشرف.", file:"التقرير_الأسبوعي_2.pdf", size:"1.2 MB", review:"" },
+  { id:"weekly-3", title:"التقرير الأسبوعي 3", from:"2026/12/29", to:"2027/01/04", submitted:"2027/01/04", hours:20, status:"revision", tasks:"أجريت تصميم واجهات إدارة المستخدمين، وكتبت استعلامات لقاعدة البيانات، واختبرت عمليات إضافة السجلات وتعديلها بالتعاون مع المشرف.", file:"التقرير_الأسبوعي_3.pdf", size:"1.2 MB", review:"يرجى إضافة تفاصيل المهام المنفذة." },
+];
+const demoAttendance = [
+  ["2026/12/15","الثلاثاء","present",4],["2026/12/16","الأربعاء","present",4],
+  ["2026/12/17","الخميس","excused",0],["2026/12/20","الأحد","present",4],
+  ["2026/12/21","الإثنين","absent",0],
+];
+const inputClass="h-11 w-full rounded-lg border border-[#D5DCE7] bg-white px-3 text-sm outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
+const statusText={approved:"معتمد",pending:"بانتظار المراجعة",revision:"مطلوب تعديل"};
+function getReports(studentId) {
+  try {
+    const all=JSON.parse(localStorage.getItem(STORE)||"{}");
+    if (Array.isArray(all[String(studentId)])) return all[String(studentId)];
+  } catch {}
+  return demoReports;
+}
+function saveReports(studentId, reports) {
+  try {
+    const all=JSON.parse(localStorage.getItem(STORE)||"{}");
+    all[String(studentId)]=reports;
+    localStorage.setItem(STORE,JSON.stringify(all));
+    return true;
+  } catch { return false; }
+}
+function StatusPill({status}) {
+  const style=status==="approved"?"bg-emerald-100 text-emerald-700":status==="revision"?"bg-rose-100 text-rose-700":"bg-amber-100 text-amber-700";
+  return <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${style}`}>{status==="approved"&&<Check size={13}/ >}{statusText[status]||status}</span>;
+}
+function InfoField({label,value}) { return <div><p className="mb-2 text-xs text-[#7A8494]">{label}</p><p className="text-sm font-bold text-[#202B3D]">{value||"—"}</p></div>; }
 export default function TrainingProfile() {
-  const navigate = useNavigate();
-
-  const [activeTab, setActiveTab] = useState("basic");
-
-  /* =========================================================
-     TABS
-  ========================================================= */
-
-  const tabs = [
-    {
-      id: "basic",
-      label: "أساسية",
-    },
-    {
-      id: "attachments",
-      label: "المرفقات",
-    },
-    {
-      id: "evaluations",
-      label: "التقييمات",
-    },
-    {
-      id: "certificate",
-      label: "الشهادة",
-    },
-  ];
-
-  /* =========================================================
-     TRAINING DATA
-  ========================================================= */
-
-  const trainingData = {
-    organization: "شركة القدس للاتصالات",
-
-    description:
-      "تدريب في مجال هندسة الاتصالات",
-
-    status: "نشط / معتمد",
-
-    duration: "8 أسابيع",
-
-    dateRange:
-      "2025/10/01 - 2025/12/01",
-
-    location:
-      "غزة - الرمال",
-
-    academicYear:
-      "السنة الأكاديمية 2024/2025",
-
-    studentName:
-      "أمل أحمد",
-
-    academicSupervisor:
-      "د. أحمد محمد",
-
-    fieldSupervisor:
-      "م. سارة خليل",
-
-    major:
-      "هندسة الاتصالات",
-
-    trainingLocation:
-      "غزة - الرمال",
-
-    trainingDescription:
-      "التدريب على الأنظمة والشبكات والمعدات الحديثة في مجال الاتصالات.",
+  const navigate=useNavigate(), location=useLocation();
+  const profileState=useApi(fetchProfile,[]);
+  const liveState=useApi(fetchCurrentTraining,[]);
+  const attendanceState=useApi(fetchAttendance,[]);
+  const training=liveState.data||getCurrentTraining();
+  const profile=profileState.data;
+  const studentId=String(profile?.university_id||getActiveStudentId()||"student");
+  const query=new URLSearchParams(location.search);
+  const tab=query.get("tab")||"attendance";
+  const reportId=query.get("report");
+  const mode=query.get("mode");
+  const [reports,setReports]=useState(()=>getReports(studentId));
+  const [form,setForm]=useState({title:"",from:"",to:"",hours:"",tasks:"",file:null});
+  const [notice,setNotice]=useState("");
+  useEffect(()=>setReports(getReports(studentId)),[studentId]);
+  const setView=(nextTab, extra={})=>{
+    const params=new URLSearchParams({tab:nextTab,...extra});
+    navigate(`/student/training-profile?${params.toString()}`);
+    setNotice("");
   };
-
-  return (
-    <div
-      dir="rtl"
-      className="
-        flex
-        h-dvh
-        w-full
-        overflow-hidden
-        bg-[#F8FAFC]
-        font-['Cairo']
-        text-[#1E293B]
-      "
-    >
-      {/* =====================================================
-          SIDEBAR
-      ====================================================== */}
-
-      <Sidebar />
-
-      {/* =====================================================
-          MAIN AREA
-      ====================================================== */}
-
-      <div
-        className="
-          flex
-          h-dvh
-          min-w-0
-          flex-1
-          flex-col
-          overflow-hidden
-          bg-[#F8FAFC]
-        "
-      >
-        {/* =====================================================
-            HEADER
-        ====================================================== */}
-
-        <div className="relative shrink-0">
-          <Header />
-        </div>
-
-        {/* =====================================================
-            SCROLLABLE CONTENT
-        ====================================================== */}
-
-        <main
-          className="
-            min-h-0
-            flex-1
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            px-4
-            pb-8
-            pt-5
-
-            sm:px-5
-            sm:pt-6
-
-            md:px-6
-            md:pt-7
-
-            xl:px-[40px]
-            xl:pb-[40px]
-            xl:pt-[14px]
-          "
-        >
-          <div
-            className="
-              mx-auto
-              w-full
-              max-w-[1080px]
-            "
-          >
-            {/* =================================================
-                PAGE HEADER
-            ================================================== */}
-
-            <section>
-              {/* ===============================================
-                  BREADCRUMB
-              ================================================ */}
-
-              <nav
-                aria-label="مسار التنقل"
-                className="
-                  flex
-                  flex-wrap
-                  items-center
-                  gap-[7px]
-                  text-[11px]
-                  font-medium
-                  leading-[20px]
-
-                  sm:text-[12px]
-
-                  xl:text-[13px]
-                "
-              >
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate(
-                      "/student/dashboard"
-                    )
-                  }
-                  className="
-                    border-0
-                    bg-transparent
-                    p-0
-                    text-[#64748B]
-                    transition
-
-                    hover:text-[#09379A]
-                  "
-                >
-                  الرئيسية
-                </button>
-
-                <span className="text-[#94A3B8]">
-                  ›
-                </span>
-
-                <span
-                  className="
-                    font-bold
-                    text-[#09379A]
-                  "
-                >
-                  ملفي التدريبي
-                </span>
-              </nav>
-
-              {/* ===============================================
-                  TITLE + ACADEMIC YEAR
-              ================================================ */}
-
-              <div
-                className="
-                  mt-[7px]
-                  flex
-                  flex-col
-                  gap-3
-
-                  sm:flex-row
-                  sm:items-center
-                  sm:justify-between
-                  sm:gap-5
-                "
-              >
-                <h1
-                  className="
-                    m-0
-                    text-[24px]
-                    font-bold
-                    leading-[36px]
-                    text-[#14213D]
-
-                    sm:text-[26px]
-
-                    xl:text-[28px]
-                    xl:leading-[40px]
-                  "
-                >
-                  ملفي التدريبي
-                </h1>
-
-                <div
-                  className="
-                    flex
-                    min-h-[30px]
-                    w-fit
-                    items-center
-                    gap-[7px]
-                    rounded-full
-                    border
-                    border-[#D8E0EA]
-                    bg-white
-                    px-[12px]
-                    text-[10px]
-                    font-medium
-                    text-[#64748B]
-
-                    sm:text-[11px]
-                  "
-                >
-                  <CheckCircle2
-                    size={15}
-                    strokeWidth={1.8}
-                    className="
-                      shrink-0
-                      text-[#10B981]
-                    "
-                  />
-
-                  {trainingData.academicYear}
-                </div>
-              </div>
-
-              {/* SEPARATOR */}
-
-              <div
-                className="
-                  mt-[15px]
-                  border-b
-                  border-dashed
-                  border-[#D9E2EC]
-                "
-              />
-            </section>
-
-            {/* =================================================
-                TRAINING SUMMARY
-            ================================================== */}
-
-            <section
-              className="
-                mt-5
-                flex
-                w-full
-                flex-col
-                gap-5
-                rounded-[14px]
-                border
-                border-[#DDE5EF]
-                bg-white
-                p-4
-                shadow-[0_1px_2px_rgba(15,23,42,0.03)]
-
-                sm:p-5
-
-                lg:flex-row
-                lg:items-center
-                lg:justify-between
-
-                xl:mt-[24px]
-                xl:min-h-[150px]
-                xl:px-[30px]
-                xl:py-[26px]
-              "
-            >
-              {/* ===============================================
-                  TRAINING INFORMATION
-              ================================================ */}
-
-              <div
-                className="
-                  flex
-                  min-w-0
-                  items-start
-                  gap-[14px]
-
-                  sm:items-center
-                  sm:gap-[18px]
-                "
-              >
-                {/* ORGANIZATION LOGO */}
-
-                <div
-                  className="
-                    flex
-                    h-[58px]
-                    w-[58px]
-                    shrink-0
-                    flex-col
-                    items-center
-                    justify-center
-                    rounded-[12px]
-                    border
-                    border-[#E2E8F0]
-                    bg-[#F1F5F9]
-                    text-[#09379A]
-
-                    sm:h-[64px]
-                    sm:w-[64px]
-                  "
-                >
-                  <Building2
-                    size={26}
-                    strokeWidth={1.8}
-                  />
-
-                  <span
-                    className="
-                      mt-[2px]
-                      text-[7px]
-                      font-bold
-                      leading-[9px]
-                    "
-                  >
-                    PALTEL
-                  </span>
-
-                  <span
-                    className="
-                      text-[6px]
-                      font-bold
-                      leading-[8px]
-                    "
-                  >
-                    GROUP
-                  </span>
-                </div>
-
-                {/* CONTENT */}
-
-                <div className="min-w-0">
-                  <h2
-                    className="
-                      m-0
-                      text-[17px]
-                      font-bold
-                      leading-[27px]
-                      text-[#1E293B]
-
-                      sm:text-[19px]
-
-                      xl:text-[20px]
-                      xl:leading-[30px]
-                    "
-                  >
-                    {trainingData.organization}
-                  </h2>
-
-                  <p
-                    className="
-                      m-0
-                      mt-[3px]
-                      text-[11px]
-                      leading-[20px]
-                      text-[#64748B]
-
-                      sm:text-[12px]
-
-                      xl:text-[13px]
-                    "
-                  >
-                    {trainingData.description}
-                  </p>
-
-                  {/* METADATA */}
-
-                  <div
-                    className="
-                      mt-[12px]
-                      flex
-                      flex-col
-                      gap-[7px]
-                      text-[10px]
-                      leading-[18px]
-                      text-[#64748B]
-
-                      sm:flex-row
-                      sm:flex-wrap
-                      sm:items-center
-                      sm:gap-x-[22px]
-                      sm:gap-y-[8px]
-
-                      xl:mt-[14px]
-                      xl:text-[11px]
-                    "
-                  >
-                    <div
-                      className="
-                        flex
-                        items-center
-                        gap-[6px]
-                      "
-                    >
-                      <Clock3
-                        size={15}
-                        strokeWidth={1.7}
-                        className="shrink-0"
-                      />
-
-                      <span>
-                        {trainingData.duration}
-                      </span>
-                    </div>
-
-                    <div
-                      className="
-                        flex
-                        items-center
-                        gap-[6px]
-                      "
-                    >
-                      <CalendarDays
-                        size={15}
-                        strokeWidth={1.7}
-                        className="shrink-0"
-                      />
-
-                      <span dir="ltr">
-                        {trainingData.dateRange}
-                      </span>
-                    </div>
-
-                    <div
-                      className="
-                        flex
-                        items-center
-                        gap-[6px]
-                      "
-                    >
-                      <MapPin
-                        size={15}
-                        strokeWidth={1.7}
-                        className="shrink-0"
-                      />
-
-                      <span>
-                        {trainingData.location}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ===============================================
-                  STATUS + ACTIONS
-              ================================================ */}
-
-              <div
-                className="
-                  flex
-                  w-full
-                  shrink-0
-                  flex-col
-                  gap-[11px]
-
-                  lg:w-auto
-                  lg:items-end
-                "
-              >
-                {/* STATUS */}
-
-                <div
-                  className="
-                    flex
-                    min-h-[31px]
-                    w-fit
-                    items-center
-                    gap-[7px]
-                    rounded-full
-                    border
-                    border-[#C8DAFF]
-                    bg-[#EFF5FF]
-                    px-[14px]
-                    text-[10px]
-                    font-bold
-                    leading-[18px]
-                    text-[#09379A]
-
-                    sm:text-[11px]
-                  "
-                >
-                  <span
-                    className="
-                      h-[7px]
-                      w-[7px]
-                      rounded-full
-                      bg-[#2563EB]
-                    "
-                  />
-
-                  {trainingData.status}
-                </div>
-
-                {/* ACTION BUTTONS */}
-
-                <div
-                  className="
-                    grid
-                    w-full
-                    grid-cols-1
-                    gap-[9px]
-
-                    sm:grid-cols-2
-
-                    lg:flex
-                    lg:w-auto
-                    lg:items-center
-                  "
-                >
-                  {/* TRAINING PLAN */}
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        "/student/training-plan"
-                      )
-                    }
-                    className="
-                      group
-                      flex
-                      min-h-[43px]
-                      w-full
-                      items-center
-                      justify-center
-                      gap-[8px]
-                      rounded-[9px]
-                      border-0
-                      bg-[#09379A]
-                      px-[16px]
-                      text-[11px]
-                      font-bold
-                      text-white
-                      shadow-[0_4px_12px_rgba(9,55,154,0.18)]
-                      transition-all
-                      duration-200
-
-                      hover:bg-[#072E81]
-                      hover:shadow-[0_6px_16px_rgba(9,55,154,0.22)]
-
-                      active:translate-y-[1px]
-
-                      lg:w-auto
-                      lg:min-w-[155px]
-                    "
-                  >
-                    <BookOpenCheck
-                      size={16}
-                      strokeWidth={1.9}
-                    />
-
-                    عرض خطة التدريب
-
-                    <ArrowLeft
-                      size={14}
-                      className="
-                        transition-transform
-                        duration-200
-
-                        group-hover:-translate-x-[2px]
-                      "
-                    />
-                  </button>
-
-                  {/* DAILY TRAINING LOG */}
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        "/student/daily-training-log"
-                      )
-                    }
-                    className="
-                      group
-                      flex
-                      min-h-[43px]
-                      w-full
-                      items-center
-                      justify-center
-                      gap-[8px]
-                      rounded-[9px]
-                      border
-                      border-[#BFD0EF]
-                      bg-white
-                      px-[16px]
-                      text-[11px]
-                      font-bold
-                      text-[#09379A]
-                      shadow-[0_2px_6px_rgba(15,23,42,0.04)]
-                      transition-all
-                      duration-200
-
-                      hover:border-[#9EB8E8]
-                      hover:bg-[#F5F8FF]
-                      hover:shadow-[0_4px_10px_rgba(9,55,154,0.08)]
-
-                      active:translate-y-[1px]
-
-                      lg:w-auto
-                      lg:min-w-[180px]
-                    "
-                  >
-                    <NotebookPen
-                      size={16}
-                      strokeWidth={1.9}
-                    />
-
-                    السجل التدريبي اليومي
-
-                    <ArrowLeft
-                      size={14}
-                      className="
-                        transition-transform
-                        duration-200
-
-                        group-hover:-translate-x-[2px]
-                      "
-                    />
-                  </button>
-                </div>
-
-                {/* SMALL SUPPORT TEXT */}
-
-                <p
-                  className="
-                    m-0
-                    hidden
-                    text-[9px]
-                    leading-[16px]
-                    text-[#94A3B8]
-
-                    lg:block
-                  "
-                >
-                  تابع خطتك وسجّل أنشطتك الميدانية من هنا
-                </p>
-              </div>
-            </section>
-
-            {/* =================================================
-                TABS
-            ================================================== */}
-
-            <section
-              className="
-                mt-4
-                w-full
-                overflow-x-auto
-                border-b
-                border-[#E2E8F0]
-
-                xl:mt-[16px]
-              "
-            >
-              <div
-                className="
-                  flex
-                  min-w-max
-                  items-center
-                  gap-7
-                  px-[3px]
-
-                  sm:gap-9
-
-                  lg:min-w-0
-                  lg:justify-start
-
-                  xl:gap-[42px]
-                  xl:px-[6px]
-                "
-              >
-                {tabs.map((tab) => {
-                  const isActive =
-                    activeTab === tab.id;
-
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() =>
-                        setActiveTab(tab.id)
-                      }
-                      className={`
-                        relative
-                        h-[48px]
-                        border-0
-                        bg-transparent
-                        px-[6px]
-                        text-[12px]
-                        leading-[20px]
-                        transition-colors
-
-                        sm:text-[13px]
-
-                        ${
-                          isActive
-                            ? `
-                              font-bold
-                              text-[#09379A]
-                            `
-                            : `
-                              font-medium
-                              text-[#64748B]
-
-                              hover:text-[#09379A]
-                            `
-                        }
-                      `}
-                    >
-                      {tab.label}
-
-                      {isActive && (
-                        <span
-                          className="
-                            absolute
-                            bottom-0
-                            left-0
-                            right-0
-                            h-[3px]
-                            rounded-t-full
-                            bg-[#09379A]
-                          "
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* =================================================
-                BASIC TAB
-            ================================================== */}
-
-            {activeTab === "basic" && (
-              <section
-                className="
-                  mt-5
-                  w-full
-                  rounded-[14px]
-                  border
-                  border-[#DDE5EF]
-                  bg-white
-                  p-4
-                  shadow-[0_1px_2px_rgba(15,23,42,0.03)]
-
-                  sm:p-5
-
-                  md:p-6
-
-                  xl:mt-[24px]
-                  xl:px-[32px]
-                  xl:py-[32px]
-                "
-              >
-                {/* SECTION TITLE */}
-
-                <h2
-                  className="
-                    m-0
-                    text-[18px]
-                    font-semibold
-                    leading-[28px]
-                    text-[#334155]
-
-                    xl:text-[20px]
-                    xl:leading-[30px]
-                  "
-                >
-                  البيانات الأساسية
-                </h2>
-
-                {/* MAIN FIELDS */}
-
-                <div
-                  className="
-                    mt-5
-                    grid
-                    grid-cols-1
-                    gap-3
-
-                    sm:grid-cols-2
-
-                    xl:mt-[24px]
-                    xl:gap-x-[24px]
-                    xl:gap-y-[24px]
-                  "
-                >
-                  <InfoField
-                    label="اسم الطالب"
-                    value={
-                      trainingData.studentName
-                    }
-                  />
-
-                  <InfoField
-                    label="الجهة التدريبية"
-                    value={
-                      trainingData.organization
-                    }
-                  />
-
-                  <InfoField
-                    label="المشرف الأكاديمي"
-                    value={
-                      trainingData.academicSupervisor
-                    }
-                  />
-
-                  <InfoField
-                    label="المشرف في جهة التدريب"
-                    value={
-                      trainingData.fieldSupervisor
-                    }
-                  />
-
-                  <InfoField
-                    label="التخصص"
-                    value={
-                      trainingData.major
-                    }
-                  />
-
-                  <InfoField
-                    label="مكان التدريب"
-                    value={
-                      trainingData.trainingLocation
-                    }
-                  />
-                </div>
-
-                {/* TRAINING DESCRIPTION */}
-
-                <div
-                  className="
-                    mt-4
-                    min-h-[87px]
-                    rounded-[12px]
-                    border
-                    border-[#EEF2F6]
-                    bg-[#F8FAFC]
-                    px-4
-                    py-[15px]
-
-                    sm:px-5
-
-                    xl:mt-[24px]
-                    xl:px-[20px]
-                  "
-                >
-                  <p
-                    className="
-                      m-0
-                      text-[10px]
-                      font-medium
-                      leading-[18px]
-                      text-[#94A3B8]
-
-                      sm:text-[11px]
-                    "
-                  >
-                    وصف التدريب
-                  </p>
-
-                  <p
-                    className="
-                      m-0
-                      mt-[7px]
-                      text-[12px]
-                      font-medium
-                      leading-[22px]
-                      text-[#334155]
-
-                      sm:text-[13px]
-                    "
-                  >
-                    {trainingData.trainingDescription}
-                  </p>
-                </div>
-              </section>
-            )}
-
-            {/* =================================================
-                ATTACHMENTS TAB
-            ================================================== */}
-
-            {activeTab === "attachments" && (
-              <EmptyTabMessage
-                icon={FileText}
-                title="المرفقات"
-                text="سيتم عرض المرفقات المعتمدة الخاصة بملف التدريب هنا."
-              />
-            )}
-
-            {/* =================================================
-                EVALUATIONS TAB
-            ================================================== */}
-
-            {activeTab === "evaluations" && (
-              <EmptyTabMessage
-                icon={Star}
-                title="التقييمات"
-                text="سيتم عرض تقييمات التدريب المعتمدة هنا."
-              />
-            )}
-
-            {/* =================================================
-                CERTIFICATE TAB
-            ================================================== */}
-
-            {activeTab === "certificate" && (
-              <EmptyTabMessage
-                icon={FileCheck2}
-                title="الشهادة"
-                text="ستظهر شهادة التدريب بعد استكمال واعتماد جميع متطلبات التدريب."
-              />
-            )}
+  const currentReport=reports.find(r=>String(r.id)===String(reportId));
+  const completed=Number(training?.completedHours)||0;
+  const required=Number(training?.requiredHours)||120;
+  const status=training?.status||"not_started";
+  const attendanceRows=attendanceState.data?.daily_breakdown?.filter(x=>x.is_working_day).map(x=>({
+    date:String(x.date||"").replaceAll("-","/"),
+    day:new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(`${x.date}T12:00:00`)),
+    state:x.status_code==="present"?"present":x.status_code==="excused"?"excused":"absent",
+    hours:Number(x.hours)||0
+  })) || training?.attendanceRecords?.map(x=>({date:x.date,day:new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(`${x.date}T12:00:00`)),state:x.status,hours:Number(x.hours)||0})) || demoAttendance.map(([date,day,state,hours])=>({date,day,state,hours}));
+  const reportTitle=mode==="add"?"إضافة تقرير":mode==="edit"?"تعديل التقرير":"تفاصيل التقرير";
+  const openForm=(kind,report)=>{
+    setForm(report?{title:report.title,from:report.from,to:report.to,hours:String(report.hours||""),tasks:report.tasks||"",file:null}:{title:"",from:"",to:"",hours:"",tasks:"",file:null});
+    setView("reports",kind==="add"?{mode:"add"}:{mode:"edit",report:report.id});
+  };
+  const submitReport=()=>{
+    if(!form.title.trim()||!form.from||!form.to||!form.hours||!form.tasks.trim()){setNotice("يرجى تعبئة جميع الحقول المطلوبة.");return;}
+    if(form.from>form.to){setNotice("تاريخ البداية يجب ألا يكون بعد تاريخ النهاية.");return;}
+    const existing=mode==="edit"?currentReport:null;
+    const updated={id:existing?.id||`report-${Date.now()}`,title:form.title,from:form.from,to:form.to,submitted:new Date().toISOString().slice(0,10).replaceAll("-","/"),hours:Number(form.hours),status:"pending",tasks:form.tasks,file:form.file?.name||existing?.file||"",size:form.file?`${(form.file.size/1024/1024).toFixed(1)} MB`:existing?.size||"",review:""};
+    const next=existing?reports.map(r=>r.id===existing.id?updated:r):[...reports,updated];
+    if(!saveReports(studentId,next)){setNotice("تعذر حفظ التقرير في المتصفح.");return;}
+    setReports(next);setView("reports");setNotice("تم إرسال التقرير بنجاح، وهو الآن بانتظار المراجعة.");
+  };
+  const downloadReport=(report)=>{
+    const content=`${report.title}\nالفترة: ${report.from} - ${report.to}\nالساعات المنجزة: ${report.hours}\n\nالمهام والمهارات المكتسبة:\n${report.tasks}`;
+    const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download=(report.file||`${report.title}.txt`).replace(/\.pdf$/i,".txt");a.click();URL.revokeObjectURL(url);
+  };
+  const progress=required?Math.min(100,Math.round(completed/required*100)):0;
+  const notStarted=status==="not_started";
+  const finished=status==="completed";
+  const detailMode=Boolean(reportId)&&!mode;
+  return <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <Sidebar/>
+    <div className="flex min-w-0 flex-1 flex-col overflow-hidden"><Header/>
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1080px]">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div><p className="mb-3 text-xs text-[#8993A2]"><button onClick={()=>navigate("/student/dashboard")}>الرئيسية</button> › تدريبي{(detailMode||mode)&&" › التقارير"}</p>
+              <h1 className="text-[28px] font-bold text-[#202B3D]">{detailMode?"تفاصيل التقرير":mode?reportTitle:"تدريبي"}</h1>
+              <p className="mt-3 text-sm text-[#8993A2]">{detailMode&&currentReport?`${currentReport.title} · ${training?.organization||"جهة التدريب"}`:mode&&currentReport?`${currentReport.title} · تاريخ التسليم: ${currentReport.submitted||"—"}`:"تابع حضورك، وتقاريرك وتقييمك في مكان واحد"}</p>
+            </div>
           </div>
-        </main>
-      </div>
+          {training && !notStarted && <section className="mb-5 rounded-xl border border-[#E1E6ED] bg-white px-6 py-5">
+            {finished&&<div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800"><div><p className="font-bold">اكتمل تدريبك بنجاح</p><p className="mt-1 text-xs">تم إنهاء التدريب واعتماد ساعاتك، شهادتك جاهزة للاستعراض والتحميل.</p></div><button onClick={()=>navigate("/student/certificate")} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">عرض الشهادة</button></div>}
+            <div className="grid items-center gap-5 md:grid-cols-[1fr_1fr_1.2fr_1fr_auto]">
+              <InfoField label="الجهة" value={training.organization||"شركة التدريب"}/>
+              <InfoField label="التخصص" value={training.major||profile?.specialization_name||"—"}/>
+              <div><div className="mb-2 flex justify-between gap-2 text-xs"><span>الساعات المنجزة: {completed} / {required}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className={`h-full rounded-full ${finished?"bg-emerald-500":"bg-[#103B9B]"}`} style={{width:`${progress}%`}}/></div></div>
+              <div><p className="mb-2 text-xs text-[#7A8494]">حالة التدريب</p><span className={`rounded-lg px-3 py-2 text-xs font-bold ${finished?"bg-emerald-100 text-emerald-700":"bg-cyan-50 text-cyan-700"}`}>{finished?"منتهٍ":"جارٍ"}</span></div>
+              <button onClick={()=>window.location.href="mailto:"} className="inline-flex items-center gap-2 rounded-lg border border-[#103B9B] px-4 py-2.5 text-xs font-bold text-[#103B9B]"><Mail size={15}/>مراسلة الجهة</button>
+            </div>
+          </section>}
+          {notStarted&&!mode&&!detailMode&&<section className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#E1E6ED] bg-white p-8 text-center"><div className="mb-5 rounded-full bg-blue-50 p-5 text-[#103B9B]"><ClipboardList size={34}/></div><h2 className="text-xl font-bold">لم يبدأ تدريبك بعد</h2><p className="mt-3 max-w-md text-sm leading-7 text-[#8993A2]">بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم.</p><button onClick={()=>navigate("/student/applications")} className="mt-6 rounded-lg border border-[#103B9B] px-5 py-3 text-sm font-bold text-[#103B9B]">عرض حالة طلبي</button></section>}
+          {!training&&!mode&&!detailMode&&<section className="rounded-xl border border-[#E1E6ED] bg-white p-10 text-center"><h2 className="font-bold">لا يوجد تدريب مرتبط بحسابك حاليًا</h2><button onClick={()=>navigate("/student/applications")} className="mt-4 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">عرض حالة طلبي</button></section>}
+          {training&&!notStarted&&!mode&&!detailMode&&<>
+            <div className="mb-5 flex w-fit gap-1 rounded-xl border border-[#E1E6ED] bg-white p-1">
+              {[["attendance","الحضور"],["reports","التقارير"],["evaluation","التقييم"]].map(([key,label])=><button key={key} onClick={()=>setView(key)} className={`min-w-[90px] border-b-[3px] px-4 py-3 text-sm ${tab===key?"border-[#103B9B] font-bold text-[#103B9B]":"border-transparent text-[#6B7280]"}`}>{label}</button>)}
+            </div>
+            {tab==="attendance"&&<>
+              <div className="mb-5 rounded-xl bg-[#EEF2FF] px-5 py-4 text-right text-xs text-[#103B9B]"><Info className="ml-2 inline" size={16}/>سجل الحضور للقراءة فقط، وتقوم جهة التدريب بتسجيله.</div>
+              <section className="overflow-hidden rounded-xl border border-[#E1E6ED] bg-white">
+                <div className="grid grid-cols-4 bg-[#FBFCFD] px-5 py-4 text-xs font-semibold text-[#7A8494]"><span>التاريخ</span><span>اليوم</span><span>الحالة</span><span>الساعات</span></div>
+                {attendanceRows.map((r,i)=><div key={`${r.date}-${i}`} className="grid grid-cols-4 items-center border-t border-slate-50 px-5 py-5 text-sm"><span>{r.date}</span><span>{r.day}</span><span><span className={`rounded-lg px-3 py-2 text-xs font-bold ${r.state==="present"?"bg-emerald-100 text-emerald-700":r.state==="excused"?"bg-amber-100 text-amber-700":"bg-rose-100 text-rose-700"}`}>{r.state==="present"?"حاضر":r.state==="excused"?"غائب بعذر":"غائب"}</span></span><span>{r.hours} ساعات</span></div>)}
+              </section>
+            </>}
+            {tab==="reports"&&<><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">تقارير التدريب</h2><button onClick={()=>openForm("add")} className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-4 py-3 text-sm font-bold text-white"><Plus size={16}/>إضافة تقرير</button></div>
+              <div className="space-y-4">{reports.map(report=><section key={report.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E1E6ED] bg-white p-5"><div className="flex items-center gap-4"><span className="rounded-xl bg-blue-50 p-3 text-[#103B9B]"><FileText size={22}/></span><div><h3 className="font-bold">{report.title}</h3><p className="mt-1 text-xs text-[#8993A2]">تاريخ التسليم: {report.submitted||"—"}</p>{report.status==="revision"&&<p className="mt-2 text-xs text-rose-700">{report.review}</p>}</div></div><div className="flex flex-wrap items-center gap-3"><StatusPill status={report.status}/><button onClick={()=>setView("reports",{report:report.id})} className="rounded-lg border border-[#103B9B] px-4 py-2 text-sm font-bold text-[#103B9B]">عرض</button>{report.status==="revision"&&<button onClick={()=>openForm("edit",report)} className="rounded-lg border border-[#103B9B] px-4 py-2 text-sm font-bold text-[#103B9B]">تعديل التقرير</button>}</div></section>)}</div>
+            </>}
+            {tab==="evaluation"&&<><p className="mb-5 text-sm text-[#8993A2]">تقييم جهة التدريب والمشرف والنتيجة النهائية.</p><div className="grid gap-5 md:grid-cols-2">{[{title:"تقييم جهة التدريب",value:training.evaluation?.score?`${training.evaluation.score}/5`:"بانتظار التقييم",note:training.evaluation?.note||"سيظهر تقييم جهة التدريب بعد اعتماده."},{title:"تقييم التدريب الميداني",value:training.evaluation?.scores?"تم التقييم":"بانتظار التقييم",note:training.evaluation?.note||"سيتم عرض نتيجة التقييم وملاحظات المشرف هنا."}].map(x=><section key={x.title} className="rounded-xl border border-[#E1E6ED] bg-white p-6"><h3 className="font-bold">{x.title}</h3><p className="mt-5 text-2xl font-bold text-[#103B9B]">{x.value}</p><p className="mt-3 text-sm leading-7 text-[#64748B]">{x.note}</p></section>)}</div><div className="mt-5 rounded-xl bg-[#EEF2FF] p-4 text-sm text-[#103B9B]"><Info className="ml-2 inline" size={16}/>نتيجة التقييم النهائية تعتمد بعد إدخال واعتماد تقييمات جهة التدريب والكلية.</div></>}
+          </>}
+          {(detailMode||mode)&&<section className="rounded-xl border border-[#E1E6ED] bg-white p-6 sm:p-8">
+            {detailMode&&(!currentReport?<p>التقرير غير موجود.</p>:<><div className="mb-6 flex items-center justify-between gap-3"><h2 className="text-xl font-bold">{currentReport.title}</h2><StatusPill status={currentReport.status}/></div><div className="grid gap-5 sm:grid-cols-3"><InfoField label="الفترة التدريبية" value={`${currentReport.from} – ${currentReport.to}`}/><InfoField label="الساعات المنجزة" value={`${currentReport.hours} ساعة`}/><InfoField label="تاريخ التسليم" value={currentReport.submitted}/></div><h3 className="mt-8 font-bold">المهام والمهارات المكتسبة</h3><p className="mt-4 text-sm leading-8 text-[#64748B]">{currentReport.tasks}</p><h3 className="mt-8 font-bold">المرفقات</h3><div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8FAFC] p-4"><span className="text-sm text-[#103B9B]">{currentReport.file||"لا يوجد مرفق"}</span><button onClick={()=>downloadReport(currentReport)} className="rounded-lg border border-[#DCE3ED] bg-white px-4 py-2 text-sm font-bold text-[#103B9B]"><Download className="ml-2 inline" size={15}/>تحميل المرفق</button></div>{currentReport.review&&<div className={`mt-6 rounded-lg p-5 ${currentReport.status==="approved"?"bg-emerald-50 text-emerald-800":"bg-rose-50 text-rose-800"}`}><b>مراجعة المشرف</b><p className="mt-2 text-sm leading-7">{currentReport.review}</p></div>}</>)}
+            {mode&&<><div className="mb-5 flex items-center gap-2 rounded-lg bg-amber-50 p-4 text-sm text-amber-800"><AlertCircle size={18}/>{mode==="edit"?"مطلوب تعديل التقرير: يرجى تحديث التفاصيل وفق ملاحظة المشرف.":"وثّق تقريرك الأسبوعي في شركة التدريب، ثم أرسله للمراجعة."}</div><div className="space-y-5">
+              <label className="block text-sm font-bold">عنوان التقرير *<input className={`${inputClass} mt-2`} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="مثال: التقرير الأسبوعي 4"/></label>
+              <div className="grid gap-4 sm:grid-cols-3"><label className="text-sm font-bold">من تاريخ *<input type="date" className={`${inputClass} mt-2`} value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></label><label className="text-sm font-bold">إلى تاريخ *<input type="date" className={`${inputClass} mt-2`} value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></label><label className="text-sm font-bold">الساعات المنجزة *<input type="number" min="0" className={`${inputClass} mt-2`} value={form.hours} onChange={e=>setForm({...form,hours:e.target.value})} placeholder="20 ساعة"/></label></div>
+              <label className="block text-sm font-bold">المهام والمهارات المكتسبة *<textarea rows="5" className="mt-2 w-full rounded-lg border border-[#D5DCE7] p-3 text-sm outline-none focus:border-[#103B9B]" value={form.tasks} onChange={e=>setForm({...form,tasks:e.target.value})} placeholder="اكتب ملخصًا للمهام التي أنجزتها وما تعلمته خلال هذا الأسبوع."/></label>
+              <div className="rounded-lg border border-[#E1E6ED] p-5"><p className="mb-3 text-sm font-bold">المرفقات (PDF بحد أقصى 5 ميجابايت)</p><input type="file" accept="application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file&&(file.type!=="application/pdf"||file.size>5*1024*1024)){setNotice("يُسمح بملف PDF لا يتجاوز 5 ميجابايت.");e.target.value="";return;}setForm({...form,file});}}/><p className="mt-2 text-xs text-[#8993A2]">{form.file?.name||currentReport?.file||"لم يتم اختيار ملف"}</p></div>
+              {notice&&<p role="alert" className="text-sm text-rose-700">{notice}</p>}
+              <div className="flex justify-end gap-3"><button onClick={()=>setView("reports")} className="rounded-lg border px-5 py-3 text-sm font-bold">إلغاء</button><button onClick={submitReport} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white"><Save className="ml-2 inline" size={16}/>{mode==="edit"?"حفظ وإعادة الإرسال":"إرسال التقرير"}</button></div>
+            </div></>}
+            <button onClick={()=>setView("reports")} className="mt-7 inline-flex items-center gap-2 rounded-lg border px-5 py-3 text-sm font-bold text-[#103B9B]"><ArrowRight size={16}/>العودة إلى التقارير</button>
+          </section>}
+          {notice&&!mode&&<p role="status" className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
+          <AcademicFooter audience="student"/>
+        </div>
+      </main>
     </div>
-  );
-}
-
-/* =========================================================
-   INFO FIELD
-========================================================= */
-
-function InfoField({
-  label,
-  value,
-}) {
-  return (
-    <div
-      className="
-        flex
-        min-h-[78px]
-        flex-col
-        justify-center
-        rounded-[12px]
-        border
-        border-[#EEF2F6]
-        bg-[#F8FAFC]
-        px-4
-        py-[14px]
-
-        sm:min-h-[84px]
-        sm:px-5
-        sm:py-[16px]
-      "
-    >
-      <p
-        className="
-          m-0
-          text-[10px]
-          font-medium
-          leading-[18px]
-          text-[#94A3B8]
-
-          sm:text-[11px]
-        "
-      >
-        {label}
-      </p>
-
-      <p
-        className="
-          m-0
-          mt-[5px]
-          text-[13px]
-          font-bold
-          leading-[22px]
-          text-[#334155]
-
-          sm:text-[14px]
-        "
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
-/* =========================================================
-   EMPTY TAB
-========================================================= */
-
-function EmptyTabMessage({
-  icon: Icon,
-  title,
-  text,
-}) {
-  return (
-    <section
-      className="
-        mt-5
-        flex
-        min-h-[220px]
-        w-full
-        flex-col
-        items-center
-        justify-center
-        rounded-[14px]
-        border
-        border-[#DDE5EF]
-        bg-white
-        px-5
-        py-[30px]
-        text-center
-
-        sm:px-8
-
-        xl:mt-[24px]
-      "
-    >
-      <div
-        className="
-          flex
-          h-[48px]
-          w-[48px]
-          items-center
-          justify-center
-          rounded-[12px]
-          bg-[#EEF3FF]
-          text-[#09379A]
-        "
-      >
-        <Icon
-          size={22}
-          strokeWidth={1.8}
-        />
-      </div>
-
-      <h2
-        className="
-          m-0
-          mt-3
-          text-[17px]
-          font-bold
-          text-[#1E293B]
-
-          sm:text-[18px]
-        "
-      >
-        {title}
-      </h2>
-
-      <p
-        className="
-          m-0
-          mt-[7px]
-          max-w-[460px]
-          text-[11px]
-          leading-[21px]
-          text-[#64748B]
-
-          sm:text-[12px]
-        "
-      >
-        {text}
-      </p>
-    </section>
-  );
+  </div>;
 }

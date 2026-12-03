@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Building2, Save, ArrowRight } from "lucide-react";
@@ -10,7 +11,7 @@ const FIELDS = [
   {key:"type",label:"نوع الجهة",required:true},
   {key:"location",label:"الموقع",required:true},
   {key:"phone",label:"رقم الهاتف",required:true},
-  {key:"email",label:"البريد الإلكتروني",type:"email"},
+  {key:"email",label:"البريد الإلكتروني لتسجيل الدخول",type:"email",required:true},
   {key:"supervisor",label:"المشرف الميداني"},
   {key:"seats",label:"عدد المقاعد",type:"number"}
 ];
@@ -23,6 +24,7 @@ export default function AddTrainingOrganization() {
     e.preventDefault(); setError("");
     const seats=Number(form.seats);
     if (!Number.isInteger(seats) || seats<0) {setError("عدد المقاعد غير صالح");return;}
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {setError("يرجى إدخال بريد إلكتروني صحيح لاستخدامه في تسجيل الدخول.");return;}
     setSaving(true);
     try {
       const org=createOrganization({...form,seats,capacity:seats});
@@ -57,7 +59,9 @@ export default function AddTrainingOrganization() {
               <div className="mt-6 flex justify-end"><button disabled={saving} type="submit" className="flex h-[44px] items-center gap-2 rounded-[8px] bg-[#09379A] px-5 text-[12px] font-bold text-white disabled:opacity-50"><Save size={17}/>حفظ الجهة</button></div>
             </form>
           </div>
-        </main>
+        
+            <AcademicFooter audience="admin" />
+          </main>
       </div>
     </div>
   );

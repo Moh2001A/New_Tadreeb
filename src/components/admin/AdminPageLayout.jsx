@@ -1,3 +1,4 @@
+import AcademicFooter from "../shared/AcademicFooter";
 import Header from "./Header";
 
 import { useNavigate } from "react-router-dom";
@@ -46,10 +47,7 @@ export default function AdminPageLayout({
 
             {children}
 
-            <footer className="mt-9 pb-3 text-center text-[11px] text-[#64748B]">
-              جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-              جامعة الأزهر - غزة
-            </footer>
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>

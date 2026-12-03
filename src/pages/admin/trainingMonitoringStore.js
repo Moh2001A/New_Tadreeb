@@ -1,3 +1,4 @@
+import { getSharedAttendance } from '../../services/sharedAttendance';
 import { getStudents } from "./studentsStore";
 import { getFinalReportApproval } from "./reportsStore";
 import { getEvaluation } from "./evaluationStore";
@@ -596,8 +597,22 @@ export function getTrainingStudents() {
     const finalReportDecision = getFinalReportApproval(id);
     const evaluation = changes.evaluationId || base.evaluationId
       ? getEvaluation(changes.evaluationId || base.evaluationId) : null;
+    // Real attendance records take precedence over historical demo metrics.
+    const attendanceData = getSharedAttendance(id);
+    const attendanceUpdates = attendanceData.records.length ? {
+      completedHours: attendanceData.stats.hours,
+      attendance: attendanceData.stats.rate,
+      attendanceDays: attendanceData.stats.present + attendanceData.stats.late,
+      absenceDays: attendanceData.stats.absent,
+      attendanceRecords: attendanceData.records.map(row => ({
+        id: row.id || `${id}-${row.date}`, date: row.date,
+        checkIn: row.inTime || '—', checkOut: row.outTime || '—',
+        duration: row.status === 'absent' ? '—' : `${Number(row.hours ?? 0)} ساعة`,
+        status: row.status,
+      })),
+    } : {};
     return [{
-      ...base, ...changes,
+      ...base, ...changes, ...attendanceUpdates,
       // Read actual approval decisions whenever a corresponding record exists.
       finalReportApproved: finalReportDecision === null
         ? (changes.finalReportApproved ?? base.finalReportApproved)

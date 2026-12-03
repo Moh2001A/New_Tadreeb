@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 
 import { useEffect, useState } from "react";
@@ -55,7 +56,7 @@ export default function AddEvaluation() {
     setError("");
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!evaluation) return;
 
     if (evaluation.status === "approved") {
@@ -102,7 +103,7 @@ export default function AddEvaluation() {
     setSaving(true);
 
     try {
-      saveEvaluation(updated);
+      await saveEvaluation(updated);
 
       navigate(`${detailsPath}/final-review`, {
         replace: true,
@@ -111,8 +112,8 @@ export default function AddEvaluation() {
             "تم حفظ التقييم الأكاديمي بنجاح. يمكنك الآن مراجعة الدرجة النهائية.",
         },
       });
-    } catch {
-      setError("تعذر حفظ التقييم محليًا. حاول مرة أخرى.");
+    } catch (err) {
+      setError(err?.message || "تعذر حفظ التقييم. حاول مرة أخرى.");
       setSaving(false);
     }
   };
@@ -293,7 +294,7 @@ export default function AddEvaluation() {
               </div>
             )}
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -303,11 +304,4 @@ export default function AddEvaluation() {
 
 
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

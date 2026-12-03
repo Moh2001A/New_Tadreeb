@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import AdminHeader from "../../components/admin/Header";
 
 import {
@@ -265,10 +266,7 @@ export default function StudentTrainingHistory() {
             </div>
 
             {/* FOOTER */}
-            <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B]">
-              جميع الحقوق محفوظة © 2025 كلية الدراسات
-              المتوسطة - جامعة الأزهر - غزة
-            </footer>
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>

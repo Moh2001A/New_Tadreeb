@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -713,21 +714,7 @@ export default function ForgotPassword() {
               xl:px-[80px]
             "
           >
-            <p
-              className="
-                m-0
-                text-[10px]
-                font-normal
-                leading-[18px]
-                text-[#94A3B8]
-
-                sm:text-[11px]
-
-                xl:text-[12px]
-              "
-            >
-              © 2027 كلية الدراسات المتوسطة - جامعة الأزهر. جميع الحقوق محفوظة.
-            </p>
+            <AcademicFooter audience="student" compact />
           </div>
         </section>
       </div>

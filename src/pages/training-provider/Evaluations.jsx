@@ -57,9 +57,9 @@ export default function Evaluations() {
     exportTraineesCsv(filtered);
     setPopover('');
   };
-  return <div dir="rtl" className="flex min-h-dvh bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+  return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
     <Sidebar open={mobile} onClose={() => setMobile(false)} onLogout={() => setLogout(true)} onUnavailable={name => setToast(`صفحة «${name}» غير متاحة بعد`)}/>
-    <div className="flex min-w-0 flex-1 flex-col"><Header onMenu={()=>setMobile(true)} onLogout={()=>setLogout(true)} onUnavailable={name=>setToast(`صفحة «${name}» غير متاحة بعد`)}/>
+    <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col"><Header onMenu={()=>setMobile(true)} onLogout={()=>setLogout(true)} onUnavailable={name=>setToast(`صفحة «${name}» غير متاحة بعد`)}/>
       <main className="mx-auto w-full max-w-[1500px] flex-1 p-4 sm:p-6 lg:px-8">
         <div className="text-[12px] text-[#64748B]"><button onClick={()=>navigate('/training-provider/dashboard')}>لوحة التحكم</button><ChevronLeft className="mx-2 inline" size={14}/><b className="text-[#17233B]">التقييمات</b></div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-[30px] font-bold">التقييمات</h1><p className="text-[13px] text-[#64748B]">قيّم أداء المتدربين على معايير الكلية وتابع ما اكتمل منها.</p></div><div className="relative"><button className={button} onClick={()=>setPopover(x=>x==='export'?'':'export')}><Download size={17}/>تصدير</button>{popover==='export'&&<div className="absolute left-0 top-12 z-20 w-52 rounded-lg border bg-white p-2 shadow-lg"><button className="block w-full p-2 text-right text-sm hover:bg-slate-50" onClick={exportCsv}>تصدير CSV (Excel)</button><button className="flex w-full items-center gap-2 p-2 text-right text-sm hover:bg-slate-50" onClick={()=>{setPopover('');window.print()}}><Printer size={16}/> حفظ PDF / طباعة</button></div>}</div></div>

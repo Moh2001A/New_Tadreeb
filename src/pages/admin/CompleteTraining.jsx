@@ -1,3 +1,4 @@
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getStudent, saveStudent } from "./studentsStore";
 import AdminHeader from "../../components/admin/Header";
 
@@ -61,7 +62,7 @@ export default function CompleteTraining() {
   const ready = canCompleteTraining(student);
   const completed = student?.status === "completed";
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     const latest = getTrainingStudent(studentId);
 
     if (!canCompleteTraining(latest)) {
@@ -76,15 +77,11 @@ export default function CompleteTraining() {
       ...latest,
       status: "completed",
       completedAt: new Date().toLocaleDateString("en-CA"),
-      completedBy: "د. سامر يوسف",
+      completedBy: null,
     };
 
     try {
-      saveTrainingStudent(updated);
-      const registryStudent = getStudent(updated.id);
-      if (registryStudent) {
-        saveStudent({ ...registryStudent, status: "منتهٍ" });
-      }
+      await saveTrainingStudent(updated);
       setStudent(updated);
       setConfirmOpen(false);
 
@@ -94,9 +91,9 @@ export default function CompleteTraining() {
           successMessage: "تم إنهاء التدريب بنجاح.",
         },
       });
-    } catch {
+    } catch (err) {
       setConfirmOpen(false);
-      setError("تعذر حفظ إنهاء التدريب. حاول مرة أخرى.");
+      setError(err?.message || "تعذر حفظ إنهاء التدريب. حاول مرة أخرى.");
     }
   };
 
@@ -369,7 +366,7 @@ export default function CompleteTraining() {
               </>
             )}
 
-            <Footer />
+            <AcademicFooter audience="admin" />
           </div>
         </main>
       </div>
@@ -446,11 +443,4 @@ export default function CompleteTraining() {
 
 
 
-function Footer() {
-  return (
-    <footer className="mt-10 pb-3 text-center text-[11px] text-[#64748B]">
-      جميع الحقوق محفوظة © 2025 كلية الدراسات المتوسطة -
-      جامعة الأزهر - غزة
-    </footer>
-  );
-}
+

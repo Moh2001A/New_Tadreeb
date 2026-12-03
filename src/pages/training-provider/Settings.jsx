@@ -95,9 +95,9 @@ export default function Settings() {
     }
   };
 
-  return <div dir="rtl" className="flex min-h-dvh bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+  return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
     <Sidebar open={mobile} onClose={() => setMobile(false)} onLogout={() => setLogoutOpen(true)} onUnavailable={unavailable} />
-    <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+    <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col">
       <Header onMenu={() => setMobile(true)} onLogout={() => setLogoutOpen(true)} onUnavailable={unavailable} />
       <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
         <nav className="mb-3 flex items-center gap-2 text-[12px] text-[#64748B]">

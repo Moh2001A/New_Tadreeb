@@ -1,4 +1,10 @@
+import { ACADEMIC_PROGRAMS } from "../../constants/academicPrograms";
+import { getApplicationDraft, saveApplicationDraft } from "./studentApplicationDraft";
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
+import { getCurrentUser } from "../../api/auth";
+import { fetchApplyEligibility, fetchProfile } from "../../api/student";
+import { useApi } from "../../api/useApi";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -23,16 +29,34 @@ export default function TrainingApplication() {
      FORM DATA
   ========================================================= */
 
-  const [formData, setFormData] = useState({
-    fullName: "أمل أحمد ضياء أبو زيد",
-    studentId: "20231234",
-    major: "تقنية المعلومات (Information Technology)",
+  const currentStudentId = String(getCurrentUser()?.username || "");
+  const studentEligibility = useApi(fetchApplyEligibility, [], { canApply: true, reason: "" }).data
+    || { canApply: false, reason: "" };
+  const profile = useApi(fetchProfile, []).data;
+  const draft = getApplicationDraft();
+  const hasDraft = Boolean(draft && String(draft.studentId) === currentStudentId);
+  const [formData, setFormData] = useState(() => (hasDraft ? draft : {
+    fullName: getCurrentUser()?.full_name || "",
+    studentId: currentStudentId,
+    major: "",
     academicYear: "السنة الثالثة (مستوفية للشروط)",
-    phone: "0599123456",
-    email: "amal@example.com",
-    motivation:
-      "أرغب في تعزيز مهاراتي العملية واكتساب الخبرة في مجال تقنية المعلومات.",
-  });
+    phone: "",
+    email: "",
+    motivation: "",
+  }));
+
+  // Fill the read-only details from the student's record once it loads.
+  const [prefilled, setPrefilled] = useState(false);
+  if (profile && !hasDraft && !prefilled) {
+    setPrefilled(true);
+    setFormData(previous => ({
+      ...previous,
+      fullName: profile.full_name || previous.fullName,
+      major: profile.specialization_name || profile.department_name || previous.major,
+      phone: previous.phone || profile.phone || "",
+      email: previous.email || profile.email || "",
+    }));
+  }
 
   const [errors, setErrors] = useState({});
 
@@ -147,12 +171,21 @@ export default function TrainingApplication() {
   ========================================================= */
 
   const handleNext = () => {
+    if (!studentEligibility.canApply) {
+      setErrors({ form: studentEligibility.reason });
+      return;
+    }
+    if (String(formData.studentId) !== currentStudentId) {
+      setErrors({ form: 'الرقم الجامعي لا يطابق حساب الطالب الحالي. سجّل الدخول مجددًا.' });
+      return;
+    }
     const isValid = validateForm();
 
     if (!isValid) {
       return;
     }
 
+    saveApplicationDraft(formData);
     navigate(
       "/student/apply-training/documents"
     );
@@ -423,6 +456,10 @@ export default function TrainingApplication() {
               </div>
             </section>
 
+            {!studentEligibility.canApply && (
+              <p role="alert" className="my-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-[13px] leading-7 text-amber-900">{studentEligibility.reason}</p>
+            )}
+            {errors.form && <p role="alert" className="my-4 rounded-lg border border-red-200 bg-red-50 p-4 text-[13px] text-red-700">{errors.form}</p>}
             {/* =================================================
                 STEPPER
             ================================================== */}
@@ -1013,18 +1050,11 @@ export default function TrainingApplication() {
                         }
                       `}
                     >
-                      <option value="تقنية المعلومات (Information Technology)">
-                        تقنية المعلومات
-                        (Information Technology)
-                      </option>
-
-                      <option value="إدارة الأعمال">
-                        إدارة الأعمال
-                      </option>
-
-                      <option value="الوسائط المتعددة">
-                        الوسائط المتعددة
-                      </option>
+                      {ACADEMIC_PROGRAMS.map((program) => (
+                        <option key={program} value={program}>
+                          {program}
+                        </option>
+                      ))}
                     </select>
 
                     <ChevronDown
@@ -1572,7 +1602,9 @@ export default function TrainingApplication() {
               </div>
             </section>
           </div>
-        </main>
+        
+            <AcademicFooter audience="student" />
+          </main>
       </div>
     </div>
   );
