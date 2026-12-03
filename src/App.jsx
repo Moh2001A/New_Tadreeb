@@ -37,7 +37,6 @@ import Certificate from "./pages/student/Certificate";
 import Notifications from "./pages/student/Notifications";
 import Messages from "./pages/student/Messages";
 import Profile from "./pages/student/Profile";
-import StudentSettings from "./pages/student/StudentSettings";
 
 
 // ========================================
@@ -81,7 +80,6 @@ import FinalEvaluationReview from "./pages/admin/FinalEvaluationReview";
 import Announcements from "./pages/admin/Announcements";
 
 import AdminProfile from "./pages/admin/Profile";
-import AdminSettings from "./pages/admin/Settings";
 import AddTrainingOrganization from "./pages/admin/AddTrainingOrganization";
 import EditTrainingOrganization from "./pages/admin/EditTrainingOrganization";
 import AdminLogin from "./pages/admin/auth/AdminLogin";
@@ -103,7 +101,6 @@ import TrainingProviderOpportunityForm from "./pages/training-provider/Opportuni
 import TrainingProviderRequests from "./pages/training-provider/Requests";
 import TrainingProviderTrainees from "./pages/training-provider/Trainees";
 import TrainingProviderTraineeDetails from "./pages/training-provider/TraineeDetails";
-import TrainingProviderSettings from "./pages/training-provider/Settings";
 import TrainingProviderNotifications from "./pages/training-provider/Notifications";
 import TrainingProviderEvaluations from "./pages/training-provider/Evaluations";
 import TrainingProviderStatistics from "./pages/training-provider/Statistics";
@@ -250,12 +247,7 @@ function App() {
           path="/student/profile"
           element={<Profile />}
         />
-        <Route
-          path="/student/settings"
-          element={<StudentSettings />}
-        />
-
-        {/* =================================
+{/* =================================
             ADMIN ROUTES
         ================================= */}
 
@@ -465,14 +457,7 @@ function App() {
           path="/admin/profile"
           element={<AdminProfile />}
         />
-
-        {/* Admin Settings */}
-
-        <Route
-          path="/admin/settings"
-          element={<AdminSettings />}
-        />
-        <Route
+<Route
           path="/admin/training-organizations/add"
           element={<AddTrainingOrganization />}
         />
@@ -548,13 +533,7 @@ function App() {
           path="/training-provider/trainees/:id"
           element={<TrainingProviderTraineeDetails />}
         />
-
-        <Route
-          path="/training-provider/settings"
-          element={<TrainingProviderSettings />}
-        />
-
-        <Route
+<Route
           path="/training-provider/notifications"
           element={<TrainingProviderNotifications />}
         />

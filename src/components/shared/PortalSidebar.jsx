@@ -17,7 +17,6 @@ import {
   ChartNoAxesColumn,
   Bell,
   Building2,
-  Settings,
   LogOut,
   X,
   ClipboardList,
@@ -47,10 +46,10 @@ const menus = {
     ["الملف الشخصي", "/student/profile", User],
   ],
   admin: [
-    ["لوحة التحكم", "/admin/dashboard", LayoutDashboard], ["الطلاب", "/admin/students", Users], ["طلبات التدريب", "/admin/training-requests", FileCheck], ["جهات التدريب", "/admin/training-organizations", Building2], ["اعتماد التدريب", "/admin/approvals", BadgeCheck], ["متابعة التدريب", "/admin/training-monitoring", Activity], ["السجلات اليومية", "/admin/daily-logs", ClipboardList], ["التقارير", "/admin/reports", FileText], ["التقييمات", "/admin/evaluations", Star], ["الإشعارات", "/admin/announcements", Bell], ["الملف الشخصي", "/admin/profile", UserRound], ["الإعدادات", "/admin/settings", Settings],
+    ["لوحة التحكم", "/admin/dashboard", LayoutDashboard], ["الطلاب", "/admin/students", Users], ["طلبات التدريب", "/admin/training-requests", FileCheck], ["جهات التدريب", "/admin/training-organizations", Building2], ["اعتماد التدريب", "/admin/approvals", BadgeCheck], ["متابعة التدريب", "/admin/training-monitoring", Activity], ["السجلات اليومية", "/admin/daily-logs", ClipboardList], ["التقارير", "/admin/reports", FileText], ["التقييمات", "/admin/evaluations", Star], ["الإشعارات", "/admin/announcements", Bell], ["الملف الشخصي", "/admin/profile", UserRound],
   ],
   provider: [
-    ["لوحة التحكم", "/training-provider/dashboard", LayoutDashboard], ["فرص التدريب", "/training-provider/opportunities", BriefcaseBusiness], ["طلبات الطلاب", "/training-provider/requests", Inbox], ["المتدربون", "/training-provider/trainees", Users], ["الحضور والسجلات", "/training-provider/attendance", CalendarCheck], ["التقييمات", "/training-provider/evaluations", Star], ["المشرفون الميدانيون", "/training-provider/supervisors", UserRoundCog], ["الإحصائيات", "/training-provider/statistics", ChartNoAxesColumn], ["الإشعارات", "/training-provider/notifications", Bell], ["ملف الجهة", "/training-provider/profile", Building2], ["الإعدادات", "/training-provider/settings", Settings],
+    ["لوحة التحكم", "/training-provider/dashboard", LayoutDashboard], ["فرص التدريب", "/training-provider/opportunities", BriefcaseBusiness], ["طلبات الطلاب", "/training-provider/requests", Inbox], ["المتدربون", "/training-provider/trainees", Users], ["الحضور والسجلات", "/training-provider/attendance", CalendarCheck], ["التقييمات", "/training-provider/evaluations", Star], ["المشرفون الميدانيون", "/training-provider/supervisors", UserRoundCog], ["الإحصائيات", "/training-provider/statistics", ChartNoAxesColumn], ["الإشعارات", "/training-provider/notifications", Bell], ["ملف الجهة", "/training-provider/profile", Building2],
   ],
 };
 
@@ -59,7 +58,6 @@ const providerImplemented = new Set([
   "/training-provider/opportunities",
   "/training-provider/requests",
   "/training-provider/trainees",
-  "/training-provider/settings",
   "/training-provider/notifications",
   "/training-provider/evaluations",
   "/training-provider/profile",

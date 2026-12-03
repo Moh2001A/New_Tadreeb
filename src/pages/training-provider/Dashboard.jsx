@@ -79,7 +79,7 @@ export default function Dashboard(){
       "الإشعارات": "/training-provider/notifications",
       "تفاصيل الإشعار": "/training-provider/notifications",
       "ملف الجهة": "/training-provider/profile",
-      "الإعدادات": "/training-provider/settings",
+
     };
     const route = routes[name];
     if (route) {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Inbox, FileText, Star, BadgeCheck, CalendarCheck, BellOff,
-  CheckCheck, Check, ChevronLeft, Settings, AlertCircle, X, LogOut,
+  CheckCheck, Check, ChevronLeft, AlertCircle, X, LogOut,
 } from 'lucide-react';
 import Header from '../../components/training-provider/Header';
 import Sidebar from '../../components/training-provider/Sidebar';
@@ -34,7 +34,7 @@ export default function Notifications(){
   const notify=text=>setNotice(text);
   const handleOpen=item=>{
     markProviderNotificationRead(item.id);
-    const enabled=['/training-provider/requests','/training-provider/trainees','/training-provider/settings','/training-provider/opportunities','/training-provider/profile','/training-provider/attendance','/training-provider/evaluations'];
+    const enabled=['/training-provider/requests','/training-provider/trainees','/training-provider/opportunities','/training-provider/profile','/training-provider/attendance','/training-provider/evaluations'];
     if(enabled.includes(item.path)) navigate(item.path);
     else notify('تفاصيل هذا الإشعار ستكون متاحة عند تجهيز الصفحة المرتبطة به.');
   };
@@ -56,7 +56,6 @@ export default function Notifications(){
             </div>
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={markAll} disabled={unread===0} className={`${buttonClass} disabled:cursor-not-allowed disabled:text-[#94A3B8] disabled:hover:bg-white`}><CheckCheck size={18}/>تحديد الكل كمقروء</button>
-              <button type="button" onClick={()=>navigate('/training-provider/settings')} className={buttonClass}><Settings size={18}/>إعدادات الإشعارات</button>
             </div>
           </div>
           <div className="mb-5 mt-7 flex flex-wrap gap-2">

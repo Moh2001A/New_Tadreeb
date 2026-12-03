@@ -65,14 +65,9 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
           </span>
         </button>
         <span className="ml-[16px] mr-[15px] h-[32px] w-px shrink-0 bg-[#E2E8F0]" />
-        <button type="button" aria-label="الإشعارات" aria-expanded={panel === "bell"} onClick={() => setPanel((v) => v === "bell" ? "" : "bell")} className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
+        <button type="button" aria-label="الإشعارات" onClick={() => { setPanel(""); navigate(routeFor("الإشعارات") || "/student/notifications"); }} className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
           <Bell size={20} strokeWidth={1.8} />
         </button>
-        {panel === "bell" && <div dir="rtl" className="absolute left-0 top-[52px] z-50 w-[min(340px,calc(100vw-32px))] rounded-[12px] border border-[#E0E7F2] bg-white p-4 text-right shadow-xl">
-          <p className="text-[13px] font-bold text-[#1E293B]">الإشعارات</p>
-          <p className="mt-2 text-[12px] leading-6 text-[#64748B]">افتح صفحة الإشعارات لمتابعة آخر التحديثات. لا توجد بيانات إشعارات مباشرة في هذا الاختصار التجريبي.</p>
-          <button type="button" onClick={() => goTo("الإشعارات")} className="mt-4 w-full rounded-lg bg-[#09379A] px-4 py-3 text-[12px] font-semibold text-white hover:bg-[#072F86]">فتح صفحة الإشعارات</button>
-        </div>}
         {role === "student" && (
           <button type="button" aria-label={`الرسائل${unreadMessages ? `، ${unreadMessages} غير مقروءة` : ""}`} onClick={() => { setPanel(""); navigate("/student/messages"); }} className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
             <Mail size={20} strokeWidth={1.8} />
