@@ -10,11 +10,11 @@ const DEFAULT_STUDENTS = {
   "202600102": { studentId: "202600102", fullName: "هبة مطر", isTrainingCourseRegistered: true },
   "202600103": { studentId: "202600103", fullName: "حسين الكفارنة", isTrainingCourseRegistered: true },
   "202600104": { studentId: "202600104", fullName: "معزوزة حسين", isTrainingCourseRegistered: true },
-  "202600105": { studentId: "202600105", fullName: "امل ابو زيد", isTrainingCourseRegistered: true },
-  "202600106": { studentId: "202600106", fullName: "حلا ابو سيدو", isTrainingCourseRegistered: true },
+  "202600105": { studentId: "202600105", fullName: "أمل أبو زيد", isTrainingCourseRegistered: true },
+  "202600106": { studentId: "202600106", fullName: "حلا أبو سيدو", isTrainingCourseRegistered: true },
   "202600107": { studentId: "202600107", fullName: "مريم ساق الله", isTrainingCourseRegistered: true },
   "202600108": { studentId: "202600108", fullName: "وفاء الحايك", isTrainingCourseRegistered: true },
-  "202600109": { studentId: "202600109", fullName: "لامز مهاني", isTrainingCourseRegistered: true }
+  "202600109": { studentId: "202600109", fullName: "لامز مهاني", isTrainingCourseRegistered: true },
 };
 
 function readRecords() {
@@ -30,7 +30,7 @@ function readRecords() {
     const parsed = JSON.parse(saved);
     if (!parsed || typeof parsed !== "object") return DEFAULT_STUDENTS;
     // Add the current demo accounts to an older localStorage snapshot.
-    const merged = { ...DEFAULT_STUDENTS, ...parsed };
+    const merged = { ...parsed, ...DEFAULT_STUDENTS };
     if (JSON.stringify(merged) !== JSON.stringify(parsed)) {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
     }

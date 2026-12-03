@@ -3,10 +3,15 @@ import { MOCK_TRAINING_OPPORTUNITIES } from "../data/mockTrainingOpportunities";
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
 
 export const DEMO_USERS = [
-  { id: 1, username: "120260010", full_name: "أحمد محمد - طالب تجريبي", role: "student", email: "student@demo.tadreeb.local", password: "Demo12345!", university_id: "120260010", specialization_name: "تكنولوجيا المعلومات", phone: "0590000001", is_active: true },
-  { id: 4, username: "120260011", full_name: "طالب تجريبي غير مسجل 1", role: "student", email: "student011@demo.tadreeb.local", password: "Demo12345!", university_id: "120260011", specialization_name: "تكنولوجيا المعلومات", phone: "0590000011", is_active: true },
-  { id: 5, username: "120260012", full_name: "طالب تجريبي 2", role: "student", email: "student012@demo.tadreeb.local", password: "Demo12345!", university_id: "120260012", specialization_name: "تكنولوجيا المعلومات", phone: "0590000012", is_active: true },
-  { id: 6, username: "120260013", full_name: "طالب تجريبي غير مسجل 2", role: "student", email: "student013@demo.tadreeb.local", password: "Demo12345!", university_id: "120260013", specialization_name: "تكنولوجيا المعلومات", phone: "0590000013", is_active: true },
+  { id: 101, username: "202600101", university_id: "202600101", full_name: "محمد الكفارنة", role: "student", email: "student101@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000101", is_active: true },
+  { id: 102, username: "202600102", university_id: "202600102", full_name: "هبة مطر", role: "student", email: "student102@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000102", is_active: true },
+  { id: 103, username: "202600103", university_id: "202600103", full_name: "حسين الكفارنة", role: "student", email: "student103@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000103", is_active: true },
+  { id: 104, username: "202600104", university_id: "202600104", full_name: "معزوزة حسين", role: "student", email: "student104@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000104", is_active: true },
+  { id: 105, username: "202600105", university_id: "202600105", full_name: "أمل أبو زيد", role: "student", email: "student105@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000105", is_active: true },
+  { id: 106, username: "202600106", university_id: "202600106", full_name: "حلا أبو سيدو", role: "student", email: "student106@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000106", is_active: true },
+  { id: 107, username: "202600107", university_id: "202600107", full_name: "مريم ساق الله", role: "student", email: "student107@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000107", is_active: true },
+  { id: 108, username: "202600108", university_id: "202600108", full_name: "وفاء الحايك", role: "student", email: "student108@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000108", is_active: true },
+  { id: 109, username: "202600109", university_id: "202600109", full_name: "لامز مهاني", role: "student", email: "student109@demo.tadreeb.local", password: "Tadreeb@2026", specialization_name: "تكنولوجيا المعلومات", phone: "0590000109", is_active: true },
   { id: 2, username: "demo_coordinator", full_name: "مدير النظام التجريبي", role: "coordinator", email: "coordinator@demo.tadreeb.local", password: "Demo12345!", is_active: true },
   { id: 3, username: "demo_provider", full_name: "جهة التدريب التجريبية", role: "provider", email: "demo_provider@demo.tadreeb.local", password: "Demo12345!", is_active: true },
 ];
