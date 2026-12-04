@@ -8,7 +8,6 @@ import {
   MapPin,
   Globe2,
   UserRound,
-  GraduationCap,
   Star,
   X,
   Mail,
@@ -156,41 +155,46 @@ export default function WorkshopsAnnouncements() {
 
       {/* Header */}
       <header className="sticky top-0 z-30 bg-[#103B9B] text-white shadow-sm">
-        <div className="mx-auto flex h-[62px] max-w-[1290px] items-center justify-between gap-4 px-5">
+        <div className="mx-auto flex w-full max-w-[1290px] flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-0 sm:min-h-[62px]">
 
+          {/* Brand: identical wording and typography to the portal sidebar */}
           <button
             onClick={() => navigate("/")}
-            className="flex items-center gap-3 text-right"
+            dir="rtl"
+            className="flex w-full min-w-0 items-center justify-start gap-2.5 text-right sm:w-auto sm:gap-3"
             aria-label="الرئيسية"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70">
-              <GraduationCap size={25} />
-            </span>
+            <img
+              src="/logo.svg"
+              alt="شعار بوابة التدريب الميداني"
+              className="h-11 w-11 shrink-0 object-contain sm:h-[48px] sm:w-[48px]"
+            />
 
-            <span>
-              <b className="block text-[15px] leading-5">
+            <span className="min-w-0">
+              <b className="m-0 block whitespace-nowrap text-[15px] font-bold leading-[20px] tracking-[.3px]">
                 بوابة التدريب الميداني
               </b>
-              <small className="block text-[10px] text-blue-100">
-                كلية الدراسات المتوسطة - جامعة الأزهر
+              <small className="m-0 mt-[2px] block whitespace-nowrap text-[11px] font-medium leading-[16px] text-white/90">
+                كلية الدراسات المتوسطة - الأزهر
               </small>
             </span>
           </button>
 
-          <div className="flex items-center gap-3">
+          {/* Keep both actions visible on every screen size */}
+          <div className="grid w-full grid-cols-2 items-center gap-2 sm:w-auto sm:flex sm:shrink-0 sm:gap-3">
             <button
               onClick={login}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-[#103B9B] transition hover:bg-blue-50"
+              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-2.5 py-2 text-[11px] font-bold leading-none text-[#103B9B] transition hover:bg-blue-50 sm:w-auto sm:gap-2 sm:px-5 sm:text-xs"
             >
-              <UserRound size={15} />
-              تسجيل الدخول
+              <UserRound size={15} className="shrink-0" />
+              <span className="whitespace-nowrap">تسجيل الدخول</span>
             </button>
 
             <button
               onClick={() => navigate("/training-provider/register")}
-              className="hidden rounded-xl border border-white/70 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10 sm:block"
+              className="inline-flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[10px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-xs"
             >
-              جهات التدريب: سجّل جهتك
+              <span className="whitespace-nowrap">تسجيل جهة جديدة</span>
             </button>
           </div>
 

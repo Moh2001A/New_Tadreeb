@@ -17,30 +17,30 @@ import Sidebar from "../../components/student/Sidebar";
 import { getCurrentUser } from "../../api/auth";
 
 // بيانات تجريبية - تستبدل لاحقاً ببيانات Backend
-// const trainingProgress = {
-//   organization: "شركة التقنية الحديثة",
-//   major: "برمجيات وقواعد بيانات",
-//   studentName: "أمل أحمد ضياء أبو زيد",
-
-//   completedHours: 120,
-//   requiredHours: 150,
-
-//   weeklyReports: 3,
-//   requiredReports: 3,
-
-//   supervisorEvaluationCompleted: false,
-//   trainingCompleted: false,
-
-//   completionDate: "2027/02/15",
-// };
 const trainingProgress = {
-  completedHours: 150,
+  organization: "شركة التقنية الحديثة",
+  major: "برمجيات وقواعد بيانات",
+  studentName: "أمل أحمد ضياء أبو زيد",
+
+  completedHours: 120,
   requiredHours: 150,
+
   weeklyReports: 3,
   requiredReports: 3,
-  supervisorEvaluationCompleted: true,
-  trainingCompleted: true,
+
+  supervisorEvaluationCompleted: false,
+  trainingCompleted: false,
+
+  completionDate: "2027/02/15",
 };
+// const trainingProgress = {
+//   completedHours: 150,
+//   requiredHours: 150,
+//   weeklyReports: 3,
+//   requiredReports: 3,
+//   supervisorEvaluationCompleted: true,
+//   trainingCompleted: true,
+// };
 
 export default function Certificate() {
   const navigate = useNavigate();
