@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Menu, UserRound, Building2, Settings, LogOut, Mail } from "lucide-react";
+import { Bell, Menu, UserRound, Building2, LogOut, Mail } from "lucide-react";
 import { getUnreadMessageCount, MESSAGES_EVENT } from "../../pages/student/studentMessagesStore";
 import { logout as endSession } from "../../api/auth";
 
@@ -30,7 +30,6 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
   const routeFor = (label) => {
     const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student";
     if (label === "الملف الشخصي" || label === "ملف الجهة") return `${prefix}/profile`;
-    if (label === "الإعدادات") return `${prefix}/settings`;
     if (label === "الإشعارات" || label === "تفاصيل الإشعار")
       return role === "admin" ? "/admin/announcements" : `${prefix}/notifications`;
     return null;
@@ -49,10 +48,10 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
   };
 
   const menuItems = role === "provider"
-    ? [["ملف الجهة", Building2], ["الإعدادات", Settings], ["تسجيل الخروج", LogOut]]
+    ? [["ملف الجهة", Building2], ["تسجيل الخروج", LogOut]]
     : role === "admin"
-      ? [["الملف الشخصي", UserRound], ["الإعدادات", Settings], ["تسجيل الخروج", LogOut]]
-      : [["الملف الشخصي", UserRound], ["الإعدادات", Settings], ["تسجيل الخروج", LogOut]];
+      ? [["الملف الشخصي", UserRound], ["تسجيل الخروج", LogOut]]
+      : [["الملف الشخصي", UserRound], ["تسجيل الخروج", LogOut]];
 
   return (
     <header dir="ltr" className="relative z-30 flex h-[72px] w-full shrink-0 items-center bg-white px-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)] sm:px-6 lg:px-[43px]">
@@ -65,7 +64,7 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
           </span>
         </button>
         <span className="ml-[16px] mr-[15px] h-[32px] w-px shrink-0 bg-[#E2E8F0]" />
-        <button type="button" aria-label="الإشعارات" onClick={() => { setPanel(""); navigate(routeFor("الإشعارات") || "/student/notifications"); }} className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
+        <button type="button" aria-label="الإشعارات" onClick={() => { setPanel(""); const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student"; navigate(role === "admin" ? "/admin/announcements" : `${prefix}/notifications`); }} className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
           <Bell size={20} strokeWidth={1.8} />
         </button>
         {role === "student" && (
