@@ -119,7 +119,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
             xl:px-[40px]
             xl:pb-[30px]
             xl:pt-[32px]
-          "
+           student-page-main"
         >
           <div className="mx-auto w-full max-w-[1080px]">
             {/* =================================================
@@ -385,7 +385,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                     آخر الإشعارات
                   </h2>
 
-                  <button
+                  <button data-tadreeb-motion="button"
                     type="button"
                     onClick={() =>
                       navigate("/student/notifications")
@@ -430,7 +430,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                   <div>
                     {notifications.map(
                       (notification, index) => (
-                        <button
+                        <button data-tadreeb-motion="button"
                           type="button"
                           key={notification.id}
                           onClick={() =>
@@ -644,7 +644,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                     فرص تدريب مقترحة لك
                   </h2>
 
-                  <button
+                  <button data-tadreeb-motion="button"
                     type="button"
                     onClick={() =>
                       navigate("/student/opportunities")
@@ -691,7 +691,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                       const Icon = opportunity.icon;
 
                       return (
-                        <button
+                        <button data-tadreeb-motion="button"
                           type="button"
                           key={opportunity.title}
                           onClick={() => {

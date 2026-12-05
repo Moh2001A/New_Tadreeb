@@ -610,7 +610,7 @@ export default function TrainingDocuments() {
               </span>
             </div>
 
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               onClick={() =>
                 inputRef.current?.click()
@@ -699,7 +699,7 @@ export default function TrainingDocuments() {
               </p>
             </div>
 
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               aria-label="إعادة المحاولة"
               onClick={() =>
@@ -807,7 +807,7 @@ export default function TrainingDocuments() {
           /* =====================================
               EMPTY STATE
           ====================================== */
-          <button
+          <button data-tadreeb-motion="button"
             type="button"
             onClick={() =>
               inputRef.current?.click()
@@ -927,7 +927,7 @@ export default function TrainingDocuments() {
             xl:px-[40px]
             xl:pb-[40px]
             xl:pt-[14px]
-          "
+           student-page-main"
         >
           <div
             className="
@@ -954,9 +954,9 @@ export default function TrainingDocuments() {
 
                 xl:mb-[5px]
                 xl:text-[13px]
-              "
+               student-page-breadcrumb"
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate(
@@ -985,7 +985,7 @@ export default function TrainingDocuments() {
                 ›
               </span>
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate(
@@ -1568,7 +1568,7 @@ export default function TrainingDocuments() {
                 xl:mt-[20px]
               "
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 disabled={
                   !requiredDocumentsComplete ||
@@ -1624,7 +1624,7 @@ export default function TrainingDocuments() {
                 />
               </button>
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate(

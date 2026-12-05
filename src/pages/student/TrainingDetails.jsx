@@ -3,6 +3,7 @@ import { useApi } from "../../api/useApi";
 import { applyForTraining, fetchApplyEligibility, fetchOpportunity } from "../../api/student";
 import { getCurrentUser } from "../../api/auth";
 import AcademicFooter from "../../components/shared/AcademicFooter";
+import "./trainingSuccessModal.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -130,14 +131,17 @@ export default function TrainingDetails() {
     || selectedOpportunity?.deadline
     || selectedOpportunity?.end_date
     || null;
-  const statusValue = String(selectedOpportunity?.status || "").toLowerCase();
-  const deadlineDate = applicationDeadline ? new Date(`${applicationDeadline}T23:59:59`) : null;
+  const statusValue = String(selectedOpportunity?.status || "").trim().toLowerCase();
+  const deadlineDate = applicationDeadline
+    ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(applicationDeadline)) ? `${applicationDeadline}T23:59:59` : applicationDeadline)
+    : null;
   const deadlinePassed = Boolean(deadlineDate && !Number.isNaN(deadlineDate.getTime()) && deadlineDate.getTime() < Date.now());
   const seatsFull = Number.isFinite(freeSeats) && freeSeats <= 0;
+  const explicitClosed = selectedOpportunity?.is_closed === true || selectedOpportunity?.is_closed === "true"
+    || selectedOpportunity?.closed === true || selectedOpportunity?.closed === "true";
   const isClosed = Boolean(
-    selectedOpportunity?.is_closed
-    || selectedOpportunity?.closed
-    || ["closed", "full", "archived", "inactive", "unavailable"].includes(statusValue)
+    explicitClosed
+    || ["closed", "full", "archived", "inactive", "unavailable", "cancelled", "expired"].includes(statusValue)
     || seatsFull
     || deadlinePassed
   );
@@ -199,12 +203,12 @@ export default function TrainingDetails() {
       <Sidebar />
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
         <div className="relative shrink-0"><Header /></div>
-        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-5 md:px-6 xl:px-[40px] xl:pt-[14px]">
+        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-5 md:px-6 xl:px-[40px] xl:pt-[14px] student-page-main">
           <div className="mx-auto w-full max-w-[1080px]">
-            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-2 text-[12px] text-[#64748B] xl:text-[13px]">
-              <button type="button" onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 hover:text-[#09379A]">الرئيسية</button>
+            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-2 text-[12px] text-[#64748B] xl:text-[13px] student-page-breadcrumb">
+              <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 hover:text-[#09379A]">الرئيسية</button>
               <span>›</span>
-              <button type="button" onClick={() => navigate("/student/opportunities")} className="bg-transparent p-0 hover:text-[#09379A]">فرص التدريب</button>
+              <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/opportunities")} className="bg-transparent p-0 hover:text-[#09379A]">فرص التدريب</button>
               <span>›</span>
               <span className="font-semibold text-[#64748B]">تفاصيل الفرصة</span>
             </nav>
@@ -272,7 +276,7 @@ export default function TrainingDetails() {
                   </div>
                 </aside>
 
-                <button
+                <button data-tadreeb-motion="button" data-tadreeb-color-fix="primary"
                   type="button"
                   onClick={handleApply}
                   disabled={currentApplicationState.disabled}
@@ -285,16 +289,16 @@ export default function TrainingDetails() {
                 {!trainingEligibility.canApply && !alreadyApplied && !isClosed && (
                   <div className="rounded-[10px] border border-[#F4D98B] bg-[#FFF4C7] px-3 py-2.5 text-right text-[11px] leading-5 text-[#92400E]">
                     لديك طلب قائم لدى جهة تدريب أخرى، ولا يمكنك التقديم على فرصة إضافية حاليًا.
-                    <button type="button" onClick={() => navigate("/student/applications")} className="mr-1 font-bold underline">عرض طلبي</button>
+                    <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="mr-1 font-bold underline">عرض طلبي</button>
                   </div>
                 )}
                 {alreadyApplied && (
                   <div className="rounded-[10px] border border-[#BBE8C9] bg-[#ECFDF3] px-3 py-2.5 text-right text-[11px] leading-5 text-[#16844C]">
                     سبق لك التقديم على هذه الفرصة. يمكنك متابعة حالة الطلب من صفحة طلباتي.
-                    <button type="button" onClick={() => navigate("/student/applications")} className="mr-1 font-bold underline">عرض طلبي</button>
+                    <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="mr-1 font-bold underline">عرض طلبي</button>
                   </div>
                 )}
-                <button type="button" onClick={() => navigate("/student/opportunities")} className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[11px] border border-[#09379A] bg-white text-[13px] font-semibold text-[#09379A] transition hover:bg-[#F1F5FF]">
+                <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/opportunities")} className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[11px] border border-[#09379A] bg-white text-[13px] font-semibold text-[#09379A] transition hover:bg-[#F1F5FF]">
                   <ArrowRight size={17}/> العودة إلى القائمة
                 </button>
               </div>
@@ -363,7 +367,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#07152F]/75 p-3 backdrop-blur-[3px] sm:p-6" onMouseDown={event => event.target === event.currentTarget && onClose()}>
       <section dir="rtl" className="relative max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-[18px] bg-white p-5 shadow-2xl sm:p-8 lg:p-10">
-        <button type="button" onClick={onClose} aria-label="إغلاق" className="absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B] hover:bg-[#E7ECF3]"><X size={18}/></button>
+        <button data-tadreeb-motion="button" type="button" onClick={onClose} aria-label="إغلاق" className="absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B] hover:bg-[#E7ECF3]"><X size={18}/></button>
         <h2 className="m-0 text-[22px] font-bold text-[#202B3C] sm:text-[25px]">تأكيد التقديم</h2>
         <p className="mt-2 text-[12px] leading-6 text-[#7A8493]">بياناتك مرتبطة ببوابة الجامعة، ولا حاجة لتعبئة أو رفع أي مستندات في هذه الخطوة.</p>
         <div className="mt-5 flex items-center gap-2 rounded-[10px] bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#244A9B]">
@@ -386,10 +390,10 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
         </section>
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-[12px] text-red-700">{error}</p>}
         <div className="mt-5 flex flex-wrap gap-3 border-t border-[#D8DEE8] pt-5">
-          <button type="button" disabled={submitting} onClick={onConfirm} className="inline-flex h-[46px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60">
+          <button data-tadreeb-motion="button" type="button" disabled={submitting} onClick={onConfirm} className="inline-flex h-[46px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60">
             <Send size={16}/>{submitting ? "جارٍ إرسال الطلب..." : "تقديم الطلب"}
           </button>
-          <button type="button" disabled={submitting} onClick={onClose} className="h-[46px] rounded-[9px] border border-[#103B9B] px-7 text-[13px] text-[#103B9B]">إلغاء</button>
+          <button data-tadreeb-motion="button" type="button" disabled={submitting} onClick={onClose} className="h-[46px] rounded-[9px] border border-[#103B9B] px-7 text-[13px] text-[#103B9B]">إلغاء</button>
         </div>
       </section>
     </div>
@@ -403,11 +407,25 @@ function ConfirmField({ label, value }) {
 function ApplicationSuccessModal({ opportunity, onClose }) {
   return (
     <div className="fixed inset-0 z-[125] flex items-center justify-center bg-[#07152F]/70 p-3 backdrop-blur-[3px]">
-      <section dir="rtl" className="w-full max-w-[600px] rounded-[17px] border border-[#E2E8F0] bg-white px-6 py-10 text-center shadow-2xl sm:px-10">
-        <div className="mx-auto flex h-[82px] w-[82px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]"><CheckCircle2 size={43}/></div>
-        <h2 className="mt-6 text-[23px] font-bold text-[#263244]">تم تقديم طلبك</h2>
-        <p className="mx-auto mt-3 max-w-[450px] text-[12px] leading-7 text-[#64748B]">أُرسل طلبك إلى {opportunity?.organizationName || "جهة التدريب"}، وسيتم إشعارك عند تحديث حالة الطلب.</p>
-        <button type="button" onClick={onClose} className="mt-7 h-[46px] rounded-[10px] bg-[#103B9B] px-8 text-[13px] font-bold text-white">عرض طلباتي</button>
+      <section dir="rtl" role="dialog" aria-modal="true" aria-labelledby="application-success-title" className="w-full max-w-[600px] overflow-hidden rounded-[17px] border border-[#E2E8F0] bg-white text-center shadow-2xl">
+        <div className="px-6 pb-6 pt-8 sm:px-10 sm:pt-10">
+          <div className="tadreeb-success-badge mx-auto flex h-[82px] w-[82px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
+            <CheckCircle2 size={43} aria-hidden="true"/>
+          </div>
+          <h2 id="application-success-title" className="mt-6 text-[23px] font-bold text-[#263244]">تم إرسال طلبك</h2>
+          <p className="mx-auto mt-3 max-w-[450px] text-[12px] leading-7 text-[#64748B]">
+            وصل طلبك إلى {opportunity?.organizationName || "جهة التدريب"}، وسيصلك إشعار عند صدور القرار.
+          </p>
+        </div>
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:px-6">
+          <button data-tadreeb-motion="button"
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-bold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#09379A] hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none motion-reduce:transition-none"
+          >
+            متابعة حالة الطلب
+          </button>
+        </div>
       </section>
     </div>
   );

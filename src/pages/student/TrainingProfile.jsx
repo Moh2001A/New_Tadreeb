@@ -121,8 +121,12 @@ export default function TrainingProfile() {
               <button onClick={()=>window.location.href="mailto:"} className="inline-flex items-center gap-2 rounded-lg border border-[#103B9B] px-4 py-2.5 text-xs font-bold text-[#103B9B]"><Mail size={15}/>مراسلة الجهة</button>
             </div>
           </section>}
-          {notStarted&&!mode&&!detailMode&&<section className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#E1E6ED] bg-white p-8 text-center"><div className="mb-5 rounded-full bg-blue-50 p-5 text-[#103B9B]"><ClipboardList size={34}/></div><h2 className="text-xl font-bold">لم يبدأ تدريبك بعد</h2><p className="mt-3 max-w-md text-sm leading-7 text-[#8993A2]">بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم.</p><button onClick={()=>navigate("/student/applications")} className="mt-6 rounded-lg border border-[#103B9B] px-5 py-3 text-sm font-bold text-[#103B9B]">عرض حالة طلبي</button></section>}
-          {!training&&!mode&&!detailMode&&<section className="rounded-xl border border-[#E1E6ED] bg-white p-10 text-center"><h2 className="font-bold">لا يوجد تدريب مرتبط بحسابك حاليًا</h2><button onClick={()=>navigate("/student/applications")} className="mt-4 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">عرض حالة طلبي</button></section>}
+          {notStarted&&!mode&&!detailMode&&<section className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#E1E6ED] bg-white p-8 text-center"><div className="mb-5 rounded-full bg-blue-50 p-5 text-[#103B9B]"><ClipboardList size={34}/></div><h2 className="text-xl font-bold">لم يبدأ تدريبك بعد</h2><p className="mt-3 max-w-md text-sm leading-7 text-[#8993A2]">بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم.</p><button
+              data-tadreeb-motion="button"
+              type="button"
+              onClick={() => navigate("/student/applications")}
+              className="mt-6 inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
+            >عرض حالة طلبي</button></section>}
           {training&&!notStarted&&!mode&&!detailMode&&<>
             <div className="mb-5 flex w-fit gap-1 rounded-xl border border-[#E1E6ED] bg-white p-1">
               {[["attendance","الحضور"],["reports","التقارير"],["evaluation","التقييم"]].map(([key,label])=><button key={key} onClick={()=>setView(key)} className={`min-w-[90px] border-b-[3px] px-4 py-3 text-sm ${tab===key?"border-[#103B9B] font-bold text-[#103B9B]":"border-transparent text-[#6B7280]"}`}>{label}</button>)}

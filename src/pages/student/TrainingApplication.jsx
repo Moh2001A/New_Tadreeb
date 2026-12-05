@@ -264,7 +264,7 @@ export default function TrainingApplication() {
             xl:px-[40px]
             xl:pb-[40px]
             xl:pt-[14px]
-          "
+           student-page-main"
         >
           <div
             className="
@@ -291,9 +291,9 @@ export default function TrainingApplication() {
 
                 xl:mb-[5px]
                 xl:text-[13px]
-              "
+               student-page-breadcrumb"
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate(
@@ -318,7 +318,7 @@ export default function TrainingApplication() {
                 ›
               </span>
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate(
@@ -1509,7 +1509,7 @@ export default function TrainingApplication() {
                 "
               >
                 {/* NEXT */}
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={handleNext}
                   className="
@@ -1556,7 +1556,7 @@ export default function TrainingApplication() {
                 </button>
 
                 {/* CANCEL */}
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={handleCancel}
                   className="

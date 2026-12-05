@@ -1,383 +1,319 @@
-
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Award,
-  CheckCircle2,
-  Clock3,
-  Download,
-  GraduationCap,
-  Info,
-  LockKeyhole,
-  Printer,
+  Award, CheckCircle2, Clock3, Download, FileText, GraduationCap,
+  Info, LockKeyhole, Printer, Search, XCircle,
 } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCurrentUser } from "../../api/auth";
+import { getMyApplications } from "./studentApplicationView";
+import { getCurrentTraining } from "../../services/dailyTrainingLogs";
+import { getActiveStudentId } from "../../services/studentTrainingEligibility";
+import { getTrainingStudent } from "../admin/trainingMonitoringStore";
 
-// بيانات تجريبية - تستبدل لاحقاً ببيانات Backend
-const trainingProgress = {
-  organization: "شركة التقنية الحديثة",
-  major: "برمجيات وقواعد بيانات",
-  studentName: "أمل أحمد ضياء أبو زيد",
+const REQUIRED_HOURS_FALLBACK = 150;
+const REQUIRED_REPORTS = 3;
 
-  completedHours: 120,
-  requiredHours: 150,
+function readStudentState() {
+  const user = getCurrentUser();
+  const studentId = String(
+    user?.university_id || user?.username || user?.id || getActiveStudentId()
+  );
+  const applications = getMyApplications();
+  const application = applications[0] || null;
+  const training = getCurrentTraining(studentId);
+  const monitoring = getTrainingStudent(studentId);
 
-  weeklyReports: 3,
-  requiredReports: 3,
+  return { user, studentId, application, training, monitoring };
+}
 
-  supervisorEvaluationCompleted: false,
-  trainingCompleted: false,
+function getApplicationState(application, training) {
+  if (!application) return training ? "accepted" : "not_applied";
+  const status = String(
+    application.overallStatus || application.status || application.backendStatus || ""
+  ).toLowerCase();
 
-  completionDate: "2027/02/15",
-};
-// const trainingProgress = {
-//   completedHours: 150,
-//   requiredHours: 150,
-//   weeklyReports: 3,
-//   requiredReports: 3,
-//   supervisorEvaluationCompleted: true,
-//   trainingCompleted: true,
-// };
+  if (["rejected", "withdrawn"].includes(status)) return "rejected";
+  if (["accepted", "assigned", "in_training", "completed", "approved", "certified"].includes(status)) return "accepted";
+  return "pending";
+}
+
+function Requirement({ completed, children }) {
+  return (
+    <div className="flex items-center gap-3 text-[13px] text-[#475569]">
+      {completed
+        ? <CheckCircle2 size={21} className="shrink-0 text-[#07845B]" />
+        : <Clock3 size={21} className="shrink-0 text-[#B7791F]" />}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon = FileText, title, description, action, onAction }) {
+  return (
+    <section className="flex min-h-[300px] flex-col items-center justify-center rounded-[13px] border border-[#E0E5EC] bg-white px-5 py-12 text-center shadow-sm">
+      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF3FF] text-[#103B9B]">
+        <Icon size={27} />
+      </span>
+      <h2 className="m-0 text-[18px] font-bold text-[#263244]">{title}</h2>
+      <p className="mt-3 max-w-[560px] text-[13px] leading-7 text-[#64748B]">{description}</p>
+      {action && (
+        <button
+          data-tadreeb-motion="button"
+          type="button"
+          onClick={onAction}
+          className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
+        >
+          {action}
+        </button>
+      )}
+    </section>
+  );
+}
 
 export default function Certificate() {
   const navigate = useNavigate();
-  const user = getCurrentUser();
+  const [snapshot, setSnapshot] = useState(readStudentState);
 
-  const progress = trainingProgress;
+  const refresh = useCallback(() => setSnapshot(readStudentState()), []);
 
-  const isCertificateReady = useMemo(() => {
-    return (
-      progress.completedHours >= progress.requiredHours &&
-      progress.weeklyReports >= progress.requiredReports &&
-      progress.supervisorEvaluationCompleted &&
-      progress.trainingCompleted
+  useEffect(() => {
+    const events = [
+      "cis-provider-trainees-updated",
+      "cis-provider-applications-updated",
+      "admin-reports-updated",
+      "evaluations-updated",
+      "training-monitoring-updated",
+      "tadreeb-demo-data-changed",
+    ];
+    events.forEach((eventName) => window.addEventListener(eventName, refresh));
+    window.addEventListener("storage", refresh);
+    return () => {
+      events.forEach((eventName) => window.removeEventListener(eventName, refresh));
+      window.removeEventListener("storage", refresh);
+    };
+  }, [refresh]);
+
+  const { user, studentId, application, training, monitoring } = snapshot;
+  const applicationState = getApplicationState(application, training);
+
+  const progress = useMemo(() => {
+    if (!training) return null;
+    const requiredHours = Number(training.requiredHours || monitoring?.requiredHours) || REQUIRED_HOURS_FALLBACK;
+    const completedHours = Math.max(0, Number(training.completedHours ?? monitoring?.completedHours) || 0);
+    const weeklyReports = Math.max(
+      0,
+      Number(training.weeklyReports ?? training.reportsSubmitted ?? monitoring?.reportsSubmitted ?? 0) || 0
     );
-  }, [progress]);
+    const requiredReports = Number(training.requiredReports ?? monitoring?.reportsRequired) || REQUIRED_REPORTS;
+    const evaluationCompleted = Boolean(
+      training.evaluation || monitoring?.organizationEvaluationComplete || monitoring?.academicEvaluationApproved
+    );
+    const trainingCompleted = training.status === "completed" || Boolean(training.closedAt);
+    const remainingHours = Math.max(0, requiredHours - completedHours);
+    const percentage = requiredHours > 0
+      ? Math.min(100, Math.round((completedHours / requiredHours) * 100))
+      : 0;
 
-  const percentage = Math.min(
-    100,
-    Math.round(
-      (progress.completedHours / progress.requiredHours) * 100
-    )
+    return {
+      organization: training.organization || application?.organizationName || "جهة التدريب",
+      major: training.major || application?.specialty || user?.specialization_name || "—",
+      studentName: user?.full_name || user?.student_name || monitoring?.name || "الطالب",
+      completedHours,
+      requiredHours,
+      weeklyReports,
+      requiredReports,
+      evaluationCompleted,
+      trainingCompleted,
+      remainingHours,
+      percentage,
+      completionDate: training.closedAt || monitoring?.completedAt || "",
+    };
+  }, [training, monitoring, application, user]);
+
+  const isCertificateReady = Boolean(
+    progress &&
+    progress.completedHours >= progress.requiredHours &&
+    progress.weeklyReports >= progress.requiredReports &&
+    progress.evaluationCompleted &&
+    progress.trainingCompleted
   );
 
-  const studentName =
-    user?.full_name ||
-    user?.student_name ||
-    progress.studentName;
-
-  const remainingHours = Math.max(
-    0,
-    progress.requiredHours - progress.completedHours
-  );
-
-  const requirements = [
+  const requirements = progress ? [
     {
-      label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل`,
-      completed:
-        progress.weeklyReports >= progress.requiredReports,
+      label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل (${progress.weeklyReports} من ${progress.requiredReports})`,
+      completed: progress.weeklyReports >= progress.requiredReports,
     },
     {
-      label: `إكمال ${progress.requiredHours} ساعة تدريب (متبقي ${remainingHours} ساعة)`,
-      completed:
-        progress.completedHours >= progress.requiredHours,
+      label: `إكمال ${progress.requiredHours} ساعة تدريب (متبقي ${progress.remainingHours} ساعة)`,
+      completed: progress.completedHours >= progress.requiredHours,
     },
-    {
-      label: "تقييم المشرف",
-      completed: progress.supervisorEvaluationCompleted,
-    },
-    {
-      label: "إنهاء التدريب",
-      completed: progress.trainingCompleted,
-    },
-  ];
+    { label: "إتمام تقييم المشرف", completed: progress.evaluationCompleted },
+    { label: "اعتماد إنهاء التدريب", completed: progress.trainingCompleted },
+  ] : [];
 
   const handleDownload = () => {
-    if (!isCertificateReady) return;
-    window.print();
+    if (isCertificateReady) window.print();
   };
 
-  const handlePrint = () => {
-    if (!isCertificateReady) return;
-    window.print();
-  };
+  const studentName = progress?.studentName || user?.full_name || user?.student_name || "الطالب";
 
   return (
-    <div
-      dir="rtl"
-      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]"
-    >
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
       <Sidebar />
-
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="shrink-0">
-          <Header />
-        </div>
-
-        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-6 xl:px-10">
+        <div className="shrink-0"><Header /></div>
+        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-6 xl:px-10 student-page-main">
           <div className="mx-auto w-full max-w-[1080px]">
-
-            {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-[12px] text-[#64748B]">
-              <button
-                onClick={() => navigate("/student/dashboard")}
-                className="transition hover:text-[#103B9B]"
-              >
-                الرئيسية
-              </button>
-              <span>›</span>
-              <span>الشهادة</span>
+            <nav className="flex items-center gap-2 text-[12px] text-[#64748B] student-page-breadcrumb">
+              <button data-tadreeb-motion="button" onClick={() => navigate("/student/dashboard")} className="transition hover:text-[#103B9B]">الرئيسية</button>
+              <span>›</span><span className="font-semibold text-[#103B9B]">الشهادة</span>
             </nav>
 
-            {/* Page heading */}
-            <header className="mt-7 mb-6 text-right">
-              <h1 className="text-[26px] font-bold text-[#172338] sm:text-[29px]">
-                الشهادة
-              </h1>
-
-              <p className="mt-4 text-[13px] leading-6 text-[#64748B]">
-                شهادة إنجاز التدريب الميداني الصادرة عن جهة التدريب
-              </p>
+            <header className="mb-6 mt-7 text-right">
+              <h1 className="text-[26px] font-bold text-[#172338] sm:text-[29px]">الشهادة</h1>
+              <p className="mt-3 text-[13px] leading-6 text-[#64748B]">تابع حالة استحقاق شهادة إنجاز التدريب الميداني.</p>
             </header>
 
-            {!isCertificateReady ? (
+            {applicationState === "not_applied" && (
+              <EmptyState
+                icon={FileText}
+                title="لم تقدّم طلب تدريب بعد"
+                description="بعد تقديم طلب التدريب والحصول على الموافقات اللازمة، ستظهر هنا حالة تدريبك ومتطلبات إصدار الشهادة."
+                action="استكشاف فرص التدريب"
+                onAction={() => navigate("/student/opportunities")}
+              />
+            )}
 
-              /* ===============================
-                 الحالة الأولى: غير مكتمل
-              =============================== */
+            {applicationState === "pending" && (
+              <EmptyState
+                icon={Clock3}
+                title="طلب التدريب قيد المراجعة"
+                description="لا يمكن إصدار شهادة التدريب في هذه المرحلة. ستظهر تفاصيل التدريب ومتطلبات الشهادة بعد صدور قرار القبول."
+                action="متابعة حالة طلبي"
+                onAction={() => navigate("/student/applications")}
+              />
+            )}
 
+            {applicationState === "rejected" && (
+              <EmptyState
+                icon={XCircle}
+                title="لم تتم الموافقة على طلب التدريب"
+                description="لا يوجد تدريب معتمد مرتبط بطلبك حاليًا، لذلك لا تتوفر شهادة تدريب. يمكنك مراجعة تفاصيل الطلب لمعرفة القرار."
+                action="عرض تفاصيل الطلب"
+                onAction={() => navigate("/student/applications")}
+              />
+            )}
+
+            {applicationState === "accepted" && !training && (
+              <EmptyState
+                icon={GraduationCap}
+                title="تم قبول طلب التدريب"
+                description="تمت الموافقة على طلبك، لكن لم يتم إنشاء سجل التدريب أو تسجيل بدء التدريب بعد. ستظهر متطلبات الشهادة عند تفعيل سجل التدريب."
+                action="عرض حالة طلبي"
+                onAction={() => navigate("/student/applications")}
+              />
+            )}
+
+            {applicationState === "accepted" && training && !isCertificateReady && progress && (
               <section className="rounded-[13px] border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
-
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-[18px] font-bold text-[#263244]">
-                    شهادة إنجاز التدريب
-                  </h2>
-
+                  <div>
+                    <h2 className="text-[18px] font-bold text-[#263244]">شهادة إنجاز التدريب</h2>
+                    <p className="mt-1 text-[12px] text-[#64748B]">{progress.organization}</p>
+                  </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 py-1.5 text-[11px] font-semibold text-[#64748B]">
-                    <LockKeyhole size={14} />
-                    غير متاحة بعد
+                    <LockKeyhole size={14} /> {training.status === "not_started" ? "لم يبدأ التدريب" : "غير متاحة بعد"}
                   </span>
                 </div>
 
-                {/* Hours progress */}
                 <div className="mt-7">
                   <div className="mb-3 flex items-center justify-between gap-3 text-[13px]">
-                    <span className="font-semibold text-[#263244]">
-                      الساعات المنجزة
-                    </span>
-
-                    <span className="font-bold text-[#263244]" dir="ltr">
-                      {progress.completedHours} / {progress.requiredHours} ساعة
-                    </span>
+                    <span className="font-semibold text-[#263244]">الساعات المنجزة</span>
+                    <span className="font-bold text-[#263244]" dir="ltr">{progress.completedHours} / {progress.requiredHours} ساعة</span>
                   </div>
-
-                  <div
-                    className="h-[9px] w-full overflow-hidden rounded-full bg-[#EDF1F5]"
-                    role="progressbar"
-                    aria-valuenow={percentage}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
-                    <div
-                      className="h-full rounded-full bg-[#103B9B] transition-all duration-500"
-                      style={{ width: `${percentage}%` }}
-                    />
+                  <div className="h-[9px] w-full overflow-hidden rounded-full bg-[#EDF1F5]" role="progressbar" aria-valuenow={progress.percentage} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-full rounded-full bg-[#103B9B] transition-all duration-500" style={{ width: `${progress.percentage}%` }} />
                   </div>
-
-                  <p className="mt-2 text-left text-[11px] text-[#64748B]" dir="rtl">
-                    نسبة الإنجاز: {percentage}%
-                  </p>
+                  <p className="mt-2 text-left text-[11px] text-[#64748B]">نسبة الإنجاز: {progress.percentage}%</p>
                 </div>
 
-                {/* Requirements */}
-                <div className="mt-5 space-y-4">
-                  {requirements.map((item, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 text-[13px] text-[#475569]"
-                    >
-                      {item.completed ? (
-                        <CheckCircle2
-                          size={21}
-                          className="shrink-0 text-[#07845B]"
-                        />
-                      ) : (
-                        <Clock3
-                          size={21}
-                          className="shrink-0 text-[#B7791F]"
-                        />
-                      )}
-
-                      <span>{item.label}</span>
-                    </div>
-                  ))}
+                <div className="mt-6 space-y-4">
+                  {requirements.map((item) => <Requirement key={item.label} completed={item.completed}>{item.label}</Requirement>)}
                 </div>
 
-                {/* Information */}
-                <div className="mt-6 flex items-center gap-3 rounded-[11px] border border-[#D8DDF5] bg-[#F0F2FF] px-4 py-4 text-[#244A9B]">
-                  <Info size={19} className="shrink-0" />
-
+                <div className="mt-6 flex items-start gap-3 rounded-[11px] border border-[#D8DDF5] bg-[#F0F2FF] px-4 py-4 text-[#244A9B]">
+                  <Info size={19} className="mt-0.5 shrink-0" />
                   <p className="text-[12px] leading-6">
-                    تصبح الشهادة متاحة للتحميل فور استكمال جميع الشروط أعلاه.
+                    {training.status === "not_started"
+                      ? "ستبدأ متابعة ساعات التدريب والتقارير والتقييم بعد تسجيل بدء التدريب."
+                      : "تصبح الشهادة متاحة بعد استكمال الساعات والتقارير واعتماد التقييم وإنهاء التدريب."}
                   </p>
                 </div>
 
-                {/* Disabled download */}
-                <div className="mt-4 flex justify-end">
-                  <button
-                    disabled
-                    className="inline-flex h-[44px] cursor-not-allowed items-center gap-2 rounded-[10px] bg-[#8299C7] px-6 text-[13px] font-semibold text-white opacity-90"
-                  >
-                    <Award size={17} />
-                    تحميل الشهادة
+                <div className="mt-4 flex flex-wrap justify-end gap-3">
+                  <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/finish-training")} className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white px-5 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]">
+                    متابعة متطلبات الإنهاء
+                  </button>
+                  <button data-tadreeb-motion="button" type="button" disabled className="inline-flex h-[44px] cursor-not-allowed items-center gap-2 rounded-[10px] bg-[#8299C7] px-6 text-[13px] font-semibold text-white opacity-90">
+                    <Award size={17} /> تحميل الشهادة
                   </button>
                 </div>
-
               </section>
+            )}
 
-            ) : (
-
-              /* ===============================
-                 الحالة الثانية: مكتمل
-              =============================== */
-
+            {isCertificateReady && progress && (
               <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-
-                {/* Certificate preview */}
-                <section
-                  id="certificate-print"
-                  className="relative overflow-hidden rounded-[13px] border-2 border-[#103B9B] bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-10"
-                >
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]">
-                    <GraduationCap size={300} />
-                  </div>
-
+                <section id="certificate-print" className="relative overflow-hidden rounded-[13px] border-2 border-[#103B9B] bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-10">
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]"><GraduationCap size={300} /></div>
                   <div className="relative z-10">
-
-                    <div className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#103B9B] text-white">
-                      <GraduationCap size={43} />
-                    </div>
-
-                    <p className="mt-5 text-[13px] text-[#64748B]">
-                      جامعة الأزهر - كلية الدراسات المتوسطة
-                    </p>
-
-                    <h2 className="mt-7 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">
-                      شهادة إنجاز التدريب الميداني
-                    </h2>
-
-                    <p className="mt-6 text-[14px] leading-8 text-[#475569]">
-                      تشهد{" "}
-                      <strong className="text-[#103B9B]">
-                        {progress.organization}
-                      </strong>
-                      {" "}أن الطالبة
-                    </p>
-
-                    <h3 className="mt-2 text-[22px] font-bold text-[#103B9B] sm:text-[27px]">
-                      {studentName}
-                    </h3>
-
+                    <div className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#103B9B] text-white"><GraduationCap size={43} /></div>
+                    <p className="mt-5 text-[13px] text-[#64748B]">جامعة الأزهر - كلية الدراسات المتوسطة</p>
+                    <h2 className="mt-7 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">شهادة إنجاز التدريب الميداني</h2>
+                    <p className="mt-6 text-[14px] leading-8 text-[#475569]">تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة</p>
+                    <h3 className="mt-2 text-[22px] font-bold text-[#103B9B] sm:text-[27px]">{studentName}</h3>
                     <p className="mx-auto mt-5 max-w-[560px] text-[14px] leading-8 text-[#475569]">
-                      قد أنجزت {progress.requiredHours} ساعة في تدريب
-                      {" "}
-                      <strong className="text-[#103B9B]">
-                        {progress.major}
-                      </strong>
-                      {" "}لدى جهة التدريب، واستوفت جميع متطلبات التدريب الميداني.
+                      قد أنجز/ت {progress.requiredHours} ساعة في تدريب <strong className="text-[#103B9B]">{progress.major}</strong> لدى جهة التدريب، واستوفى/ت جميع متطلبات التدريب الميداني.
                     </p>
-
                     <div className="mt-12 grid grid-cols-2 gap-5 text-[12px] text-[#64748B]">
-                      <div>
-                        <p>ختم جهة التدريب</p>
-                        <p className="mt-6 text-[#94A3B8]">
-                          __________________
-                        </p>
-                      </div>
-
-                      <div>
-                        <p>تاريخ إصدار الشهادة</p>
-                        <p className="mt-6 font-semibold text-[#263244]" dir="ltr">
-                          {progress.completionDate}
-                        </p>
-                      </div>
+                      <div><p>ختم جهة التدريب</p><p className="mt-6 text-[#94A3B8]">__________________</p></div>
+                      <div><p>تاريخ إصدار الشهادة</p><p className="mt-6 font-semibold text-[#263244]" dir="ltr">{progress.completionDate || new Date().toLocaleDateString("en-CA")}</p></div>
                     </div>
-
                   </div>
                 </section>
 
-                {/* Certificate actions */}
                 <aside className="rounded-[13px] border border-[#E0E5EC] bg-white p-5">
-
-                  <h3 className="text-[17px] font-bold text-[#263244]">
-                    حالة الشهادة
-                  </h3>
-
-                  <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]">
-                    <CheckCircle2 size={16} />
-                    جاهزة للتحميل
-                  </span>
-
-                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">
-                    أُصدرت الشهادة بعد إتمام التدريب واعتماد جميع المتطلبات.
-                  </p>
-
-                  <button
-                    onClick={handleDownload}
-                    className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition hover:bg-[#0B3286]"
-                  >
-                    <Download size={17} />
-                    تحميل PDF
+                  <h3 className="text-[17px] font-bold text-[#263244]">حالة الشهادة</h3>
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]"><CheckCircle2 size={16} /> جاهزة للتحميل</span>
+                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">أُتيحت الشهادة بعد استكمال الساعات والتقارير واعتماد التقييم وإنهاء التدريب.</p>
+                  <button data-tadreeb-motion="button" onClick={handleDownload} className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]">
+                    <Download size={17} /> تحميل PDF
                   </button>
-
-                  <button
-                    onClick={handlePrint}
-                    className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
-                  >
-                    <Printer size={17} />
-                    طباعة
+                  <button data-tadreeb-motion="button" onClick={handleDownload} className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]">
+                    <Printer size={17} /> طباعة
                   </button>
-
                 </aside>
               </div>
             )}
 
+            <AcademicFooter audience="student" />
           </div>
         </main>
       </div>
 
-      {/* Print styling */}
       <style>{`
         @media print {
-          @page {
-            size: A4 landscape;
-            margin: 12mm;
-          }
-
-          body {
-            background: white !important;
-          }
-
-          body * {
-            visibility: hidden !important;
-          }
-
-          #certificate-print,
-          #certificate-print * {
-            visibility: visible !important;
-          }
-
+          @page { size: A4 landscape; margin: 12mm; }
+          body { background: white !important; }
+          body * { visibility: hidden !important; }
+          #certificate-print, #certificate-print * { visibility: visible !important; }
           #certificate-print {
-            position: absolute !important;
-            top: 0 !important;
-            right: 0 !important;
-            width: 100% !important;
-            border: 2px solid #103B9B !important;
-            box-shadow: none !important;
-            print-color-adjust: exact;
+            position: absolute !important; top: 0 !important; right: 0 !important;
+            width: 100% !important; border: 2px solid #103B9B !important;
+            box-shadow: none !important; print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
           }
         }

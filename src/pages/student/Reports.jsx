@@ -337,7 +337,7 @@ export default function Reports() {
 
             xl:px-[40px]
             xl:pb-[40px]
-          "
+           student-page-main"
         >
           <div
             className="
@@ -361,7 +361,7 @@ export default function Reports() {
                 sm:text-[13px]
               "
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate(
@@ -682,7 +682,7 @@ export default function Reports() {
                   pt-[18px]
                 "
               >
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() =>
                     handleDownloadReport()
@@ -713,7 +713,7 @@ export default function Reports() {
                   تحميل تقرير
                 </button>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() =>
                     setHistoryOpen(
@@ -886,7 +886,7 @@ export default function Reports() {
                 >
                   {availableReports.map(
                     (report) => (
-                      <button
+                      <button data-tadreeb-motion="button"
                         key={
                           report.id
                         }
@@ -1527,7 +1527,7 @@ export default function Reports() {
                 </p>
               </div>
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 aria-label="إغلاق"
                 onClick={() =>
@@ -1664,7 +1664,7 @@ export default function Reports() {
                         </div>
                       </div>
 
-                      <button
+                      <button data-tadreeb-motion="button"
                         type="button"
                         onClick={() => {
                           const report =
@@ -1707,7 +1707,7 @@ export default function Reports() {
               </div>
             )}
 
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               onClick={() =>
                 setHistoryOpen(

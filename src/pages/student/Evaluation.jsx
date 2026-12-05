@@ -226,7 +226,7 @@ export default function Evaluation() {
             xl:px-[40px]
             xl:pb-[40px]
             xl:pt-[18px]
-          "
+           student-page-main"
         >
           <div className="mx-auto w-full max-w-[1080px]">
 
@@ -248,9 +248,9 @@ export default function Evaluation() {
                 sm:text-[12px]
 
                 xl:text-[13px]
-              "
+               student-page-breadcrumb"
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate("/student/dashboard")
@@ -618,7 +618,7 @@ export default function Evaluation() {
                   sm:gap-[28px]
                 "
               >
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() =>
                     setActiveTab("student")
@@ -686,7 +686,7 @@ export default function Evaluation() {
                   </span>
                 </button>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() =>
                     setActiveTab("trainer")
@@ -1399,7 +1399,7 @@ export default function Evaluation() {
                             sm:items-center
                           "
                         >
-                          <button
+                          <button data-tadreeb-motion="button"
                             type="button"
                             onClick={handleReset}
                             className="
@@ -1421,7 +1421,7 @@ export default function Evaluation() {
                             إعادة تعيين التقييم
                           </button>
 
-                          <button
+                          <button data-tadreeb-motion="button"
                             type="button"
                             onClick={() =>
                               setShowConfirmModal(true)
@@ -1729,7 +1729,7 @@ export default function Evaluation() {
                 </div>
               </div>
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 aria-label="إغلاق"
                 onClick={() =>
@@ -1791,7 +1791,7 @@ export default function Evaluation() {
                 sm:justify-end
               "
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   setShowConfirmModal(false)
@@ -1814,7 +1814,7 @@ export default function Evaluation() {
                 إلغاء
               </button>
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={handleConfirmSubmit}
                 className="
@@ -2111,7 +2111,7 @@ function HalfStarInput({
 
       {!disabled && (
         <>
-          <button
+          <button data-tadreeb-motion="button"
             type="button"
             aria-label={`${halfValue} من 5`}
             onMouseEnter={() =>
@@ -2135,7 +2135,7 @@ function HalfStarInput({
             "
           />
 
-          <button
+          <button data-tadreeb-motion="button"
             type="button"
             aria-label={`${fullValue} من 5`}
             onMouseEnter={() =>

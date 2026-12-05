@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApi } from "../../api/useApi";
-import { fetchMyApplications } from "../../api/student";
+import { fetchMyApplications, withdrawApplication } from "../../api/student";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
+import "./withdrawModalHover.css";
 import {
   ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText,
   Info, MapPin, X, AlertTriangle, Hourglass,
@@ -59,8 +60,12 @@ function Progress({ status }) {
 export default function Applications() {
   const navigate = useNavigate();
   const { data, loading, error } = useApi(fetchMyApplications, [], []);
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawError, setWithdrawError] = useState("");
+  const [withdrawnApplicationId, setWithdrawnApplicationId] = useState(null);
   const applications = useMemo(() => Array.isArray(data) ? data : [], [data]);
-  const application = applications[0] || null;
+  const application = applications.find((item) => String(item.id) !== String(withdrawnApplicationId)) || null;
   const status = String(application?.backendStatus || "").toLowerCase();
   const accepted = ACCEPTED.includes(status);
   const rejected = REJECTED.includes(status);
@@ -69,16 +74,34 @@ export default function Applications() {
   const startDate = application?.startDate || application?.placement?.start_date;
   const hours = application?.requiredHours || application?.hours || application?.placement?.required_hours || "120 ساعة";
   const reason = application?.statusReason || application?.reason || application?.note || "";
+  // Only a submitted/pending application may be withdrawn. Accepted and rejected
+  // applications keep their existing actions; backend validation remains authoritative.
+  const canWithdraw = Boolean(application && pending);
+
+  const confirmWithdraw = async () => {
+    if (!application || withdrawing) return;
+    setWithdrawing(true);
+    setWithdrawError("");
+    try {
+      await withdrawApplication(application.id);
+      setWithdrawnApplicationId(application.id);
+      setShowWithdrawModal(false);
+    } catch (err) {
+      setWithdrawError(err?.message || "تعذر سحب الطلب، يرجى المحاولة مرة أخرى.");
+    } finally {
+      setWithdrawing(false);
+    }
+  };
 
   return (
     <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
       <Sidebar />
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-5 sm:px-6 lg:px-8 xl:px-[40px]">
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-5 sm:px-6 lg:px-8 xl:px-[40px] student-page-main">
           <div className="mx-auto w-full max-w-[1080px]">
-            <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8]">
-              <button onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 text-inherit">الرئيسية</button>
+            <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8] student-page-breadcrumb">
+              <button data-tadreeb-motion="button" onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 text-inherit">الرئيسية</button>
               <span>›</span><span className="font-semibold text-[#64748B]">طلبي</span>
             </nav>
             <header className="mb-6 text-right">
@@ -101,8 +124,18 @@ export default function Applications() {
                   <h2 className="m-0 text-[20px] font-bold text-[#1E293B]">لم تقدّمي طلب تدريب بعد</h2>
                   <p className="mt-4 text-[14px] text-[#94A3B8]">ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا.</p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
-                    <button onClick={() => navigate("/student/opportunities")} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">استكشاف فرص التدريب</button>
-                    <button onClick={() => navigate("/student/opportunities")} className="rounded-lg border border-[#D9E2EC] bg-white px-5 py-3 text-sm font-bold text-[#17449D]">اقتراح جهة تدريب</button>
+                    <button
+                      data-tadreeb-motion="button"
+                      type="button"
+                      onClick={() => navigate("/student/opportunities")}
+                      className="inline-flex h-[44px] items-center justify-center rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
+                    >استكشاف فرص التدريب</button>
+                    <button
+                      data-tadreeb-motion="button"
+                      type="button"
+                      onClick={() => navigate("/student/opportunities")}
+                      className="inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
+                    >اقتراح جهة تدريب</button>
                   </div>
                 </section>
                 <section className="mt-5 rounded-xl bg-[#EAF0FF] p-5 text-right">
@@ -158,10 +191,21 @@ export default function Applications() {
                   <Detail label="الموقع" value={application.location || "غزة - الرمال"}/>
                 </div>
 
-                <div className="mt-6 flex flex-wrap justify-start gap-3 border-t border-[#E2E8F0] pt-5">
-                  {accepted && <button onClick={() => navigate(`/student/applications/${encodeURIComponent(application.id)}/accepted`)} className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">الانتقال إلى تدريبي <ArrowLeft size={16}/></button>}
-                  {rejected && <button onClick={() => navigate("/student/opportunities")} className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">استعراض فرص أخرى <ArrowLeft size={16}/></button>}
-                  <button onClick={() => navigate("/student/opportunities/details", { state: { opportunityId: application.opportunityId } })} className="rounded-lg border border-[#17449D] bg-white px-5 py-3 text-sm font-semibold text-[#17449D]">عرض تفاصيل الفرصة</button>
+                <div className="mt-6 flex flex-wrap items-center justify-start gap-3 border-t border-[#E2E8F0] pt-5">
+                  {accepted && <button data-tadreeb-motion="button" onClick={() => navigate(`/student/applications/${encodeURIComponent(application.id)}/accepted`)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">الانتقال إلى تدريبي <ArrowLeft size={16}/></button>}
+                  {rejected && <button data-tadreeb-motion="button" onClick={() => navigate("/student/opportunities")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">استعراض فرص أخرى <ArrowLeft size={16}/></button>}
+                  {canWithdraw && (
+                    <button data-tadreeb-motion="button"
+                      type="button"
+                      onClick={() => { setWithdrawError(""); setShowWithdrawModal(true); }}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#B91C1C] bg-white px-5 py-3 text-sm font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
+                    >سحب الطلب</button>
+                  )}
+                  <button data-tadreeb-motion="button"
+                    type="button"
+                    onClick={() => navigate("/student/opportunities/details", { state: { opportunityId: application.opportunityId } })}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#17449D] bg-white px-5 py-3 text-sm font-semibold text-[#17449D] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17449D] motion-reduce:transform-none"
+                  >عرض تفاصيل الفرصة</button>
                 </div>
               </section>
             )}
@@ -169,6 +213,42 @@ export default function Applications() {
           </div>
         </main>
       </div>
+
+      {showWithdrawModal && application && (
+        <div
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-[#07152F]/60 p-4 backdrop-blur-[2px]"
+          onClick={(event) => { if (event.target === event.currentTarget && !withdrawing) setShowWithdrawModal(false); }}
+        >
+          <section dir="rtl" role="dialog" aria-modal="true" aria-labelledby="withdraw-title" className="w-full max-w-[480px] overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="px-6 pb-5 pt-6">
+              <div className="flex items-start gap-4">
+                <div className="tadreeb-withdraw-warning-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B7791F]"><AlertTriangle size={23} /></div>
+                <div className="min-w-0 flex-1 text-right">
+                  <h2 id="withdraw-title" className="text-lg font-bold text-[#17233B]">سحب الطلب؟</h2>
+                  <p className="mt-2 text-sm leading-7 text-[#64748B]">سيتم سحب طلبك لدى {application.organizationName || "جهة التدريب"}، وبعدها تستطيع التقديم على جهة أخرى.</p>
+                </div>
+                <button data-tadreeb-motion="button" type="button" aria-label="إغلاق" disabled={withdrawing} onClick={() => setShowWithdrawModal(false)} className="rounded-lg p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50"><X size={19} /></button>
+              </div>
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#F2DC85] bg-[#FEF3C7] p-3 text-sm text-[#996515]"><Info size={18} className="shrink-0" /> لا يمكن التراجع عن هذا الإجراء بعد تأكيده.</div>
+              {withdrawError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-[#B91C1C]">{withdrawError}</p>}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
+              <button data-tadreeb-motion="button"
+                type="button"
+                disabled={withdrawing}
+                onClick={confirmWithdraw}
+                className="tadreeb-withdraw-confirm inline-flex min-h-11 w-auto min-w-[150px] flex-none shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#991B1B] hover:shadow-[0_6px_16px_rgba(185,28,28,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
+              >{withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}</button>
+              <button data-tadreeb-motion="button"
+                type="button"
+                disabled={withdrawing}
+                onClick={() => setShowWithdrawModal(false)}
+                className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#17449D] bg-white px-5 text-sm font-semibold text-[#17449D] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17449D] disabled:opacity-60 motion-reduce:transform-none"
+              >إلغاء</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

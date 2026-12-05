@@ -22,17 +22,34 @@ const KIND_VIEW = {
   application: ["طلب ميداني", "/student/applications"],
   training: ["التدريب", "/student/daily-training-log"],
   report: ["التقارير", "/student/reports"],
-  announcement: ["إعلانات عامة", "/student/dashboard"],
+  announcement: ["إعلانات عامة", "/workshops-announcements"],
 };
 
 async function loadNotifications() {
-  return (await fetchNotifications()).map(item => ({
-    ...item,
-    type: item.kind,
-    category: KIND_VIEW[item.kind]?.[0] || "إشعار",
-    target: KIND_VIEW[item.kind]?.[1] || "/student/dashboard",
-    time: new Date(item.time).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }),
-  }));
+  const rows = await fetchNotifications();
+
+  return rows
+    // Remove the policy notice: its destination page is not available in this project.
+    .filter(item => !String(item.title || "").includes("تحديث سياسة التدريب الميداني"))
+    .map(item => {
+      const [category, fallbackTarget] = KIND_VIEW[item.kind] || ["إشعار", null];
+      const title = String(item.title || "");
+
+      // Use verified application routes for the two supported public/student notices.
+      // The registration announcement must always open the student's opportunities page,
+      // even if an old browser snapshot or API record contains a stale homepage URL.
+      let target = item.targetPath || item.target_url || item.url || fallbackTarget;
+      if (title.includes("فتح باب التسجيل")) target = "/student/opportunities";
+      if (title.includes("ورشة كتابة السيرة الذاتية")) target = "/workshops-announcements?event=2";
+
+      return {
+        ...item,
+        type: item.kind,
+        category,
+        target,
+        time: new Date(item.time).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }),
+      };
+    });
 }
 
 export default function Notifications() {
@@ -152,7 +169,7 @@ export default function Notifications() {
             xl:px-[40px]
             xl:pb-[40px]
             xl:pt-[14px]
-          "
+           student-page-main"
         >
           <div
             className="
@@ -180,9 +197,9 @@ export default function Notifications() {
                 sm:text-[12px]
 
                 xl:text-[13px]
-              "
+               student-page-breadcrumb"
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() =>
                   navigate("/student/dashboard")
@@ -312,29 +329,18 @@ export default function Notifications() {
                     flex-1
                     items-center
                     justify-center
-                    rounded-[8px]
+                    rounded-[9px]
                     border
+                    border-[#103B9B]
                     px-[18px]
                     text-[11px]
-                    font-bold
+                    font-medium
                     transition
-
                     sm:flex-none
-
                     ${
                       filter === "all"
-                        ? `
-                          border-[#09379A]
-                          bg-[#09379A]
-                          text-white
-                        `
-                        : `
-                          border-[#D9E2EC]
-                          bg-white
-                          text-[#475569]
-
-                          hover:bg-[#F8FAFC]
-                        `
+                        ? "bg-[#103B9B] text-white"
+                        : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
                     }
                   `}
                 >
@@ -354,29 +360,18 @@ export default function Notifications() {
                     items-center
                     justify-center
                     gap-[7px]
-                    rounded-[8px]
+                    rounded-[9px]
                     border
+                    border-[#103B9B]
                     px-[14px]
                     text-[11px]
-                    font-bold
+                    font-medium
                     transition
-
                     sm:flex-none
-
                     ${
                       filter === "unread"
-                        ? `
-                          border-[#09379A]
-                          bg-[#EEF4FF]
-                          text-[#09379A]
-                        `
-                        : `
-                          border-[#D9E2EC]
-                          bg-white
-                          text-[#475569]
-
-                          hover:bg-[#F8FAFC]
-                        `
+                        ? "bg-[#103B9B] text-white"
+                        : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
                     }
                   `}
                 >
@@ -406,7 +401,7 @@ export default function Notifications() {
 
               {/* MARK ALL */}
 
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={markAllAsRead}
                 disabled={unreadCount === 0}
@@ -735,7 +730,7 @@ function NotificationCard({
             OPEN BUTTON
         ================================================== */}
 
-        <button
+        <button data-tadreeb-motion="button"
           type="button"
           onClick={onClick}
           aria-label={`فتح ${notification.title}`}

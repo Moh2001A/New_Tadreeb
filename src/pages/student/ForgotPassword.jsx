@@ -474,7 +474,7 @@ export default function ForgotPassword() {
 
                 {/* SEND BUTTON */}
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="submit"
                   dir="ltr"
                   className="
@@ -518,7 +518,7 @@ export default function ForgotPassword() {
 
                 {/* BACK TO LOGIN */}
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   dir="ltr"
                   onClick={() => navigate("/")}
@@ -650,7 +650,7 @@ export default function ForgotPassword() {
                   {email}
                 </div>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   dir="ltr"
                   onClick={() => navigate("/")}

@@ -39,9 +39,8 @@ const initialData = () => ({
   opportunities: MOCK_TRAINING_OPPORTUNITIES.map(item => ({ ...item })), 
   users: DEMO_USERS.map(({ password, ...user }) => user),
   notifications: [
-    { id: 1, title: "فتح باب التسجيل في دورات تدريبية جديدة", message: "اطلع على الدورات التدريبية الجديدة وتفاصيل التسجيل المتاحة.", kind: "announcement", is_read: false, created_at: "2026-11-18T09:00:00.000Z" },
-    { id: 2, title: "إعلان عن ورشة كتابة السيرة الذاتية", message: "تعرف على تفاصيل ورشة كتابة السيرة الذاتية وكيفية المشاركة.", kind: "announcement", is_read: false, created_at: "2026-11-15T10:30:00.000Z" },
-    { id: 3, title: "تحديث سياسة التدريب الميداني", message: "راجع آخر التحديثات على سياسة التدريب الميداني.", kind: "training", is_read: true, created_at: "2026-11-10T08:15:00.000Z" }
+    { id: 1, title: "فتح باب التسجيل في دورات تدريبية جديدة", message: "اطلع على الدورات التدريبية الجديدة وتفاصيل التسجيل المتاحة.", kind: "announcement", target_path: "/student/opportunities", is_read: false, created_at: "2026-11-18T09:00:00.000Z" },
+    { id: 2, title: "إعلان عن ورشة كتابة السيرة الذاتية", message: "تعرف على تفاصيل ورشة كتابة السيرة الذاتية وكيفية المشاركة.", kind: "announcement", target_path: "/workshops-announcements?event=2", is_read: false, created_at: "2026-11-15T10:30:00.000Z" },
   ], dailyLogs: [], providerDailyLogs: [], certificates: [], departments: [{ id: 1, name: "تكنولوجيا المعلومات" }],
 });
 
@@ -90,12 +89,26 @@ export function readDemoDb() {
         }
         localStorage.setItem(emptyDemoApplicationsKey, "done");
       }
+      // Keep only notifications that have a real destination in the student portal.
+      // Also overwrite stale destinations saved by older demo builds while preserving read state.
+      if (Array.isArray(db.notifications)) {
+        const beforeCount = db.notifications.length;
+        db.notifications = db.notifications
+          .filter(item => !String(item.title || "").includes("تحديث سياسة التدريب الميداني"))
+          .map(item => {
+            let targetPath = item.target_path;
+            if (String(item.title || "").includes("فتح باب التسجيل")) targetPath = "/student/opportunities";
+            if (String(item.title || "").includes("ورشة كتابة السيرة الذاتية")) targetPath = "/workshops-announcements?event=2";
+            if (targetPath !== item.target_path) changed = true;
+            return { ...item, target_path: targetPath };
+          });
+        if (db.notifications.length !== beforeCount) changed = true;
+      }
       if (!Array.isArray(db.notifications) || db.notifications.length === 0) {
         db.notifications = [
-          { id: 1, title: "فتح باب التسجيل في دورات تدريبية جديدة", message: "اطلع على الدورات التدريبية الجديدة وتفاصيل التسجيل المتاحة.", kind: "announcement", is_read: false, created_at: "2026-11-18T09:00:00.000Z" },
-          { id: 2, title: "إعلان عن ورشة كتابة السيرة الذاتية", message: "تعرف على تفاصيل ورشة كتابة السيرة الذاتية وكيفية المشاركة.", kind: "announcement", is_read: false, created_at: "2026-11-15T10:30:00.000Z" },
-          { id: 3, title: "تحديث سياسة التدريب الميداني", message: "راجع آخر التحديثات على سياسة التدريب الميداني.", kind: "training", is_read: true, created_at: "2026-11-10T08:15:00.000Z" }
-        ];
+          { id: 1, title: "فتح باب التسجيل في دورات تدريبية جديدة", message: "اطلع على الدورات التدريبية الجديدة وتفاصيل التسجيل المتاحة.", kind: "announcement", target_path: "/student/opportunities", is_read: false, created_at: "2026-11-18T09:00:00.000Z" },
+          { id: 2, title: "إعلان عن ورشة كتابة السيرة الذاتية", message: "تعرف على تفاصيل ورشة كتابة السيرة الذاتية وكيفية المشاركة.", kind: "announcement", target_path: "/workshops-announcements?event=2", is_read: false, created_at: "2026-11-15T10:30:00.000Z" },
+              ];
         changed = true;
       }
       if (Array.isArray(db.opportunities)) {

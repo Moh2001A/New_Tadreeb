@@ -116,13 +116,13 @@ export default function Profile() {
           <Header />
         </div>
 
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-6 sm:pt-6 xl:px-10 xl:pb-10">
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-6 sm:pt-6 xl:px-10 xl:pb-10 student-page-main">
           <div className="mx-auto w-full max-w-[1080px]">
             <nav
               aria-label="مسار التنقل"
-              className="flex items-center gap-2 text-[12px] text-[#64748B]"
+              className="flex items-center gap-2 text-[12px] text-[#64748B] student-page-breadcrumb"
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() => navigate("/student/dashboard")}
                 className="transition hover:text-[#103B9B]"
@@ -198,7 +198,7 @@ export default function Profile() {
                   />
 
                   <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={() => fileRef.current?.click()}
                       className="inline-flex h-[43px] items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0B3286]"
@@ -206,7 +206,7 @@ export default function Profile() {
                       <Camera size={16} />
                       تغيير الصورة
                     </button>
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={handleRemovePhoto}
                       disabled={!photo}

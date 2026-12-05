@@ -470,7 +470,7 @@ export default function ResetPassword() {
                       />
                     </span>
 
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={() =>
                         setShowPassword((previous) => !previous)
@@ -600,7 +600,7 @@ export default function ResetPassword() {
                       />
                     </span>
 
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={() =>
                         setShowConfirmPassword(
@@ -689,7 +689,7 @@ export default function ResetPassword() {
 
                 {/* SAVE */}
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="submit"
                   dir="ltr"
                   className="
@@ -796,7 +796,7 @@ export default function ResetPassword() {
                   تم حفظ كلمة المرور الجديدة بنجاح، يمكنك الآن تسجيل الدخول.
                 </p>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   dir="ltr"
                   onClick={() => navigate("/")}

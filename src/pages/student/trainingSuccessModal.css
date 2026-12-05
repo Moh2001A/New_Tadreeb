@@ -1,0 +1,15 @@
+/* Success badge animation for the training application confirmation modal.
+   Keep this in plain CSS because Tailwind utilities don't need to own a custom keyframe. */
+@keyframes tadreeb-pop-badge {
+  0% { opacity: 0; transform: scale(0.55); }
+  65% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.tadreeb-success-badge {
+  animation: tadreeb-pop-badge .45s .08s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tadreeb-success-badge {
+    animation: none;
+  }
+}

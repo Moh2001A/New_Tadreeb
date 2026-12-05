@@ -240,15 +240,15 @@ export default function Attendance() {
           <Header />
         </div>
 
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] print:overflow-visible print:p-0">
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] print:overflow-visible print:p-0 student-page-main">
           <div className="mx-auto w-full max-w-[1080px]">
 
             {/* مسار التنقل */}
             <nav
               aria-label="مسار التنقل"
-              className="flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] sm:text-[12px] xl:text-[13px] print:hidden"
+              className="flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] sm:text-[12px] xl:text-[13px] print:hidden student-page-breadcrumb"
             >
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 onClick={() => navigate("/student/dashboard")}
                 className="border-0 bg-transparent p-0 text-[#64748B] transition hover:text-[#09379A]"
@@ -276,7 +276,7 @@ export default function Attendance() {
               </div>
 
               <div className="flex w-full flex-col gap-[9px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center print:hidden">
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={exportPDF}
                   className="flex min-h-[40px] w-full items-center justify-center gap-[7px] rounded-[8px] border border-[#D9E2EC] bg-white px-[15px] text-[10px] font-bold text-[#334155] transition hover:bg-[#F8FAFC] sm:w-auto sm:text-[11px]"
@@ -289,7 +289,7 @@ export default function Attendance() {
                   تصدير كشف الحضور (PDF)
                 </button>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() => openExcuse()}
                   className="flex min-h-[40px] w-full items-center justify-center gap-[7px] rounded-[8px] border-0 bg-[#09379A] px-[16px] text-[10px] font-bold text-white transition hover:bg-[#072E81] sm:w-auto sm:text-[11px]"
@@ -429,7 +429,7 @@ export default function Attendance() {
                   </div>
 
                   <div className="flex items-center gap-[8px]">
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={() => changeMonth(-1)}
                       aria-label="الشهر السابق"
@@ -438,7 +438,7 @@ export default function Attendance() {
                       <ChevronRight size={16} />
                     </button>
 
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={() => changeMonth(1)}
                       aria-label="الشهر التالي"
@@ -589,7 +589,7 @@ export default function Attendance() {
                                 لا يمكن التقديم مرة أخرى
                               </span>
                             ) : (
-                              <button
+                              <button data-tadreeb-motion="button"
                                 type="button"
                                 onClick={() => openExcuse(row.date)}
                                 className="rounded-[6px] bg-[#09379A] px-2 py-1.5 text-[10px] font-bold text-white hover:bg-[#072E81] print:hidden"
@@ -669,7 +669,7 @@ export default function Attendance() {
                       </div>
 
                       {row.status === "absent" && (
-                        <button
+                        <button data-tadreeb-motion="button"
                           type="button"
                           disabled={row.excuseSubmitted}
                           onClick={() => openExcuse(row.date)}
@@ -727,7 +727,7 @@ export default function Attendance() {
                       { length: totalPages },
                       (_, index) => index + 1
                     ).map((page) => (
-                      <button
+                      <button data-tadreeb-motion="button"
                         key={page}
                         type="button"
                         aria-current={
@@ -984,7 +984,7 @@ function AttendanceCalendar({
               const isAbsent = row?.status === "absent";
 
               return (
-                <button
+                <button data-tadreeb-motion="button"
                   key={cell.key}
                   type="button"
                   disabled={cell.outside}
@@ -1061,7 +1061,7 @@ function CalendarLegend({ color, label, count }) {
 // أزرار الصفحات
 function PaginationButton({ children, onClick, disabled }) {
   return (
-    <button
+    <button data-tadreeb-motion="button"
       type="button"
       onClick={onClick}
       disabled={disabled}

@@ -249,8 +249,28 @@ export default function Messages() {
                   <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="بحث في المحادثات" className="h-10 w-full rounded-[10px] border border-[#E0E5EC] bg-[#FAFBFC] pr-9 pl-3 text-[12px] outline-none focus:border-[#103B9B]" />
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <button type="button" onClick={() => setFilter("all")} className={`rounded-full px-4 py-1.5 text-[11px] font-semibold ${filter === "all" ? "bg-[#103B9B] text-white" : "border border-[#CBD5E1] text-[#475569] hover:bg-[#F8FAFC]"}`}>الكل</button>
-                  <button type="button" onClick={() => setFilter("unread")} className={`rounded-full px-4 py-1.5 text-[11px] font-semibold ${filter === "unread" ? "bg-[#103B9B] text-white" : "border border-[#CBD5E1] text-[#475569] hover:bg-[#F8FAFC]"}`}>غير مقروءة {unreadTotal > 0 ? `(${unreadTotal})` : ""}</button>
+                  <button
+                    type="button"
+                    onClick={() => setFilter("all")}
+                    className={`min-h-[34px] rounded-[9px] border px-3 text-[11px] font-medium transition sm:px-4 ${
+                      filter === "all"
+                        ? "border-[#103B9B] bg-[#103B9B] text-white"
+                        : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+                    }`}
+                  >
+                    الكل
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFilter("unread")}
+                    className={`min-h-[34px] rounded-[9px] border px-3 text-[11px] font-medium transition sm:px-4 ${
+                      filter === "unread"
+                        ? "border-[#103B9B] bg-[#103B9B] text-white"
+                        : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+                    }`}
+                  >
+                    غير مقروءة {unreadTotal > 0 ? `(${unreadTotal})` : ""}
+                  </button>
                 </div>
                 <div className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-y-contain">
                   {visibleConversations.length ? visibleConversations.map((conversation) => {

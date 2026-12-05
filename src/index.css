@@ -92,3 +92,154 @@ main:not([dir="ltr"]),
   top: 0;
   z-index: 30;
 }
+
+
+/* Tadreeb Student UI — button-only interaction system.
+   Applied exclusively to buttons explicitly marked in the Student and Public pages.
+   All business logic, routes, layout, cards, inputs and other portals remain unchanged. */
+button[data-tadreeb-motion="button"]:not(:disabled):not([aria-disabled="true"]) {
+  transition-property: transform, box-shadow, background-color, border-color, color;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button[data-tadreeb-motion="button"]:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-1px);
+  }
+
+  /* Primary blue actions — use the shared brand shadow. */
+  button[data-tadreeb-motion="button"][class*="bg-[#103B9B]"]:not(:disabled):hover,
+  button[data-tadreeb-motion="button"][class*="bg-[#09379A]"]:not(:disabled):hover {
+    background-color: #09379a;
+    box-shadow: 0 6px 16px rgba(9, 55, 154, 0.28);
+  }
+
+  /* Destructive actions — dark red hover and a matching shadow. */
+  button[data-tadreeb-motion="button"][class*="bg-[#B91C1C]"]:not(:disabled):hover,
+  button[data-tadreeb-motion="button"][class*="bg-[#DC2626]"]:not(:disabled):hover {
+    background-color: #991b1b;
+    box-shadow: 0 6px 16px rgba(185, 28, 28, 0.28);
+  }
+
+  /* Secondary outlined actions keep the soft brand tint. */
+  button[data-tadreeb-motion="button"][class*="border-[#103B9B]"]:not(:disabled):hover,
+  button[data-tadreeb-motion="button"][class*="border-[#09379A]"]:not(:disabled):hover {
+    background-color: var(--color-brand-faint, #f0f4ff);
+  }
+}
+
+button[data-tadreeb-motion="button"]:disabled,
+button[data-tadreeb-motion="button"][aria-disabled="true"] {
+  transform: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[data-tadreeb-motion="button"] {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Two student opportunity actions: preserve readable text on hover.
+   These overrides apply only to the two buttons explicitly marked in JSX. */
+@media (hover: hover) and (pointer: fine) {
+  button[data-tadreeb-motion="button"][data-tadreeb-color-fix="primary"]:not(:disabled):hover {
+    background-color: #072e81;
+    border-color: #072e81;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(9, 55, 154, 0.28);
+  }
+  button[data-tadreeb-motion="button"][data-tadreeb-color-fix="outline"]:not(:disabled):hover {
+    background-color: var(--color-brand-faint, #f0f4ff);
+    border-color: #103b9b;
+    color: #103b9b;
+    box-shadow: 0 3px 9px rgba(9, 55, 154, 0.13);
+  }
+}
+
+/* Tadreeb student pages: shared content rhythm and breadcrumb hierarchy.
+   This standardizes page gutters and title spacing without changing card layouts,
+   page logic, or component colors. */
+.student-page-main {
+  padding-inline: 16px !important;
+  padding-top: 18px !important;
+  padding-bottom: 28px !important;
+  background-color: #F8FAFC;
+}
+
+@media (min-width: 640px) {
+  .student-page-main {
+    padding-inline: 24px !important;
+    padding-top: 20px !important;
+    padding-bottom: 32px !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .student-page-main {
+    padding-inline: 40px !important;
+    padding-top: 14px !important;
+    padding-bottom: 40px !important;
+  }
+}
+
+.student-page-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px !important;
+  margin-bottom: 8px !important;
+  color: #64748B !important;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.student-page-breadcrumb > button {
+  color: #64748B !important;
+  font-weight: 500;
+}
+
+.student-page-breadcrumb > button:hover {
+  color: #103B9B !important;
+}
+
+.student-page-breadcrumb > span:last-child {
+  color: #103B9B !important;
+  font-weight: 700 !important;
+}
+
+.student-page-breadcrumb + header {
+  margin-top: 0 !important;
+  margin-bottom: 20px !important;
+}
+
+.student-page-breadcrumb + header > p {
+  margin-top: 3px !important;
+  color: #64748B !important;
+}
+
+
+/* Global interaction affordance: pointer for actionable controls,
+   not-allowed for disabled controls. */
+:where(
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  input[type="button"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="reset"]:not(:disabled)
+) {
+  cursor: pointer;
+}
+
+:where(
+  button:disabled,
+  button[aria-disabled="true"],
+  [role="button"][aria-disabled="true"],
+  input[type="button"]:disabled,
+  input[type="submit"]:disabled,
+  input[type="reset"]:disabled
+) {
+  cursor: not-allowed;
+}

@@ -408,7 +408,7 @@ export default function AbsenceExcuse() {
   if (submitted) {
     return (
       <PageShell>
-        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F8FAFC] px-4 py-8">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F8FAFC] px-4 py-8 student-page-main">
           <div className="mx-auto flex min-h-[calc(100vh-170px)] w-full max-w-[650px] items-center justify-center">
             <section className="w-full rounded-[18px] border border-[#BBF7D0] bg-white p-5 text-center shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-8">
               <div className="mx-auto flex h-[62px] w-[62px] items-center justify-center rounded-full bg-[#ECFDF3] text-[#16A34A]">
@@ -447,7 +447,7 @@ export default function AbsenceExcuse() {
               </div>
 
               <div className="mt-6 flex flex-col gap-[9px] sm:flex-row sm:justify-center">
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() =>
                     navigate("/student/attendance")
@@ -457,7 +457,7 @@ export default function AbsenceExcuse() {
                   العودة إلى الحضور والغياب
                 </button>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={resetForm}
                   disabled={
@@ -486,9 +486,9 @@ export default function AbsenceExcuse() {
           {/* مسار التنقل */}
           <nav
             aria-label="مسار التنقل"
-            className="flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] sm:text-[12px] xl:text-[13px]"
+            className="flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] sm:text-[12px] xl:text-[13px] student-page-breadcrumb"
           >
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               onClick={() => navigate("/student/dashboard")}
               className="border-0 bg-transparent p-0 text-[#64748B] hover:text-[#09379A]"
@@ -498,7 +498,7 @@ export default function AbsenceExcuse() {
 
             <span className="text-[#94A3B8]">›</span>
 
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               onClick={() => navigate("/student/attendance")}
               className="border-0 bg-transparent p-0 text-[#64748B] hover:text-[#09379A]"
@@ -525,7 +525,7 @@ export default function AbsenceExcuse() {
               </p>
             </div>
 
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               onClick={() => navigate("/student/attendance")}
               className="flex min-h-[38px] w-fit items-center gap-[7px] rounded-[8px] border border-[#D9E2EC] bg-white px-[13px] text-[11px] font-bold text-[#475569] hover:bg-[#F8FAFC]"
@@ -649,7 +649,7 @@ export default function AbsenceExcuse() {
                       formData.excuseType === type.value;
 
                     return (
-                      <button
+                      <button data-tadreeb-motion="button"
                         key={type.value}
                         type="button"
                         onClick={() => {
@@ -707,7 +707,7 @@ export default function AbsenceExcuse() {
                 error={errors.attachment}
               >
                 {!attachment ? (
-                  <button
+                  <button data-tadreeb-motion="button"
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="flex min-h-[115px] w-full flex-col items-center justify-center rounded-[10px] border border-dashed border-[#BFCDE1] bg-[#FAFBFD] px-4 py-4 text-center transition hover:border-[#09379A] hover:bg-[#F5F8FF]"
@@ -743,7 +743,7 @@ export default function AbsenceExcuse() {
                       </div>
                     </div>
 
-                    <button
+                    <button data-tadreeb-motion="button"
                       type="button"
                       onClick={removeAttachment}
                       aria-label="إزالة المرفق"
@@ -789,7 +789,7 @@ export default function AbsenceExcuse() {
 
               {/* أزرار النموذج */}
               <div className="mt-6 flex flex-col gap-[9px] border-t border-[#EEF2F7] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <button
+                <button data-tadreeb-motion="button"
                   type="button"
                   onClick={() => navigate("/student/attendance")}
                   className="order-2 flex min-h-[42px] items-center justify-center rounded-[8px] border border-[#D9E2EC] bg-white px-[17px] text-[11px] font-bold text-[#475569] hover:bg-[#F8FAFC] sm:order-1"
@@ -797,7 +797,7 @@ export default function AbsenceExcuse() {
                   إلغاء
                 </button>
 
-                <button
+                <button data-tadreeb-motion="button"
                   type="submit"
                   disabled={
                     !availableDates.some(

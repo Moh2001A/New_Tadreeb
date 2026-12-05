@@ -1,6 +1,6 @@
 
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import workshopsHero from "../../assets/workshops-hero.webp";
 import {
   ArrowLeft,
@@ -93,10 +93,19 @@ const dateLabel = (value) =>
 
 export default function WorkshopsAnnouncements() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [type, setType] = useState("all");
   const [period, setPeriod] = useState("all");
   const [selected, setSelected] = useState(null);
+
+  // Allow a notification to open the exact workshop/announcement directly.
+  useEffect(() => {
+    const eventId = new URLSearchParams(location.search).get("event");
+    if (!eventId) return;
+    const event = EVENTS.find(item => String(item.id) === eventId);
+    if (event) setSelected(event);
+  }, [location.search]);
 
   const today = new Date();
 
@@ -158,7 +167,7 @@ export default function WorkshopsAnnouncements() {
         <div className="mx-auto flex w-full max-w-[1290px] flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-0 sm:min-h-[62px]">
 
           {/* Brand: identical wording and typography to the portal sidebar */}
-          <button
+          <button data-tadreeb-motion="button"
             onClick={() => navigate("/")}
             dir="rtl"
             className="flex w-full min-w-0 items-center justify-start gap-2.5 text-right sm:w-auto sm:gap-3"
@@ -182,7 +191,7 @@ export default function WorkshopsAnnouncements() {
 
           {/* Keep both actions visible on every screen size */}
           <div className="grid w-full grid-cols-2 items-center gap-2 sm:w-auto sm:flex sm:shrink-0 sm:gap-3">
-            <button
+            <button data-tadreeb-motion="button"
               onClick={login}
               className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-2.5 py-2 text-[11px] font-bold leading-none text-[#103B9B] transition hover:bg-blue-50 sm:w-auto sm:gap-2 sm:px-5 sm:text-xs"
             >
@@ -190,7 +199,7 @@ export default function WorkshopsAnnouncements() {
               <span className="whitespace-nowrap">تسجيل الدخول</span>
             </button>
 
-            <button
+            <button data-tadreeb-motion="button"
               onClick={() => navigate("/training-provider/register")}
               className="inline-flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[10px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-xs"
             >
@@ -243,7 +252,7 @@ export default function WorkshopsAnnouncements() {
             </span>
 
             {typeFilters.map((item) => (
-              <button
+              <button data-tadreeb-motion="button"
                 key={item.id}
                 onClick={() => setType(item.id)}
                 className={`rounded-full border px-4 py-2 text-xs transition ${
@@ -263,7 +272,7 @@ export default function WorkshopsAnnouncements() {
             </span>
 
             {dateFilters.map((item) => (
-              <button
+              <button data-tadreeb-motion="button"
                 key={item.id}
                 onClick={() => setPeriod(item.id)}
                 className={`rounded-full border px-4 py-2 text-xs transition ${
@@ -326,7 +335,7 @@ export default function WorkshopsAnnouncements() {
                   <span>{event.location}</span>
                 </div>
 
-                <button
+                <button data-tadreeb-motion="button"
                   onClick={() => setSelected(event)}
                   className="mt-auto flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] text-xs font-semibold text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
                 >
@@ -470,7 +479,7 @@ export default function WorkshopsAnnouncements() {
                 </h2>
               </div>
 
-              <button
+              <button data-tadreeb-motion="button"
                 onClick={() => setSelected(null)}
                 className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
                 aria-label="إغلاق"
@@ -504,7 +513,7 @@ export default function WorkshopsAnnouncements() {
             </div>
 
             <div className="mt-6 flex justify-end">
-              <button
+              <button data-tadreeb-motion="button"
                 onClick={() => setSelected(null)}
                 className="rounded-xl bg-[#103B9B] px-5 py-2.5 text-sm font-bold text-white"
               >

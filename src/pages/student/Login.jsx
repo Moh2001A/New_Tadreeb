@@ -126,7 +126,7 @@ export default function Login() {
                 className="h-11 w-full rounded-[7px] border border-[#CBD5E1] bg-white px-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
               />
               <LockKeyhole size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
-              <button
+              <button data-tadreeb-motion="button"
                 type="button"
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 onClick={() => setShowPassword((value) => !value)}
@@ -137,7 +137,7 @@ export default function Login() {
             </div>
           </div>
 
-          <button
+          <button data-tadreeb-motion="button"
             type="submit"
             disabled={submitting}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] disabled:cursor-not-allowed disabled:opacity-60"
@@ -193,7 +193,7 @@ export default function Login() {
               موقع التدريب الميداني متاح فقط للمسجلين في مساق التدريب في بوابتك الجامعية.
             </p>
 
-            <button
+            <button data-tadreeb-motion="button"
               type="button"
               onClick={returnToUniversity}
               className="mt-6 inline-flex h-12 min-w-[215px] items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] px-7 text-[14px] font-semibold text-white transition hover:bg-[#0B3286] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"

@@ -20,7 +20,16 @@ export function toOpportunity(o) {
     ? o.requirements
     : String(o.requirements || "").split(/\r?\n/).filter(Boolean);
   const skills = Array.isArray(o.skills) ? o.skills : String(o.skills || "").split(/\r?\n/).filter(Boolean);
-  const status = String(o.status || "").toLowerCase();
+  // Backend/provider and demo sources may use different names for an open opportunity.
+  // In particular, `active` must not be interpreted as `closed`.
+  const rawStatus = String(o.status ?? o.state ?? "").trim().toLowerCase();
+  const closedStatuses = ["closed", "full", "archived", "inactive", "unavailable", "cancelled", "canceled", "expired", "مغلقة", "مغلق"];
+  const openStatuses = ["open", "published", "available", "active", "approved", "مفتوحة", "متاحة", "نشطة"];
+  const explicitClosed = o.is_closed === true || o.is_closed === 1 || o.is_closed === "true" || o.closed === true || o.closed === 1 || o.closed === "true";
+  const explicitOpen = o.is_closed === false || o.is_closed === 0 || o.is_closed === "false" || o.closed === false || o.closed === 0 || o.closed === "false";
+  const seats = o.free_seats ?? o.freeSeats ?? o.available_seats ?? o.availableSeats ?? o.remainingSeats;
+  const fullyBooked = seats !== undefined && seats !== null && seats !== "" && Number.isFinite(Number(seats)) && Number(seats) <= 0;
+  const closed = explicitClosed || closedStatuses.includes(rawStatus) || fullyBooked || (!explicitOpen && !!rawStatus && !openStatuses.includes(rawStatus));
   return {
     id: String(o.id),
     title: o.title || "فرصة تدريبية",
@@ -36,7 +45,7 @@ export function toOpportunity(o) {
     endDate: o.end_date || o.endDate || "",
     applicationDeadline: o.application_deadline || o.applicationDeadline || "",
     capacity: o.seats ?? o.capacity ?? 0,
-    freeSeats: o.free_seats ?? o.freeSeats ?? 0,
+    freeSeats: seats ?? null,
     requiredHours: o.required_hours ?? o.requiredHours ?? o.hours ?? 0,
     hours: o.required_hours ?? o.requiredHours ?? o.hours ?? 0,
     description: o.description || o.tasks || "",
@@ -44,8 +53,10 @@ export function toOpportunity(o) {
     tasks: o.tasks || "",
     requirements,
     skills,
-    status: ["open", "published", "available"].includes(status) ? "published" : "closed",
-    statusDisplay: o.status_display || (["open", "published", "available"].includes(status) ? "متاحة" : "مغلقة"),
+    status: closed ? "closed" : "published",
+    statusDisplay: closed ? "مغلقة" : "متاحة",
+    is_closed: closed,
+    closure_reason: o.closure_reason || o.closed_reason || o.closureReason || o.close_reason || o.status_reason || "",
     imageUrl: o.image_url || o.image || "",
   };
 }
@@ -104,6 +115,25 @@ export async function fetchMyApplications() {
   }
 }
 
+/** Withdraw an application. In demo mode, clear only the current student's saved test request. */
+export async function withdrawApplication(applicationId) {
+  if (DEMO_MODE) {
+    const currentUser = getCurrentUser();
+    const demo = getDemoApplication(currentUser);
+    if (!demo || String(demo.id) !== String(applicationId)) {
+      throw new Error("لا يوجد طلب مطابق لسحبه في حسابك الحالي.");
+    }
+    const identity = currentUser?.id ?? currentUser?.university_id ?? currentUser?.username;
+    if (identity == null || String(identity).trim() === "") {
+      throw new Error("تعذر تحديد حساب الطالب الحالي.");
+    }
+    const key = `tadreeb-demo-application-v1:${String(identity).trim()}`;
+    localStorage.removeItem(key);
+    return { ...demo, status: "withdrawn", status_display: "تم سحب الطلب" };
+  }
+  return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
+}
+
 /** The student's open application (one at a time), or null. */
 export async function fetchMyApplication() {
   const rows = await fetchMyApplications();
@@ -112,6 +142,7 @@ export async function fetchMyApplication() {
 
 /** FR-07: open opportunities in the student's own specialization. */
 export async function fetchOpportunities() {
+  if (DEMO_MODE) return MOCK_TRAINING_OPPORTUNITIES.map(toOpportunity);
   try {
     const profile = await fetchProfile().catch(() => null);
     const query = profile?.specialization ? `?specialization=${profile.specialization}` : "";
@@ -124,6 +155,11 @@ export async function fetchOpportunities() {
 }
 
 export async function fetchOpportunity(id) {
+  if (DEMO_MODE) {
+    const mock = getMockOpportunity(id);
+    if (mock) return toOpportunity(mock);
+    throw new Error("الفرصة المطلوبة غير موجودة.");
+  }
   try {
     const row = await api(`/opportunities/${id}/`);
     if (row && row.id !== undefined) return toOpportunity(row);
@@ -293,6 +329,8 @@ export function toNotification(n) {
     title: n.title,
     description: n.message,
     kind: n.kind,
+    // Optional deep link supplied by the notification creator/API.
+    targetPath: n.target_path || n.target_url || n.link || n.url || null,
     unread: !n.is_read,
     time: n.created_at,
   };
