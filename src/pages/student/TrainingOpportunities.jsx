@@ -265,7 +265,6 @@ export default function TrainingOpportunities() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeType, setActiveType] = useState("الكل");
-  const [activeSpecialty, setActiveSpecialty] = useState("الكل");
   const [showFilters, setShowFilters] = useState(false);
   const [showProposal, setShowProposal] = useState(false);
 
@@ -304,10 +303,6 @@ export default function TrainingOpportunities() {
     currentPreferences[0]?.provider_name ||
     "جهة التدريب";
 
-  const specialtyOptions = useMemo(
-    () => ["الكل", ...new Set(opportunities.map((item) => item.category).filter(Boolean))],
-    [opportunities]
-  );
 
   const filteredOpportunities = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase();
@@ -321,11 +316,9 @@ export default function TrainingOpportunities() {
       ].some((value) => String(value || "").toLocaleLowerCase().includes(query));
 
       const matchesType = activeType === "الكل" || opportunity.mode === activeType;
-      const matchesSpecialty = activeSpecialty === "الكل" || opportunity.category === activeSpecialty;
-
-      return matchesSearch && matchesType && matchesSpecialty;
+      return matchesSearch && matchesType;
     });
-  }, [opportunities, searchTerm, activeType, activeSpecialty]);
+  }, [opportunities, searchTerm, activeType]);
 
   const openDetails = (opportunity) => {
     selectOpportunity(opportunity.id);
@@ -394,14 +387,14 @@ export default function TrainingOpportunities() {
                   تصفية
                 </button>
 
-                <div dir="rtl" className="order-1 flex h-[44px] min-h-[44px] shrink-0 min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2">
+                <div dir="rtl" className="order-1 flex h-[40px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2">
                   <Search size={17} className="shrink-0 text-[#94A3B8]" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(event) => setSearchTerm(event.target.value)}
                     placeholder="ابحث عن فرصة تدريب..."
-                    className="h-full min-h-[42px] w-full min-w-0 border-0 bg-transparent py-2 text-[12px] leading-5 outline-none placeholder:text-[#A0AAB8]"
+                    className="h-full w-full min-w-0 border-0 bg-transparent text-[12px] outline-none placeholder:text-[#A0AAB8]"
                   />
                   {searchTerm && (
                     <button type="button" onClick={() => setSearchTerm("")} aria-label="مسح البحث" className="text-[#94A3B8]">
@@ -429,24 +422,6 @@ export default function TrainingOpportunities() {
                 ))}
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-start gap-[6px]">
-                <span className="ml-1 text-[11px] text-[#64748B]">التخصص:</span>
-                {specialtyOptions.map((specialty) => (
-                  <button
-                    type="button"
-                    key={specialty}
-                    onClick={() => setActiveSpecialty(specialty)}
-                    className={`min-h-[34px] rounded-[9px] border px-3 text-[11px] font-medium transition sm:px-4 ${
-                      activeSpecialty === specialty
-                        ? "border-[#103B9B] bg-[#103B9B] text-white"
-                        : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
-                    }`}
-                  >
-                    {specialty}
-                  </button>
-                ))}
-              </div>
-
               {showFilters && (
                 <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#EDF0F5] pt-4 sm:grid-cols-2">
                   <label className="text-[11px] font-semibold text-[#475569]">
@@ -458,18 +433,9 @@ export default function TrainingOpportunities() {
                       <ChevronDown size={15} className="pointer-events-none absolute left-3 top-3 text-[#64748B]" />
                     </div>
                   </label>
-                  <label className="text-[11px] font-semibold text-[#475569]">
-                    التخصص
-                    <div className="relative mt-2">
-                      <select value={activeSpecialty} onChange={(event) => setActiveSpecialty(event.target.value)} className="h-[40px] w-full appearance-none rounded-lg border border-[#DCE3EC] bg-white px-3 text-[12px] outline-none">
-                        {specialtyOptions.map((item) => <option key={item}>{item}</option>)}
-                      </select>
-                      <ChevronDown size={15} className="pointer-events-none absolute left-3 top-3 text-[#64748B]" />
-                    </div>
-                  </label>
                   <button
                     type="button"
-                    onClick={() => { setSearchTerm(""); setActiveType("الكل"); setActiveSpecialty("الكل"); }}
+                    onClick={() => { setSearchTerm(""); setActiveType("الكل"); }}
                     className="text-right text-[11px] font-semibold text-[#103B9B] sm:col-span-2"
                   >
                     إعادة تعيين التصفية
@@ -583,7 +549,7 @@ export default function TrainingOpportunities() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => { setSearchTerm(""); setActiveType("الكل"); setActiveSpecialty("الكل"); }}
+                    onClick={() => { setSearchTerm(""); setActiveType("الكل"); }}
                     className="mt-4 h-[36px] rounded-[8px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
                   >
                     إعادة ضبط البحث

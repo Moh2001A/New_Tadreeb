@@ -5,6 +5,8 @@ import { logout as endSession } from "../../api/auth";
 import { fetchNotifications } from "../../api/student";
 import { getUnreadMessageCount, MESSAGES_EVENT } from "../../pages/student/studentMessagesStore";
 import { useApi } from "../../api/useApi";
+import { getCurrentUser } from "../../api/auth";
+import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import {
   LayoutDashboard,
   Home,
@@ -80,6 +82,52 @@ export default function PortalSidebar({
   const isOpen = controlled ? open : internalOpen;
   const items = menus[role] || menus.student;
   const [unreadMessages, setUnreadMessages] = useState(() => role === "student" ? getUnreadMessageCount() : 0);
+  const [registeredCourse, setRegisteredCourse] = useState("");
+  const [studentSpecialization, setStudentSpecialization] = useState("");
+
+  useEffect(() => {
+    if (role !== "student") {
+      setRegisteredCourse("");
+      setStudentSpecialization("");
+      return;
+    }
+
+    let cancelled = false;
+    const loadRegisteredCourse = async () => {
+      const user = getCurrentUser();
+      const studentId = user?.university_id || user?.username || user?.student_id || user?.studentId;
+      if (!studentId) {
+        if (!cancelled) {
+          setRegisteredCourse("");
+          setStudentSpecialization("");
+        }
+        return;
+      }
+      try {
+        const record = await getUniversityStudentRecord(studentId);
+        if (!cancelled) {
+          setRegisteredCourse(
+            record?.isTrainingCourseRegistered ? (record.registeredCourse || "") : ""
+          );
+          setStudentSpecialization(record?.specialization || "");
+        }
+      } catch {
+        if (!cancelled) {
+          setRegisteredCourse("");
+          setStudentSpecialization("");
+        }
+      }
+    };
+
+    loadRegisteredCourse();
+    window.addEventListener("storage", loadRegisteredCourse);
+    window.addEventListener("tadreeb-university-student-updated", loadRegisteredCourse);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("storage", loadRegisteredCourse);
+      window.removeEventListener("tadreeb-university-student-updated", loadRegisteredCourse);
+    };
+  }, [role]);
 
   useEffect(() => {
     if (role !== "student") return;
@@ -274,9 +322,16 @@ export default function PortalSidebar({
                   <p className="m-0 whitespace-nowrap text-[11px] leading-[16px] text-white/75">
                     الفصل الدراسي الثاني 2026 / 2027
                   </p>
-                  <p className="m-0 mt-[2px] whitespace-nowrap text-[11px] font-bold leading-[16px] text-[#28C5DF]">
-                    برمجيات وقواعد بيانات
-                  </p>
+                  {studentSpecialization && (
+                    <p className="m-0 mt-[2px] max-w-full whitespace-normal break-words text-[10px] leading-[15px] text-white/75">
+                      {studentSpecialization}
+                    </p>
+                  )}
+                  {registeredCourse && (
+                    <p className="m-0 mt-[2px] max-w-full whitespace-normal break-words text-[11px] font-bold leading-[16px] text-[#28C5DF]">
+                      {registeredCourse}
+                    </p>
+                  )}
                 </>
               ) : (
                 <>
