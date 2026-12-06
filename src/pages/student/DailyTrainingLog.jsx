@@ -49,7 +49,7 @@ export default function DailyTrainingLog(){
  return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
    <Sidebar/>
    <div className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><Header/>
-    <main dir="rtl" className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 lg:px-8 student-page-main"><div className="mx-auto max-w-[1250px]">
+    <main dir="rtl" className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 lg:px-8 student-page-main"><div className="mx-auto max-w-[1240px]">
      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div><p className="mb-2 text-[12px] text-[#64748B]"><button data-tadreeb-motion="button" onClick={()=>navigate('/student/dashboard')}>الرئيسية</button> / السجل اليومي</p><h1 className="text-[27px] font-bold text-[#102C61]">سجلي التدريبي اليومي</h1><p className="mt-2 text-[13px] leading-7 text-[#64748B]">دوّن مهامك في دقائق، وأرسل سجل اليوم للمشرف عندما تنتهي.</p></div>
       <button data-tadreeb-motion="button" disabled={!training||training.status==='completed'} onClick={startToday} className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#09379A] px-5 text-[13px] font-bold text-white hover:bg-[#082F85] disabled:cursor-not-allowed disabled:opacity-50"><Plus size={18}/>تسجيل مهام اليوم</button>

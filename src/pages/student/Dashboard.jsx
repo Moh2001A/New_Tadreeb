@@ -121,7 +121,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
             xl:pt-[32px]
            student-page-main"
         >
-          <div className="mx-auto w-full max-w-[1080px]">
+          <div className="mx-auto w-full max-w-[1240px]">
             {/* =================================================
                 WELCOME BANNER
             ================================================== */}

@@ -8,7 +8,7 @@ export default function TrainingPlan(){
   const navigate=useNavigate(); const training=getCurrentTraining(); const plan=training?.plan||[];
   return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
     <Sidebar/><div className="flex min-w-0 flex-1 flex-col overflow-hidden"><Header/>
-    <main dir="rtl" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 student-page-main"><div className="mx-auto max-w-[1100px]">
+    <main dir="rtl" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 student-page-main"><div className="mx-auto max-w-[1240px]">
       <button data-tadreeb-motion="button" onClick={()=>navigate('/student/training-profile')} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#09379A]"><ArrowRight size={17}/>الملف التدريبي</button>
       <h1 className="text-2xl font-bold text-[#102C61]">الخطة التدريبية</h1><p className="mt-2 text-sm text-[#64748B]">المهام التي يحددها المشرف الميداني، دون عرض خطة افتراضية لا تخص تدريبك.</p>
       {!training ? <section className="mt-6 rounded-xl border border-[#E0E7F2] bg-white p-8 text-center"><ClipboardList className="mx-auto mb-3 text-[#09379A]"/><h2 className="font-bold">لا يوجد تدريب معتمد مرتبط بحسابك</h2></section> : <>

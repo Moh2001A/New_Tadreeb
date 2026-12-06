@@ -15,7 +15,7 @@ export default function TrainingAccepted(){
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden"><Header />
         <main dir="rtl" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 student-page-main">
-          <div className="mx-auto max-w-[1100px]"><button data-tadreeb-motion="button" type="button" onClick={() => navigate('/student/applications')} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#09379A]"><ArrowRight size={17} /> العودة إلى طلباتي</button>
+          <div className="mx-auto max-w-[1240px]"><button data-tadreeb-motion="button" type="button" onClick={() => navigate('/student/applications')} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#09379A]"><ArrowRight size={17} /> العودة إلى طلباتي</button>
           {!application || application.overallStatus !== 'accepted' ? <section className="rounded-xl border border-[#E0E7F2] bg-white p-8 text-center"><ShieldCheck size={36} className="mx-auto mb-3 text-[#09379A]" /><h1 className="text-xl font-bold">تفاصيل القبول غير متاحة</h1><p className="mt-2 text-sm leading-7 text-[#64748B]">لا يظهر خطاب القبول إلا بعد موافقة الإدارة وجهة التدريب على طلب تابع لحسابك.</p></section>
           : <><div className="mb-6"><h1 className="text-2xl font-bold text-[#102C61]">تم قبول طلب التدريب</h1><p className="mt-2 text-sm text-[#64748B]">اكتملت موافقة الإدارة وجهة التدريب على الطلب رقم {application.id}.</p></div>
           <section className="rounded-xl border border-[#E0E7F2] bg-white p-5 sm:p-7">

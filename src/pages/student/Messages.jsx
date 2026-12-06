@@ -146,15 +146,15 @@ export default function Messages() {
       <Sidebar />
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
         <div className="relative shrink-0"><Header /></div>
-        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pb-7 pt-5 sm:px-6 xl:px-10 xl:pt-6">
-          <div className="mx-auto w-full max-w-[1180px]">
-            <nav aria-label="مسار التنقل" className="flex items-center gap-2 text-[12px] text-[#64748B]">
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+          <div className="mx-auto w-full max-w-[1240px]">
+            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb">
               <button type="button" onClick={() => navigate("/student/dashboard")} className="hover:text-[#103B9B]">الرئيسية</button>
-              <span>‹</span><span className="font-semibold text-[#64748B]">الرسائل</span>
+              <span className="text-[#94A3B8]">‹</span><span className="font-bold text-[#103B9B]">الرسائل</span>
             </nav>
-            <header className="mt-5 text-right">
-              <h1 className="m-0 text-[26px] font-bold text-[#172338] sm:text-[28px]">الرسائل</h1>
-              <p className="mt-2 text-[12px] leading-6 text-[#64748B] sm:text-[13px]">تواصل مع مشرفك الأكاديمي أو جهة التدريب بعد تقديم طلبك لديها.</p>
+            <header className="mb-5 text-right">
+              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">الرسائل</h1>
+              <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">تواصل مع مشرفك الأكاديمي أو جهة التدريب بعد تقديم طلبك لديها.</p>
             </header>
 
             <div dir="ltr" className="mt-4 grid min-h-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_344px]">

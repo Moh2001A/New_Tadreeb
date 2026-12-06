@@ -343,7 +343,7 @@ export default function Reports() {
             className="
               mx-auto
               w-full
-              max-w-[1080px]
+              max-w-[1240px]
             "
           >
             {/* =================================================

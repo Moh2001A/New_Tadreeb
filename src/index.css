@@ -243,3 +243,47 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
 ) {
   cursor: not-allowed;
 }
+
+
+/* Unified page-heading rhythm across Tadreeb portals.
+   Breadcrumb -> title: 10px; title -> subtitle: 6px.
+   Applies to student page breadcrumbs and the shared admin layout only. */
+.tadreeb-page-breadcrumb,
+.student-page-breadcrumb {
+  margin-bottom: 10px !important;
+  line-height: 20px;
+}
+
+.tadreeb-page-breadcrumb + :is(header, section, div),
+.student-page-breadcrumb + :is(header, section, div) {
+  margin-top: 0 !important;
+}
+
+.tadreeb-page-breadcrumb + :is(header, section, div) h1,
+.student-page-breadcrumb + :is(header, section, div) h1 {
+  margin-top: 0 !important;
+}
+
+.tadreeb-page-breadcrumb + :is(header, section, div) p,
+.student-page-breadcrumb + :is(header, section, div) p {
+  margin-top: 6px !important;
+}
+
+.tadreeb-page-breadcrumb + header,
+.student-page-breadcrumb + header {
+  margin-bottom: 20px !important;
+}
+
+/* Admin pages share the same breadcrumb-to-heading spacing. */
+.tadreeb-admin-breadcrumb {
+  margin-bottom: 10px !important;
+  line-height: 20px;
+}
+
+.tadreeb-admin-breadcrumb + * h1 {
+  margin-top: 0 !important;
+}
+
+.tadreeb-admin-breadcrumb + * p {
+  margin-top: 6px !important;
+}

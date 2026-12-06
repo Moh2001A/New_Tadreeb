@@ -103,14 +103,18 @@ export default function TrainingProfile() {
   return <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
     <Sidebar/>
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden"><Header/>
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1080px]">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="mb-3 text-xs text-[#8993A2]"><button onClick={()=>navigate("/student/dashboard")}>الرئيسية</button> › تدريبي{(detailMode||mode)&&" › التقارير"}</p>
-              <h1 className="text-[28px] font-bold text-[#202B3D]">{detailMode?"تفاصيل التقرير":mode?reportTitle:"تدريبي"}</h1>
-              <p className="mt-3 text-sm text-[#8993A2]">{detailMode&&currentReport?`${currentReport.title} · ${training?.organization||"جهة التدريب"}`:mode&&currentReport?`${currentReport.title} · تاريخ التسليم: ${currentReport.submitted||"—"}`:"تابع حضورك، وتقاريرك وتقييمك في مكان واحد"}</p>
-            </div>
-          </div>
+      <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+        <div className="mx-auto w-full max-w-[1240px]">
+          <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb">
+            <button type="button" onClick={() => navigate("/student/dashboard")} className="text-[#64748B] hover:text-[#103B9B]">الرئيسية</button>
+            <span className="text-[#94A3B8]">›</span>
+            <span className="font-bold text-[#103B9B]">تدريبي</span>
+            {(detailMode || mode) && <><span className="text-[#94A3B8]">›</span><span className="font-bold text-[#103B9B]">التقارير</span></>}
+          </nav>
+          <header className="mb-5 text-right">
+            <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">{detailMode?"تفاصيل التقرير":mode?reportTitle:"تدريبي"}</h1>
+            <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">{detailMode&&currentReport?`${currentReport.title} · ${training?.organization||"جهة التدريب"}`:mode&&currentReport?`${currentReport.title} · تاريخ التسليم: ${currentReport.submitted||"—"}`:"تابع حضورك، وتقاريرك وتقييمك في مكان واحد"}</p>
+          </header>
           {training && !notStarted && <section className="mb-5 rounded-xl border border-[#E1E6ED] bg-white px-6 py-5">
             {finished&&<div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800"><div><p className="font-bold">اكتمل تدريبك بنجاح</p><p className="mt-1 text-xs">تم إنهاء التدريب واعتماد ساعاتك، شهادتك جاهزة للاستعراض والتحميل.</p></div><button onClick={()=>navigate("/student/certificate")} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">عرض الشهادة</button></div>}
             <div className="grid items-center gap-5 md:grid-cols-[1fr_1fr_1.2fr_1fr_auto]">

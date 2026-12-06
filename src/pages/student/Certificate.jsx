@@ -166,16 +166,16 @@ export default function Certificate() {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="shrink-0"><Header /></div>
-        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-6 xl:px-10 student-page-main">
-          <div className="mx-auto w-full max-w-[1080px]">
-            <nav className="flex items-center gap-2 text-[12px] text-[#64748B] student-page-breadcrumb">
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+          <div className="mx-auto w-full max-w-[1240px]">
+            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb">
               <button data-tadreeb-motion="button" onClick={() => navigate("/student/dashboard")} className="transition hover:text-[#103B9B]">الرئيسية</button>
-              <span>›</span><span className="font-semibold text-[#103B9B]">الشهادة</span>
+              <span className="text-[#94A3B8]">›</span><span className="font-bold text-[#103B9B]">الشهادة</span>
             </nav>
 
-            <header className="mb-6 mt-7 text-right">
-              <h1 className="text-[26px] font-bold text-[#172338] sm:text-[29px]">الشهادة</h1>
-              <p className="mt-3 text-[13px] leading-6 text-[#64748B]">تابع حالة استحقاق شهادة إنجاز التدريب الميداني.</p>
+            <header className="mb-5 text-right">
+              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">الشهادة</h1>
+              <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">تابع حالة استحقاق شهادة إنجاز التدريب الميداني.</p>
             </header>
 
             {applicationState === "not_applied" && (

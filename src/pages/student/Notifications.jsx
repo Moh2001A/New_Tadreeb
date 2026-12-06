@@ -175,7 +175,7 @@ export default function Notifications() {
             className="
               mx-auto
               w-full
-              max-w-[1080px]
+              max-w-[1240px]
             "
           >
             {/* =================================================
@@ -184,8 +184,7 @@ export default function Notifications() {
 
             <nav
               aria-label="مسار التنقل"
-              className="
-                flex
+              className="flex
                 flex-wrap
                 items-center
                 gap-[7px]
@@ -197,7 +196,7 @@ export default function Notifications() {
                 sm:text-[12px]
 
                 xl:text-[13px]
-               student-page-breadcrumb"
+               student-page-breadcrumb tadreeb-page-breadcrumb"
             >
               <button data-tadreeb-motion="button"
                 type="button"

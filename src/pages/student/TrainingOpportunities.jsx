@@ -342,9 +342,9 @@ export default function TrainingOpportunities() {
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
         <div className="relative shrink-0"><Header /></div>
 
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
-          <div className="mx-auto w-full max-w-[1080px]">
-            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px]">
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+          <div className="mx-auto w-full max-w-[1240px]">
+            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb">
               <button type="button" onClick={() => navigate("/student/dashboard")} className="text-[#64748B] hover:text-[#103B9B]">الرئيسية</button>
               <span className="text-[#94A3B8]">›</span>
               <span className="font-bold text-[#103B9B]">فرص التدريب</span>
@@ -394,14 +394,14 @@ export default function TrainingOpportunities() {
                   تصفية
                 </button>
 
-                <div dir="rtl" className="order-1 flex h-[40px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2">
+                <div dir="rtl" className="order-1 flex h-[44px] min-h-[44px] shrink-0 min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2">
                   <Search size={17} className="shrink-0 text-[#94A3B8]" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(event) => setSearchTerm(event.target.value)}
                     placeholder="ابحث عن فرصة تدريب..."
-                    className="h-full w-full min-w-0 border-0 bg-transparent text-[12px] outline-none placeholder:text-[#A0AAB8]"
+                    className="h-full min-h-[42px] w-full min-w-0 border-0 bg-transparent py-2 text-[12px] leading-5 outline-none placeholder:text-[#A0AAB8]"
                   />
                   {searchTerm && (
                     <button type="button" onClick={() => setSearchTerm("")} aria-label="مسح البحث" className="text-[#94A3B8]">

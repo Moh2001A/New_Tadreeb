@@ -228,7 +228,7 @@ export default function Evaluation() {
             xl:pt-[18px]
            student-page-main"
         >
-          <div className="mx-auto w-full max-w-[1080px]">
+          <div className="mx-auto w-full max-w-[1240px]">
 
             {/* =================================================
                 BREADCRUMB
@@ -236,8 +236,7 @@ export default function Evaluation() {
 
             <nav
               aria-label="مسار التنقل"
-              className="
-                flex
+              className="flex
                 flex-wrap
                 items-center
                 gap-[7px]
@@ -248,7 +247,7 @@ export default function Evaluation() {
                 sm:text-[12px]
 
                 xl:text-[13px]
-               student-page-breadcrumb"
+               student-page-breadcrumb tadreeb-page-breadcrumb"
             >
               <button data-tadreeb-motion="button"
                 type="button"

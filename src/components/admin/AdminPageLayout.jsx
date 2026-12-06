@@ -29,7 +29,7 @@ export default function AdminPageLayout({
             {breadcrumb && (
               <nav
                 aria-label="مسار الصفحة"
-                className="mb-4 flex items-center gap-2 text-[12px] text-[#64748B]"
+                className="tadreeb-admin-breadcrumb mb-4 flex items-center gap-2 text-[12px] text-[#64748B]"
               >
                 <button
                   type="button"

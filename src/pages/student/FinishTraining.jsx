@@ -16,7 +16,7 @@ export default function FinishTraining(){
   const ready=Boolean(training)&&requirements.every(r=>r.ok);
   return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
     <Sidebar/><div className="flex min-w-0 flex-1 flex-col overflow-hidden"><Header/>
-      <main dir="rtl" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 student-page-main"><div className="mx-auto max-w-[1080px]">
+      <main dir="rtl" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 student-page-main"><div className="mx-auto max-w-[1240px]">
         <button data-tadreeb-motion="button" onClick={()=>navigate('/student/training-profile')} className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#09379A]"><ArrowRight size={17}/>الملف التدريبي</button>
         <h1 className="text-2xl font-bold text-[#102C61]">إنهاء التدريب الميداني</h1><p className="mt-2 text-sm leading-7 text-[#64748B]">متابعة متطلبات الإنهاء، دون اعتماد نهاية التدريب أو إصدار شهادة من واجهة الطالب.</p>
         {!training ? <div className="mt-6 rounded-xl border border-[#E0E7F2] bg-white p-8 text-center"><Clock3 size={32} className="mx-auto mb-3 text-[#09379A]"/><h2 className="font-bold">لا يوجد تدريب مرتبط بحسابك</h2></div> : <>

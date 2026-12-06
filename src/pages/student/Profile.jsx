@@ -117,10 +117,10 @@ export default function Profile() {
         </div>
 
         <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-6 sm:pt-6 xl:px-10 xl:pb-10 student-page-main">
-          <div className="mx-auto w-full max-w-[1080px]">
+          <div className="mx-auto w-full max-w-[1240px]">
             <nav
               aria-label="مسار التنقل"
-              className="flex items-center gap-2 text-[12px] text-[#64748B] student-page-breadcrumb"
+              className="flex items-center gap-2 text-[12px] text-[#64748B] student-page-breadcrumb tadreeb-page-breadcrumb"
             >
               <button data-tadreeb-motion="button"
                 type="button"

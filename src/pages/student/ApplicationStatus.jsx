@@ -57,7 +57,7 @@ export default function ApplicationStatus() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
         <main dir="rtl" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 student-page-main">
-          <div className="mx-auto max-w-[1100px]">
+          <div className="mx-auto max-w-[1240px]">
             <button data-tadreeb-motion="button"
               type="button"
               onClick={() => navigate('/student/applications')}

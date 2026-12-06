@@ -204,8 +204,8 @@ export default function TrainingDetails() {
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
         <div className="relative shrink-0"><Header /></div>
         <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-5 md:px-6 xl:px-[40px] xl:pt-[14px] student-page-main">
-          <div className="mx-auto w-full max-w-[1080px]">
-            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-2 text-[12px] text-[#64748B] xl:text-[13px] student-page-breadcrumb">
+          <div className="mx-auto w-full max-w-[1240px]">
+            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-2 text-[12px] text-[#64748B] xl:text-[13px] student-page-breadcrumb tadreeb-page-breadcrumb">
               <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 hover:text-[#09379A]">الرئيسية</button>
               <span>›</span>
               <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/opportunities")} className="bg-transparent p-0 hover:text-[#09379A]">فرص التدريب</button>

@@ -241,12 +241,12 @@ export default function Attendance() {
         </div>
 
         <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] print:overflow-visible print:p-0 student-page-main">
-          <div className="mx-auto w-full max-w-[1080px]">
+          <div className="mx-auto w-full max-w-[1240px]">
 
             {/* مسار التنقل */}
             <nav
               aria-label="مسار التنقل"
-              className="flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] sm:text-[12px] xl:text-[13px] print:hidden student-page-breadcrumb"
+              className="flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] sm:text-[12px] xl:text-[13px] print:hidden student-page-breadcrumb tadreeb-page-breadcrumb"
             >
               <button data-tadreeb-motion="button"
                 type="button"

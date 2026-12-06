@@ -99,8 +99,8 @@ export default function Applications() {
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
         <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-5 sm:px-6 lg:px-8 xl:px-[40px] student-page-main">
-          <div className="mx-auto w-full max-w-[1080px]">
-            <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8] student-page-breadcrumb">
+          <div className="mx-auto w-full max-w-[1240px]">
+            <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8] student-page-breadcrumb tadreeb-page-breadcrumb">
               <button data-tadreeb-motion="button" onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 text-inherit">الرئيسية</button>
               <span>›</span><span className="font-semibold text-[#64748B]">طلبي</span>
             </nav>
@@ -130,17 +130,11 @@ export default function Applications() {
                       onClick={() => navigate("/student/opportunities")}
                       className="inline-flex h-[44px] items-center justify-center rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
                     >استكشاف فرص التدريب</button>
-                    <button
-                      data-tadreeb-motion="button"
-                      type="button"
-                      onClick={() => navigate("/student/opportunities")}
-                      className="inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
-                    >اقتراح جهة تدريب</button>
                   </div>
                 </section>
                 <section className="mt-5 rounded-xl bg-[#EAF0FF] p-5 text-right">
                   <h3 className="mb-2 text-sm font-bold text-[#17449D]">طلب واحد في كل مرة</h3>
-                  <p className="m-0 text-[13px] leading-7 text-[#52627B]">يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. إذا لم تجدي فرصة مناسبة، يمكنك اقتراح جهة تدريب.</p>
+                  <p className="m-0 text-[13px] leading-7 text-[#52627B]">يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. استكشفي الفرص المتاحة واختاري الفرصة الأنسب لتخصصك.</p>
                 </section>
               </>
             ) : (

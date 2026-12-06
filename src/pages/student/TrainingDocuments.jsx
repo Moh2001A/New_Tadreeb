@@ -933,7 +933,7 @@ export default function TrainingDocuments() {
             className="
               mx-auto
               w-full
-              max-w-[1080px]
+              max-w-[1240px]
             "
           >
             {/* =================================================
@@ -941,8 +941,7 @@ export default function TrainingDocuments() {
             ================================================== */}
             <nav
               aria-label="مسار التنقل"
-              className="
-                mb-2
+              className="mb-2
                 flex
                 flex-wrap
                 items-center
@@ -954,7 +953,7 @@ export default function TrainingDocuments() {
 
                 xl:mb-[5px]
                 xl:text-[13px]
-               student-page-breadcrumb"
+               student-page-breadcrumb tadreeb-page-breadcrumb"
             >
               <button data-tadreeb-motion="button"
                 type="button"
