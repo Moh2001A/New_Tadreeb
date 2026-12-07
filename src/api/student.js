@@ -1,9 +1,11 @@
 import { getCurrentUser } from "./auth";
+import { DEMO_USERS } from "./demoMode";
 import { DEMO_MODE } from "./demoMode";
 import { MOCK_TRAINING_OPPORTUNITIES, getMockOpportunity, getDemoApplication, saveDemoApplication } from "../data/mockTrainingOpportunities";
 // Student data from the backend, shaped like the fields the student pages already use.
 // Field names on the backend: docs/API_MAP.md, section 3.
 import { api, apiDownload, apiList } from "./client";
+import { getUniversityStudentRecord } from "../services/universityStudentService";
 
 // Backend lifecycle → the three states the student pages show.
 const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
@@ -140,35 +142,151 @@ export async function fetchMyApplication() {
   return rows[0] || null;
 }
 
-/** FR-07: open opportunities in the student's own specialization. */
-export async function fetchOpportunities() {
-  if (DEMO_MODE) return MOCK_TRAINING_OPPORTUNITIES.map(toOpportunity);
-  try {
-    const profile = await fetchProfile().catch(() => null);
-    const query = profile?.specialization ? `?specialization=${profile.specialization}` : "";
-    const rows = await apiList(`/opportunities/${query}`);
-    if (Array.isArray(rows) && rows.length) return rows.map(toOpportunity);
-  } catch {
-    // The training-provider backend may not be connected yet.
+const SPECIALIZATION_ALIASES = [
+  { key: "it", names: ["برمجيات وقواعد البيانات", "برمجيات وقواعد بيانات", "البرمجيات وقواعد البيانات"] },
+  { key: "media", names: ["تصميم ومونتاج", "التصميم والمونتاج"] },
+  { key: "electronics", names: ["إلكترونيات صناعية", "إلكترونيات صناعية وتحكم"] },
+  { key: "hydraulics", names: ["الهيدروليك والنيوماتيك", "هيدروليك", "الهيدروليك"] },
+  { key: "broadcast", names: ["التصميم الجرافيكي للفضائيات", "تصميم جرافيكي للفضائيات", "التصميم الجرافيكي والفنون الرقمية"] },
+];
+
+function normalizeSpecialization(value) {
+  return String(value || "")
+    .trim()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ");
+}
+
+function specializationKeyFromName(name) {
+  const normalized = normalizeSpecialization(name);
+  return SPECIALIZATION_ALIASES.find((item) =>
+    item.names.some((alias) => normalizeSpecialization(alias) === normalized)
+  )?.key || "";
+}
+
+async function getCurrentStudentSpecialization() {
+  if (DEMO_MODE) {
+    const user = getCurrentUser();
+    if (!user || user.role !== "student") {
+      throw new Error("انتهت جلسة الطالب التجريبية. سجّل الخروج ثم الدخول مجدداً.");
+    }
+
+    // Resolve the *authenticated student's* university ID, including older demo
+    // sessions that only persisted the internal numeric account ID.
+    const demoAccount = DEMO_USERS.find((item) =>
+      item.role === "student" &&
+      (String(item.id) === String(user.id) ||
+        String(item.username) === String(user.username) ||
+        String(item.university_id) === String(user.university_id))
+    );
+    const studentId = user.university_id || user.username || user.student_id ||
+      user.studentId || demoAccount?.university_id;
+    if (!studentId) {
+      throw new Error("تعذر تحديد الرقم الجامعي للحساب الحالي.");
+    }
+
+    const record = await getUniversityStudentRecord(studentId);
+    // University registration data takes priority over the older demo login
+    // profile, whose specialization_name used to be identical for all students.
+    const name = String(record?.specialization || "").trim();
+    const key = specializationKeyFromName(name);
+    if (!key) {
+      throw new Error("لا يوجد تخصص جامعي معتمد لهذا الطالب ضمن بيانات التجربة.");
+    }
+    return { name, key };
   }
-  return MOCK_TRAINING_OPPORTUNITIES.map(toOpportunity);
+
+  const profile = await fetchProfile();
+  if (!profile) throw new Error("تعذر جلب تخصص الطالب من الخادم.");
+  const name = profile.specialization_name || profile.specialty || (
+    typeof profile.specialization === "string" && Number.isNaN(Number(profile.specialization))
+      ? profile.specialization : ""
+  );
+  const id = profile.specialization_id ?? profile.specializationId ?? profile.specialization;
+  if (!name && (id === undefined || id === null || id === "")) {
+    throw new Error("حساب الطالب لا يحتوي على تخصص. يرجى مراجعة بيانات الجامعة.");
+  }
+  return { name, id, key: specializationKeyFromName(name) };
+}
+
+function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
+  if (!studentSpecialization) return false;
+  const opportunityId = opportunity.specialization ?? opportunity.specializationId;
+  if (
+    studentSpecialization.id !== undefined &&
+    studentSpecialization.id !== null &&
+    String(opportunityId ?? "") === String(studentSpecialization.id)
+  ) return true;
+
+  const opportunityKey = specializationKeyFromName(
+    opportunity.specialization_name || opportunity.specialty || opportunity.specializationName
+  ) || (
+    ["it", "media", "electronics", "hydraulics", "broadcast"].includes(String(opportunityId))
+      ? String(opportunityId)
+      : ""
+  );
+  if (studentSpecialization.key && opportunityKey) {
+    return studentSpecialization.key === opportunityKey;
+  }
+
+  return Boolean(
+    studentSpecialization.name &&
+    normalizeSpecialization(opportunity.specialization_name || opportunity.specialty) ===
+      normalizeSpecialization(studentSpecialization.name)
+  );
+}
+
+function getMockOpportunitiesForSpecialization(studentSpecialization) {
+  return MOCK_TRAINING_OPPORTUNITIES
+    .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
+    .map(toOpportunity);
+}
+
+/** FR-07: only return opportunities belonging to the current student's specialization. */
+export async function fetchOpportunities() {
+  // Do not silently return an empty list when the student profile is missing.
+  // That used to make a profile/session problem look like "zero opportunities".
+  const studentSpecialization = await getCurrentStudentSpecialization();
+
+  if (DEMO_MODE) return getMockOpportunitiesForSpecialization(studentSpecialization);
+
+  try {
+    const filterValue = studentSpecialization.id ?? studentSpecialization.name;
+    const query = filterValue ? `?specialization=${encodeURIComponent(filterValue)}` : "";
+    const rows = await apiList(`/opportunities/${query}`);
+    if (Array.isArray(rows)) {
+      return rows
+        .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
+        .map(toOpportunity);
+    }
+  } catch {
+    // Use only matching local sample opportunities if the provider API is unavailable.
+  }
+
+  return getMockOpportunitiesForSpecialization(studentSpecialization);
 }
 
 export async function fetchOpportunity(id) {
+  const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
+  if (!studentSpecialization) throw new Error("تعذر تحديد تخصص الطالب.");
+
   if (DEMO_MODE) {
     const mock = getMockOpportunity(id);
-    if (mock) return toOpportunity(mock);
-    throw new Error("الفرصة المطلوبة غير موجودة.");
+    if (mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
+    throw new Error("هذه الفرصة غير متاحة لتخصصك.");
   }
   try {
     const row = await api(`/opportunities/${id}/`);
-    if (row && row.id !== undefined) return toOpportunity(row);
+    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization)) {
+      return toOpportunity(row);
+    }
   } catch {
-    // Fall back to the local sample record during frontend testing.
+    // Fall back to a matching local sample record during frontend testing.
   }
   const mock = getMockOpportunity(id);
-  if (mock) return toOpportunity(mock);
-  throw new Error("الفرصة المطلوبة غير موجودة.");
+  if (mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
+  throw new Error("هذه الفرصة غير متاحة لتخصصك.");
 }
 
 /** FR-06 + one open application at a time: {canApply, reason, application}. */
@@ -214,7 +332,10 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
   if (DEMO_MODE) {
     const opportunityId = String(opportunityIds?.[0] || "");
     const opportunity = getMockOpportunity(opportunityId);
-    if (!opportunity) throw new Error("الفرصة المطلوبة غير موجودة.");
+    const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
+    if (!opportunity || !opportunityMatchesSpecialization(opportunity, studentSpecialization)) {
+      throw new Error("هذه الفرصة غير متاحة لتخصصك.");
+    }
     const application = {
       id: `demo-app-${Date.now()}`,
       backendStatus: "submitted",
@@ -268,23 +389,14 @@ export function uploadApplicationDocument(applicationId, title, file) {
 export async function fetchCurrentTraining() {
   const application = await fetchMyApplication();
   if (!application?.placement) return null;
-  const placement = application.placement || {};
   const progress = await api(`/daily-logs/progress/?application=${application.id}`).catch(() => null);
   const status = { in_training: "active", assigned: "not_started" }[application.backendStatus] || "completed";
-  const nestedCourse = placement.course && typeof placement.course === "object"
-    ? (placement.course.name || placement.course.title || placement.course.course_name)
-    : placement.course;
   return {
     id: application.id,
     applicationId: application.id,
     status,
     organization: application.organizationName,
-    organizationEmail: placement.provider_email || placement.organization_email || placement.contact_email || application.provider_email || "",
     opportunity: application.opportunityTitle,
-    major: placement.specialization_name || placement.specialization || application.specialization || "",
-    courseName: placement.course_name || placement.courseName || placement.course_title ||
-      placement.training_course_name || nestedCourse || application.course_name ||
-      application.courseName || application.course_title || application.training_course_name || "",
     supervisor: application.supervisor,
     startDate: application.startDate,
     endDate: application.endDate,

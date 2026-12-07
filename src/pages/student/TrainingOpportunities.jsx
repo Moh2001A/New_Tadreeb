@@ -590,7 +590,7 @@ export default function TrainingOpportunities() {
                     {loadError ? "تعذر تحميل فرص التدريب" : "لا توجد فرص تدريب مطابقة"}
                   </h3>
                   <p className="mt-1 text-[12px] leading-6 text-[#64748B]">
-                    {loadError ? "تحقق من اتصالك بالخادم ثم حاول مرة أخرى." : "جرّب تغيير كلمة البحث أو اختيار تصنيف آخر."}
+                    {loadError ? (loadError.message || "تحقق من بيانات الحساب ثم حاول مرة أخرى.") : "جرّب تغيير كلمة البحث أو اختيار تصنيف آخر."}
                   </p>
                   <button
                     type="button"
