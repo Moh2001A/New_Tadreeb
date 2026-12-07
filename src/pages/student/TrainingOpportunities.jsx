@@ -1,9 +1,12 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { fetchApplyEligibility, fetchOpportunities } from "../../api/student";
 import { useNavigate } from "react-router-dom";
+import { getCurrentUser } from "../../api/auth";
+import { getUniversityStudentRecord } from "../../services/universityStudentService";
+import { createExternalTrainingRequest, getStudentExternalTrainingRequest } from "../../services/externalTrainingRequestsStore";
 
 import {
   Search,
@@ -20,6 +23,8 @@ import {
   Send,
   ChevronDown,
   RotateCcw,
+  UploadCloud,
+  FileText,
 } from "lucide-react";
 
 import Header from "../../components/student/Header";
@@ -59,49 +64,115 @@ function OpportunityImage({ src, title }) {
 }
 
 function ProposalModal({ onClose }) {
+  const user = getCurrentUser() || {};
+  const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
   const [form, setForm] = useState({
-    name: "",
-    type: "شركة",
-    specialty: "",
+    organizationName: "",
+    organizationType: "مستشفى",
+    department: "",
+    location: "",
+    contactPerson: "",
+    contactPhone: "",
+    startDate: "",
+    endDate: "",
+    requiredHours: "120",
     notes: "",
   });
+  const [questionnaire, setQuestionnaire] = useState(null);
+  const [studentInfo, setStudentInfo] = useState({
+    studentName: user.full_name || user.fullName || user.name || "",
+    studentId,
+    specialization: user.specialization_name || user.specialization || "",
+  });
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [sentRequest, setSentRequest] = useState(null);
+  const existingRequest = studentId ? getStudentExternalTrainingRequest(studentId) : null;
 
-  const specialties = [
-    "برمجيات وقواعد بيانات",
-    "تصميم ومونتاج",
-    "تصميم جرافيكي للفضائيات",
-    "إلكترونيات صناعية",
-    "هيدروليك",
-  ];
-
-  const submit = (event) => {
-    event.preventDefault();
-
-    if (!form.name.trim() || !form.specialty) {
-      setError("يرجى إدخال اسم الجهة واختيار التخصص.");
-      return;
+  useEffect(() => {
+    let active = true;
+    if (studentId) {
+      getUniversityStudentRecord(studentId).then((record) => {
+        if (!active) return;
+        setStudentInfo((current) => ({
+          ...current,
+          studentName: record?.fullName || current.studentName,
+          specialization: record?.specialization || current.specialization,
+        }));
+      }).catch(() => {});
     }
+    return () => { active = false; };
+  }, [studentId]);
 
-    // Temporary frontend record until the backend exposes an organization-suggestion endpoint.
-    try {
-      const key = "cis-student-organization-suggestions-v1";
-      const previous = JSON.parse(localStorage.getItem(key) || "[]");
-      localStorage.setItem(
-        key,
-        JSON.stringify([
-          ...previous,
-          { ...form, id: `local-${Date.now()}`, status: "pending", createdAt: new Date().toISOString() },
-        ])
-      );
-    } catch {
-      setError("تعذر حفظ الاقتراح على هذا الجهاز. حاول مرة أخرى.");
-      return;
-    }
-
+  const handleFile = (file) => {
     setError("");
-    setSent(true);
+    if (!file) {
+      setQuestionnaire(null);
+      return;
+    }
+    const allowed = ["application/pdf", "image/jpeg", "image/png"];
+    if (!allowed.includes(file.type)) {
+      setError("يرجى إرفاق الاستبيان بصيغة PDF أو JPG أو PNG.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("حجم الاستبيان يجب ألا يتجاوز 4 ميجابايت.");
+      return;
+    }
+    setQuestionnaire(file);
+  };
+
+  const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("تعذر قراءة ملف الاستبيان."));
+    reader.readAsDataURL(file);
+  });
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (!studentId) {
+      setError("تعذر تحديد الرقم الجامعي للطالب. يرجى تسجيل الدخول مجدداً.");
+      return;
+    }
+    if (!form.organizationName.trim() || !form.department.trim() || !form.location.trim()) {
+      setError("يرجى استكمال اسم الجهة والقسم وموقع الجهة.");
+      return;
+    }
+    if (!form.startDate || !form.endDate || form.endDate < form.startDate) {
+      setError("يرجى إدخال فترة تدريب صحيحة.");
+      return;
+    }
+    if (!questionnaire) {
+      setError("إرفاق الاستبيان المختوم من جهة التدريب إلزامي.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const fileData = await readFileAsDataUrl(questionnaire);
+      const saved = createExternalTrainingRequest({
+        ...form,
+        organizationName: form.organizationName.trim(),
+        department: form.department.trim(),
+        location: form.location.trim(),
+        studentName: studentInfo.studentName || user.username || "طالب",
+        studentId,
+        specialization: studentInfo.specialization || "غير محدد",
+        questionnaire: {
+          name: questionnaire.name,
+          type: questionnaire.type,
+          size: questionnaire.size,
+          dataUrl: fileData,
+        },
+      });
+      setSentRequest(saved);
+    } catch (err) {
+      setError(err?.message || "تعذر إرسال الطلب. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -111,150 +182,124 @@ function ProposalModal({ onClose }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section
-        dir="rtl"
-        className="relative max-h-[92dvh] w-full max-w-[720px] overflow-y-auto rounded-[17px] bg-white shadow-2xl"
-      >
-        {!sent ? (
+      <section dir="rtl" className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-[17px] bg-white shadow-2xl">
+        {sentRequest ? (
+          <div className="px-6 py-12 text-center sm:px-12">
+            <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
+              <CheckCircle2 size={40} />
+            </div>
+            <h2 className="mt-5 text-[21px] font-bold text-[#263244]">تم إرسال طلب اعتماد فرصة التدريب</h2>
+            <p className="mx-auto mt-3 max-w-[500px] text-[12px] leading-7 text-[#64748B]">
+              وصل طلبك إلى الإدارة للمراجعة. لا يعتبر التدريب معتمداً إلا بعد صدور قرار الإدارة.
+            </p>
+            <div className="mx-auto mt-5 max-w-[500px] rounded-[10px] bg-[#F8FAFC] p-4 text-right text-[12px]">
+              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">رقم الطلب</span><strong dir="ltr">{sentRequest.id}</strong></div>
+              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">جهة التدريب</span><strong>{sentRequest.organizationName}</strong></div>
+              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">المرفق</span><strong className="max-w-[60%] break-all">{sentRequest.questionnaire.name}</strong></div>
+              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">الحالة</span><span className="rounded-md bg-[#FFF2C7] px-2 py-1 text-[10px] font-semibold text-[#9A6500]">جديد - بانتظار المراجعة</span></div>
+            </div>
+            <button type="button" onClick={onClose} className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]">
+              <ArrowLeft size={16} /> العودة إلى فرص التدريب
+            </button>
+          </div>
+        ) : existingRequest && !["approved", "rejected"].includes(existingRequest.status) ? (
+          <div className="px-6 py-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><FileText size={28}/></div>
+            <h2 className="mt-5 text-[20px] font-bold text-[#263244]">لديك طلب تدريب خارجي قائم</h2>
+            <p className="mt-3 text-[12px] leading-7 text-[#64748B]">طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.</p>
+            <button type="button" onClick={onClose} className="mt-6 h-[43px] rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white">إغلاق</button>
+          </div>
+        ) : (
           <>
             <header className="flex items-start justify-between gap-4 border-b border-[#EDF0F5] px-5 py-5 sm:px-8">
               <div>
-                <h2 className="text-[20px] font-bold text-[#202B3C]">
-                  اقتراح جهة تدريب
-                </h2>
+                <h2 className="text-[20px] font-bold text-[#202B3C]">طلب اعتماد فرصة تدريب خارجية</h2>
                 <p className="mt-2 text-[11px] leading-6 text-[#7A8493]">
-                  لم تجد جهة مناسبة لتخصصك؟ اقترح جهة تدريب ليتم مراجعتها من قبل الكلية.
+                  إذا اتفقت مع جهة تدريب خارجية، أرسل بيانات التدريب وأرفق الاستبيان المختوم لمراجعته من قبل الإدارة.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="إغلاق"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"
-              >
-                <X size={18} />
-              </button>
+              <button type="button" onClick={onClose} aria-label="إغلاق" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"><X size={18}/></button>
             </header>
 
             <form onSubmit={submit} className="space-y-5 px-5 py-6 sm:px-8">
-              <label className="block text-[12px] font-semibold text-[#263244]">
-                اسم الجهة *
-                <input
-                  required
-                  value={form.name}
-                  onChange={(event) => setForm({ ...form, name: event.target.value })}
-                  placeholder="مثال: مستشفى الشفاء"
-                  className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
-                />
-              </label>
-
-              <div>
-                <p className="mb-3 text-[12px] font-semibold text-[#263244]">نوع الجهة *</p>
-                <div className="flex flex-wrap gap-2">
-                  {["شركة", "مستشفى", "مصنع", "مؤسسة"].map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setForm({ ...form, type })}
-                      className={`h-[38px] rounded-[9px] border px-5 text-[12px] transition ${
-                        form.type === type
-                          ? "border-[#103B9B] bg-[#103B9B] text-white"
-                          : "border-[#103B9B] bg-white text-[#103B9B]"
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
+              <div className="rounded-[10px] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#475569]">
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
+                  <span>الطالب: <strong>{studentInfo.studentName || "—"}</strong></span>
+                  <span>الرقم الجامعي: <strong dir="ltr">{studentId || "—"}</strong></span>
+                  <span>التخصص: <strong>{studentInfo.specialization || "—"}</strong></span>
                 </div>
               </div>
 
-              <label className="block text-[12px] font-semibold text-[#263244]">
-                التخصص *
-                <select
-                  required
-                  value={form.specialty}
-                  onChange={(event) => setForm({ ...form, specialty: event.target.value })}
-                  className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
-                >
-                  <option value="">اختر التخصص</option>
-                  {specialties.map((specialty) => (
-                    <option key={specialty} value={specialty}>{specialty}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block text-[12px] font-semibold text-[#263244]">
-                ملاحظات
-                <textarea
-                  rows={3}
-                  value={form.notes}
-                  onChange={(event) => setForm({ ...form, notes: event.target.value })}
-                  placeholder="أضف أي معلومات تساعد الكلية على التواصل مع الجهة (اختياري)"
-                  className="mt-2 w-full resize-none rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] font-normal outline-none focus:border-[#103B9B]"
-                />
-              </label>
-
-              <div className="flex items-start gap-2 rounded-lg bg-[#EEF2FF] p-3 text-[11px] leading-6 text-[#244A9B]">
-                <Info size={16} className="mt-1 shrink-0" />
-                يمكنك أيضاً التواصل مع الجهة وطلب انضمامها إلى بوابة التدريب.
+              <h3 className="text-[14px] font-bold text-[#103B9B]">بيانات جهة التدريب</h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block text-[12px] font-semibold text-[#263244] sm:col-span-2">
+                  اسم جهة التدريب *
+                  <input required value={form.organizationName} onChange={(e) => setForm({ ...form, organizationName: e.target.value })} placeholder="مثال: مستشفى الشفاء" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  نوع الجهة *
+                  <select required value={form.organizationType} onChange={(e) => setForm({ ...form, organizationType: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]">
+                    {["مستشفى", "شركة", "مؤسسة", "مركز تدريبي", "مصنع", "جهة حكومية", "أخرى"].map((type) => <option key={type} value={type}>{type}</option>)}
+                  </select>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  القسم أو مجال التدريب *
+                  <input required value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="مثال: قسم تكنولوجيا المعلومات" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  موقع الجهة *
+                  <input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="المحافظة والمنطقة" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  مسؤول التواصل (اختياري)
+                  <input value={form.contactPerson} onChange={(e) => setForm({ ...form, contactPerson: e.target.value })} placeholder="اسم المسؤول" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  رقم التواصل (اختياري)
+                  <input value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} placeholder="رقم هاتف الجهة" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                </label>
               </div>
 
-              {error && <p role="alert" className="text-[12px] text-red-600">{error}</p>}
+              <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">بيانات فترة التدريب</h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <label className="block text-[12px] font-semibold text-[#263244]">تاريخ البداية *
+                  <input required type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"/>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">تاريخ النهاية *
+                  <input required type="date" min={form.startDate || undefined} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"/>
+                </label>
+                <label className="block text-[12px] font-semibold text-[#263244]">الساعات المطلوبة *
+                  <input required type="number" min="1" max="1000" value={form.requiredHours} onChange={(e) => setForm({ ...form, requiredHours: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"/>
+                </label>
+              </div>
 
+              <div>
+                <label className="mb-2 block text-[12px] font-semibold text-[#263244]">الاستبيان المختوم من جهة التدريب *</label>
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border border-dashed border-[#9CB1D8] bg-[#F8FAFF] px-4 py-6 text-center transition hover:border-[#103B9B] hover:bg-[#F0F4FF]">
+                  <UploadCloud size={25} className="text-[#103B9B]"/>
+                  <span className="text-[12px] font-semibold text-[#103B9B]">{questionnaire ? questionnaire.name : "اضغط لإرفاق الاستبيان المختوم"}</span>
+                  <span className="text-[10px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
+                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" onChange={(e) => handleFile(e.target.files?.[0])}/>
+                </label>
+              </div>
+
+              <label className="block text-[12px] font-semibold text-[#263244]">ملاحظات إضافية (اختياري)
+                <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="أي تفاصيل إضافية عن الاتفاق مع جهة التدريب..." className="mt-2 w-full resize-none rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+              </label>
+
+              <div className="flex items-start gap-2 rounded-lg bg-[#FFF7DF] p-3 text-[11px] leading-6 text-[#916314]">
+                <Info size={16} className="mt-1 shrink-0"/>
+                إرسال الطلب لا يعني اعتماد التدريب. يجب انتظار موافقة الإدارة قبل بدء التدريب واحتساب ساعاته.
+              </div>
+              {error && <p role="alert" className="text-[12px] text-red-600">{error}</p>}
               <footer className="flex flex-wrap gap-3 border-t border-[#EDF0F5] pt-5">
-                <button
-                  type="submit"
-                  className="flex h-[43px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-6 text-[12px] font-semibold text-white hover:bg-[#0B2F7E]"
-                >
-                  <Send size={15} />
-                  إرسال الاقتراح
+                <button type="submit" disabled={saving} className="inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60">
+                  <Send size={15}/> {saving ? "جارٍ الإرسال..." : "إرسال طلب الاعتماد"}
                 </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="h-[43px] rounded-[9px] border border-[#103B9B] px-6 text-[12px] text-[#103B9B]"
-                >
-                  إلغاء
-                </button>
+                <button type="button" onClick={onClose} className="h-[44px] rounded-[9px] border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]">إلغاء</button>
               </footer>
             </form>
           </>
-        ) : (
-          <div className="px-6 py-12 text-center sm:px-12">
-            <div className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
-              <CheckCircle2 size={42} />
-            </div>
-            <h2 className="mt-6 text-[23px] font-bold text-[#263244]">تم تسجيل اقتراحك</h2>
-            <p className="mx-auto mt-3 max-w-[490px] text-[12px] leading-7 text-[#64748B]">
-              تم حفظ الاقتراح محلياً لأغراض تجربة الواجهة. سيحتاج الإرسال الفعلي للكلية إلى ربط خدمة API مخصصة.
-            </p>
-            <div className="mx-auto mt-6 max-w-[490px] rounded-[10px] bg-[#F8FAFC] p-4 text-right text-[12px]">
-              <div className="flex justify-between gap-3 py-2">
-                <span className="text-[#64748B]">اسم الجهة</span>
-                <strong>{form.name}</strong>
-              </div>
-              <div className="flex justify-between gap-3 py-2">
-                <span className="text-[#64748B]">النوع</span>
-                <strong>{form.type}</strong>
-              </div>
-              <div className="flex justify-between gap-3 py-2">
-                <span className="text-[#64748B]">التخصص</span>
-                <strong>{form.specialty}</strong>
-              </div>
-              <div className="flex justify-between gap-3 py-2">
-                <span className="text-[#64748B]">الحالة</span>
-                <span className="rounded-md bg-[#FFF2C7] px-2 py-1 text-[10px] font-semibold text-[#9A6500]">بانتظار المراجعة</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
-            >
-              <ArrowLeft size={16} />
-              العودة إلى فرص التدريب
-            </button>
-          </div>
         )}
       </section>
     </div>
@@ -561,7 +606,7 @@ export default function TrainingOpportunities() {
             <section className="mt-4 flex flex-col justify-between gap-3 rounded-[12px] bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
               <div className="flex items-center gap-3 text-[#103B9B]">
                 <Building2 size={19} />
-                <span className="text-[13px] font-bold">لا تجد جهة تناسب تخصصك؟</span>
+                <span className="text-[13px] font-bold">لم تجد فرصة مناسبة لتخصصك؟</span>
               </div>
               <button
                 type="button"
@@ -569,7 +614,7 @@ export default function TrainingOpportunities() {
                 className="flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2F7F]"
               >
                 <span className="text-[17px] leading-none">+</span>
-                اقترح جهة تدريب
+                طلب اعتماد فرصة تدريب خارجية
               </button>
             </section>
           </div>

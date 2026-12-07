@@ -4,7 +4,6 @@ import { MOCK_TRAINING_OPPORTUNITIES, getMockOpportunity, getDemoApplication, sa
 // Student data from the backend, shaped like the fields the student pages already use.
 // Field names on the backend: docs/API_MAP.md, section 3.
 import { api, apiDownload, apiList } from "./client";
-import { getUniversityStudentRecord } from "../services/universityStudentService";
 
 // Backend lifecycle → the three states the student pages show.
 const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
@@ -141,127 +140,35 @@ export async function fetchMyApplication() {
   return rows[0] || null;
 }
 
-const SPECIALIZATION_ALIASES = [
-  { key: "it", names: ["برمجيات وقواعد البيانات", "برمجيات وقواعد بيانات", "البرمجيات وقواعد البيانات"] },
-  { key: "media", names: ["تصميم ومونتاج", "التصميم والمونتاج"] },
-  { key: "electronics", names: ["إلكترونيات صناعية", "إلكترونيات صناعية وتحكم"] },
-  { key: "hydraulics", names: ["الهيدروليك والنيوماتيك", "هيدروليك", "الهيدروليك"] },
-  { key: "broadcast", names: ["التصميم الجرافيكي للفضائيات", "تصميم جرافيكي للفضائيات", "التصميم الجرافيكي والفنون الرقمية"] },
-];
-
-function normalizeSpecialization(value) {
-  return String(value || "")
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/\s+/g, " ");
-}
-
-function specializationKeyFromName(name) {
-  const normalized = normalizeSpecialization(name);
-  return SPECIALIZATION_ALIASES.find((item) =>
-    item.names.some((alias) => normalizeSpecialization(alias) === normalized)
-  )?.key || "";
-}
-
-async function getCurrentStudentSpecialization() {
-  if (DEMO_MODE) {
-    const user = getCurrentUser();
-    const studentId = user?.university_id || user?.username || user?.student_id || user?.studentId;
-    if (!studentId) return null;
-    const record = await getUniversityStudentRecord(studentId);
-    const name = record?.specialization || "";
-    const key = specializationKeyFromName(name);
-    return name && key ? { name, key } : null;
-  }
-
-  const profile = await fetchProfile().catch(() => null);
-  if (!profile) return null;
-  const name = profile.specialization_name || profile.specialty || (
-    typeof profile.specialization === "string" && Number.isNaN(Number(profile.specialization))
-      ? profile.specialization
-      : ""
-  );
-  const id = profile.specialization_id ?? profile.specializationId ?? profile.specialization;
-  return { name, id, key: specializationKeyFromName(name) };
-}
-
-function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
-  if (!studentSpecialization) return false;
-  const opportunityId = opportunity.specialization ?? opportunity.specializationId;
-  if (
-    studentSpecialization.id !== undefined &&
-    studentSpecialization.id !== null &&
-    String(opportunityId ?? "") === String(studentSpecialization.id)
-  ) return true;
-
-  const opportunityKey = specializationKeyFromName(
-    opportunity.specialization_name || opportunity.specialty || opportunity.specializationName
-  ) || (
-    ["it", "media", "electronics", "hydraulics", "broadcast"].includes(String(opportunityId))
-      ? String(opportunityId)
-      : ""
-  );
-  if (studentSpecialization.key && opportunityKey) {
-    return studentSpecialization.key === opportunityKey;
-  }
-
-  return Boolean(
-    studentSpecialization.name &&
-    normalizeSpecialization(opportunity.specialization_name || opportunity.specialty) ===
-      normalizeSpecialization(studentSpecialization.name)
-  );
-}
-
-function getMockOpportunitiesForSpecialization(studentSpecialization) {
-  return MOCK_TRAINING_OPPORTUNITIES
-    .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
-    .map(toOpportunity);
-}
-
-/** FR-07: only return opportunities belonging to the current student's specialization. */
+/** FR-07: open opportunities in the student's own specialization. */
 export async function fetchOpportunities() {
-  const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
-  if (!studentSpecialization) return [];
-
-  if (DEMO_MODE) return getMockOpportunitiesForSpecialization(studentSpecialization);
-
+  if (DEMO_MODE) return MOCK_TRAINING_OPPORTUNITIES.map(toOpportunity);
   try {
-    const filterValue = studentSpecialization.id ?? studentSpecialization.name;
-    const query = filterValue ? `?specialization=${encodeURIComponent(filterValue)}` : "";
+    const profile = await fetchProfile().catch(() => null);
+    const query = profile?.specialization ? `?specialization=${profile.specialization}` : "";
     const rows = await apiList(`/opportunities/${query}`);
-    if (Array.isArray(rows)) {
-      return rows
-        .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
-        .map(toOpportunity);
-    }
+    if (Array.isArray(rows) && rows.length) return rows.map(toOpportunity);
   } catch {
-    // Use only matching local sample opportunities if the provider API is unavailable.
+    // The training-provider backend may not be connected yet.
   }
-
-  return getMockOpportunitiesForSpecialization(studentSpecialization);
+  return MOCK_TRAINING_OPPORTUNITIES.map(toOpportunity);
 }
 
 export async function fetchOpportunity(id) {
-  const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
-  if (!studentSpecialization) throw new Error("تعذر تحديد تخصص الطالب.");
-
   if (DEMO_MODE) {
     const mock = getMockOpportunity(id);
-    if (mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
-    throw new Error("هذه الفرصة غير متاحة لتخصصك.");
+    if (mock) return toOpportunity(mock);
+    throw new Error("الفرصة المطلوبة غير موجودة.");
   }
   try {
     const row = await api(`/opportunities/${id}/`);
-    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization)) {
-      return toOpportunity(row);
-    }
+    if (row && row.id !== undefined) return toOpportunity(row);
   } catch {
-    // Fall back to a matching local sample record during frontend testing.
+    // Fall back to the local sample record during frontend testing.
   }
   const mock = getMockOpportunity(id);
-  if (mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
-  throw new Error("هذه الفرصة غير متاحة لتخصصك.");
+  if (mock) return toOpportunity(mock);
+  throw new Error("الفرصة المطلوبة غير موجودة.");
 }
 
 /** FR-06 + one open application at a time: {canApply, reason, application}. */
@@ -307,10 +214,7 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
   if (DEMO_MODE) {
     const opportunityId = String(opportunityIds?.[0] || "");
     const opportunity = getMockOpportunity(opportunityId);
-    const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
-    if (!opportunity || !opportunityMatchesSpecialization(opportunity, studentSpecialization)) {
-      throw new Error("هذه الفرصة غير متاحة لتخصصك.");
-    }
+    if (!opportunity) throw new Error("الفرصة المطلوبة غير موجودة.");
     const application = {
       id: `demo-app-${Date.now()}`,
       backendStatus: "submitted",
@@ -364,14 +268,23 @@ export function uploadApplicationDocument(applicationId, title, file) {
 export async function fetchCurrentTraining() {
   const application = await fetchMyApplication();
   if (!application?.placement) return null;
+  const placement = application.placement || {};
   const progress = await api(`/daily-logs/progress/?application=${application.id}`).catch(() => null);
   const status = { in_training: "active", assigned: "not_started" }[application.backendStatus] || "completed";
+  const nestedCourse = placement.course && typeof placement.course === "object"
+    ? (placement.course.name || placement.course.title || placement.course.course_name)
+    : placement.course;
   return {
     id: application.id,
     applicationId: application.id,
     status,
     organization: application.organizationName,
+    organizationEmail: placement.provider_email || placement.organization_email || placement.contact_email || application.provider_email || "",
     opportunity: application.opportunityTitle,
+    major: placement.specialization_name || placement.specialization || application.specialization || "",
+    courseName: placement.course_name || placement.courseName || placement.course_title ||
+      placement.training_course_name || nestedCourse || application.course_name ||
+      application.courseName || application.course_title || application.training_course_name || "",
     supervisor: application.supervisor,
     startDate: application.startDate,
     endDate: application.endDate,

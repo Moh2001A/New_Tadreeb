@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  Award, Building2, CalendarDays, Check, CheckCircle2, Clock3, Download,
-  FileText, Mail, Plus, Pencil, ArrowRight, AlertCircle, ClipboardList,
-  XCircle, Hourglass, Info, Save
+  ArrowRight, Award, Check, CheckCircle2, ClipboardList, Clock3,
+  Download, FileText, Info, Mail, Trash2, UploadCloud,
 } from "lucide-react";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -11,158 +10,459 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
-import { fetchCurrentTraining, fetchAttendance, fetchProfile } from "../../api/student";
+import {
+  fetchCurrentTraining, fetchProfile,
+  uploadApplicationDocument,
+} from "../../api/student";
 
-const STORE = "cis-student-training-reports-v1";
+const QUESTIONNAIRE_KEY = "cis-student-training-questionnaire-v1";
+const REPORTS_KEY = "cis-student-training-reports-v1";
+
 const demoReports = [
-  { id:"weekly-1", title:"التقرير الأسبوعي 1", from:"2026/12/15", to:"2026/12/21", submitted:"2026/12/21", hours:20, status:"approved", tasks:"تعرفت على بيئة العمل وأدوات الفريق، وراجعت متطلبات النظام مع المشرف. شاركت في إعداد مخطط قاعدة البيانات وتوثيق الجداول والعلاقات بينها، وتدرّبت على كتابة استعلامات استخراج البيانات واختبار نتائجها.", file:"التقرير_الأسبوعي_1.pdf", size:"1.4 MB", review:"تم اعتماد التقرير الأسبوعي. استمر في توثيق المهام والمهارات المكتسبة في التقارير القادمة." },
-  { id:"weekly-2", title:"التقرير الأسبوعي 2", from:"2026/12/22", to:"2026/12/28", submitted:"2026/12/28", hours:20, status:"pending", tasks:"شاركت في تطوير واجهات النظام واختبار وظائفها، وتابعت ملاحظات المشرف.", file:"التقرير_الأسبوعي_2.pdf", size:"1.2 MB", review:"" },
-  { id:"weekly-3", title:"التقرير الأسبوعي 3", from:"2026/12/29", to:"2027/01/04", submitted:"2027/01/04", hours:20, status:"revision", tasks:"أجريت تصميم واجهات إدارة المستخدمين، وكتبت استعلامات لقاعدة البيانات، واختبرت عمليات إضافة السجلات وتعديلها بالتعاون مع المشرف.", file:"التقرير_الأسبوعي_3.pdf", size:"1.2 MB", review:"يرجى إضافة تفاصيل المهام المنفذة." },
+  {
+    id: "weekly-1", title: "التقرير الأسبوعي 1",
+    from: "2026/12/15", to: "2026/12/21", submitted: "2026/12/21",
+    hours: 20, status: "approved",
+    tasks: "تعرفت على بيئة العمل وأدوات الفريق، وراجعت متطلبات النظام مع المشرف. شاركت في إعداد مخطط قاعدة البيانات وتوثيق الجداول والعلاقات بينها، وتدرّبت على كتابة استعلامات استخراج البيانات واختبار نتائجها.",
+    file: "التقرير_الأسبوعي_1.pdf", size: "1.4 MB",
+    review: "تم اعتماد التقرير الأسبوعي. استمر في توثيق المهام والمهارات المكتسبة في التقارير القادمة.",
+  },
 ];
-const demoAttendance = [
-  ["2026/12/15","الثلاثاء","present",4],["2026/12/16","الأربعاء","present",4],
-  ["2026/12/17","الخميس","excused",0],["2026/12/20","الأحد","present",4],
-  ["2026/12/21","الإثنين","absent",0],
-];
-const inputClass="h-11 w-full rounded-lg border border-[#D5DCE7] bg-white px-3 text-sm outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
-const statusText={approved:"معتمد",pending:"بانتظار المراجعة",revision:"مطلوب تعديل"};
-function getReports(studentId) {
+
+const statusLabel = {
+  approved: "معتمد",
+  pending: "بانتظار المراجعة",
+  revision: "مطلوب تعديل",
+};
+
+function readJson(key, fallback) {
   try {
-    const all=JSON.parse(localStorage.getItem(STORE)||"{}");
-    if (Array.isArray(all[String(studentId)])) return all[String(studentId)];
-  } catch {}
-  return demoReports;
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
-function saveReports(studentId, reports) {
+
+function getQuestionnaire(studentId) {
+  const all = readJson(QUESTIONNAIRE_KEY, {});
+  return all[String(studentId)] || null;
+}
+
+function saveQuestionnaire(studentId, value) {
+  const all = readJson(QUESTIONNAIRE_KEY, {});
+  if (value) all[String(studentId)] = value;
+  else delete all[String(studentId)];
   try {
-    const all=JSON.parse(localStorage.getItem(STORE)||"{}");
-    all[String(studentId)]=reports;
-    localStorage.setItem(STORE,JSON.stringify(all));
+    localStorage.setItem(QUESTIONNAIRE_KEY, JSON.stringify(all));
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
-function StatusPill({status}) {
-  const style=status==="approved"?"bg-emerald-100 text-emerald-700":status==="revision"?"bg-rose-100 text-rose-700":"bg-amber-100 text-amber-700";
-  return <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${style}`}>{status==="approved"&&<Check size={13}/ >}{statusText[status]||status}</span>;
+
+function getReports(studentId) {
+  const all = readJson(REPORTS_KEY, {});
+  return Array.isArray(all[String(studentId)]) ? all[String(studentId)] : demoReports;
 }
-function InfoField({label,value}) { return <div><p className="mb-2 text-xs text-[#7A8494]">{label}</p><p className="text-sm font-bold text-[#202B3D]">{value||"—"}</p></div>; }
-export default function TrainingProfile() {
-  const navigate=useNavigate(), location=useLocation();
-  const profileState=useApi(fetchProfile,[]);
-  const liveState=useApi(fetchCurrentTraining,[]);
-  const attendanceState=useApi(fetchAttendance,[]);
-  const training=liveState.data||getCurrentTraining();
-  const profile=profileState.data;
-  const studentId=String(profile?.university_id||getActiveStudentId()||"student");
-  const query=new URLSearchParams(location.search);
-  const tab=query.get("tab")||"attendance";
-  const reportId=query.get("report");
-  const mode=query.get("mode");
-  const [reports,setReports]=useState(()=>getReports(studentId));
-  const [form,setForm]=useState({title:"",from:"",to:"",hours:"",tasks:"",file:null});
-  const [notice,setNotice]=useState("");
-  useEffect(()=>setReports(getReports(studentId)),[studentId]);
-  const setView=(nextTab, extra={})=>{
-    const params=new URLSearchParams({tab:nextTab,...extra});
-    navigate(`/student/training-profile?${params.toString()}`);
-    setNotice("");
-  };
-  const currentReport=reports.find(r=>String(r.id)===String(reportId));
-  const completed=Number(training?.completedHours)||0;
-  const required=Number(training?.requiredHours)||120;
-  const status=training?.status||"not_started";
-  const attendanceRows=attendanceState.data?.daily_breakdown?.filter(x=>x.is_working_day).map(x=>({
-    date:String(x.date||"").replaceAll("-","/"),
-    day:new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(`${x.date}T12:00:00`)),
-    state:x.status_code==="present"?"present":x.status_code==="excused"?"excused":"absent",
-    hours:Number(x.hours)||0
-  })) || training?.attendanceRecords?.map(x=>({date:x.date,day:new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(`${x.date}T12:00:00`)),state:x.status,hours:Number(x.hours)||0})) || demoAttendance.map(([date,day,state,hours])=>({date,day,state,hours}));
-  const reportTitle=mode==="add"?"إضافة تقرير":mode==="edit"?"تعديل التقرير":"تفاصيل التقرير";
-  const openForm=(kind,report)=>{
-    setForm(report?{title:report.title,from:report.from,to:report.to,hours:String(report.hours||""),tasks:report.tasks||"",file:null}:{title:"",from:"",to:"",hours:"",tasks:"",file:null});
-    setView("reports",kind==="add"?{mode:"add"}:{mode:"edit",report:report.id});
-  };
-  const submitReport=()=>{
-    if(!form.title.trim()||!form.from||!form.to||!form.hours||!form.tasks.trim()){setNotice("يرجى تعبئة جميع الحقول المطلوبة.");return;}
-    if(form.from>form.to){setNotice("تاريخ البداية يجب ألا يكون بعد تاريخ النهاية.");return;}
-    const existing=mode==="edit"?currentReport:null;
-    const updated={id:existing?.id||`report-${Date.now()}`,title:form.title,from:form.from,to:form.to,submitted:new Date().toISOString().slice(0,10).replaceAll("-","/"),hours:Number(form.hours),status:"pending",tasks:form.tasks,file:form.file?.name||existing?.file||"",size:form.file?`${(form.file.size/1024/1024).toFixed(1)} MB`:existing?.size||"",review:""};
-    const next=existing?reports.map(r=>r.id===existing.id?updated:r):[...reports,updated];
-    if(!saveReports(studentId,next)){setNotice("تعذر حفظ التقرير في المتصفح.");return;}
-    setReports(next);setView("reports");setNotice("تم إرسال التقرير بنجاح، وهو الآن بانتظار المراجعة.");
-  };
-  const downloadReport=(report)=>{
-    const content=`${report.title}\nالفترة: ${report.from} - ${report.to}\nالساعات المنجزة: ${report.hours}\n\nالمهام والمهارات المكتسبة:\n${report.tasks}`;
-    const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
-    const a=document.createElement("a");a.href=url;a.download=(report.file||`${report.title}.txt`).replace(/\.pdf$/i,".txt");a.click();URL.revokeObjectURL(url);
-  };
-  const progress=required?Math.min(100,Math.round(completed/required*100)):0;
-  const notStarted=status==="not_started";
-  const finished=status==="completed";
-  const detailMode=Boolean(reportId)&&!mode;
-  return <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
-    <Sidebar/>
-    <div className="flex min-w-0 flex-1 flex-col overflow-hidden"><Header/>
-      <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
-        <div className="mx-auto w-full max-w-[1240px]">
-          <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb">
-            <button type="button" onClick={() => navigate("/student/dashboard")} className="text-[#64748B] hover:text-[#103B9B]">الرئيسية</button>
-            <span className="text-[#94A3B8]">›</span>
-            <span className="font-bold text-[#103B9B]">تدريبي</span>
-            {(detailMode || mode) && <><span className="text-[#94A3B8]">›</span><span className="font-bold text-[#103B9B]">التقارير</span></>}
-          </nav>
-          <header className="mb-5 text-right">
-            <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">{detailMode?"تفاصيل التقرير":mode?reportTitle:"تدريبي"}</h1>
-            <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">{detailMode&&currentReport?`${currentReport.title} · ${training?.organization||"جهة التدريب"}`:mode&&currentReport?`${currentReport.title} · تاريخ التسليم: ${currentReport.submitted||"—"}`:"تابع حضورك، وتقاريرك وتقييمك في مكان واحد"}</p>
-          </header>
-          {training && !notStarted && <section className="mb-5 rounded-xl border border-[#E1E6ED] bg-white px-6 py-5">
-            {finished&&<div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800"><div><p className="font-bold">اكتمل تدريبك بنجاح</p><p className="mt-1 text-xs">تم إنهاء التدريب واعتماد ساعاتك، شهادتك جاهزة للاستعراض والتحميل.</p></div><button onClick={()=>navigate("/student/certificate")} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white">عرض الشهادة</button></div>}
-            <div className="grid items-center gap-5 md:grid-cols-[1fr_1fr_1.2fr_1fr_auto]">
-              <InfoField label="الجهة" value={training.organization||"شركة التدريب"}/>
-              <InfoField label="التخصص" value={training.major||profile?.specialization_name||"—"}/>
-              <div><div className="mb-2 flex justify-between gap-2 text-xs"><span>الساعات المنجزة: {completed} / {required}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className={`h-full rounded-full ${finished?"bg-emerald-500":"bg-[#103B9B]"}`} style={{width:`${progress}%`}}/></div></div>
-              <div><p className="mb-2 text-xs text-[#7A8494]">حالة التدريب</p><span className={`rounded-lg px-3 py-2 text-xs font-bold ${finished?"bg-emerald-100 text-emerald-700":"bg-cyan-50 text-cyan-700"}`}>{finished?"منتهٍ":"جارٍ"}</span></div>
-              <button onClick={()=>window.location.href="mailto:"} className="inline-flex items-center gap-2 rounded-lg border border-[#103B9B] px-4 py-2.5 text-xs font-bold text-[#103B9B]"><Mail size={15}/>مراسلة الجهة</button>
-            </div>
-          </section>}
-          {notStarted&&!mode&&!detailMode&&<section className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#E1E6ED] bg-white p-8 text-center"><div className="mb-5 rounded-full bg-blue-50 p-5 text-[#103B9B]"><ClipboardList size={34}/></div><h2 className="text-xl font-bold">لم يبدأ تدريبك بعد</h2><p className="mt-3 max-w-md text-sm leading-7 text-[#8993A2]">بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم.</p><button
-              data-tadreeb-motion="button"
-              type="button"
-              onClick={() => navigate("/student/applications")}
-              className="mt-6 inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
-            >عرض حالة طلبي</button></section>}
-          {training&&!notStarted&&!mode&&!detailMode&&<>
-            <div className="mb-5 flex w-fit gap-1 rounded-xl border border-[#E1E6ED] bg-white p-1">
-              {[["attendance","الحضور"],["reports","التقارير"],["evaluation","التقييم"]].map(([key,label])=><button key={key} onClick={()=>setView(key)} className={`min-w-[90px] border-b-[3px] px-4 py-3 text-sm ${tab===key?"border-[#103B9B] font-bold text-[#103B9B]":"border-transparent text-[#6B7280]"}`}>{label}</button>)}
-            </div>
-            {tab==="attendance"&&<>
-              <div className="mb-5 rounded-xl bg-[#EEF2FF] px-5 py-4 text-right text-xs text-[#103B9B]"><Info className="ml-2 inline" size={16}/>سجل الحضور للقراءة فقط، وتقوم جهة التدريب بتسجيله.</div>
-              <section className="overflow-hidden rounded-xl border border-[#E1E6ED] bg-white">
-                <div className="grid grid-cols-4 bg-[#FBFCFD] px-5 py-4 text-xs font-semibold text-[#7A8494]"><span>التاريخ</span><span>اليوم</span><span>الحالة</span><span>الساعات</span></div>
-                {attendanceRows.map((r,i)=><div key={`${r.date}-${i}`} className="grid grid-cols-4 items-center border-t border-slate-50 px-5 py-5 text-sm"><span>{r.date}</span><span>{r.day}</span><span><span className={`rounded-lg px-3 py-2 text-xs font-bold ${r.state==="present"?"bg-emerald-100 text-emerald-700":r.state==="excused"?"bg-amber-100 text-amber-700":"bg-rose-100 text-rose-700"}`}>{r.state==="present"?"حاضر":r.state==="excused"?"غائب بعذر":"غائب"}</span></span><span>{r.hours} ساعات</span></div>)}
-              </section>
-            </>}
-            {tab==="reports"&&<><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">تقارير التدريب</h2><button onClick={()=>openForm("add")} className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-4 py-3 text-sm font-bold text-white"><Plus size={16}/>إضافة تقرير</button></div>
-              <div className="space-y-4">{reports.map(report=><section key={report.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E1E6ED] bg-white p-5"><div className="flex items-center gap-4"><span className="rounded-xl bg-blue-50 p-3 text-[#103B9B]"><FileText size={22}/></span><div><h3 className="font-bold">{report.title}</h3><p className="mt-1 text-xs text-[#8993A2]">تاريخ التسليم: {report.submitted||"—"}</p>{report.status==="revision"&&<p className="mt-2 text-xs text-rose-700">{report.review}</p>}</div></div><div className="flex flex-wrap items-center gap-3"><StatusPill status={report.status}/><button onClick={()=>setView("reports",{report:report.id})} className="rounded-lg border border-[#103B9B] px-4 py-2 text-sm font-bold text-[#103B9B]">عرض</button>{report.status==="revision"&&<button onClick={()=>openForm("edit",report)} className="rounded-lg border border-[#103B9B] px-4 py-2 text-sm font-bold text-[#103B9B]">تعديل التقرير</button>}</div></section>)}</div>
-            </>}
-            {tab==="evaluation"&&<><p className="mb-5 text-sm text-[#8993A2]">تقييم جهة التدريب والمشرف والنتيجة النهائية.</p><div className="grid gap-5 md:grid-cols-2">{[{title:"تقييم جهة التدريب",value:training.evaluation?.score?`${training.evaluation.score}/5`:"بانتظار التقييم",note:training.evaluation?.note||"سيظهر تقييم جهة التدريب بعد اعتماده."},{title:"تقييم التدريب الميداني",value:training.evaluation?.scores?"تم التقييم":"بانتظار التقييم",note:training.evaluation?.note||"سيتم عرض نتيجة التقييم وملاحظات المشرف هنا."}].map(x=><section key={x.title} className="rounded-xl border border-[#E1E6ED] bg-white p-6"><h3 className="font-bold">{x.title}</h3><p className="mt-5 text-2xl font-bold text-[#103B9B]">{x.value}</p><p className="mt-3 text-sm leading-7 text-[#64748B]">{x.note}</p></section>)}</div><div className="mt-5 rounded-xl bg-[#EEF2FF] p-4 text-sm text-[#103B9B]"><Info className="ml-2 inline" size={16}/>نتيجة التقييم النهائية تعتمد بعد إدخال واعتماد تقييمات جهة التدريب والكلية.</div></>}
-          </>}
-          {(detailMode||mode)&&<section className="rounded-xl border border-[#E1E6ED] bg-white p-6 sm:p-8">
-            {detailMode&&(!currentReport?<p>التقرير غير موجود.</p>:<><div className="mb-6 flex items-center justify-between gap-3"><h2 className="text-xl font-bold">{currentReport.title}</h2><StatusPill status={currentReport.status}/></div><div className="grid gap-5 sm:grid-cols-3"><InfoField label="الفترة التدريبية" value={`${currentReport.from} – ${currentReport.to}`}/><InfoField label="الساعات المنجزة" value={`${currentReport.hours} ساعة`}/><InfoField label="تاريخ التسليم" value={currentReport.submitted}/></div><h3 className="mt-8 font-bold">المهام والمهارات المكتسبة</h3><p className="mt-4 text-sm leading-8 text-[#64748B]">{currentReport.tasks}</p><h3 className="mt-8 font-bold">المرفقات</h3><div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#F8FAFC] p-4"><span className="text-sm text-[#103B9B]">{currentReport.file||"لا يوجد مرفق"}</span><button onClick={()=>downloadReport(currentReport)} className="rounded-lg border border-[#DCE3ED] bg-white px-4 py-2 text-sm font-bold text-[#103B9B]"><Download className="ml-2 inline" size={15}/>تحميل المرفق</button></div>{currentReport.review&&<div className={`mt-6 rounded-lg p-5 ${currentReport.status==="approved"?"bg-emerald-50 text-emerald-800":"bg-rose-50 text-rose-800"}`}><b>مراجعة المشرف</b><p className="mt-2 text-sm leading-7">{currentReport.review}</p></div>}</>)}
-            {mode&&<><div className="mb-5 flex items-center gap-2 rounded-lg bg-amber-50 p-4 text-sm text-amber-800"><AlertCircle size={18}/>{mode==="edit"?"مطلوب تعديل التقرير: يرجى تحديث التفاصيل وفق ملاحظة المشرف.":"وثّق تقريرك الأسبوعي في شركة التدريب، ثم أرسله للمراجعة."}</div><div className="space-y-5">
-              <label className="block text-sm font-bold">عنوان التقرير *<input className={`${inputClass} mt-2`} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="مثال: التقرير الأسبوعي 4"/></label>
-              <div className="grid gap-4 sm:grid-cols-3"><label className="text-sm font-bold">من تاريخ *<input type="date" className={`${inputClass} mt-2`} value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></label><label className="text-sm font-bold">إلى تاريخ *<input type="date" className={`${inputClass} mt-2`} value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></label><label className="text-sm font-bold">الساعات المنجزة *<input type="number" min="0" className={`${inputClass} mt-2`} value={form.hours} onChange={e=>setForm({...form,hours:e.target.value})} placeholder="20 ساعة"/></label></div>
-              <label className="block text-sm font-bold">المهام والمهارات المكتسبة *<textarea rows="5" className="mt-2 w-full rounded-lg border border-[#D5DCE7] p-3 text-sm outline-none focus:border-[#103B9B]" value={form.tasks} onChange={e=>setForm({...form,tasks:e.target.value})} placeholder="اكتب ملخصًا للمهام التي أنجزتها وما تعلمته خلال هذا الأسبوع."/></label>
-              <div className="rounded-lg border border-[#E1E6ED] p-5"><p className="mb-3 text-sm font-bold">المرفقات (PDF بحد أقصى 5 ميجابايت)</p><input type="file" accept="application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file&&(file.type!=="application/pdf"||file.size>5*1024*1024)){setNotice("يُسمح بملف PDF لا يتجاوز 5 ميجابايت.");e.target.value="";return;}setForm({...form,file});}}/><p className="mt-2 text-xs text-[#8993A2]">{form.file?.name||currentReport?.file||"لم يتم اختيار ملف"}</p></div>
-              {notice&&<p role="alert" className="text-sm text-rose-700">{notice}</p>}
-              <div className="flex justify-end gap-3"><button onClick={()=>setView("reports")} className="rounded-lg border px-5 py-3 text-sm font-bold">إلغاء</button><button onClick={submitReport} className="rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white"><Save className="ml-2 inline" size={16}/>{mode==="edit"?"حفظ وإعادة الإرسال":"إرسال التقرير"}</button></div>
-            </div></>}
-            <button onClick={()=>setView("reports")} className="mt-7 inline-flex items-center gap-2 rounded-lg border px-5 py-3 text-sm font-bold text-[#103B9B]"><ArrowRight size={16}/>العودة إلى التقارير</button>
-          </section>}
-          {notice&&!mode&&<p role="status" className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
-          <AcademicFooter audience="student"/>
-        </div>
-      </main>
+
+function InfoField({ label, value }) {
+  return (
+    <div className="min-w-0">
+      <p className="mb-2 text-[11px] text-[#7A8494]">{label}</p>
+      <p className="break-words text-[13px] font-semibold leading-6 text-[#202B3D]">{value || "—"}</p>
     </div>
-  </div>;
+  );
+}
+
+function StatusPill({ status }) {
+  const styles = status === "approved"
+    ? "bg-emerald-100 text-emerald-700"
+    : status === "revision"
+      ? "bg-rose-100 text-rose-700"
+      : "bg-amber-100 text-amber-700";
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${styles}`}>
+      {status === "approved" && <Check size={13} />}
+      {statusLabel[status] || status}
+    </span>
+  );
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  return String(value).replaceAll("-", "/");
+}
+
+function getCourseName(training, profile) {
+  const direct = [
+    training?.courseName, training?.course_name, training?.courseTitle,
+    training?.course_title, training?.subjectName, training?.subject_name,
+    training?.course, training?.subject, training?.trainingCourse,
+    profile?.course_name, profile?.courseName, profile?.registered_course_name,
+    profile?.current_course_name,
+  ].find((value) => typeof value === "string" && value.trim());
+  if (direct) return direct.trim();
+  const courses = profile?.registered_courses || profile?.courses;
+  if (Array.isArray(courses) && courses.length) {
+    const item = courses[0];
+    return typeof item === "string" ? item : item?.name || item?.title || item?.course_name || "—";
+  }
+  return "—";
+}
+
+function getSpecialty(training, profile) {
+  return training?.major || training?.specialty || training?.specializationName ||
+    profile?.specialization_name || profile?.specialization || "—";
+}
+
+function getEvaluationKind(course, training) {
+  const source = `${course} ${training?.major || ""} ${training?.opportunity || ""}`.toLowerCase();
+  if (source.includes("تصميم") || source.includes("مونتاج")) return "pass";
+  return "score";
+}
+
+function getEvaluationScore(evaluation) {
+  const raw = evaluation?.score ?? evaluation?.finalScore ?? evaluation?.final_score ??
+    evaluation?.grade ?? evaluation?.percentage;
+  const number = Number(raw);
+  return Number.isFinite(number) && raw !== null && raw !== "" ? Math.max(0, Math.min(100, number)) : null;
+}
+
+function getEvaluationResult(evaluation) {
+  const result = String(evaluation?.result || evaluation?.decision || evaluation?.status || "").toLowerCase();
+  if (["pass", "passed", "نجاح", "ناجح", "ناجحة"].includes(result)) return "ناجح";
+  if (["fail", "failed", "راسب", "راسبة"].includes(result)) return "راسب";
+  return "";
+}
+
+export default function TrainingProfile() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const profileState = useApi(fetchProfile, []);
+  const liveState = useApi(fetchCurrentTraining, []);
+  const training = liveState.data || getCurrentTraining();
+  const profile = profileState.data;
+  const studentId = String(profile?.university_id || getActiveStudentId() || "student");
+  const query = new URLSearchParams(location.search);
+  const requestedTab = query.get("tab");
+  const reportId = query.get("report");
+  const isReportDetail = Boolean(reportId) && !query.get("mode");
+
+  const [activeTab, setActiveTab] = useState(requestedTab === "evaluation" ? "evaluation" : "questionnaire");
+  const [questionnaire, setQuestionnaire] = useState(() => getQuestionnaire(studentId));
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const fileInput = useRef(null);
+  const [reports] = useState(() => getReports(studentId));
+  const currentReport = reports.find((row) => String(row.id) === String(reportId));
+
+  useEffect(() => {
+    setQuestionnaire(getQuestionnaire(studentId));
+  }, [studentId]);
+
+  useEffect(() => {
+    if (requestedTab === "evaluation" || requestedTab === "questionnaire") {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
+
+  const completed = Number(training?.completedHours ?? training?.confirmedHours ?? 0) || 0;
+  const required = Number(training?.requiredHours ?? training?.required_hours ?? 120) || 120;
+  const rawStatus = String(training?.status || "").toLowerCase();
+  const finished = ["completed", "finished", "منتهٍ", "مكتمل"].includes(rawStatus);
+  const notStarted = !training || ["not_started", "not started", "لم يبدأ", "assigned"].includes(rawStatus);
+  const progress = required > 0 ? Math.min(100, Math.round((completed / required) * 100)) : 0;
+  const courseName = getCourseName(training, profile);
+  const specialty = getSpecialty(training, profile);
+  const organization = training?.organization || training?.organizationName || training?.providerName || "—";
+  const evaluation = training?.evaluation || training?.providerEvaluation || training?.finalEvaluation || null;
+  const evaluationKind = getEvaluationKind(courseName, training);
+  const evaluationScore = getEvaluationScore(evaluation);
+  const evaluationResult = getEvaluationResult(evaluation);
+  const evaluationNote = evaluation?.note || evaluation?.notes || evaluation?.comment ||
+    evaluation?.feedback || "لا توجد ملاحظات إضافية من جهة التدريب.";
+
+  const setTab = (tab) => {
+    setActiveTab(tab);
+    navigate(`/student/training-profile?tab=${tab}`, { replace: true });
+    setNotice("");
+    setError("");
+  };
+
+  const handleChooseFile = (file) => {
+    setError("");
+    setNotice("");
+    if (!file) return;
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    const allowed = ["pdf", "doc", "docx"];
+    if (!allowed.includes(extension)) {
+      setError("يرجى اختيار ملف PDF أو Word فقط.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("حجم الملف يجب ألا يتجاوز 10 ميجابايت.");
+      return;
+    }
+    setSelectedFile(file);
+  };
+
+  const handleUpload = async () => {
+    if (!selectedFile) {
+      setError("اختر ملف الاستمارة أولاً.");
+      return;
+    }
+    setUploading(true);
+    setError("");
+    setNotice("");
+    try {
+      if (training?.applicationId) {
+        await uploadApplicationDocument(training.applicationId, "استمارة التدريب", selectedFile);
+      }
+      const saved = {
+        name: selectedFile.name,
+        size: selectedFile.size,
+        sizeLabel: `${(selectedFile.size / 1024 / 1024).toFixed(1)} MB`,
+        uploadedAt: new Date().toISOString(),
+        status: "uploaded",
+      };
+      if (!saveQuestionnaire(studentId, saved)) {
+        throw new Error("تعذر حفظ بيانات الاستمارة في المتصفح.");
+      }
+      setQuestionnaire(saved);
+      setSelectedFile(null);
+      if (fileInput.current) fileInput.current.value = "";
+      setNotice("تم رفع الاستمارة بنجاح.");
+    } catch (err) {
+      setError(err?.message || "تعذر رفع الاستمارة. حاول مرة أخرى.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeQuestionnaire = () => {
+    if (!saveQuestionnaire(studentId, null)) {
+      setError("تعذر حذف بيانات الملف.");
+      return;
+    }
+    setQuestionnaire(null);
+    setSelectedFile(null);
+    setNotice("تم حذف الاستمارة من قائمة الملفات.");
+    setError("");
+  };
+
+  const downloadReport = (report) => {
+    const content = `${report.title}\nالفترة: ${report.from} - ${report.to}\nالساعات المنجزة: ${report.hours}\n\nالمهام والمهارات المكتسبة:\n${report.tasks}`;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = (report.file || `${report.title}.txt`).replace(/\.pdf$/i, ".txt");
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const backToTraining = () => navigate("/student/training-profile?tab=questionnaire");
+
+  return (
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <Header />
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+          <div className="mx-auto w-full max-w-[1240px]">
+            <nav aria-label="مسار التنقل" className="mb-[5px] flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:text-[13px] tadreeb-page-breadcrumb">
+              <button type="button" onClick={() => navigate("/student/dashboard")} className="cursor-pointer border-0 bg-transparent p-0 text-[#64748B] transition hover:text-[#103B9B]">الرئيسية</button>
+              <span className="text-[#94A3B8]">›</span>
+              {isReportDetail ? (
+                <>
+                  <button type="button" onClick={backToTraining} className="cursor-pointer border-0 bg-transparent p-0 text-[#64748B] hover:text-[#103B9B]">تدريبي</button>
+                  <span className="text-[#94A3B8]">›</span>
+                  <span className="font-bold text-[#103B9B]">التقارير</span>
+                </>
+              ) : <span className="font-bold text-[#103B9B]">تدريبي</span>}
+            </nav>
+
+            <header className="mb-5 text-right">
+              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
+                {isReportDetail ? "تفاصيل التقرير" : "تدريبي"}
+              </h1>
+              <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
+                {isReportDetail && currentReport
+                  ? `${currentReport.title} · ${organization}`
+                  : "تابع تدريبك، وارفع استمارتك وتقييمك في مكان واحد"}
+              </p>
+            </header>
+
+            {isReportDetail ? (
+              <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                {!currentReport ? <p className="text-sm text-[#64748B]">التقرير غير موجود.</p> : (
+                  <>
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-[19px] font-bold text-[#202B3D]">{currentReport.title}</h2>
+                      <StatusPill status={currentReport.status} />
+                    </div>
+                    <div className="grid gap-5 sm:grid-cols-3">
+                      <InfoField label="الفترة التدريبية" value={`${formatDate(currentReport.from)} – ${formatDate(currentReport.to)}`} />
+                      <InfoField label="الساعات المنجزة" value={`${currentReport.hours} ساعة`} />
+                      <InfoField label="تاريخ التسليم" value={formatDate(currentReport.submitted)} />
+                    </div>
+                    <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المهام والمهارات المكتسبة</h3>
+                    <p className="mt-4 text-[13px] leading-8 text-[#64748B]">{currentReport.tasks}</p>
+                    <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المرفقات</h3>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E8EDF4] bg-white p-4">
+                      <span className="text-[12px] text-[#103B9B]">{currentReport.file || "لا يوجد مرفق"} <span className="text-[#94A3B8]">· PDF · {currentReport.size || "—"}</span></span>
+                      <button type="button" onClick={() => downloadReport(currentReport)} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Download size={15} />تحميل المرفق</button>
+                    </div>
+                    {currentReport.review && (
+                      <div className="mt-6 rounded-[9px] bg-emerald-50 p-5 text-[#087B56]">
+                        <h3 className="text-[13px] font-bold">مراجعة المشرف</h3>
+                        <p className="mt-2 text-[12px] leading-7">{currentReport.review}</p>
+                      </div>
+                    )}
+                    <div className="mt-7 flex justify-end">
+                      <button type="button" onClick={backToTraining} className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><ArrowRight size={15} />العودة إلى تدريبي</button>
+                    </div>
+                  </>
+                )}
+              </section>
+            ) : notStarted ? (
+              <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
+                <div className="mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><ClipboardList size={34} strokeWidth={1.8} /></div>
+                <h2 className="text-[20px] font-bold text-[#202B3D]">لم يبدأ تدريبك بعد</h2>
+                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">بعد قبول طلبك سيظهر هنا متابعة التقارير والتقييم.</p>
+                <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="mt-6 inline-flex h-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none">عرض حالة طلبي</button>
+              </section>
+            ) : (
+              <>
+                {finished && (
+                  <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[11px] border border-[#9BE5C2] bg-[#D5F8E8] px-5 py-4 text-[#087B56]">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Award size={23} className="mt-1 shrink-0" />
+                      <div>
+                        <h2 className="text-[15px] font-bold">اكتمل تدريبك بنجاح</h2>
+                        <p className="mt-1 text-[12px] leading-6">تم إنهاء التدريب واعتماد ساعاتك، شهادتك جاهزة للاستعراض والتحميل.</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => navigate("/student/certificate")} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]"><ArrowRight size={15} />عرض الشهادة</button>
+                  </section>
+                )}
+
+                <section className="mb-5 rounded-[12px] border border-[#E1E6ED] bg-white px-5 py-5 sm:px-6">
+                  <div className="grid items-center gap-5 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_.8fr_1.2fr_auto]">
+                    <InfoField label="الجهة" value={organization} />
+                    <InfoField label="التخصص" value={specialty} />
+                    <InfoField label="المادة" value={courseName} />
+                    <div className="min-w-0">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span className="text-[#7A8494]">الساعات المنجزة</span>
+                        <strong className="text-[#202B3D]">{completed} / {required} ساعة</strong>
+                      </div>
+                      <div className="h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]">
+                        <div className={`h-full rounded-full transition-all ${finished ? "bg-[#10B981]" : "bg-[#103B9B]"}`} style={{ width: `${progress}%` }} />
+                      </div>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-[11px] text-[#7A8494]">حالة التدريب</p>
+                      <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[11px] font-bold ${finished ? "bg-emerald-100 text-emerald-700" : "bg-cyan-50 text-cyan-700"}`}>
+                        {finished ? <Check size={13} /> : <Clock3 size={13} />}
+                        {finished ? "منتهٍ" : "جارٍ"}
+                      </span>
+                    </div>
+                    <button type="button" onClick={() => {
+                      const email = training?.organizationEmail || training?.organization_email || training?.providerEmail || "";
+                      if (email) window.location.href = `mailto:${email}`;
+                      else navigate("/student/messages");
+                    }} className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Mail size={15} />مراسلة الجهة</button>
+                  </div>
+                </section>
+
+                {finished ? (
+                  <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1 opacity-70">
+                    <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">رفع الاستمارة</button>
+                    <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">التقييم</button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1">
+                      {[["questionnaire", "رفع الاستمارة"], ["evaluation", "التقييم"]].map(([key, label]) => (
+                        <button key={key} type="button" onClick={() => setTab(key)} className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 text-[12px] transition ${activeTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}>{label}</button>
+                      ))}
+                    </div>
+
+                    {activeTab === "questionnaire" && (
+                      <section>
+                        <h2 className="mb-4 text-[15px] font-bold text-[#263244]">رفع الاستمارة</h2>
+                        <label htmlFor="training-questionnaire-file" className="flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-[11px] border border-dashed border-[#9CA8B8] bg-transparent px-5 py-8 text-center transition hover:border-[#103B9B] hover:bg-[#F8FAFF]">
+                          <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-[12px] bg-[#EEF3FF] text-[#103B9B]"><UploadCloud size={27} /></span>
+                          <strong className="text-[13px] font-bold text-[#263244]">{selectedFile ? selectedFile.name : "اسحب الملف هنا أو اضغط للرفع"}</strong>
+                          <span className="mt-2 text-[11px] text-[#7A8494]">PDF, Word - بحد أقصى 10MB</span>
+                          <input ref={fileInput} id="training-questionnaire-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" onChange={(event) => handleChooseFile(event.target.files?.[0])} />
+                        </label>
+                        {error && <p role="alert" className="mt-3 text-[12px] text-rose-700">{error}</p>}
+                        {notice && <p role="status" className="mt-3 text-[12px] text-emerald-700">{notice}</p>}
+                        <div className="mt-4 flex justify-end">
+                          <button type="button" disabled={uploading || !selectedFile} onClick={handleUpload} className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50">
+                            <UploadCloud size={15} />{uploading ? "جارٍ الرفع..." : "رفع الاستمارة"}
+                          </button>
+                        </div>
+                        {questionnaire && (
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF3FF] text-[#103B9B]"><FileText size={22} /></span>
+                              <div className="min-w-0">
+                                <p className="break-all text-[12px] font-bold text-[#263244]">{questionnaire.name}</p>
+                                <p className="mt-1 text-[10px] text-[#8993A2]">{questionnaire.sizeLabel || `${(Number(questionnaire.size || 0) / 1024 / 1024).toFixed(1)} MB`}</p>
+                              </div>
+                            </div>
+                            <button type="button" onClick={removeQuestionnaire} aria-label="حذف الاستمارة" className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"><Trash2 size={17} /></button>
+                          </div>
+                        )}
+                      </section>
+                    )}
+
+                    {activeTab === "evaluation" && (
+                      <section>
+                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">تقييم مادة «{courseName}» وفق النتيجة التي اعتمدتها جهة التدريب.</p>
+                        {!evaluation ? (
+                          <div className="rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-12 text-center">
+                            <Clock3 size={27} className="mx-auto text-[#94A3B8]" />
+                            <h3 className="mt-3 text-[14px] font-bold text-[#263244]">بانتظار تقييم جهة التدريب</h3>
+                            <p className="mt-2 text-[12px] text-[#8993A2]">ستظهر النتيجة هنا بعد إدخالها واعتمادها من جهة التدريب.</p>
+                          </div>
+                        ) : evaluationKind === "pass" ? (
+                          <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
+                              <span className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>{evaluationResult || "تم التقييم"} <Check size={13} /></span>
+                            </div>
+                            <p className="mt-4 text-[12px] text-[#7A8494]">تم تقييم أدائك من قبل جهة التدريب.</p>
+                            <p className="mt-5 text-[12px] leading-7 text-[#263244]">ملاحظات الجهة: {evaluationNote}</p>
+                          </div>
+                        ) : (
+                          <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <h3 className="text-[15px] font-bold text-[#263244]">{courseName}</h3>
+                              {evaluationScore !== null && <p className="text-[12px] text-[#7A8494]"><strong className="text-[27px] text-[#103B9B]">{evaluationScore}</strong> / 100</p>}
+                            </div>
+                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className="h-full rounded-full bg-[#103B9B]" style={{ width: `${evaluationScore}%` }} /></div>}
+                            <p className="mt-5 text-[12px] text-[#7A8494]">{evaluationScore !== null ? "العلامة التي وضعتها جهة التدريب." : "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض."}</p>
+                            {evaluationScore !== null && <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[10px] font-bold text-emerald-700"><Check size={12} />علامة معتمدة من الشركة</span>}
+                            {evaluationNote && evaluationNote !== "لا توجد ملاحظات إضافية من جهة التدريب." && <p className="mt-4 text-[12px] leading-7 text-[#64748B]">{evaluationNote}</p>}
+                          </div>
+                        )}
+                        <div className="mt-5 rounded-[9px] bg-[#EEF2FF] px-5 py-4 text-[11px] leading-7 text-[#103B9B]"><Info size={15} className="ml-2 inline" />نتيجة التقييم تظهر بعد اعتمادها من جهة التدريب، ولا يمكن للطالب تعديلها.</div>
+                      </section>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            <AcademicFooter audience="student" />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
 }

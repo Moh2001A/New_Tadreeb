@@ -58,6 +58,7 @@ import StudentTrainingHistory from "./pages/admin/StudentTrainingHistory";
 
 import TrainingRequests from "./pages/admin/TrainingRequests";
 import TrainingRequestDetails from "./pages/admin/TrainingRequestDetails";
+import ExternalTrainingRequests from "./pages/admin/ExternalTrainingRequests";
 
 import TrainingOrganizations from "./pages/admin/TrainingOrganizations";
 import TrainingOrganizationDetails from "./pages/admin/TrainingOrganizationDetails";
@@ -340,6 +341,11 @@ function App() {
         <Route
           path="/admin/training-requests"
           element={<TrainingRequests />}
+        />
+
+        <Route
+          path="/admin/external-training-requests"
+          element={<ExternalTrainingRequests />}
         />
 
         <Route
