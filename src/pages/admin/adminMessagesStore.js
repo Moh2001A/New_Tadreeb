@@ -148,3 +148,15 @@ export function retryLocalMessage(conversationId, messageId) {
   writeAll(conversations);
   return conversations;
 }
+
+export function restoreLocalMessage(conversationId, message, index, wasPinned) {
+  const conversations = getConversations().map(conversation => {
+    if (conversation.id !== conversationId || message.sender !== "me" || conversation.messages.some(m => m.id === message.id)) return conversation;
+    const messages = [...conversation.messages];
+    messages.splice(Math.max(0, Math.min(index, messages.length)), 0, message);
+    return { ...conversation, messages, pinnedMessageId: wasPinned && !conversation.pinnedMessageId ? message.id : conversation.pinnedMessageId };
+  });
+  localStorage.setItem(`${STORAGE_KEY}:${currentUserKey()}`, JSON.stringify(conversations));
+  window.dispatchEvent(new CustomEvent(MESSAGES_EVENT, { detail: { userKey: currentUserKey() } }));
+  return conversations;
+}

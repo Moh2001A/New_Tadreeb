@@ -33,6 +33,7 @@ import {
   sendLocalMessage,
   updateLocalMessage,
   deleteLocalMessage,
+  restoreLocalMessage,
   togglePinnedLocalMessage,
 } from "./adminMessagesStore";
 
@@ -195,13 +196,20 @@ export default function AdminMessages() {
   const confirmDelete = () => {
     if (!pendingDelete) return;
     const { conversationId, messageId } = pendingDelete;
-    const target = getConversations().find(c => c.id === conversationId)?.messages.find(m => m.id === messageId);
+    const conversation = getConversations().find(c => c.id === conversationId);
+    const index = conversation?.messages.findIndex(m => m.id === messageId) ?? -1;
+    const target = conversation?.messages[index];
     if (!target || target.sender !== "me") { closeDelete(); return; }
     try {
       setConversations(deleteLocalMessage(conversationId, messageId));
       if (replyTo?.id === messageId) setReplyTo(null);
       if (editingMessageId === messageId) { setEditingMessageId(null); setEditDraft(""); }
-      notify("تم حذف الرسالة بنجاح");
+      setNotice({ text: "تم حذف الرسالة", action: () => {
+        try {
+          setConversations(restoreLocalMessage(conversationId, target, index, conversation.pinnedMessageId === messageId));
+          notify("تم استرجاع الرسالة");
+        } catch { notify("تعذر استرجاع الرسالة", true); }
+      }});
     } catch { notify("تعذر حذف الرسالة", true); }
     closeDelete();
   };
