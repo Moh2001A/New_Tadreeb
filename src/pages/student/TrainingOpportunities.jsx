@@ -432,14 +432,14 @@ export default function TrainingOpportunities() {
                   تصفية
                 </button>
 
-                <div dir="rtl" className="order-1 flex h-[40px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2">
+                <div dir="rtl" className="order-1 flex h-[48px] min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[40px] sm:min-h-[40px]">
                   <Search size={17} className="shrink-0 text-[#94A3B8]" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(event) => setSearchTerm(event.target.value)}
                     placeholder="ابحث عن فرصة تدريب..."
-                    className="h-full w-full min-w-0 border-0 bg-transparent text-[12px] outline-none placeholder:text-[#A0AAB8]"
+                    className="h-full min-h-[44px] w-full min-w-0 border-0 bg-transparent py-0 text-[14px] leading-normal outline-none placeholder:text-[#A0AAB8] sm:min-h-0 sm:text-[12px]"
                   />
                   {searchTerm && (
                     <button type="button" onClick={() => setSearchTerm("")} aria-label="مسح البحث" className="text-[#94A3B8]">
