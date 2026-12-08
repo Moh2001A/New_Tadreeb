@@ -13,7 +13,7 @@ export const DEMO_USERS = [
   { id: 108, username: "202600108", full_name: "وفاء الحايك", role: "student", email: "student108@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600108", specialization_name: "تكنولوجيا المعلومات", phone: "0590000108", is_active: true },
   { id: 109, username: "202600109", full_name: "لامز مهاني", role: "student", email: "student109@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600109", specialization_name: "تكنولوجيا المعلومات", phone: "0590000109", is_active: true },
   { id: 110, username: "202600110", full_name: "يزن خالد", role: "student", email: "student110@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600110", specialization_name: "تكنولوجيا المعلومات", phone: "0590000110", is_active: true },
-  { id: 2, username: "demo_coordinator", full_name: "مدير النظام التجريبي", role: "coordinator", email: "coordinator@demo.tadreeb.local", password: "Demo12345!", is_active: true },
+  { id: 2, username: "20261001", full_name: "مسؤول النظام", role: "coordinator", password: "Admin@2026", is_active: true },
   { id: 3, username: "demo_provider", full_name: "جهة التدريب التجريبية", role: "provider", email: "demo_provider@demo.tadreeb.local", password: "Demo12345!", is_active: true },
 ];
 

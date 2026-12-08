@@ -1,7 +1,7 @@
 import PortalHeader from "../shared/PortalHeader";
 import { getCurrentUser } from "../../api/auth";
 
-const ROLE_LABELS = { coordinator: "منسق التدريب", admin: "مدير النظام", supervisor: "مشرف أكاديمي" };
+const ROLE_LABELS = { coordinator: "مشرف أكاديمي", admin: "مدير النظام", supervisor: "مشرف أكاديمي" };
 
 export default function Header() {
   const user = getCurrentUser();

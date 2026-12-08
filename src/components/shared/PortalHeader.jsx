@@ -31,7 +31,7 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
     const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student";
     if (label === "الملف الشخصي" || label === "ملف الجهة") return `${prefix}/profile`;
     if (label === "الإشعارات" || label === "تفاصيل الإشعار")
-      return role === "admin" ? "/admin/announcements" : `${prefix}/notifications`;
+      return role === "admin" ? "/admin/notifications" : `${prefix}/notifications`;
     return null;
   };
   const goTo = (label) => {
@@ -51,7 +51,7 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
     ? [["ملف الجهة", Building2], ["تسجيل الخروج", LogOut]]
     : role === "admin"
       ? [["الملف الشخصي", UserRound], ["تسجيل الخروج", LogOut]]
-      : [["الملف الشخصي", UserRound], ["تسجيل الخروج", LogOut]];
+      : [["تسجيل الخروج", LogOut]];
 
   return (
     <header dir="ltr" className="relative z-30 flex h-[72px] w-full shrink-0 items-center bg-white px-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)] sm:px-6 lg:px-[43px]">
@@ -64,13 +64,18 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
           </span>
         </button>
         <span className="ml-[16px] mr-[15px] h-[32px] w-px shrink-0 bg-[#E2E8F0]" />
-        <button type="button" aria-label="الإشعارات" onClick={() => { setPanel(""); const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student"; navigate(role === "admin" ? "/admin/announcements" : `${prefix}/notifications`); }} className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
+        <button type="button" aria-label="الإشعارات" onClick={() => { setPanel(""); const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student"; navigate(role === "admin" ? "/admin/notifications" : `${prefix}/notifications`); }} className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
           <Bell size={20} strokeWidth={1.8} />
         </button>
         {role === "student" && (
           <button type="button" aria-label={`الرسائل${unreadMessages ? `، ${unreadMessages} غير مقروءة` : ""}`} onClick={() => { setPanel(""); navigate("/student/messages"); }} className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
             <Mail size={20} strokeWidth={1.8} />
             {unreadMessages > 0 && <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[10px] font-bold leading-none text-white">{unreadMessages > 99 ? "99+" : unreadMessages}</span>}
+          </button>
+        )}
+        {role === "admin" && (
+          <button type="button" aria-label="الرسائل" onClick={() => { setPanel(""); navigate("/admin/messages"); }} className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
+            <Mail size={20} strokeWidth={1.8} />
           </button>
         )}
         {panel === "user" && <div dir="rtl" className="absolute left-0 top-[52px] z-50 w-[226px] rounded-[11px] border border-[#E0E7F2] bg-white p-2 text-right shadow-xl">{menuItems.map(([label, Icon]) => <button key={label} type="button" onClick={() => { setPanel(""); if (label === "تسجيل الخروج") logout(); else goTo(label); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[13px] text-[#1E293B] hover:bg-[#F8FAFC]"><Icon size={17}/>{label}</button>)}</div>}

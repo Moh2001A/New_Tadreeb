@@ -33,7 +33,6 @@ import {
   Mail,
   ClipboardCheck,
   Award,
-  User,
   House,
 } from "lucide-react";
 
@@ -45,10 +44,14 @@ const menus = {
     ["تدريبي", "/student/training-profile", ClipboardCheck],
     ["الشهادة", "/student/certificate", GraduationCap],
     ["الرسائل", "/student/messages", Mail],
-    ["الملف الشخصي", "/student/profile", User],
   ],
   admin: [
-    ["لوحة التحكم", "/admin/dashboard", LayoutDashboard], ["الطلاب", "/admin/students", Users], ["طلبات التدريب", "/admin/training-requests", FileCheck], ["طلبات التدريب الخارجي", "/admin/external-training-requests", FileText], ["جهات التدريب", "/admin/training-organizations", Building2], ["اعتماد التدريب", "/admin/approvals", BadgeCheck], ["متابعة التدريب", "/admin/training-monitoring", Activity], ["السجلات اليومية", "/admin/daily-logs", ClipboardList], ["التقارير", "/admin/reports", FileText], ["التقييمات", "/admin/evaluations", Star], ["الإشعارات", "/admin/announcements", Bell], ["الملف الشخصي", "/admin/profile", UserRound],
+    ["لوحة التحكم", "/admin/dashboard", LayoutDashboard],
+    ["جهات التدريب", "/admin/training-organizations", Building2],
+    ["الطلاب", "/admin/students", Users],
+    ["الاستمارات", "/admin/external-training-requests", ClipboardList],
+    ["الورشات", "/admin/announcements", CalendarDays],
+    ["الرسائل", "/admin/messages", Mail],
   ],
   provider: [
     ["لوحة التحكم", "/training-provider/dashboard", LayoutDashboard], ["فرص التدريب", "/training-provider/opportunities", BriefcaseBusiness], ["طلبات الطلاب", "/training-provider/requests", Inbox], ["المتدربون", "/training-provider/trainees", Users], ["الحضور والسجلات", "/training-provider/attendance", CalendarCheck], ["التقييمات", "/training-provider/evaluations", Star], ["المشرفون الميدانيون", "/training-provider/supervisors", UserRoundCog], ["الإحصائيات", "/training-provider/statistics", ChartNoAxesColumn], ["الإشعارات", "/training-provider/notifications", Bell], ["ملف الجهة", "/training-provider/profile", Building2],

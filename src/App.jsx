@@ -44,6 +44,8 @@ import Profile from "./pages/student/Profile";
 // ========================================
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminNotifications from "./pages/admin/AdminNotifications";
+import AdminMessages from "./pages/admin/AdminMessages";
 import RecentActivities from "./pages/admin/RecentActivities";
 import TrainingStatistics from "./pages/admin/TrainingStatistics";
 import OrganizationStatistics from "./pages/admin/OrganizationStatistics";
@@ -278,6 +280,9 @@ function App() {
           path="/admin/dashboard"
           element={<AdminDashboard />}
         />
+
+        <Route path="/admin/notifications" element={<AdminNotifications />} />
+        <Route path="/admin/messages" element={<AdminMessages />} />
 
         <Route
           path="/admin/recent-activities"
