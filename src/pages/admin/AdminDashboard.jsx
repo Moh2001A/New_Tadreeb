@@ -56,7 +56,7 @@ export default function AdminDashboard() {
   const newRequests = requests.filter((item) => !["approved", "rejected"].includes(item.status));
 
   return (
-    <AdminPageLayout breadcrumb="لوحة التحكم" className="space-y-5">
+    <AdminPageLayout className="space-y-0">
       <header className="m-0 flex w-full flex-col items-start gap-0 text-right">
         <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#14213D] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
           لوحة التحكم
@@ -66,13 +66,13 @@ export default function AdminDashboard() {
         </p>
       </header>
 
-      <section className="mt-[32px] grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
         <SummaryCard title="طلبات مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
         <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList}/>
         <SummaryCard title="اقتراحات جهات من الطلبة" value={pendingOrganizations.length} icon={Star}/>
       </section>
 
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <section className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Panel title="جهات بانتظار اعتمادك" action={<ViewAll onClick={() => navigate("/admin/training-organizations")}/> }>
           {pendingOrganizations.length ? <div className="space-y-4">
             {pendingOrganizations.slice(0, 4).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F7] pb-3 last:border-0 last:pb-0">

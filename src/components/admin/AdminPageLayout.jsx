@@ -55,7 +55,9 @@ export default function AdminPageLayout({
               {children}
             </div>
 
-            <AcademicFooter audience="admin" />
+            <div className="mt-auto pt-6">
+              <AcademicFooter audience="admin" />
+            </div>
           </div>
         </main>
       </div>
