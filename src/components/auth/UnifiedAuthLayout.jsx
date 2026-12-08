@@ -1,7 +1,7 @@
 
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
+  ArrowRight,
   BriefcaseBusiness,
   CheckCircle2,
   Users,
@@ -87,10 +87,11 @@ export default function UnifiedAuthLayout({
         >
           <Link
             to="/"
-            className="group absolute left-5 top-2 z-10 inline-flex min-h-[28px] items-center gap-2 rounded-md px-2 py-1 text-[11px] font-medium text-[#64748B] transition-colors hover:bg-[#F0F3F9] hover:text-[#103B9B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:left-8 lg:left-10 lg:top-4 lg:text-[12px] xl:left-16"
+            aria-label="العودة إلى الصفحة الرئيسية"
+            title="العودة إلى الصفحة الرئيسية"
+            className="group absolute right-5 top-2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0E7F2] bg-white text-[#103B9B] transition-all hover:border-[#B9C9E8] hover:bg-[#F0F3F9] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:right-8 lg:right-10 lg:top-4 xl:right-16"
           >
-            العودة إلى الصفحة الرئيسية
-            <ArrowLeft size={15} aria-hidden="true" className="transition-transform motion-safe:group-hover:-translate-x-0.5" />
+            <ArrowRight size={21} strokeWidth={2} aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-0.5" />
           </Link>
           <div
             className="
