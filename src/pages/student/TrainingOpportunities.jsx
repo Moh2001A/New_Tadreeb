@@ -424,7 +424,7 @@ export default function TrainingOpportunities() {
                   type="button"
                   onClick={() => setShowFilters((value) => !value)}
                   aria-expanded={showFilters}
-                  className={`order-2 flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-[9px] border px-4 text-[12px] font-semibold transition sm:order-1 sm:h-[40px] ${
+                  className={`order-2 flex h-[36px] shrink-0 items-center justify-center gap-2 rounded-[9px] border px-4 text-[12px] font-semibold transition sm:order-1 sm:h-[38px] ${
                     showFilters ? "border-[#103B9B] bg-[#EEF3FF] text-[#103B9B]" : "border-[#103B9B] bg-white text-[#103B9B]"
                   }`}
                 >
@@ -432,14 +432,14 @@ export default function TrainingOpportunities() {
                   تصفية
                 </button>
 
-                <div dir="rtl" className="order-1 flex h-[48px] min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[40px] sm:min-h-[40px]">
+                <div dir="rtl" className="order-1 flex h-[36px] min-h-[36px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[38px] sm:min-h-[38px]">
                   <Search size={17} className="shrink-0 text-[#94A3B8]" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(event) => setSearchTerm(event.target.value)}
                     placeholder="ابحث عن فرصة تدريب..."
-                    className="h-full min-h-[44px] w-full min-w-0 border-0 bg-transparent py-0 text-[14px] leading-normal outline-none placeholder:text-[#A0AAB8] sm:min-h-0 sm:text-[12px]"
+                    className="h-full min-h-0 w-full min-w-0 border-0 bg-transparent py-0 text-[12px] leading-normal outline-none placeholder:text-[#A0AAB8]"
                   />
                   {searchTerm && (
                     <button type="button" onClick={() => setSearchTerm("")} aria-label="مسح البحث" className="text-[#94A3B8]">
