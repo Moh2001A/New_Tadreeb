@@ -424,7 +424,7 @@ export default function TrainingOpportunities() {
                   type="button"
                   onClick={() => setShowFilters((value) => !value)}
                   aria-expanded={showFilters}
-                  className={`order-2 flex h-[40px] shrink-0 items-center justify-center gap-2 rounded-[9px] border px-4 text-[12px] font-semibold transition sm:order-1 ${
+                  className={`order-2 flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-[9px] border px-4 text-[12px] font-semibold transition sm:order-1 sm:h-[40px] ${
                     showFilters ? "border-[#103B9B] bg-[#EEF3FF] text-[#103B9B]" : "border-[#103B9B] bg-white text-[#103B9B]"
                   }`}
                 >
