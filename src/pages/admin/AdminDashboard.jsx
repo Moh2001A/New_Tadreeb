@@ -67,7 +67,7 @@ export default function AdminDashboard() {
       </header>
 
       <section className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <SummaryCard title="طلبات مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
+        <SummaryCard title="طلاب مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
         <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList}/>
         <SummaryCard title="اقتراحات جهات من الطلبة" value={pendingOrganizations.length} icon={Star}/>
       </section>
