@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Menu, UserRound, Building2, LogOut, Mail } from "lucide-react";
+import { Bell, Menu, Building2, LogOut, Mail } from "lucide-react";
 import { getUnreadMessageCount, MESSAGES_EVENT } from "../../pages/student/studentMessagesStore";
 import { logout as endSession } from "../../api/auth";
 
@@ -49,9 +49,7 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
 
   const menuItems = role === "provider"
     ? [["ملف الجهة", Building2], ["تسجيل الخروج", LogOut]]
-    : role === "admin"
-      ? [["الملف الشخصي", UserRound], ["تسجيل الخروج", LogOut]]
-      : [["تسجيل الخروج", LogOut]];
+    : [["تسجيل الخروج", LogOut]];
 
   return (
     <header dir="ltr" className="relative z-30 flex h-[72px] w-full shrink-0 items-center bg-white px-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)] sm:px-6 lg:px-[43px]">

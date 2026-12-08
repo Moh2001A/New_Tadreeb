@@ -22,30 +22,38 @@ export default function AdminPageLayout({
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
 
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-7 pt-5 sm:px-6 lg:px-8">
-          <div
-            className={`mx-auto w-full max-w-[1450px] ${className}`}
-          >
-            {breadcrumb && (
-              <nav
-                aria-label="مسار الصفحة"
-                className="tadreeb-admin-breadcrumb mb-4 flex items-center gap-2 text-[12px] text-[#64748B]"
-              >
-                <button
-                  type="button"
-                  onClick={() => navigate("/admin/dashboard")}
-                  className="hover:text-[#09379A]"
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main">
+          <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
+            <div className={`w-full ${className}`}>
+              {breadcrumb && (
+                <nav
+                  aria-label="مسار الصفحة"
+                  className="tadreeb-admin-breadcrumb mb-[10px] flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] text-[#64748B] sm:text-[12px] xl:text-[13px]"
                 >
-                  الرئيسية
-                </button>
-                <ChevronLeft size={15} />
-                <span className="font-semibold text-[#111C2D]">
-                  {breadcrumb}
-                </span>
-              </nav>
-            )}
+                  {breadcrumb === "لوحة التحكم" ? (
+                    <span className="font-bold text-[#09379A]">
+                      لوحة التحكم
+                    </span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/admin/dashboard")}
+                        className="font-medium text-[#64748B] transition-colors hover:text-[#09379A]"
+                      >
+                        لوحة التحكم
+                      </button>
+                      <span className="text-[#94A3B8]">›</span>
+                      <span className="font-bold text-[#09379A]">
+                        {breadcrumb}
+                      </span>
+                    </>
+                  )}
+                </nav>
+              )}
 
-            {children}
+              {children}
+            </div>
 
             <AcademicFooter audience="admin" />
           </div>

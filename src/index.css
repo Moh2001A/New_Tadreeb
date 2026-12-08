@@ -287,3 +287,32 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
 .tadreeb-admin-breadcrumb + * p {
   margin-top: 6px !important;
 }
+
+
+/* Unified sticky-footer flow for all authenticated Tadreeb portals.
+   Short pages push the footer to the bottom; long pages keep it after content. */
+main:has(> div > footer),
+main:has(> footer) {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Student/admin pages render the shared footer inside their content wrapper. */
+main:has(> div > footer) > div:has(> footer) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* Provider pages render the footer as a sibling of their main content block. */
+main:has(> footer) > :first-child {
+  flex: 1 0 auto;
+}
+
+/* Footer should never be fixed or overlay page content. */
+main:has(footer) footer {
+  position: static;
+  flex-shrink: 0;
+}

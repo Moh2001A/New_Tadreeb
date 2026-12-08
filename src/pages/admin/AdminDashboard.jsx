@@ -5,15 +5,15 @@ import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 
-function SummaryCard({ title, value, icon: Icon, onClick }) {
+function SummaryCard({ title, value, icon: Icon }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-[114px] w-full items-center justify-between gap-4 rounded-[13px] border border-[#E2E8F0] bg-white px-5 py-5 text-right transition hover:border-[#B9C9E5] hover:shadow-sm">
+    <article className="flex min-h-[114px] w-full items-center justify-between gap-4 rounded-[13px] border border-[#E2E8F0] bg-white px-5 py-5 text-right">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[11px] bg-[#EAF0FC] text-[#103B9B]"><Icon size={22}/></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] leading-6 text-[#64748B]">{title}</span>
         <strong className="mt-1 block text-[21px] font-bold leading-7 text-[#172338]">{value}</strong>
       </span>
-    </button>
+    </article>
   );
 }
 
@@ -56,16 +56,20 @@ export default function AdminDashboard() {
   const newRequests = requests.filter((item) => !["approved", "rejected"].includes(item.status));
 
   return (
-    <AdminPageLayout className="space-y-5">
-      <header className="mb-1">
-        <h1 className="m-0 text-[26px] font-bold text-[#172338] sm:text-[29px]">لوحة التحكم</h1>
-        <p className="mt-1 text-[13px] leading-6 text-[#64748B]">ملخص مهامك: اعتماد الجهات، ومتابعة تسجيل الطلبة، واستمارات الجهات</p>
+    <AdminPageLayout breadcrumb="لوحة التحكم" className="space-y-5">
+      <header className="m-0 flex w-full flex-col items-start gap-0 text-right">
+        <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#14213D] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
+          لوحة التحكم
+        </h1>
+        <p className="m-0 mt-[6px] text-[12px] font-normal leading-[21px] text-[#64748B] sm:text-[13px] xl:text-[14px] xl:leading-[22px]">
+          ملخص مهامك: اعتماد الجهات، ومتابعة تسجيل الطلبة، واستمارات الجهات
+        </p>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <SummaryCard title="طلبات مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users} onClick={() => navigate("/admin/training-organizations")}/>
-        <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList} onClick={() => navigate("/admin/external-training-requests")}/>
-        <SummaryCard title="اقتراحات جهات من الطلبة" value={pendingOrganizations.length} icon={Star} onClick={() => navigate("/admin/training-organizations")}/>
+      <section className="mt-[32px] grid grid-cols-1 gap-4 md:grid-cols-3">
+        <SummaryCard title="طلبات مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
+        <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList}/>
+        <SummaryCard title="اقتراحات جهات من الطلبة" value={pendingOrganizations.length} icon={Star}/>
       </section>
 
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">

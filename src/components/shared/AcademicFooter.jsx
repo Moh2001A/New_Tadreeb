@@ -103,8 +103,8 @@ export default function AcademicFooter({ audience = "student", compact = false }
           compact
             ? "my-2 flex w-full items-center justify-center px-2 text-center text-[11px] leading-5 text-[#64748B]"
             : audience === "student"
-              ? "mx-auto mt-9 flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-3 pb-3 text-[11px] leading-5 text-[#64748B]"
-              : "mt-9 flex flex-wrap items-center justify-between gap-3 pb-3 text-[11px] leading-5 text-[#64748B]"
+              ? "mx-auto mt-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-3 pt-8 pb-3 text-[11px] leading-5 text-[#64748B]"
+              : "mt-auto flex flex-wrap items-center justify-between gap-3 pt-8 pb-3 text-[11px] leading-5 text-[#64748B]"
         }
       >
         <span>
