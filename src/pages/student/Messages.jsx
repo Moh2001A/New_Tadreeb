@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import ConfirmModal from "../../components/shared/ConfirmModal";
+import Toast from "../../components/shared/Toast";
+import { createPortal } from "react-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -9,6 +12,12 @@ import {
   FileText,
   LockKeyhole,
   Mail,
+  MoreVertical,
+  Pin,
+  Pencil,
+  Trash2,
+  Copy,
+  CornerUpLeft,
   Paperclip,
   Search,
   Send,
@@ -24,6 +33,9 @@ import {
   MESSAGES_EVENT,
   retryLocalMessage,
   sendLocalMessage,
+  updateLocalMessage,
+  deleteLocalMessage,
+  togglePinnedLocalMessage,
 } from "./studentMessagesStore";
 
 const formatTime = (value) => {
@@ -55,6 +67,46 @@ export default function Messages() {
   const [draft, setDraft] = useState("");
   const [attachment, setAttachment] = useState(null);
   const [error, setError] = useState("");
+  const [activeMessageMenuId, setActiveMessageMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  useEffect(() => {
+    if (activeMessageMenuId === null) return;
+    const close = () => setActiveMessageMenuId(null);
+    const outside = (event) => {
+      if (!event.target.closest('[data-chat-menu], [data-chat-menu-trigger]')) close();
+    };
+    const key = (event) => { if (event.key === "Escape") close(); };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", key);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+    };
+  }, [activeMessageMenuId]);
+  const toggleMessageMenu = (event, id, mine) => {
+    if (activeMessageMenuId === id) { setActiveMessageMenuId(null); return; }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const width = 180;
+    const height = mine ? 200 : 128;
+    setMenuPosition({
+      left: Math.max(8, Math.min(window.innerWidth - width - 8, mine ? rect.right - width : rect.left)),
+      top: Math.max(8, Math.min(window.innerHeight - height - 8, rect.bottom + height + 8 <= window.innerHeight ? rect.bottom + 6 : rect.top - height - 6)),
+    });
+    setActiveMessageMenuId(id);
+  };
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [replyTo, setReplyTo] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const closeDelete = useCallback(() => setPendingDelete(null), []);
+  const closeNotice = useCallback(() => setNotice(null), []);
+  const notify = (text, error = false) => setNotice({ text, error });
+
   const fileRef = useRef(null);
   const bottomRef = useRef(null);
 
@@ -104,17 +156,86 @@ export default function Messages() {
     event?.preventDefault();
     if (!selected || selected.closed || (!draft.trim() && !attachment)) return;
     try {
+      const replyMetadata = replyTo
+        ? { replyToMessageId: replyTo.id, replyToText: replyTo.text, replyToSender: replyTo.sender }
+        : {};
       const payload = attachment
-        ? { type: "file", fileName: attachment.name, fileSize: attachment.sizeLabel, dataUrl: attachment.dataUrl }
-        : { type: "text", text: draft.trim() };
+        ? { type: "file", fileName: attachment.name, fileSize: attachment.sizeLabel, dataUrl: attachment.dataUrl, ...replyMetadata }
+        : { type: "text", text: draft.trim(), ...replyMetadata };
       const next = sendLocalMessage(selected.id, payload);
       setConversations(next);
       setDraft("");
       setAttachment(null);
+      setReplyTo(null);
       setError("");
     } catch {
       setError("تعذر إرسال الرسالة. تحقق من اتصالك ثم أعد المحاولة.");
     }
+  };
+
+
+  const startEditMessage = (message) => {
+    if (message.sender !== "me" || message.type !== "text") return;
+    setEditingMessageId(message.id);
+    setEditDraft(message.text || "");
+    setActiveMessageMenuId(null);
+  };
+
+  const saveEditedMessage = (messageId) => {
+    const next = updateLocalMessage(selected.id, messageId, editDraft);
+    setConversations(next);
+    setEditingMessageId(null);
+    setEditDraft("");
+  };
+
+  const removeMessage = (message) => {
+    if (!selected || message.sender !== "me") return;
+    setActiveMessageMenuId(null);
+    setPendingDelete({ conversationId: selected.id, messageId: message.id });
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    const { conversationId, messageId } = pendingDelete;
+    const target = getConversations().find(c => c.id === conversationId)?.messages.find(m => m.id === messageId);
+    if (!target || target.sender !== "me") { closeDelete(); return; }
+    try {
+      setConversations(deleteLocalMessage(conversationId, messageId));
+      if (replyTo?.id === messageId) setReplyTo(null);
+      if (editingMessageId === messageId) { setEditingMessageId(null); setEditDraft(""); }
+      notify("تم حذف الرسالة بنجاح");
+    } catch { notify("تعذر حذف الرسالة", true); }
+    closeDelete();
+  };
+
+  const pinMessage = (message) => {
+    if (!selected) return;
+    const wasPinned = selected.pinnedMessageId === message.id;
+    try {
+      setConversations(togglePinnedLocalMessage(selected.id, message.id));
+      notify(wasPinned ? "تم إلغاء تثبيت الرسالة" : "تم تثبيت الرسالة");
+    } catch { notify("تعذر تحديث تثبيت الرسالة", true); }
+    setActiveMessageMenuId(null);
+  };
+
+  const copyMessage = async (message) => {
+    const text = message.type === "file" ? `مرفق: ${message.fileName}` : (message.text || "");
+    try {
+      await navigator.clipboard.writeText(text);
+      notify("تم نسخ الرسالة");
+    } catch {
+      notify("تعذر نسخ الرسالة من المتصفح", true);
+    }
+    setActiveMessageMenuId(null);
+  };
+
+  const quoteMessage = (message) => {
+    setReplyTo({
+      id: message.id,
+      text: message.type === "file" ? `مرفق: ${message.fileName}` : (message.text || ""),
+      sender: message.sender === "me" ? "أنت" : selected.name,
+    });
+    setActiveMessageMenuId(null);
   };
 
   const chooseAttachment = (event) => {
@@ -187,13 +308,42 @@ export default function Messages() {
                       <FileText size={14} />
                       <span>{selected.reference}</span>
                     </div>
+                    {selected.pinnedMessageId && (() => {
+                      const pinnedMessage = selected.messages.find((item) => item.id === selected.pinnedMessageId);
+                      return pinnedMessage ? (
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById(`message-${pinnedMessage.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                          className="flex w-full shrink-0 items-center gap-2 border-b border-[#E8EDF3] bg-[#FFF8E7] px-4 py-2.5 text-right text-[11px] text-[#8A5A12] hover:bg-[#FFF3D1]"
+                        >
+                          <Pin size={14} className="shrink-0" />
+                          <span className="shrink-0 font-bold">رسالة مثبتة</span>
+                          <span className="min-w-0 flex-1 truncate">{pinnedMessage.type === "file" ? `مرفق: ${pinnedMessage.fileName}` : pinnedMessage.text}</span>
+                        </button>
+                      ) : null;
+                    })()}
                     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain bg-white px-5 py-6 sm:px-6">
                       {selected.messages.map((message) => {
                         const mine = message.sender === "me";
                         return (
-                          <div key={message.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
-                            <div className={`max-w-[88%] rounded-[17px] px-4 py-3 sm:max-w-[76%] ${mine ? "rounded-br-[5px] bg-[#103B9B] text-white" : "rounded-bl-[5px] border border-[#E5E7EB] bg-white text-[#263244]"}`}>
-                              {message.type === "file" ? (
+                          <div key={message.id} id={`message-${message.id}`} className={`flex items-center gap-1 ${mine ? "justify-start" : "justify-end"}`}>
+                            <div className={`relative max-w-[88%] rounded-[17px] px-4 py-3 sm:max-w-[76%] ${mine ? "rounded-br-[5px] bg-[#103B9B] text-white" : "rounded-bl-[5px] border border-[#E5E7EB] bg-white text-[#263244]"}`}>
+                              {selected.pinnedMessageId === message.id && <span className={`inline-flex items-center gap-1 text-[9px] ${mine ? "text-white/80" : "text-[#A16207]"}`}><Pin size={11}/> مثبتة</span>}
+                              {message.replyToText && (
+                                <div className={`mb-2 rounded-md border-r-2 px-2 py-1.5 text-[10px] ${mine ? "border-white/60 bg-white/10 text-white/80" : "border-[#103B9B] bg-[#F1F5F9] text-[#64748B]"}`}>
+                                  <span className="block font-bold">{message.replyToSender || "رد على رسالة"}</span>
+                                  <span className="block truncate">{message.replyToText}</span>
+                                </div>
+                              )}
+                              {editingMessageId === message.id ? (
+                                <div className="min-w-[220px]">
+                                  <textarea value={editDraft} onChange={(event) => setEditDraft(event.target.value)} rows={3} className="w-full rounded-md border border-white/40 bg-white p-2 text-[12px] text-[#263244] outline-none"/>
+                                  <div className="mt-2 flex justify-end gap-2">
+                                    <button type="button" onClick={() => { setEditingMessageId(null); setEditDraft(""); }} className="rounded-md px-2 py-1 text-[10px] text-white/80 hover:bg-white/10">إلغاء</button>
+                                    <button type="button" onClick={() => saveEditedMessage(message.id)} disabled={!editDraft.trim()} className="rounded-md bg-white px-3 py-1 text-[10px] font-bold text-[#103B9B] disabled:opacity-50">حفظ</button>
+                                  </div>
+                                </div>
+                              ) : message.type === "file" ? (
                                 <a href={message.dataUrl || "#"} download={message.fileName} onClick={(event) => { if (!message.dataUrl) event.preventDefault(); }} className={`flex items-center gap-2 text-[12px] ${mine ? "text-white" : "text-[#103B9B]"}`}>
                                   <FileText size={18} />
                                   <span className="min-w-0 break-all">مرفق: {message.fileName}</span>
@@ -201,11 +351,23 @@ export default function Messages() {
                                 </a>
                               ) : <p className="m-0 whitespace-pre-wrap break-words text-[12px] leading-6">{message.text}</p>}
                               <div className={`mt-1.5 flex items-center justify-end gap-1 text-[9px] ${mine ? "text-white/65" : "text-[#94A3B8]"}`}>
-                                <span>{formatTime(message.createdAt)}</span>
+                                <span>{formatTime(message.createdAt)}{message.editedAt ? " · تم التعديل" : ""}</span>
                                 {mine && <MessageStatus status={message.status} />}
                               </div>
                               {mine && message.status === "failed" && <button type="button" onClick={() => setConversations(retryLocalMessage(selected.id, message.id))} className="mt-2 flex items-center gap-1 text-[10px] text-white underline"><RefreshCw size={12}/> إعادة المحاولة</button>}
                             </div>
+                            <button type="button" data-chat-menu-trigger aria-label="خيارات الرسالة" aria-expanded={activeMessageMenuId === message.id} onClick={(event) => toggleMessageMenu(event, message.id, mine)} className={`flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full text-[#64748B] transition hover:bg-[#EAF0FC] hover:text-[#103B9B] focus-visible:opacity-100 ${mine ? "order-last" : "order-first"}`}>
+                              <MoreVertical size={18}/>
+                            </button>
+                            {activeMessageMenuId === message.id && createPortal(
+                              <div dir="rtl" data-chat-menu style={{ position: "fixed", ...menuPosition, width: 180, zIndex: 10000 }} className="rounded-[10px] border border-[#E2E8F0] bg-white p-1.5 text-right text-[12px] text-[#263244] shadow-xl">
+                                      <button type="button" onClick={() => quoteMessage(message)} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 hover:bg-[#F1F5F9]"><CornerUpLeft size={13}/> رد على الرسالة</button>
+                                      <button type="button" onClick={() => copyMessage(message)} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 hover:bg-[#F1F5F9]"><Copy size={13}/> نسخ</button>
+                                      <button type="button" onClick={() => pinMessage(message)} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 hover:bg-[#F1F5F9]"><Pin size={13}/> {selected.pinnedMessageId === message.id ? "إلغاء التثبيت" : "تثبيت الرسالة"}</button>
+                                      {mine && message.type === "text" && <button type="button" onClick={() => startEditMessage(message)} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 hover:bg-[#F1F5F9]"><Pencil size={13}/> تعديل</button>}
+                                      {mine && <button type="button" onClick={() => removeMessage(message)} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-[#B4232D] hover:bg-[#FFF1F1]"><Trash2 size={13}/> حذف</button>}
+                              </div>, document.body
+                            )}
                           </div>
                         );
                       })}
@@ -220,6 +382,7 @@ export default function Messages() {
                     ) : (
                       <>
                         {error && <div role="alert" className="flex items-center justify-between gap-3 border-t border-[#F5CACA] bg-[#FFF1F1] px-4 py-2.5 text-[11px] text-[#B4232D]"><span className="flex items-center gap-2"><AlertCircle size={15}/>{error}</span><button type="button" onClick={() => setError("")} aria-label="إغلاق التنبيه"><X size={15}/></button></div>}
+                        {replyTo && <div className="flex items-center justify-between gap-2 border-t border-[#E8EDF3] bg-[#F0F3FF] px-4 py-2 text-[11px] text-[#244A9B]"><span className="min-w-0 truncate"><strong>{`رد على ${replyTo.sender}: `}</strong>{replyTo.text}</span><button type="button" onClick={() => setReplyTo(null)} aria-label="إلغاء الرد" className="shrink-0"><X size={14}/></button></div>}
                         {attachment && <div className="flex items-center justify-between gap-2 border-t border-[#E8EDF3] bg-[#F8FAFC] px-4 py-2 text-[11px]"><span className="truncate">المرفق: {attachment.name} · {attachment.sizeLabel}</span><button type="button" onClick={() => setAttachment(null)} aria-label="إزالة المرفق" className="text-[#B4232D]"><X size={15}/></button></div>}
                         <form onSubmit={send} className="flex shrink-0 items-center gap-2 border-t border-[#E8EDF3] px-3 py-3 sm:px-4">
                           <button type="submit" disabled={!draft.trim() && !attachment} aria-label="إرسال الرسالة" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#103B9B] text-white transition hover:bg-[#0B3286] disabled:cursor-not-allowed disabled:opacity-45"><Send size={18}/></button>
@@ -303,6 +466,8 @@ export default function Messages() {
           </div>
         </main>
       </div>
+      <ConfirmModal open={Boolean(pendingDelete)} onCancel={closeDelete} onConfirm={confirmDelete} />
+      <Toast notice={notice} onClose={closeNotice} />
     </div>
   );
 }

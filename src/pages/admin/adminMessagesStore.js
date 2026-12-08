@@ -89,6 +89,52 @@ export function sendLocalMessage(conversationId, payload) {
   return conversations;
 }
 
+
+export function updateLocalMessage(conversationId, messageId, text) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return getConversations();
+  const conversations = getConversations().map((conversation) => {
+    if (conversation.id !== conversationId) return conversation;
+    return {
+      ...conversation,
+      messages: conversation.messages.map((message) =>
+        message.id === messageId && message.sender === "me" && message.type === "text"
+          ? { ...message, text: cleanText, editedAt: new Date().toISOString() }
+          : message
+      ),
+    };
+  });
+  writeAll(conversations);
+  return conversations;
+}
+
+export function deleteLocalMessage(conversationId, messageId) {
+  const conversations = getConversations().map((conversation) => {
+    if (conversation.id !== conversationId) return conversation;
+    return {
+      ...conversation,
+      pinnedMessageId: conversation.pinnedMessageId === messageId ? null : conversation.pinnedMessageId,
+      messages: conversation.messages.filter((message) =>
+        !(message.id === messageId && message.sender === "me")
+      ),
+    };
+  });
+  writeAll(conversations);
+  return conversations;
+}
+
+export function togglePinnedLocalMessage(conversationId, messageId) {
+  const conversations = getConversations().map((conversation) => {
+    if (conversation.id !== conversationId) return conversation;
+    return {
+      ...conversation,
+      pinnedMessageId: conversation.pinnedMessageId === messageId ? null : messageId,
+    };
+  });
+  writeAll(conversations);
+  return conversations;
+}
+
 export function retryLocalMessage(conversationId, messageId) {
   const conversations = getConversations().map((conversation) => {
     if (conversation.id !== conversationId) return conversation;
