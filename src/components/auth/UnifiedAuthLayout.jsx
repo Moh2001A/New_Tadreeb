@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   BriefcaseBusiness,
   CheckCircle2,
   Users,
@@ -82,8 +83,15 @@ export default function UnifiedAuthLayout({
         {/* RIGHT: LOGIN FORM */}
         <section
           dir="rtl"
-          className="flex min-h-dvh min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden"
+          className="relative flex min-h-dvh min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden"
         >
+          <Link
+            to="/"
+            className="group absolute left-5 top-2 z-10 inline-flex min-h-[28px] items-center gap-2 rounded-md px-2 py-1 text-[11px] font-medium text-[#64748B] transition-colors hover:bg-[#F0F3F9] hover:text-[#103B9B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:left-8 lg:left-10 lg:top-4 lg:text-[12px] xl:left-16"
+          >
+            العودة إلى الصفحة الرئيسية
+            <ArrowLeft size={15} aria-hidden="true" className="transition-transform motion-safe:group-hover:-translate-x-0.5" />
+          </Link>
           <div
             className="
               flex min-h-0 flex-1
