@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
 import { useNavigate } from "react-router-dom";
 import workshopsHero from "../../assets/workshops-hero.webp";
 import {
@@ -6,19 +7,20 @@ import {
   Star, X, Mail, Phone, MapPinned
 } from "lucide-react";
 
-const EVENTS = [
-  { id: 1, type: "workshop", title: "ورشة مونتاج الفيديو الاحترافي", date: "2026-12-14", time: "01:00 م", location: "أونلاين (Zoom)", audience: "طلبة", tag: "ورشة", description: "ورشة تدريبية عملية للتعرف إلى أساسيات مونتاج الفيديو وإنتاج محتوى مرئي احترافي، مع تطبيقات عملية وإرشادات للمبتدئين." },
-  { id: 2, type: "workshop", title: "ورشة كتابة السيرة الذاتية والتقديم للتدريب", date: "2026-12-03", time: "10:00 ص", location: "القاعة 2 - المبنى الرئيسي", audience: "طلبة", tag: "ورشة", description: "تعرّف إلى طريقة إعداد سيرة ذاتية احترافية، وكيفية التقديم لفرص التدريب والاستعداد للمقابلات." },
-  { id: 3, type: "workshop", title: "ورشة أساسيات قواعد البيانات العملية", date: "2026-12-06", time: "11:00 ص", location: "أونلاين (Zoom)", audience: "طلبة", tag: "ورشة", description: "ورشة تطبيقية حول أساسيات قواعد البيانات، تصميم الجداول والعلاقات، وكتابة الاستعلامات الأساسية." },
-  { id: 4, type: "announcement", title: "فتح باب التسجيل في مادة التدريب الميداني", date: "2026-12-10", time: "08:00 ص", location: "بوابة الجامعة", audience: "طلبة", tag: "إعلان", description: "تعلن الكلية عن فتح باب التسجيل في مادة التدريب الميداني، يرجى متابعة التعليمات واستكمال إجراءات التسجيل عبر بوابة الطالب." },
-  { id: 5, type: "announcement", title: "ملتقى التوظيف وفرص العمل للخريجين", date: "2026-12-20", time: "09:30 ص", location: "ساحة الكلية", audience: "خريجين", tag: "إعلان", description: "ملتقى للتواصل مع المؤسسات والشركات والتعرف إلى فرص العمل المتاحة للخريجين." },
-  { id: 6, type: "announcement", title: "لقاء تعريفي بالتدريب الميداني للفصل القادم", date: "2026-12-09", time: "12:00 م", location: "قاعة المؤتمرات", audience: "الجميع", tag: "إعلان", description: "لقاء تعريفي يوضح آلية التدريب الميداني، متطلبات التسجيل، وآلية متابعة الطالب خلال فترة التدريب." },
-];
-
 const dateLabel = (value) => new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(`${value}T12:00:00`));
 
 export default function WorkshopsAnnouncements() {
   const navigate = useNavigate();
+  const [events, setEvents] = useState(() => getWorkshopEvents({ publishedOnly: true }));
+  useEffect(() => {
+    const refresh = () => setEvents(getWorkshopEvents({ publishedOnly: true }));
+    window.addEventListener(WORKSHOPS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(WORKSHOPS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
   const [type, setType] = useState("all");
   const [period, setPeriod] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -27,7 +29,7 @@ export default function WorkshopsAnnouncements() {
   const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
   const nextWeekEnd = new Date(today); nextWeekEnd.setDate(today.getDate() + 7); nextWeekEnd.setHours(23, 59, 59, 999);
 
-  const filtered = EVENTS.filter((event) => {
+  const filtered = events.filter((event) => event.status === "published").filter((event) => {
     if (type !== "all" && event.type !== type) return false;
     const date = new Date(`${event.date}T12:00:00`);
     if (period === "month" && (date < monthStart || date > monthEnd)) return false;

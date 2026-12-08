@@ -80,7 +80,7 @@ import Evaluations from "./pages/admin/Evaluations";
 import EvaluationDetails from "./pages/admin/EvaluationDetails";
 import AddEvaluation from "./pages/admin/AddEvaluation";
 import FinalEvaluationReview from "./pages/admin/FinalEvaluationReview";
-import Announcements from "./pages/admin/Announcements";
+import AdminWorkshops from "./pages/admin/AdminWorkshops";
 
 import AdminProfile from "./pages/admin/Profile";
 import AddTrainingOrganization from "./pages/admin/AddTrainingOrganization";
@@ -459,7 +459,7 @@ function App() {
 
         <Route
           path="/admin/announcements"
-          element={<Announcements />}
+          element={<AdminWorkshops />}
         />
 
         {/* Admin Profile */}
