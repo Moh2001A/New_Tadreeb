@@ -55,7 +55,13 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
     <header dir="ltr" className="relative z-30 flex h-[72px] w-full shrink-0 items-center bg-white px-4 shadow-[0_1px_4px_rgba(0,0,0,0.16)] sm:px-6 lg:px-[43px]">
       <div ref={wrap} className="relative flex min-w-0 items-center">
         <button type="button" onClick={() => setPanel((v) => v === "user" ? "" : "user")} aria-expanded={panel === "user"} aria-label="قائمة الحساب" className="flex min-w-0 shrink-0 items-center text-left">
-          <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#09379A]/20 bg-[#09379A]/10 font-['Cairo'] text-[14px] font-semibold text-[#09379A]">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}</span>
+          {role === "provider" ? (
+            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[6px] bg-[#09379A]/10 text-[#09379A]">
+              <Building2 size={22} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          ) : (
+            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#09379A]/20 bg-[#09379A]/10 font-['Cairo'] text-[14px] font-semibold text-[#09379A]">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}</span>
+          )}
           <span dir="rtl" className="ml-[16px] mr-0 min-w-0 shrink-0 text-right font-['Cairo']">
             <span className="block whitespace-nowrap text-[14px] font-semibold leading-[18px] text-[#1E293B]">{name}</span>
             <span className="mt-[2px] block max-w-[245px] truncate text-[12px] leading-[14px] text-[#64748B]">{subtitle}</span>
