@@ -35,6 +35,7 @@ import {
   ClipboardCheck,
   Award,
   House,
+  Settings,
 } from "lucide-react";
 
 const menus = {
@@ -56,11 +57,19 @@ const menus = {
     ["الرسائل", "/admin/messages", Mail],
   ],
   provider: [
-    ["لوحة التحكم", "/training-provider/dashboard", LayoutDashboard], ["فرص التدريب", "/training-provider/opportunities", BriefcaseBusiness], ["طلبات الطلاب", "/training-provider/requests", Inbox], ["المتدربون", "/training-provider/trainees", Users], ["الحضور والسجلات", "/training-provider/attendance", CalendarCheck], ["التقييمات", "/training-provider/evaluations", Star], ["المشرفون الميدانيون", "/training-provider/supervisors", UserRoundCog], ["الإحصائيات", "/training-provider/statistics", ChartNoAxesColumn], ["الإشعارات", "/training-provider/notifications", Bell], ["ملف الجهة", "/training-provider/profile", Building2],
+    ["لوحة التحكم", "/training-provider/dashboard", LayoutDashboard],
+    ["فرص التدريب", "/training-provider/opportunities", BriefcaseBusiness],
+    ["الطلاب", "/training-provider/requests", Users],
+    ["المشرفون", "/training-provider/supervisors", UserRoundCog],
+    ["الرسائل", "/training-provider/messages", Mail],
+    ["الإعدادات", "/training-provider/settings", Settings],
+    ["ملف الشركة", "/training-provider/profile", Building2],
   ],
 };
 
 const providerImplemented = new Set([
+  "/training-provider/messages",
+  "/training-provider/settings",
   "/training-provider/dashboard",
   "/training-provider/opportunities",
   "/training-provider/requests",
@@ -194,7 +203,7 @@ export default function PortalSidebar({
 
   const title =
     role === "provider"
-      ? "بوابة جهات التدريب الميداني"
+      ? "بوابة جهة التدريب"
       : role === "admin"
         ? "بوابة الإدارة والإشراف الأكاديمي"
         : "برمجيات وقواعد بيانات";
@@ -262,6 +271,7 @@ export default function PortalSidebar({
               {items.map(([label, path, Icon]) => {
                 const active =
                   location.pathname === path ||
+                  (role === "provider" && path.endsWith("/requests") && location.pathname.startsWith("/training-provider/trainees")) ||
                   location.pathname.startsWith(`${path}/`) ||
                   (role === "admin" &&
                     path === "/admin/training-organizations" &&
@@ -344,7 +354,7 @@ export default function PortalSidebar({
               ) : (
                 <>
                   <p className="m-0 whitespace-nowrap text-[11px] leading-[16px] text-white/70">
-                    كلية الدراسات المتوسطة - بوابة التدريب
+                    {role === "provider" ? "الفصل الدراسي الأول 2026 / 2027" : "كلية الدراسات المتوسطة - بوابة التدريب"}
                   </p>
                   <p className="m-0 mt-[2px] whitespace-nowrap text-[11px] font-bold leading-[16px] text-[#28C5DF]">
                     {title}

@@ -97,6 +97,8 @@ import TrainingProviderLogin from "./pages/training-provider/Login";
 import TrainingProviderRegister from "./pages/training-provider/Register";
 import TrainingProviderForgotPassword from "./pages/training-provider/ForgotPassword";
 import TrainingProviderResetPassword from "./pages/training-provider/ResetPassword";
+import TrainingProviderSettings from "./pages/training-provider/Settings";
+import TrainingProviderMessages from "./pages/training-provider/Messages";
 import TrainingProviderDashboard from "./pages/training-provider/Dashboard";
 import TrainingProviderOpportunities from "./pages/training-provider/Opportunities";
 import TrainingProviderOpportunityDetails from "./pages/training-provider/OpportunityDetails";
@@ -575,6 +577,9 @@ function App() {
           path="/training-provider/attendance"
           element={<TrainingProviderAttendance />}
         />
+
+        <Route path="/training-provider/settings" element={<TrainingProviderSettings />} />
+        <Route path="/training-provider/messages" element={<TrainingProviderMessages />} />
 
         {/* =================================
             FALLBACK ROUTES

@@ -103,18 +103,18 @@ export default function TrainingOrganizationDetails() {
   }
 
   return (
-    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
       <Sidebar />
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AdminHeader />
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+        <main className="min-h-0 min-w-0 flex-1 student-page-main overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
-            <div className="mb-3 flex items-center gap-2 text-[12px] text-[#64748B]">
-              <button type="button" onClick={() => navigate("/admin/dashboard")}>الرئيسية</button>
+            <div className="tadreeb-admin-breadcrumb mb-[10px] flex flex-wrap items-center gap-2 text-[12px] text-[#64748B]">
+              <button type="button" onClick={() => navigate("/admin/dashboard")}>لوحة التحكم</button>
               <ChevronLeft size={15} />
               <button type="button" onClick={() => navigate("/admin/training-organizations")}>جهات التدريب</button>
               <ChevronLeft size={15} />
-              <span className="font-semibold text-[#111C2D]">تفاصيل جهة التدريب</span>
+              <span aria-current="page" className="font-bold text-[#09379A]">تفاصيل جهة التدريب</span>
             </div>
 
             <header className="mb-6">
@@ -174,7 +174,7 @@ export default function TrainingOrganizationDetails() {
                 </div>
               )}
             </section>
-            <AcademicFooter audience="admin" />
+            <div className="mt-auto shrink-0"><AcademicFooter audience="admin" /></div>
           </div>
         </main>
       </div>

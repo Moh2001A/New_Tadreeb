@@ -8,8 +8,24 @@ import {
 
 export const ACTIVE_PROVIDER_ORGANIZATION_KEY = "cis-active-provider-organization-v1";
 export const PROVIDER_ORGANIZATION_EVENT = "cis-provider-organization-updated";
+const PROVIDER_ACCOUNTS_KEY = "tadreeb-provider-accounts-v1";
 
 const browser = () => typeof window !== "undefined";
+
+function readProviderAccounts() {
+  if (!browser()) return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PROVIDER_ACCOUNTS_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeProviderAccounts(accounts) {
+  if (!browser()) return;
+  try { localStorage.setItem(PROVIDER_ACCOUNTS_KEY, JSON.stringify(accounts)); } catch { /* demo storage unavailable */ }
+}
 
 export function setActiveProviderOrganization(id) {
   if (!browser()) return;
@@ -27,9 +43,7 @@ export function getActiveProviderOrganizationId() {
   if (!browser()) return "1";
   const stored = sessionStorage.getItem(ACTIVE_PROVIDER_ORGANIZATION_KEY);
   if (stored && getOrganization(stored)) return String(stored);
-  const legacy = getOrganizations().find(
-    item => item.name === "شركة القدس للاتصالات"
-  );
+  const legacy = getOrganizations().find((item) => item.name === "شركة القدس للاتصالات");
   return String(legacy?.id ?? "1");
 }
 
@@ -38,15 +52,34 @@ export function getActiveProviderOrganization() {
 }
 
 export function registerProviderOrganization(data) {
+  const email = String(data.email || "").trim().toLowerCase();
+  if (findOrganizationByEmail(email)) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب مسجلة مسبقاً.");
+  const { password, confirmPassword, ...organizationData } = data;
   const organization = createOrganization({
-    ...data,
-    email: String(data.email || "").trim().toLowerCase(),
+    ...organizationData,
+    email,
     status: "pending",
     source: "self-registration",
     approvalStatus: "بانتظار الاعتماد",
   });
-  setActiveProviderOrganization(organization.id);
-  return organization;
+
+  const saveAccount = (created) => {
+    if (password) {
+      const accounts = readProviderAccounts().filter((item) => item.email !== email);
+      accounts.push({ email, password, organizationId: String(created.id) });
+      writeProviderAccounts(accounts);
+    }
+    return created;
+  };
+
+  return organization && typeof organization.then === "function"
+    ? organization.then(saveAccount)
+    : saveAccount(organization);
+}
+
+export function findRegisteredProviderAccount(email) {
+  const normalized = String(email || "").trim().toLowerCase();
+  return readProviderAccounts().find((item) => item.email === normalized) || null;
 }
 
 export function findProviderOrganizationByEmail(email) {
@@ -58,8 +91,7 @@ export function updateActiveProviderOrganization(patch, { resubmit = false } = {
   if (!current) throw new Error("لم يتم تحديد جهة التدريب الحالية.");
   const normalizedEmail = patch.email ? String(patch.email).trim().toLowerCase() : current.email;
   const duplicate = normalizedEmail && getOrganizations().some(
-    item => String(item.id) !== String(current.id) &&
-      String(item.email || "").trim().toLowerCase() === normalizedEmail
+    (item) => String(item.id) !== String(current.id) && String(item.email || "").trim().toLowerCase() === normalizedEmail
   );
   if (duplicate) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب أخرى.");
   const nextStatus = resubmit && current.status === "rejected" ? "pending" : current.status;
@@ -76,8 +108,11 @@ export function updateActiveProviderOrganization(patch, { resubmit = false } = {
       resubmittedAt: new Date().toISOString(),
     } : {}),
   });
-  window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));
-  return updated;
+  const notify = (value) => {
+    if (browser()) window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));
+    return value;
+  };
+  return updated && typeof updated.then === "function" ? updated.then(notify) : notify(updated);
 }
 
 export function isActiveProviderApproved() {

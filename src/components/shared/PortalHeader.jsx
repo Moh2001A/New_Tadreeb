@@ -71,8 +71,8 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
             {unreadMessages > 0 && <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[10px] font-bold leading-none text-white">{unreadMessages > 99 ? "99+" : unreadMessages}</span>}
           </button>
         )}
-        {role === "admin" && (
-          <button type="button" aria-label="الرسائل" onClick={() => { setPanel(""); navigate("/admin/messages"); }} className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
+        {(role === "admin" || role === "provider") && (
+          <button type="button" aria-label="الرسائل" onClick={() => { setPanel(""); navigate(role === "provider" ? "/training-provider/messages" : "/admin/messages"); }} className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
             <Mail size={20} strokeWidth={1.8} />
           </button>
         )}

@@ -1,6 +1,10 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useMemo, useState, useEffect } from "react";
 import { api, apiList } from "../../api/client";
+import { DEMO_MODE } from "../../api/demoMode";
+import { getCurrentUser } from "../../api/auth";
+import { getStudentExternalTrainingRequest } from "../../services/externalTrainingRequestsStore";
+import { getStudentEvaluationForm, submitStudentEvaluationForm, STUDENT_EVALUATION_FORMS_EVENT } from "../../services/studentEvaluationFormsStore";
 import { fetchCurrentTraining } from "../../api/student";
 import { useNavigate } from "react-router-dom";
 
@@ -48,6 +52,27 @@ export default function Evaluation() {
   const maxNotesLength = 900;
 
   useEffect(() => {
+    if (DEMO_MODE) {
+      const user = getCurrentUser() || {};
+      const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
+      const proposal = getStudentExternalTrainingRequest(studentId);
+      if (proposal?.status === "approved") {
+        setCurrentTraining({ applicationId: proposal.id, organization: proposal.organizationName, studentId });
+      }
+      const saved = getStudentEvaluationForm(studentId);
+      if (saved) {
+        setIsSubmitted(!["needs_changes", "rejected"].includes(saved.status));
+        setRatings(saved.ratings || ratings);
+        setNotes(saved.notes || "");
+      }
+      const refreshLocal = () => {
+        const latest = getStudentEvaluationForm(studentId);
+        if (latest) { setIsSubmitted(!["needs_changes", "rejected"].includes(latest.status)); setRatings(latest.ratings || ratings); setNotes(latest.notes || ""); }
+      };
+      window.addEventListener(STUDENT_EVALUATION_FORMS_EVENT, refreshLocal);
+      window.addEventListener("storage", refreshLocal);
+      return () => { window.removeEventListener(STUDENT_EVALUATION_FORMS_EVENT, refreshLocal); window.removeEventListener("storage", refreshLocal); };
+    }
     fetchCurrentTraining().then((tr) => {
       if (tr) {
         setCurrentTraining(tr);
@@ -145,7 +170,20 @@ export default function Evaluation() {
   const handleConfirmSubmit = async () => {
     setSubmitError("");
     try {
-      if (currentTraining?.applicationId) {
+      if (DEMO_MODE) {
+        const user = getCurrentUser() || {};
+        const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
+        submitStudentEvaluationForm({
+          studentId,
+          studentName: user.full_name || user.fullName || user.name || user.username || "طالب",
+          specialization: user.specialization_name || user.specialization || "—",
+          organization: currentTraining?.organization || "جهة التدريب",
+          trainingRequestId: currentTraining?.applicationId || null,
+          ratings: { ...ratings },
+          average: Number(studentAverage),
+          notes: notes.trim(),
+        });
+      } else if (currentTraining?.applicationId) {
         await api("/provider-ratings/", {
           method: "POST",
           body: {
@@ -229,6 +267,14 @@ export default function Evaluation() {
            student-page-main"
         >
           <div className="mx-auto w-full max-w-[1240px]">
+            {DEMO_MODE && (() => {
+              const user = getCurrentUser() || {};
+              const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
+              const saved = getStudentEvaluationForm(studentId);
+              const statusText = saved?.statusLabel || "تم إرسال الاستمارة";
+              const statusClass = saved?.status === "approved" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : saved?.status === "needs_changes" ? "border-amber-200 bg-amber-50 text-amber-800" : saved?.status === "rejected" ? "border-red-200 bg-red-50 text-red-800" : "border-blue-200 bg-blue-50 text-blue-800";
+              return saved ? <section className={`mb-5 rounded-xl border p-4 text-sm ${statusClass}`}><strong>حالة استمارة التقييم: {statusText}</strong>{saved?.adminNote && <p className="mb-0 mt-2">ملاحظة الإدارة: {saved.adminNote}</p>}{["needs_changes", "rejected"].includes(saved.status) && <p className="mb-0 mt-2">يمكنك تعديل الاستمارة وإرسالها مرة أخرى.</p>}</section> : null;
+            })()}
 
             {/* =================================================
                 BREADCRUMB
@@ -1149,7 +1195,7 @@ export default function Evaluation() {
                             text-[#15803D]
                           "
                         >
-                          تم إرسال التقييم النهائي واعتماده
+                          تم إرسال استمارة التقييم إلى الإدارة للمراجعة
                         </h3>
 
                         <p
@@ -1449,7 +1495,7 @@ export default function Evaluation() {
                               strokeWidth={2}
                             />
 
-                            إرسال التقييم النهائي واعتماده
+                            إرسال استمارة التقييم إلى الإدارة
                           </button>
                         </div>
                       </div>
@@ -1710,7 +1756,7 @@ export default function Evaluation() {
                       text-[#1E293B]
                     "
                   >
-                    تأكيد إرسال التقييم
+                    تأكيد إرسال استمارة التقييم
                   </h3>
 
                   <p

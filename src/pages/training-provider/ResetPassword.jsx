@@ -1,215 +1,94 @@
-
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  Check,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
-
+import { LockKeyhole, Eye, EyeOff, Check, AlertCircle } from "lucide-react";
 import AuthLayout from "./AuthLayout";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
   const { token } = useParams();
-
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const nextErrors = {};
+    if (!password) nextErrors.password = "هذا الحقل مطلوب";
+    else if (password.length < 8) nextErrors.password = "يجب ألا تقل كلمة المرور عن 8 أحرف";
+    if (!confirmPassword) nextErrors.confirmPassword = "يرجى تأكيد كلمة المرور";
+    else if (password !== confirmPassword) nextErrors.confirmPassword = "كلمتا المرور غير متطابقتين";
+    if (!token) nextErrors.general = "رابط إعادة التعيين غير صالح أو غير مكتمل.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
 
-    const newErrors = {};
-
-    if (!password) {
-      newErrors.password = "هذا الحقل مطلوب";
-    } else if (password.length < 8) {
-      newErrors.password = "يجب ألا تقل كلمة المرور عن 8 أحرف";
-    }
-
-    if (!confirmPassword) {
-      newErrors.confirmPassword = "يرجى تأكيد كلمة المرور";
-    } else if (password !== confirmPassword) {
-      newErrors.confirmPassword = "كلمتا المرور غير متطابقتين";
-    }
-
-    setErrors(newErrors);
-
-    if (Object.keys(newErrors).length > 0) return;
-
-    // يلزم التحقق من token وحفظ كلمة المرور عبر الـ Backend.
-    if (!token) {
-      setErrors({
-        general: "رابط إعادة التعيين غير صالح أو غير مكتمل.",
-      });
-      return;
-    }
-
-    // setErrors({
-    //   general: "لم يتم ربط خدمة تغيير كلمة المرور بعد.",
-    // });
-    // محاكاة نجاح تغيير كلمة المرور لأغراض اختبار الواجهة فقط
-    
-    setErrors({});
+    // Success is simulated until the password-reset endpoint is connected.
     setSuccess(true);
   };
-
-  if (success) {
-    return (
-      <AuthLayout>
-        <div className="text-center">
-          <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white">
-            <Check size={38} />
-          </div>
-
-          <h1 className="mt-7 text-[27px] font-bold text-[#111C2D] sm:text-[31px]">
-            تم تغيير كلمة المرور
-          </h1>
-
-          <p className="mt-2 text-[14px] leading-7 text-[#64748B]">
-            يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
-          </p>
-
-          <button
-            type="button"
-            onClick={() => navigate("/training-provider/login")}
-            className="mt-7 h-[46px] w-full rounded-lg bg-[#09379A] font-semibold text-white hover:bg-[#072F86]"
-          >
-            تسجيل الدخول
-          </button>
-        </div>
-      </AuthLayout>
-    );
-  }
 
   return (
     <AuthLayout>
       <div>
-        <h1 className="text-[27px] font-bold text-[#111C2D] sm:text-[31px]">
-          كلمة مرور جديدة
-        </h1>
+        <header className="mb-7 text-right">
+          <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[31px]">كلمة مرور جديدة</h1>
+          <p className="mt-2 text-[13px] leading-6 text-[#64748B]">اختر كلمة مرور قوية لا تقل عن 8 أحرف.</p>
+        </header>
 
-        <p className="mt-2 text-[14px] leading-6 text-[#64748B]">
-          اختر كلمة مرور قوية لا تقل عن 8 أحرف.
-        </p>
-
-        <form onSubmit={handleSubmit} noValidate>
-          {/* NEW PASSWORD */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <PasswordField
             label="كلمة المرور الجديدة"
             value={password}
-            onChange={(value) => {
-              setPassword(value);
-              setErrors((prev) => ({
-                ...prev,
-                password: "",
-                general: "",
-              }));
-            }}
+            onChange={(value) => { setPassword(value); setErrors((current) => ({ ...current, password: "", general: "" })); }}
             visible={showPassword}
-            toggle={() => setShowPassword((v) => !v)}
+            toggle={() => setShowPassword((value) => !value)}
             error={errors.password}
+            placeholder="أدخل كلمة المرور الجديدة"
           />
-
-          {/* CONFIRM PASSWORD */}
           <PasswordField
             label="تأكيد كلمة المرور"
             value={confirmPassword}
-            onChange={(value) => {
-              setConfirmPassword(value);
-              setErrors((prev) => ({
-                ...prev,
-                confirmPassword: "",
-                general: "",
-              }));
-            }}
+            onChange={(value) => { setConfirmPassword(value); setErrors((current) => ({ ...current, confirmPassword: "", general: "" })); }}
             visible={showConfirm}
-            toggle={() => setShowConfirm((v) => !v)}
+            toggle={() => setShowConfirm((value) => !value)}
             error={errors.confirmPassword}
+            placeholder="أعد كتابة كلمة المرور"
           />
 
-          {errors.general && (
-            <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-[12px] leading-6 text-amber-700">
-              <AlertCircle size={16} className="mt-1 shrink-0" />
-              {errors.general}
-            </p>
-          )}
+          {errors.general && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] leading-6 text-amber-700"><AlertCircle size={15} className="mt-1 shrink-0" />{errors.general}</p>}
 
-          <button
-            type="submit"
-            className="mt-6 h-[45px] w-full rounded-lg bg-[#09379A] text-[14px] font-bold text-white hover:bg-[#072F86]"
-          >
-            حفظ كلمة المرور
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/training-provider/login")}
-            className="mt-4 h-[45px] w-full rounded-lg border border-[#E0E7F2] text-[14px] font-semibold hover:bg-[#F8FAFC]"
-          >
-            إلغاء
-          </button>
+          <button type="submit" data-tadreeb-motion="button" className="h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]">حفظ كلمة المرور</button>
+          <button type="button" onClick={() => navigate("/training-provider/login")} className="h-11 w-full rounded-lg border border-[#D7DFEB] text-[13px] font-semibold text-[#334155] transition hover:bg-[#F8FAFC]">إلغاء</button>
         </form>
       </div>
+
+      {success && createPortal(
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0F172A]/50 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="provider-password-success-title" className="w-full max-w-[520px] rounded-2xl bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10">
+            <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white"><Check size={38} /></div>
+            <h2 id="provider-password-success-title" className="mt-6 text-[25px] font-bold text-[#172338] sm:text-[28px]">تم تغيير كلمة المرور</h2>
+            <p className="mt-2 text-[13px] leading-7 text-[#64748B]">يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.</p>
+            <button type="button" onClick={() => navigate("/training-provider/login", { replace: true })} data-tadreeb-motion="button" className="mt-6 h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]">تسجيل الدخول</button>
+          </section>
+        </div>,
+        document.body
+      )}
     </AuthLayout>
   );
 }
 
-function PasswordField({
-  label,
-  value,
-  onChange,
-  visible,
-  toggle,
-  error,
-}) {
+function PasswordField({ label, value, onChange, visible, toggle, error, placeholder }) {
   return (
-    <div className="mt-6">
-      <label className="text-[14px] font-bold text-[#111C2D]">
-        {label}
-        <span className="mr-1 text-red-600">*</span>
-      </label>
-
-      <div className="relative mt-3">
-        <input
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={`h-[45px] w-full rounded-lg border bg-white px-[45px] text-right text-[14px] outline-none focus:border-[#09379A] ${
-            error ? "border-red-500" : "border-[#CBD5E1]"
-          }`}
-        />
-
-        <LockKeyhole
-          size={19}
-          className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[#64748B]"
-        />
-
-        <button
-          type="button"
-          onClick={toggle}
-          className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9]"
-          aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-        >
-          {visible ? <EyeOff size={19} /> : <Eye size={19} />}
-        </button>
+    <div>
+      <label className="mb-2 block text-[13px] font-semibold text-[#172338]">{label}<span className="mr-1 text-red-600">*</span></label>
+      <div className="relative">
+        <input type={visible ? "text" : "password"} dir="rtl" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} autoComplete="new-password" className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`} />
+        <LockKeyhole size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+        <button type="button" onClick={toggle} aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]">{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
       </div>
-
-      {error && (
-        <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600">
-          <AlertCircle size={13} />
-          {error}
-        </p>
-      )}
+      {error && <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600"><AlertCircle size={13} />{error}</p>}
     </div>
   );
 }

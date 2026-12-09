@@ -1,31 +1,15 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Mail,
-} from "lucide-react";
-
-import {
-  HOME_BY_ROLE,
-  login,
-  logout,
-} from "../../api/auth";
-
+import { AlertCircle, ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { HOME_BY_ROLE, login, logout } from "../../api/auth";
 import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
 
 export default function Login() {
   const navigate = useNavigate();
-
-  const [form, setForm] = useState({
-    email: "",
+  const [form, setForm] = useState(() => ({
+    email: typeof window !== "undefined" ? localStorage.getItem("tadreeb-provider-remembered-email") || "" : "",
     password: "",
-  });
-
+  }));
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState({});
@@ -33,95 +17,48 @@ export default function Login() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-
-    setForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
-
-    setErrors((current) => ({
-      ...current,
-      [name]: "",
-      form: "",
-    }));
+    setForm((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: "", form: "" }));
   };
 
   const submit = async (event) => {
     event.preventDefault();
-
     const nextErrors = {};
+    const email = form.email.trim();
 
-    if (!form.email.trim()) {
-      nextErrors.email = "هذا الحقل مطلوب";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
-    ) {
-      nextErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
-    }
-
-    if (!form.password.trim()) {
-      nextErrors.password = "هذا الحقل مطلوب";
-    }
+    if (!email) nextErrors.email = "هذا الحقل مطلوب";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
+    if (!form.password) nextErrors.password = "هذا الحقل مطلوب";
 
     setErrors(nextErrors);
-
     if (Object.keys(nextErrors).length) return;
 
+    if (remember) localStorage.setItem("tadreeb-provider-remembered-email", email);
+    else localStorage.removeItem("tadreeb-provider-remembered-email");
+
     setSubmitting(true);
-
     try {
-      const user = await login(
-        form.email.trim(),
-        form.password
-      );
-
+      const user = await login(email, form.password, { remember });
       if (user.role !== "provider") {
         logout();
-
-        setErrors({
-          form: "هذا الحساب ليس حساب جهة تدريب. استخدم بوابة الدخول الخاصة بدورك.",
-        });
-
+        setErrors({ form: "هذا الحساب ليس حساب جهة تدريب. استخدم بوابة الدخول الخاصة بدورك." });
         return;
       }
-
-      navigate(HOME_BY_ROLE.provider, {
-        replace: true,
-      });
-
+      navigate(HOME_BY_ROLE.provider, { replace: true });
     } catch (error) {
-      setErrors({
-        form:
-          error.message ||
-          "تعذر تسجيل الدخول. تحقق من بياناتك.",
-      });
-
+      setErrors({ form: error.message || "تعذر تسجيل الدخول. تحقق من بياناتك." });
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <UnifiedAuthLayout
-      activeRole="provider"
-      subtitle="اختر دورك ثم أدخل بياناتك للمتابعة"
-    >
-      <form
-        onSubmit={submit}
-        noValidate
-        className="space-y-4"
-      >
-
-        {/* Email */}
+    <UnifiedAuthLayout activeRole="provider">
+      <form onSubmit={submit} noValidate className="space-y-5">
         <div>
-          <label
-            htmlFor="provider-email"
-            className="mb-2 block text-[13px] font-semibold text-[#172338]"
-          >
-            البريد الإلكتروني للجهة
-            <span className="mr-1 text-red-600">*</span>
+          <label htmlFor="provider-email" className="mb-2 block text-[13px] font-semibold text-[#172338]">
+            البريد الإلكتروني للجهة <span className="mr-1 text-red-600">*</span>
           </label>
-
           <div className="relative">
             <input
               id="provider-email"
@@ -132,146 +69,76 @@ export default function Login() {
               onChange={handleChange}
               placeholder="name@company.ps"
               autoComplete="username"
-              className={`h-11 w-full rounded-[7px] border bg-white pl-11 pr-4 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
-                errors.email
-                  ? "border-red-500"
-                  : "border-[#CBD5E1]"
-              }`}
+              aria-invalid={Boolean(errors.email)}
+              className={`h-11 w-full rounded-[7px] border bg-white pr-11 pl-4 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.email ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
-
-            <Mail
-              size={19}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]"
-            />
+            <Mail size={19} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
           </div>
-
-          {errors.email && (
-            <ErrorMessage>{errors.email}</ErrorMessage>
-          )}
+          {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
         </div>
 
-        {/* Password */}
         <div>
-          <label
-            htmlFor="provider-password"
-            className="mb-2 block text-[13px] font-semibold text-[#172338]"
-          >
-            كلمة المرور
-            <span className="mr-1 text-red-600">*</span>
+          <label htmlFor="provider-password" className="mb-2 block text-[13px] font-semibold text-[#172338]">
+            كلمة المرور <span className="mr-1 text-red-600">*</span>
           </label>
-
           <div className="relative">
             <input
               id="provider-password"
               name="password"
-              dir="ltr"
+              dir="rtl"
               type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={handleChange}
               placeholder="أدخل كلمة المرور"
               autoComplete="current-password"
-              className={`h-11 w-full rounded-[7px] border bg-white px-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
-                errors.password
-                  ? "border-red-500"
-                  : "border-[#CBD5E1]"
-              }`}
+              aria-invalid={Boolean(errors.password)}
+              className={`h-11 w-full rounded-[7px] border bg-white px-11 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.password ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
-
-            <LockKeyhole
-              size={18}
-              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]"
-            />
-
+            <LockKeyhole size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
             <button
               type="button"
-              onClick={() =>
-                setShowPassword((value) => !value)
-              }
-              aria-label={
-                showPassword
-                  ? "إخفاء كلمة المرور"
-                  : "إظهار كلمة المرور"
-              }
-              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9]"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]"
             >
-              {showPassword ? (
-                <EyeOff size={19} />
-              ) : (
-                <Eye size={19} />
-              )}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-
-          {errors.password && (
-            <ErrorMessage>{errors.password}</ErrorMessage>
-          )}
+          {errors.password && <ErrorMessage>{errors.password}</ErrorMessage>}
         </div>
 
-        {/* Remember and Forgot Password */}
         <div className="flex items-center justify-between gap-3 text-[12px]">
           <label className="flex cursor-pointer items-center gap-2 text-[#334155]">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(event) =>
-                setRemember(event.target.checked)
-              }
-              className="h-4 w-4 accent-[#103B9B]"
-            />
+            <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-4 w-4 accent-[#103B9B]" />
             تذكرني
           </label>
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/training-provider/forgot-password")
-            }
-            className="font-semibold text-[#103B9B] hover:underline"
-          >
+          <button type="button" onClick={() => navigate("/training-provider/forgot-password")} className="font-semibold text-[#103B9B] transition hover:underline">
             نسيت كلمة المرور؟
           </button>
         </div>
 
-        {/* General Error */}
         {errors.form && (
-          <p
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] leading-6 text-red-700"
-          >
-            {errors.form}
+          <p role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] leading-6 text-red-700">
+            <AlertCircle size={15} className="mt-1 shrink-0" />{errors.form}
           </p>
         )}
 
-        {/* Login + Registration Link */}
-        <div className="space-y-2">
+        <button
+          type="submit"
+          disabled={submitting}
+          data-tadreeb-motion="button"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
+          <ArrowLeft size={17} />
+        </button>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting
-              ? "جارٍ تسجيل الدخول..."
-              : "تسجيل الدخول"}
-
-            <ArrowLeft size={17} />
+        <p className="text-center text-[12px] text-[#64748B]">
+          ليس لديك حساب؟{" "}
+          <button type="button" onClick={() => navigate("/training-provider/register")} className="font-bold text-[#103B9B] transition hover:underline">
+            إنشاء حساب جديد
           </button>
-
-          <p className="text-center text-[12px] text-[#64748B]">
-            جهة جديدة؟
-
-            <button
-              type="button"
-              onClick={() =>
-                navigate("/training-provider/register")
-              }
-              className="mr-1 font-bold text-[#103B9B] hover:underline"
-            >
-              سجّل جهة التدريب
-            </button>
-          </p>
-
-        </div>
+        </p>
       </form>
     </UnifiedAuthLayout>
   );
@@ -279,11 +146,5 @@ export default function Login() {
 
 function ErrorMessage({ children }) {
   if (!children) return null;
-
-  return (
-    <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600">
-      <AlertCircle size={13} />
-      {children}
-    </p>
-  );
+  return <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600"><AlertCircle size={13} />{children}</p>;
 }

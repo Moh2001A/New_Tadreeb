@@ -99,9 +99,9 @@ export default function ExternalTrainingRequests() {
 
         <section className="rounded-[12px] border border-[#E0E7F2] bg-white p-4">
           <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="flex h-[42px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3">
-              <Search size={16} className="text-[#94A3B8]"/>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث باسم الطالب أو الجهة أو الرقم الجامعي..." className="h-full min-w-0 flex-1 bg-transparent text-[12px] outline-none"/>
+            <div className="flex h-12 min-h-12 w-full min-w-0 shrink-0 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3">
+              <Search size={16} aria-hidden="true" className="shrink-0 text-[#94A3B8]"/>
+              <input type="search" name="external-request-search" autoComplete="off" aria-label="بحث طلبات اعتماد الفرص" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث باسم الطالب أو الجهة أو الرقم الجامعي..." className="h-full min-w-0 flex-1 bg-transparent text-[12px] outline-none"/>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">

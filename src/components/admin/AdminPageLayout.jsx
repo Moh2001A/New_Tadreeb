@@ -15,11 +15,11 @@ export default function AdminPageLayout({
   return (
     <div
       dir="rtl"
-      className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]"
+      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]"
     >
       <Sidebar />
 
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
 
         <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main tadreeb-admin-page-main">
@@ -55,7 +55,7 @@ export default function AdminPageLayout({
               {children}
             </div>
 
-            <div className="mt-auto pt-6">
+            <div className="mt-auto shrink-0">
               <AcademicFooter audience="admin" />
             </div>
           </div>

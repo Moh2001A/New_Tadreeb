@@ -1,129 +1,32 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, BriefcaseBusiness, Inbox, FileText, Star, CalendarCheck, ChevronLeft, UserRound, Plus, ChartNoAxesColumn, LogOut, X, AlertCircle } from "lucide-react";
+import { Users, BriefcaseBusiness, Inbox, FileText, Plus, Mail } from "lucide-react";
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
-import { getOpportunities, getProviderStats, subscribeProviderData } from "../../api/provider";
-
-const tones={blue:"bg-[#E7EDF8] text-[#09379A]",orange:"bg-[#FFE5DA] text-[#BC481C]",green:"bg-[#DCFCE7] text-[#15803D]",sky:"bg-[#DDF6FD] text-[#047BA2]"};
-function Stat({ Icon, label, value, unit, tone, onClick }) { return <button type="button" onClick={onClick} className="w-full rounded-[11px] border border-[#E0E7F2] bg-white px-5 py-4 text-right transition hover:border-[#B5C6E5] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#09379A]"><div className="flex items-center justify-between gap-2"><span className="text-[12px] font-semibold text-[#374151]">{label}</span><span className={`flex h-9 w-9 items-center justify-center rounded-[8px] ${tones[tone]}`}><Icon size={18}/></span></div><div className="mt-3 flex items-end gap-2"><strong className="text-[29px] leading-none text-[#092B78]">{value}</strong><small className="pb-1 text-[11px] text-[#8290A5]">{unit}</small></div></button>; }
-function Box({title,action,children,className=""}) {return <section className={`rounded-[11px] border border-[#E0E7F2] bg-white p-5 ${className}`}><div className="mb-3 flex min-h-[30px] items-center justify-between border-b border-[#E8EDF5] pb-3"><h2 className="text-[15px] font-bold text-[#092B78]">{title}</h2>{action}</div>{children}</section>}
-function LogoutModal({ onClose, onLogout }) {
-  return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="provider-logout-title"
-        dir="rtl"
-        className="w-full max-w-[530px] rounded-[13px] bg-white px-8 py-7 text-right shadow-2xl"
-      >
-        <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-full ${tones.orange}`}>
-          <LogOut size={28} />
-        </div>
-        <h2 id="provider-logout-title" className="text-[22px] font-bold text-[#121F36]">
-          تسجيل الخروج
-        </h2>
-        <p className="mt-3 text-[14px] leading-8 text-[#64748B]">
-          هل تريد تسجيل الخروج من بوابة جهة التدريب؟ ستحتاج إلى إدخال بياناتك مرة أخرى للدخول.
-        </p>
-        <div className="mt-7 flex flex-row items-center gap-3">
-          <button type="button" onClick={onLogout} className="flex h-11 items-center justify-center gap-2 rounded-[8px] bg-[#C81E1E] px-6 text-[13px] font-bold text-white">
-            <LogOut size={17} />تسجيل الخروج
-          </button>
-          <button type="button" onClick={onClose} className="h-11 rounded-[8px] border border-[#E0E7F2] px-5 text-[13px]">
-            إلغاء
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { getOpportunities, getProviderApplications, getTrainees, subscribeProviderData } from "../../api/provider";
+import { getSupervisors, subscribeSupervisors } from "./supervisorsStore";
+import { getProviderNotifications, subscribeProviderNotifications } from "./providerNotificationsStore";
+import { getCurrentUser } from "../../api/auth";
+import { getActiveProviderOrganization } from "../../services/providerOrganization";
+const base = "/training-provider";
+const button = "inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] motion-safe:hover:-translate-y-px hover:shadow-sm";
+const panel = "min-w-0 rounded-[13px] border border-[#E2E8F0] bg-white";
 export default function Dashboard(){
-  const navigate=useNavigate();
-  const [mobile,setMobile]=useState(false);
-  const [modal,setModal]=useState(null);
-  const [notice,setNotice]=useState("");
-  const [, setVersion] = useState(0);
-  useEffect(() => subscribeProviderData(() => setVersion(v => v + 1)), []);
-  // FR-36: the provider's numbers and to-do list from /api/stats/provider/.
-  const stats = getProviderStats();
-  const organization = { name: stats?.provider_name, status: 'approved' };
-  const incoming = (stats?.pending_acceptances || []).map(item => ({ name: item.student_name, major: item.opportunity_title, date: item.start_date }));
-  const evaluations = [];
-  const activities = [];
-  const isSeedOrganization = true;
-  // يستقبل روابط الهيدر والسايدبار القديمة، ويحوّلها الآن إلى الصفحات المنجزة.
-  const goToSection = (name) => {
-    const routes = {
-      "لوحة التحكم": "/training-provider/dashboard",
-      "فرص التدريب": "/training-provider/opportunities",
-      "إضافة فرصة تدريب": "/training-provider/opportunities/add",
-      "طلبات الطلاب": "/training-provider/requests",
-      "تفاصيل طلب التدريب": "/training-provider/requests",
-      "المتدربون": "/training-provider/trainees",
-      "الحضور والسجلات": "/training-provider/attendance",
-      "سجل الحضور": "/training-provider/attendance",
-      "السجلات اليومية": "/training-provider/attendance",
-      "التقييمات": "/training-provider/evaluations",
-      "تفاصيل التقييم": "/training-provider/evaluations",
-      "المشرفون الميدانيون": "/training-provider/supervisors",
-      "الإحصائيات": "/training-provider/statistics",
-      "الإشعارات": "/training-provider/notifications",
-      "تفاصيل الإشعار": "/training-provider/notifications",
-      "ملف الجهة": "/training-provider/profile",
-
-    };
-    const route = routes[name];
-    if (route) {
-      setNotice("");
-      setMobile(false);
-      navigate(route);
-    } else {
-      setNotice(`تعذر العثور على رابط «${name}».`);
-    }
-  };
-  const logout=()=>{setModal(null);navigate("/training-provider/login");};
-  return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
-    <Sidebar open={mobile} onClose={()=>setMobile(false)} onLogout={()=>setModal("logout")} onUnavailable={goToSection}/>
-    <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
-      <Header onMenu={()=>setMobile(true)} onLogout={()=>setModal("logout")} onUnavailable={goToSection}/>
-      <main className="mx-auto max-w-[1500px] p-4 sm:p-6 lg:px-8">
-        <div className="rounded-[10px] bg-[#09379A] px-7 py-7 text-white"><h1 className="text-[24px] font-bold">مرحباً بجهة التدريب</h1><p className="mt-1 text-[12px] text-white/85">{organization?.name || 'جهة التدريب'} • بوابة متابعة التدريب الميداني</p></div>
-        {organization?.status !== 'approved' && <div className="mt-4 rounded-[10px] border border-[#F5D7A5] bg-[#FFF8E8] px-5 py-4 text-[12px] leading-7 text-[#8A5A12]"><strong>حالة الاعتماد: {organization?.status === 'rejected' ? 'مرفوضة' : 'بانتظار اعتماد الإدارة'}.</strong> يمكنك استكمال بيانات الجهة وتجهيز الفرص كمسودات، لكن نشر الفرص واستقبال طلبات الطلاب يتطلب اعتماد الإدارة أولًا. <button onClick={()=>navigate('/training-provider/profile')} className="mr-2 font-bold underline">عرض ملف الجهة</button></div>}
-        <div className="mt-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <Stat Icon={Users} label="المتدربون الحاليون" value={String(stats?.active_trainees ?? 0)} unit="متدرب" tone="blue" onClick={()=>navigate("/training-provider/trainees")}/>
-          <Stat Icon={BriefcaseBusiness} label="فرص منشورة" value={String(getOpportunities().filter(o => o.status === "published").length)} unit="فرص" tone="green" onClick={()=>navigate("/training-provider/opportunities")}/>
-          <Stat Icon={Inbox} label="طلبات معلقة" value={String(stats?.pending_tasks?.students_to_accept ?? 0)} unit="طلب" tone="orange" onClick={()=>navigate("/training-provider/requests")}/>
-          <Stat Icon={FileText} label="سجلات بانتظار المراجعة" value={String(stats?.pending_tasks?.days_to_confirm ?? 0)} unit="سجل" tone="sky" onClick={()=>navigate("/training-provider/attendance", { state: { tab: "logs", status: "pending" } })}/>
-        </div>
-        <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.62fr_1fr]">
-          <Box title="أحدث طلبات التدريب" action={<button onClick={()=>navigate("/training-provider/requests")} className="rounded-[6px] border border-[#E0E7F2] px-3 py-1 text-[11px]">عرض الكل <ChevronLeft size={13} className="mr-1 inline"/></button>}>
-            {(isSeedOrganization ? incoming : []).map((item,i)=><button key={i} onClick={()=>navigate("/training-provider/requests")} className="flex w-full items-center gap-3 border-b border-[#E8EDF5] py-3 text-right last:border-0"><span className={`flex h-10 w-10 items-center justify-center rounded-[8px] ${tones.orange}`}><UserRound size={20}/></span><span className="flex-1"><span className="block text-[12px] font-bold">{item.name}</span><span className="text-[11px] text-[#64748B]">{item.major} • {item.date}</span></span><span className="rounded-full bg-[#FFE6D8] px-3 py-1 text-[10px] text-[#BD4A1E]">• معلّق</span></button>)}
-          </Box>
-          <Box title="تقييمات مطلوبة" action={<button onClick={()=>navigate("/training-provider/evaluations")} className="rounded-[6px] border border-[#E0E7F2] px-3 py-1 text-[11px]">عرض الكل <ChevronLeft size={13} className="mr-1 inline"/></button>}>
-            {(isSeedOrganization ? evaluations : []).map((item,i)=><button key={i} onClick={()=>navigate("/training-provider/evaluations")} className="flex w-full items-center gap-3 border-b border-[#E8EDF5] py-3 text-right last:border-0"><span className={`flex h-10 w-10 items-center justify-center rounded-[8px] ${tones.blue}`}><Star size={20}/></span><span className="flex-1"><span className="block text-[12px] font-bold">{item.name}</span><span className="text-[11px] text-[#64748B]">{item.field}</span></span><ChevronLeft size={16}/></button>)}
-          </Box>
-          <Box title="الحضور اليوم">
-            <div className="grid grid-cols-3 gap-3">{[["حاضر","8","green"],["متأخر","1","orange"],["غائب","2","red"]].map(([name,count,tone])=><div key={name} className="rounded-[10px] border border-[#E0E7F2] py-3 text-center"><span className={`rounded-full px-3 py-1 text-[10px] ${tone==="green"?"bg-green-100 text-green-700":tone==="orange"?"bg-orange-100 text-orange-700":"bg-red-100 text-red-600"}`}>• {name}</span><strong className="mt-3 block text-[25px]">{count}</strong><small className="text-[10px] text-[#64748B]">{name} من 11</small></div>)}</div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] text-[#64748B]">حضور اليوم 2025/12/18</span><button onClick={()=>navigate("/training-provider/attendance")} className="flex items-center gap-2 rounded-[6px] bg-[#09379A] px-3 py-2 text-[11px] font-semibold text-white"><CalendarCheck size={14}/>سجل الحضور</button></div>
-          </Box>
-          <div className="space-y-5">
-            <Box title="آخر النشاطات">{(isSeedOrganization ? activities : []).map((item,i)=><button type="button" key={i} onClick={()=>navigate(i===0?"/training-provider/requests":i===1?"/training-provider/attendance":i===2?"/training-provider/attendance":"/training-provider/evaluations")} className="flex w-full items-center gap-3 border-b border-[#E8EDF5] py-3 text-right last:border-0 hover:bg-[#F8FAFC]"><span className={`flex h-10 w-10 items-center justify-center rounded-[8px] ${tones[item.tone]}`}><item.Icon size={18}/></span><div><span className="block text-[12px] font-bold">{item.title}</span><small className="text-[11px] text-[#64748B]">{item.time}</small></div></button>)}</Box>
-            <Box title="إجراءات سريعة"><div className="space-y-2"><button onClick={()=>navigate("/training-provider/opportunities/add")} className="flex h-9 w-full items-center justify-center gap-2 rounded-[6px] bg-[#09379A] text-[12px] text-white"><Plus size={16}/>إضافة فرصة تدريب</button><button onClick={()=>navigate("/training-provider/trainees")} className="flex h-9 w-full items-center justify-center gap-2 rounded-[6px] border border-[#E0E7F2] text-[12px]"><Users size={16}/>المتدربون</button><button onClick={()=>navigate("/training-provider/statistics")} className="flex h-9 w-full items-center justify-center gap-2 rounded-[6px] border border-[#E0E7F2] text-[12px]"><ChartNoAxesColumn size={16}/>الإحصائيات</button></div></Box>
-          </div>
-        </div>
-        <ProviderFooter />
-      </main>
-    </div>
-    {modal === "logout" && <LogoutModal onClose={()=>setModal(null)} onLogout={logout} />}
-    {notice&&<div role="status" className="fixed bottom-5 left-5 z-[80] flex max-w-[340px] items-center gap-3 rounded-[9px] border border-[#E0E7F2] bg-white p-4 text-[12px] shadow-xl"><AlertCircle size={17} className="shrink-0 text-[#09379A]"/><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="إغلاق التنبيه"><X size={16}/></button></div>}
-  </div>;
+ const navigate=useNavigate();
+ const [,refresh]=useState(0);
+ useEffect(()=>{const update=()=>refresh(v=>v+1);const stops=[subscribeProviderData(update),subscribeSupervisors(update),subscribeProviderNotifications(update)];return()=>stops.forEach(stop=>stop?.());},[]);
+ const name=getCurrentUser()?.full_name || getActiveProviderOrganization()?.name || "جهة التدريب";
+ const opportunities=getOpportunities(), requests=getProviderApplications(), trainees=getTrainees(), notifications=getProviderNotifications();
+ const recent=[...requests].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
+ const stats=[["فرص تدريب منشورة",opportunities.filter(x=>x.status==="published").length,BriefcaseBusiness,"#15803D"],["طلبات طلاب جديدة",requests.filter(x=>x.status==="pending").length,Inbox,"#B54708"],["طلاب مقبولون",requests.filter(x=>x.status==="accepted").length,Users,"#103B9B"],["متدربون نشطون",trainees.filter(x=>x.status==="active").length,Users,"#103B9B"],["إجمالي المشرفين",getSupervisors().length,FileText,"#08759B"]];
+ return <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+ <Sidebar/><div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"><Header/>
+ <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main">
+ <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
+ <div className="rounded-[12px] bg-[#103B9B] px-5 py-6 text-white sm:px-7"><h1 className="m-0 text-[24px] font-bold leading-[1.5] sm:text-[28px]">مرحباً بكم، {name}</h1><p className="m-0 mt-[6px] text-[13px] leading-6 text-white/90">إدارة فرص التدريب وطلبات الطلاب والمشرفين من مكان واحد.</p></div>
+ <div className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 2xl:grid-cols-5">{stats.map(([label,value,Icon,color])=><article key={label} className={`${panel} min-h-[114px] px-4 py-5`}><div className="flex items-center gap-2"><Icon size={21} style={{color}} className="shrink-0"/><span className="text-[12px] font-semibold leading-6">{label}</span></div><strong className="mt-2 block text-[24px] font-bold leading-8 text-[#092B78]">{value}</strong></article>)}</div>
+ <section className="mt-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="m-0 text-[16px] font-bold text-[#092B78]">أحدث طلبات الطلاب</h2><button className={button} onClick={()=>navigate(base+"/requests")}>عرض جميع الطلبات</button></div><div className={`${panel} overflow-hidden`}><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-right text-[13px]"><thead className="bg-[#F0F4F9] text-[#64748B]"><tr>{["الطالب","فرصة التدريب","تاريخ الطلب","الحالة","إجراءات"].map(x=><th key={x} className="px-4 py-3 font-medium">{x}</th>)}</tr></thead><tbody>{recent.map(r=><tr key={r.id} className="border-b border-[#E2E8F0]"><td className="px-4 py-3"><b>{r.name}</b><p className="m-0 text-[11px] text-[#64748B]">{r.major}</p></td><td className="px-4 py-3">{r.opportunityTitle || opportunities.find(o=>o.id===r.opportunityId)?.title || "—"}</td><td className="px-4 py-3">{r.date || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-3 py-1 text-[11px] ${r.status==='accepted'?'bg-green-100 text-green-700':r.status==='rejected'?'bg-red-100 text-red-700':'bg-[#E7EDF8] text-[#103B9B]'}`}>{r.status==='accepted'?'مقبول':r.status==='rejected'?'مرفوض':'قيد المراجعة'}</span></td><td className="px-4 py-3"><button className={button} onClick={()=>navigate(base+"/requests")}>التفاصيل</button></td></tr>)}{!recent.length&&<tr><td colSpan={5} className="py-12 text-center text-[#64748B]">لا توجد طلبات طلاب حالياً.</td></tr>}</tbody></table></div><p className="m-0 px-4 py-3 text-[11px] text-[#64748B]">عدد السجلات المعروضة: {recent.length}</p></div></section>
+ <div className="mt-5 grid items-start gap-4 lg:grid-cols-2"><section className={`${panel} p-5`}><h2 className="m-0 mb-4 text-[16px] font-bold text-[#092B78]">آخر النشاطات والإشعارات</h2>{notifications.slice(0,3).map(n=><div key={n.id} className="flex items-center gap-3 border-b border-[#E2E8F0] py-3 last:border-0"><span className="h-2 w-2 shrink-0 rounded-full bg-[#103B9B]"/><div className="min-w-0 flex-1"><b className="text-[13px]">{n.title}</b><p className="m-0 text-[11px] text-[#64748B]">{n.time}</p></div><button className={button} onClick={()=>navigate(base+"/notifications")}>عرض</button></div>)}{!notifications.length&&<p className="py-4 text-[13px] text-[#64748B]">لا توجد إشعارات جديدة.</p>}</section><section className={`${panel} p-5`}><h2 className="m-0 text-[16px] font-bold text-[#092B78]">إجراءات سريعة</h2><p className="my-3 text-[13px] text-[#64748B]">أنشئ فرصة جديدة أو انتقل إلى إدارة الطلاب والمشرفين.</p><div className="flex flex-wrap gap-2"><button className={`${button} !bg-[#103B9B] !text-white`} onClick={()=>navigate(base+"/opportunities/add")}><Plus size={16}/>إضافة فرصة تدريب</button><button className={button} onClick={()=>navigate(base+"/supervisors")}>المشرفون</button><button className={button} onClick={()=>navigate(base+"/trainees")}>المتدربون</button></div></section></div>
+ <div className="mt-auto shrink-0"><ProviderFooter/></div></div></main></div></div>;
 }

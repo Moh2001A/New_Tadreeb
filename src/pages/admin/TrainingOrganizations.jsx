@@ -1,10 +1,8 @@
-import AcademicFooter from "../../components/shared/AcademicFooter";
+import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, refreshOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
-import AdminHeader from "../../components/admin/Header";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ChevronLeft, Eye, Building2, Clock3, CheckCircle2, XCircle } from "lucide-react";
-import Sidebar from "../../components/admin/Sidebar";
+import { Search, Eye, Building2, Clock3, CheckCircle2, XCircle } from "lucide-react";
 
 const PAGE_SIZE = 6;
 const TABS = [
@@ -70,18 +68,7 @@ export default function TrainingOrganizations() {
   );
 
   return (
-    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
-      <Sidebar />
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        <AdminHeader />
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
-          <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
-            <div className="tadreeb-admin-breadcrumb mb-[10px] flex items-center gap-2 text-[12px] text-[#64748B]">
-              <button type="button" onClick={() => navigate("/admin/dashboard")} className="hover:text-[#09379A]">الرئيسية</button>
-              <ChevronLeft size={15} />
-              <span className="font-semibold text-[#111C2D]">جهات التدريب</span>
-            </div>
-
+    <AdminPageLayout breadcrumb="جهات التدريب">
             <header className="mb-7">
               <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">جهات التدريب</h1>
               <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">راجع طلبات انضمام جهات التدريب واتخذ قرار الاعتماد</p>
@@ -99,10 +86,11 @@ export default function TrainingOrganizations() {
               </div>
             </div>
 
-            <div className="mb-5">
-              <input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
+            <div className="relative mb-5 w-full max-w-[520px]">
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <input type="search" name="organization-search" autoComplete="off" aria-label="بحث جهات التدريب" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
                 placeholder="ابحث باسم جهة التدريب أو التخصص..."
-                className="h-[44px] w-full max-w-[520px] rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[12px] outline-none focus:border-[#103B9B]" />
+                className="h-[44px] w-full max-w-[520px] rounded-[8px] border border-[#E0E7F2] bg-white pr-11 pl-4 text-[12px] outline-none focus:border-[#103B9B]" />
             </div>
 
             <section className="overflow-hidden rounded-[12px] border border-[#E0E7F2] bg-white">
@@ -160,10 +148,6 @@ export default function TrainingOrganizations() {
                 </div>
               )}
             </section>
-            <AcademicFooter audience="admin" />
-          </div>
-        </main>
-      </div>
-    </div>
+    </AdminPageLayout>
   );
 }

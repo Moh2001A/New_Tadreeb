@@ -24,27 +24,28 @@ export default function UnifiedAuthLayout({
   activeRole,
   subtitle = "اختر دورك ثم أدخل بياناتك للمتابعة",
   children,
+  mode = "login",
 }) {
   return (
     <main
       dir="rtl"
-      className="min-h-dvh w-full bg-white font-['Cairo'] text-[#172338]"
+      className="min-h-dvh w-full lg:h-dvh lg:overflow-hidden bg-white font-['Cairo'] text-[#172338]"
     >
       <div
         dir="ltr"
-        className="grid min-h-dvh w-full lg:h-dvh lg:min-h-0 lg:grid-cols-2 lg:overflow-hidden"
+        className="grid min-h-dvh w-full lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden"
       >
 
         {/* LEFT: BRAND */}
         <section
           dir="rtl"
-          className="relative hidden min-h-0 flex-col items-center justify-center overflow-hidden bg-[#103B9B] px-8 text-white lg:flex"
+          className="hidden min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#103B9B] px-8 text-white lg:grid"
         >
-          <div className="flex -translate-y-5 flex-col items-center text-center">
+          <div className="flex min-h-0 flex-col items-center justify-center text-center">
             <img
               src="/logo.svg"
               alt="شعار بوابة التدريب الميداني"
-              className="h-[116px] w-[116px] object-contain"
+              className="h-[clamp(76px,20dvh,140px)] w-[clamp(76px,20dvh,140px)] shrink-0 object-contain"
             />
 
             <h2 className="mt-5 text-[30px] font-bold xl:text-[34px]">
@@ -60,7 +61,7 @@ export default function UnifiedAuthLayout({
             </p>
           </div>
 
-          <div className="absolute inset-x-10 bottom-7 border-t border-white/20 pt-5 xl:inset-x-12">
+          <div className="mx-2 mb-7 border-t border-white/20 pt-5 xl:mx-4">
             <div className="grid grid-cols-3 gap-3">
               {featureItems.map(({ icon: Icon, text }) => (
                 <div
@@ -85,26 +86,20 @@ export default function UnifiedAuthLayout({
           dir="rtl"
           className="relative flex min-h-dvh min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden"
         >
-          <Link
+          {mode === "login" && <Link
             to="/"
             aria-label="العودة إلى الصفحة الرئيسية"
             title="العودة إلى الصفحة الرئيسية"
             className="group absolute right-5 top-2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0E7F2] bg-white text-[#103B9B] transition-all hover:border-[#B9C9E8] hover:bg-[#F0F3F9] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:right-8 lg:right-10 lg:top-4 xl:right-16"
           >
             <ArrowRight size={21} strokeWidth={2} aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-0.5" />
-          </Link>
+          </Link>}
           <div
-            className="
-              flex min-h-0 flex-1
-              justify-center
-              overflow-y-auto
-              px-5 pb-8 pt-8
-              sm:px-8 sm:pt-10
-              lg:px-10 lg:pt-[12vh] lg:pb-8
-              xl:px-16
-            "
+            dir="ltr"
+            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "pt-6 lg:pt-8" : "pt-8 sm:pt-10 lg:pt-[12vh]"}`}
+            style={{ scrollbarGutter: "stable both-edges" }}
           >
-            <div className="w-full max-w-[480px]">
+            <div dir="rtl" className={`mx-auto w-full ${mode === "register" ? "max-w-[560px]" : "max-w-[480px]"}`}>
 
               {/* MOBILE LOGO */}
               <div className="mb-6 flex flex-col items-center text-center lg:hidden">
@@ -124,6 +119,7 @@ export default function UnifiedAuthLayout({
               </div>
 
               {/* FIXED TITLE POSITION */}
+              {mode === "login" && <>
               <header className="mb-5 min-h-[82px] text-right">
                 <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[30px]">
                   مرحباً بك مجدداً
@@ -162,6 +158,7 @@ export default function UnifiedAuthLayout({
                   </Link>
                 ))}
               </nav>
+              </>}
 
               {/* ROLE FORM */}
               {children}
@@ -169,9 +166,9 @@ export default function UnifiedAuthLayout({
             </div>
           </div>
 
-          <footer className="shrink-0 px-4 pb-3 text-center text-[10px] leading-5 text-[#94A3B8] sm:text-[11px]">
+          <div className="shrink-0 px-4 pb-3 text-center text-[10px] leading-5 text-[#94A3B8] sm:text-[11px]">
             <AcademicFooter audience="provider" compact />
-          </footer>
+          </div>
         </section>
       </div>
     </main>
