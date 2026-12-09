@@ -156,7 +156,7 @@ export default function TrainingProfile() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const fileInput = useRef(null);
-  const [reports] = useState(() => getReports(studentId));
+  const reports = getReports(studentId);
   const currentReport = reports.find((row) => String(row.id) === String(reportId));
 
   useEffect(() => {
@@ -179,7 +179,9 @@ export default function TrainingProfile() {
   const specialty = getSpecialty(training, profile);
   const organization = training?.organization || training?.organizationName || training?.providerName || "—";
   const evaluation = training?.evaluation || training?.providerEvaluation || training?.finalEvaluation || null;
-  const evaluationKind = getEvaluationKind(courseName, training);
+  const evaluationKind = getEvaluationKind(`${courseName} ${specialty}`, training);
+  const isWorkshop = /ورشة هندسية/.test(`${courseName} ${training?.opportunity || ""}`);
+  const firstTabLabel = isWorkshop ? "التقارير" : "رفع الاستمارة";
   const evaluationScore = getEvaluationScore(evaluation);
   const evaluationResult = getEvaluationResult(evaluation);
   const evaluationNote = evaluation?.note || evaluation?.notes || evaluation?.comment ||
@@ -291,7 +293,7 @@ export default function TrainingProfile() {
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
                 {isReportDetail && currentReport
                   ? `${currentReport.title} · ${organization}`
-                  : "تابع تدريبك، وارفع استمارتك وتقييمك في مكان واحد"}
+                  : isWorkshop || notStarted ? "تابع حضورك وتقاريرك وتقييمك في مكان واحد" : "تابع حضورك ورفع استمارتك وتقييمك في مكان واحد"}
               </p>
             </header>
 
@@ -311,18 +313,18 @@ export default function TrainingProfile() {
                     <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المهام والمهارات المكتسبة</h3>
                     <p className="mt-4 text-[13px] leading-8 text-[#64748B]">{currentReport.tasks}</p>
                     <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المرفقات</h3>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E8EDF4] bg-white p-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E8EDF4] bg-[#F8FAFC] p-4">
                       <span className="text-[12px] text-[#103B9B]">{currentReport.file || "لا يوجد مرفق"} <span className="text-[#94A3B8]">· PDF · {currentReport.size || "—"}</span></span>
-                      <button type="button" onClick={() => downloadReport(currentReport)} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Download size={15} />تحميل المرفق</button>
+                      <button type="button" onClick={() => downloadReport(currentReport)} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Download size={15} />تحميل ملخص التقرير</button>
                     </div>
                     {currentReport.review && (
-                      <div className="mt-6 rounded-[9px] bg-emerald-50 p-5 text-[#087B56]">
+                      <div className="mt-6 rounded-[9px] bg-[#D5F8E8] p-5 text-[#087B56]">
                         <h3 className="text-[13px] font-bold">مراجعة المشرف</h3>
                         <p className="mt-2 text-[12px] leading-7">{currentReport.review}</p>
                       </div>
                     )}
-                    <div className="mt-7 flex justify-end">
-                      <button type="button" onClick={backToTraining} className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><ArrowRight size={15} />العودة إلى تدريبي</button>
+                    <div className="mt-6 flex justify-start">
+                      <button type="button" onClick={backToTraining} className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]">العودة إلى التقارير</button>
                     </div>
                   </>
                 )}
@@ -331,7 +333,7 @@ export default function TrainingProfile() {
               <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
                 <div className="mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><ClipboardList size={34} strokeWidth={1.8} /></div>
                 <h2 className="text-[20px] font-bold text-[#202B3D]">لم يبدأ تدريبك بعد</h2>
-                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">بعد قبول طلبك سيظهر هنا متابعة التقارير والتقييم.</p>
+                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم.</p>
                 <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="mt-6 inline-flex h-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none">عرض حالة طلبي</button>
               </section>
             ) : (
@@ -345,12 +347,12 @@ export default function TrainingProfile() {
                         <p className="mt-1 text-[12px] leading-6">تم إنهاء التدريب واعتماد ساعاتك، شهادتك جاهزة للاستعراض والتحميل.</p>
                       </div>
                     </div>
-                    <button type="button" onClick={() => navigate("/student/certificate")} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]"><ArrowRight size={15} />عرض الشهادة</button>
+                    <button type="button" onClick={() => navigate("/student/certificate")} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]">عرض الشهادة<ArrowRight size={15} className="rotate-180" /></button>
                   </section>
                 )}
 
                 <section className="mb-5 rounded-[12px] border border-[#E1E6ED] bg-white px-5 py-5 sm:px-6">
-                  <div className="grid items-center gap-5 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_.8fr_1.2fr_auto]">
+                  <div className="grid items-center gap-5 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_.8fr_1.2fr_auto_auto]">
                     <InfoField label="الجهة" value={organization} />
                     <InfoField label="التخصص" value={specialty} />
                     <InfoField label="المادة" value={courseName} />
@@ -380,18 +382,25 @@ export default function TrainingProfile() {
 
                 {finished ? (
                   <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1 opacity-70">
-                    <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">رفع الاستمارة</button>
+                    <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">{firstTabLabel}</button>
                     <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">التقييم</button>
                   </div>
                 ) : (
                   <>
                     <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1">
-                      {[["questionnaire", "رفع الاستمارة"], ["evaluation", "التقييم"]].map(([key, label]) => (
+                      {[["questionnaire", firstTabLabel], ["evaluation", "التقييم"]].map(([key, label]) => (
                         <button key={key} type="button" onClick={() => setTab(key)} className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 text-[12px] transition ${activeTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}>{label}</button>
                       ))}
                     </div>
 
-                    {activeTab === "questionnaire" && (
+                    {activeTab === "questionnaire" && isWorkshop && (
+                      <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5">
+                        <h2 className="mb-4 text-[15px] font-bold">التقارير</h2>
+                        {reports.map(report => <button key={report.id} type="button" onClick={() => navigate(`/student/training-profile?report=${encodeURIComponent(report.id)}`)} className="mb-3 flex w-full items-center justify-between gap-3 rounded-lg border border-[#E1E6ED] p-4 text-right transition hover:bg-[#F0F4FF]"><span>{report.title}</span><StatusPill status={report.status}/></button>)}
+                        <button type="button" onClick={() => navigate("/student/reports")} className="mt-2 text-sm font-semibold text-[#103B9B]">إدارة التقارير</button>
+                      </section>
+                    )}
+                    {activeTab === "questionnaire" && !isWorkshop && (
                       <section>
                         <h2 className="mb-4 text-[15px] font-bold text-[#263244]">رفع الاستمارة</h2>
                         <label htmlFor="training-questionnaire-file" className="flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-[11px] border border-dashed border-[#9CA8B8] bg-transparent px-5 py-8 text-center transition hover:border-[#103B9B] hover:bg-[#F8FAFF]">
@@ -424,7 +433,7 @@ export default function TrainingProfile() {
 
                     {activeTab === "evaluation" && (
                       <section>
-                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">تقييم مادة «{courseName}» وفق النتيجة التي اعتمدتها جهة التدريب.</p>
+                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">تقييم مادة «{courseName}»: {evaluationKind === "pass" ? "النتيجة ناجح أو راسب، تضعها جهة التدريب." : "علامة من 100 تضعها جهة التدريب."}</p>
                         {!evaluation ? (
                           <div className="rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-12 text-center">
                             <Clock3 size={27} className="mx-auto text-[#94A3B8]" />
@@ -433,7 +442,7 @@ export default function TrainingProfile() {
                           </div>
                         ) : evaluationKind === "pass" ? (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-6">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
                               <span className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>{evaluationResult || "تم التقييم"} <Check size={13} /></span>
                             </div>
@@ -442,17 +451,17 @@ export default function TrainingProfile() {
                           </div>
                         ) : (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               <h3 className="text-[15px] font-bold text-[#263244]">{courseName}</h3>
                               {evaluationScore !== null && <p className="text-[12px] text-[#7A8494]"><strong className="text-[27px] text-[#103B9B]">{evaluationScore}</strong> / 100</p>}
                             </div>
-                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className="h-full rounded-full bg-[#103B9B]" style={{ width: `${evaluationScore}%` }} /></div>}
+                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className={`h-full rounded-full ${isWorkshop ? "bg-[#10B981]" : "bg-[#103B9B]"}`} style={{ width: `${evaluationScore}%` }} /></div>}
                             <p className="mt-5 text-[12px] text-[#7A8494]">{evaluationScore !== null ? "العلامة التي وضعتها جهة التدريب." : "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض."}</p>
                             {evaluationScore !== null && <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[10px] font-bold text-emerald-700"><Check size={12} />علامة معتمدة من الشركة</span>}
                             {evaluationNote && evaluationNote !== "لا توجد ملاحظات إضافية من جهة التدريب." && <p className="mt-4 text-[12px] leading-7 text-[#64748B]">{evaluationNote}</p>}
                           </div>
                         )}
-                        <div className="mt-5 rounded-[9px] bg-[#EEF2FF] px-5 py-4 text-[11px] leading-7 text-[#103B9B]"><Info size={15} className="ml-2 inline" />نتيجة التقييم تظهر بعد اعتمادها من جهة التدريب، ولا يمكن للطالب تعديلها.</div>
+                        {evaluationKind === "pass" && <div className="mt-5 rounded-[9px] bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]"><Info size={15} className="ml-2 inline" />نتيجة التقييم: ناجح أو راسب فقط، دون علامة رقمية.</div>}
                       </section>
                     )}
                   </>

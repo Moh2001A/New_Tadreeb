@@ -60,11 +60,11 @@ import StudentTrainingHistory from "./pages/admin/StudentTrainingHistory";
 
 import TrainingRequests from "./pages/admin/TrainingRequests";
 import TrainingRequestDetails from "./pages/admin/TrainingRequestDetails";
+import IncomingForms from "./pages/admin/IncomingForms";
 import ExternalTrainingRequests from "./pages/admin/ExternalTrainingRequests";
 
 import TrainingOrganizations from "./pages/admin/TrainingOrganizations";
 import TrainingOrganizationDetails from "./pages/admin/TrainingOrganizationDetails";
-import ApprovalsTrainingProviders from "./pages/admin/ApprovalsTrainingProviders";
 
 import Approvals from "./pages/admin/Approvals";
 import ApprovalDetails from "./pages/admin/ApprovalDetails";
@@ -341,6 +341,8 @@ function App() {
           element={<StudentTrainingHistory />}
         />
 
+        <Route path="/admin/incoming-forms" element={<IncomingForms />} />
+        <Route path="/admin/incoming-forms/:id" element={<IncomingForms />} />
         {/* Training Requests */}
 
         <Route
@@ -377,7 +379,7 @@ function App() {
 
         <Route
           path="/admin/approvals/training-providers"
-          element={<ApprovalsTrainingProviders />}
+          element={<Navigate to="/admin/training-organizations" replace />}
         />
 
         {/* Training Approvals */}

@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getCurrentUser } from "../../api/auth";
+import { getStudentExternalTrainingRequest, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 import { useNavigate } from "react-router-dom";
 import { useApi } from "../../api/useApi";
 import { fetchMyApplications, withdrawApplication } from "../../api/student";
@@ -59,6 +61,14 @@ function Progress({ status }) {
 
 export default function Applications() {
   const navigate = useNavigate();
+  const user = getCurrentUser() || {};
+  const studentId = user.university_id || user.username || user.student_id || user.studentId;
+  const [external, setExternal] = useState(() => studentId ? getStudentExternalTrainingRequest(studentId) : null);
+  useEffect(() => {
+    const refresh = () => setExternal(studentId ? getStudentExternalTrainingRequest(studentId) : null);
+    refresh(); window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.addEventListener("storage", refresh);
+    return () => { window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.removeEventListener("storage", refresh); };
+  }, [studentId]);
   const { data, loading, error } = useApi(fetchMyApplications, [], []);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
@@ -109,7 +119,14 @@ export default function Applications() {
               <p className="mt-2 text-[14px] text-[#94A3B8]">تابع حالة طلب التدريب الحالي.</p>
             </header>
 
-            {loading ? (
+            {external && <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">طلب اعتماد فرصة خارجية</h2><span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#103B9B]">{external.statusLabel}</span></div>
+              <div className="mt-5 grid gap-4 sm:grid-cols-3"><Detail label="جهة التدريب" value={external.organizationName}/><Detail label="رقم الطلب" value={external.id}/><Detail label="تاريخ الإرسال" value={formatDate(external.createdAt)}/></div>
+              {external.adminNote && <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm">ملاحظة المشرف: {external.adminNote}</p>}
+              {external.status === "approved" && <p className="mt-4 text-sm text-emerald-700">تم اعتماد الفرصة. يرجى استكمال إجراءات بدء التدريب مع المشرف.</p>}
+              {["needs_changes", "rejected"].includes(external.status) && <button onClick={() => navigate("/student/opportunities")} className="mt-4 rounded-lg border border-[#103B9B] px-4 py-2 text-sm text-[#103B9B]">{external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : "اقتراح فرصة أخرى"}</button>}
+            </section>}
+            {external && !application ? null : loading ? (
               <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">جارٍ تحميل طلبك...</section>
             ) : error && !application ? (
               <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center">

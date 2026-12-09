@@ -172,7 +172,7 @@ export default function ApprovalsTrainingProviders() {
           <div className="mx-auto max-w-[1450px]">
 
             {/* BREADCRUMB */}
-            <div className="mb-4 flex items-center gap-2 text-[12px] text-[#64748B]">
+            <div className="tadreeb-admin-breadcrumb mb-[10px] flex items-center gap-2 text-[12px] text-[#64748B]">
               <button
                 type="button"
                 onClick={() => navigate("/admin/dashboard")}
@@ -203,7 +203,7 @@ export default function ApprovalsTrainingProviders() {
                   طلبات اعتماد جهات التدريب
                 </h1>
 
-                <p className="m-0 mt-1 text-[13px] text-[#64748B]">
+                <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">
                   متابعة طلبات الاعتماد ومراجعة الجهات قبل اتخاذ القرار
                 </p>
               </div>

@@ -316,3 +316,11 @@ main:has(footer) footer {
   position: static;
   flex-shrink: 0;
 }
+
+/* Admin page heading rhythm: breadcrumb-to-title = 10px, title-to-subtitle = 6px. */
+.tadreeb-admin-page-main .tadreeb-admin-breadcrumb {
+  margin-bottom: 10px !important;
+}
+.tadreeb-admin-page-main h1 + p {
+  margin-top: 6px !important;
+}

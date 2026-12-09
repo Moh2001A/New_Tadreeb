@@ -22,7 +22,7 @@ export default function AdminPageLayout({
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main tadreeb-admin-page-main">
           <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
             <div className={`w-full ${className}`}>
               {breadcrumb && (

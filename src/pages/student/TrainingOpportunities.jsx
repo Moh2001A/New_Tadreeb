@@ -116,7 +116,7 @@ function ProposalModal({ onClose }) {
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError("حجم الاستبيان يجب ألا يتجاوز 4 ميجابايت.");
+      setError("حجم الاستبيان يجب ألا يتجاوز 2 ميجابايت.");
       return;
     }
     setQuestionnaire(file);
@@ -202,7 +202,7 @@ function ProposalModal({ onClose }) {
               <ArrowLeft size={16} /> العودة إلى فرص التدريب
             </button>
           </div>
-        ) : existingRequest && !["approved", "rejected"].includes(existingRequest.status) ? (
+        ) : existingRequest && !["needs_changes", "rejected"].includes(existingRequest.status) ? (
           <div className="px-6 py-12 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><FileText size={28}/></div>
             <h2 className="mt-5 text-[20px] font-bold text-[#263244]">لديك طلب تدريب خارجي قائم</h2>

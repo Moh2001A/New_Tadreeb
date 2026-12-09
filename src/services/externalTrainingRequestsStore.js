@@ -30,21 +30,21 @@ export function createExternalTrainingRequest(request) {
   const items = readAll();
   const existing = items.find(
     (item) => String(item.studentId) === String(request.studentId) &&
-      !["approved", "rejected"].includes(item.status)
+      item.status !== "rejected"
   );
-  if (existing) {
+  if (existing && existing.status !== "needs_changes") {
     throw new Error("لديك طلب اعتماد تدريب خارجي قيد المراجعة بالفعل.");
   }
   const saved = {
     ...request,
-    id: `EXT-${Date.now()}`,
+    id: existing?.id || `EXT-${Date.now()}`,
     status: "pending",
     statusLabel: "جديد",
-    createdAt: new Date().toISOString(),
+    createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     adminNote: "",
   };
-  writeAll([saved, ...items]);
+  writeAll([saved, ...items.filter(item => item.id !== saved.id)]);
   return saved;
 }
 
@@ -52,6 +52,9 @@ export function updateExternalTrainingRequest(id, status, adminNote = "") {
   const items = readAll();
   const index = items.findIndex((item) => String(item.id) === String(id));
   if (index < 0) throw new Error("طلب التدريب غير موجود.");
+  if (["approved", "rejected"].includes(items[index].status)) throw new Error("تم اتخاذ قرار نهائي لهذا الطلب.");
+  if (!["under_review", "needs_changes", "approved", "rejected"].includes(status)) throw new Error("حالة غير صالحة.");
+  if (["needs_changes", "rejected"].includes(status) && !adminNote.trim()) throw new Error("الملاحظة مطلوبة.");
   const labels = {
     under_review: "قيد المراجعة",
     needs_changes: "بحاجة إلى تعديل",

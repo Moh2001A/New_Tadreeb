@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, Star, Users, ChevronLeft, ClipboardList } from "lucide-react";
+import { Users, ChevronLeft, ClipboardList } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
@@ -66,10 +66,9 @@ export default function AdminDashboard() {
         </p>
       </header>
 
-      <section className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
         <SummaryCard title="طلاب مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
         <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList}/>
-        <SummaryCard title="اقتراحات جهات من الطلبة" value={pendingOrganizations.length} icon={Star}/>
       </section>
 
       <section className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">

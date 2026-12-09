@@ -1,3 +1,4 @@
+import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearActiveStudentId } from "../../services/studentTrainingEligibility";
@@ -49,7 +50,8 @@ const menus = {
     ["لوحة التحكم", "/admin/dashboard", LayoutDashboard],
     ["جهات التدريب", "/admin/training-organizations", Building2],
     ["الطلاب", "/admin/students", Users],
-    ["الاستمارات", "/admin/external-training-requests", ClipboardList],
+    ["طلبات اعتماد الفرص", "/admin/external-training-requests", ClipboardList],
+    ["الاستمارات", "/admin/incoming-forms", Star],
     ["الورشات", "/admin/announcements", CalendarDays],
     ["الرسائل", "/admin/messages", Mail],
   ],
@@ -85,6 +87,8 @@ export default function PortalSidebar({
   const isOpen = controlled ? open : internalOpen;
   const items = menus[role] || menus.student;
   const [unreadMessages, setUnreadMessages] = useState(() => role === "student" ? getUnreadMessageCount() : 0);
+  const [newRequests, setNewRequests] = useState(0);
+  useEffect(() => { if (role !== "admin") return; const refresh = () => setNewRequests(getExternalTrainingRequests().filter(r => r.status === "pending").length); refresh(); window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.addEventListener("storage", refresh); return () => { window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.removeEventListener("storage", refresh); }; }, [role]);
   const [registeredCourse, setRegisteredCourse] = useState("");
   const [studentSpecialization, setStudentSpecialization] = useState("");
 
@@ -290,6 +294,7 @@ export default function PortalSidebar({
                     <Icon size={20} strokeWidth={1.8} className="shrink-0" />
                     <span className="whitespace-nowrap">{label}</span>
 
+                    {role === "admin" && path === "/admin/external-training-requests" && newRequests > 0 && <span className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">{newRequests}</span>}
                     {isStudent && label === "الرسائل" && unreadMessages > 0 && (
                       <span
                         aria-label={`${unreadMessages} رسائل غير مقروءة`}

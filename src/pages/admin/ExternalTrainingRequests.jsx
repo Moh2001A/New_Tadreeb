@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import {
   Search, FileText, Eye, CheckCircle2, XCircle, Clock3, RefreshCw,
@@ -63,8 +64,8 @@ export default function ExternalTrainingRequests() {
 
   const act = (status) => {
     if (!selected) return;
-    if (status === "rejected" && !note.trim()) {
-      setError("يرجى كتابة سبب الرفض ليظهر للطالب.");
+    if (["rejected", "needs_changes"].includes(status) && !note.trim()) {
+      setError("يرجى كتابة سبب القرار ليظهر للطالب.");
       return;
     }
     try {
@@ -84,12 +85,12 @@ export default function ExternalTrainingRequests() {
   };
 
   return (
-    <AdminPageLayout breadcrumb="طلبات اعتماد فرص التدريب الخارجية">
+    <AdminPageLayout breadcrumb="طلبات اعتماد الفرص">
       <div dir="rtl" className="space-y-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="m-0 text-[25px] font-bold text-[#17233B]">طلبات اعتماد فرص التدريب الخارجية</h1>
-            <p className="mt-2 text-[12px] text-[#64748B]">مراجعة طلبات الطلاب للتدريب لدى جهات خارج البوابة والموافقة عليها أو إعادتها للتعديل.</p>
+            <h1 className="m-0 text-[25px] font-bold text-[#17233B]">طلبات اعتماد الفرص</h1>
+            <p className="mt-[6px] text-[12px] text-[#64748B]">مراجعة طلبات الطلاب للتدريب لدى جهات خارج البوابة والموافقة عليها أو إعادتها للتعديل.</p>
           </div>
           <button type="button" onClick={refresh} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] border border-[#DCE3EC] bg-white px-4 text-[12px] text-[#17449D] transition hover:-translate-y-px hover:bg-[#EEF3FF]">
             <RefreshCw size={15}/> تحديث
@@ -171,12 +172,12 @@ export default function ExternalTrainingRequests() {
                 <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] outline-none focus:border-[#103B9B]" placeholder="اكتب ملاحظاتك للطالب..."/>
               </div>
               {error && <p role="alert" className="text-[11px] text-red-600">{error}</p>}
-              <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
+              {!["approved", "rejected"].includes(selected.status) && <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
                 <button type="button" onClick={() => act("under_review")} className="inline-flex h-[40px] items-center gap-2 rounded-[8px] border border-[#17449D] px-4 text-[11px] font-semibold text-[#17449D] hover:bg-[#EEF3FF]"><Clock3 size={14}/> قيد المراجعة</button>
                 <button type="button" onClick={() => act("needs_changes")} className="inline-flex h-[40px] items-center gap-2 rounded-[8px] border border-[#B45309] px-4 text-[11px] font-semibold text-[#B45309] hover:bg-[#FFF7ED]">إعادة للطالب للتعديل</button>
                 <button type="button" onClick={() => act("approved")} className="inline-flex h-[40px] items-center gap-2 rounded-[8px] bg-[#07865B] px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"><CheckCircle2 size={14}/> اعتماد التدريب</button>
                 <button type="button" onClick={() => act("rejected")} className="inline-flex h-[40px] items-center gap-2 rounded-[8px] bg-[#B91C1C] px-4 text-[11px] font-semibold text-white hover:bg-[#991B1B]"><XCircle size={14}/> رفض الطلب</button>
-              </div>
+              </div>}
               <p className="flex items-start gap-2 text-[10px] leading-5 text-[#94A3B8]"><AlertTriangle size={14} className="mt-0.5 shrink-0"/> اعتماد الطلب هنا تجريبي محلياً. الربط الفعلي مع حسابات الإدارة والطالب يحتاج نقطة API من الباك إند.</p>
             </div>
           </section>

@@ -10,6 +10,7 @@ let isFetching = false;
 
 function mapProvider(p) {
   return {
+    ...p,
     id: p.id,
     name: p.name,
     type: p.sector || "تقنية معلومات",
@@ -19,8 +20,8 @@ function mapProvider(p) {
     address: p.address || "",
     students: p.capacity || 10,
     capacity: p.capacity || 10,
-    status: p.status === "approved" ? "approved" : "pending",
-    approvalStatus: p.status === "approved" ? "معتمدة" : "موقوفة",
+    status: p.status === "approved" ? "approved" : (p.status === "rejected" || p.status === "suspended" ? "rejected" : "pending"),
+    approvalStatus: p.status === "approved" ? "معتمدة" : (p.status === "rejected" || p.status === "suspended" ? "مرفوضة" : "بانتظار الاعتماد"),
     phone: p.contact_phone || "—",
     email: p.contact_email || "—",
     supervisor: p.contact_name || "—",
@@ -105,7 +106,7 @@ export async function saveOrganization(org) {
   if (org.phone || org.contact_phone) body.contact_phone = org.phone || org.contact_phone;
   if (org.email || org.contact_email) body.contact_email = org.email || org.contact_email;
   if (org.capacity || org.students) body.capacity = Number(org.capacity || org.students);
-  if (org.status) body.status = org.status === "approved" ? "approved" : "suspended";
+  if (org.status) body.status = org.status === "approved" ? "approved" : org.status === "rejected" ? "suspended" : "pending";
 
   let updated = null;
   try {
