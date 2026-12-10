@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, Building2, Check, X, Clock3, CalendarDays, Users, BookOpen, BriefcaseBusiness, MapPin, Phone, Mail, UserRound, ChevronLeft } from "lucide-react";
+import { ArrowRight, Building2, Check, X, Clock3, CalendarDays, Users, BookOpen, FileCheck2, BriefcaseBusiness, MapPin, Phone, Mail, UserRound, ChevronLeft } from "lucide-react";
 import AdminHeader from "../../components/admin/Header";
 import Sidebar from "../../components/admin/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getOrganization, saveOrganization, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
+import { getProviderRegistrationDocument } from "../../services/providerOrganization";
 
 const statusConfig = {
   pending: { label: "بانتظار الاعتماد", cls: "bg-[#FFF3C4] text-[#A16207]" },
@@ -27,6 +28,8 @@ export default function TrainingOrganizationDetails() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [registrationDocument, setRegistrationDocument] = useState(null);
+  const [documentLoading, setDocumentLoading] = useState(false);
 
   useEffect(() => {
     const refresh = () => {
@@ -40,6 +43,31 @@ export default function TrainingOrganizationDetails() {
       window.removeEventListener("storage", refresh);
     };
   }, [id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl = "";
+    async function loadDocument() {
+      setRegistrationDocument(null);
+      if (!organization?.documentId) return;
+      setDocumentLoading(true);
+      try {
+        const saved = await getProviderRegistrationDocument(organization.documentId);
+        if (cancelled || !saved?.blob) return;
+        objectUrl = URL.createObjectURL(saved.blob);
+        setRegistrationDocument({ ...saved, url: objectUrl });
+      } catch {
+        if (!cancelled) setRegistrationDocument({ unavailable: true, name: organization.documentName || "وثيقة التسجيل" });
+      } finally {
+        if (!cancelled) setDocumentLoading(false);
+      }
+    }
+    loadDocument();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [organization?.id, organization?.documentId]);
 
   const status = statusConfig[organization?.status] || statusConfig.pending;
   const canDecide = organization && ["pending", "review", "renewal"].includes(organization.status);
@@ -152,6 +180,35 @@ export default function TrainingOrganizationDetails() {
                 <Info label="الموقع" value={organization.address || organization.location} Icon={MapPin} />
                 <Info label="رقم التواصل" value={organization.contact_phone || organization.phone} Icon={Phone} />
                 <Info label="البريد الإلكتروني" value={organization.contact_email || organization.email} Icon={Mail} />
+              </div>
+
+              <div className="mt-6 border-t border-[#EEF2F7] pt-5">
+                <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold text-[#17233B]">
+                  <BookOpen size={16} className="text-[#103B9B}" /> وثيقة إثبات نشاط الجهة
+                </h3>
+                {documentLoading ? (
+                  <p className="text-[12px] text-[#64748B]">جارٍ تحميل الوثيقة...</p>
+                ) : registrationDocument?.url ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#DCE5F2] bg-[#F8FAFC] p-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]"><FileCheck2 size={20} /></span>
+                      <div className="min-w-0">
+                        <p className="m-0 break-all text-[12px] font-semibold text-[#1E293B]">{registrationDocument.name}</p>
+                        <p className="m-0 mt-1 text-[11px] text-[#64748B]">PDF · {(registrationDocument.size / (1024 * 1024)).toFixed(2)} MB</p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <a href={registrationDocument.url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] hover:bg-[#EEF4FF]">عرض الوثيقة</a>
+                      <a href={registrationDocument.url} download={registrationDocument.name} className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0B3286]">تحميل</a>
+                    </div>
+                  </div>
+                ) : registrationDocument?.unavailable ? (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">تعذر العثور على الملف الفعلي. اسم الملف المسجل: {registrationDocument.name}</p>
+                ) : organization.documentName ? (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">الوثيقة المسجلة ({organization.documentName}) أُضيفت قبل تفعيل حفظ الملفات الفعلية؛ يرجى إعادة رفعها من طلب تسجيل جديد.</p>
+                ) : (
+                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12px] text-[#64748B]">لم تُرفق وثيقة مع طلب التسجيل.</p>
+                )}
               </div>
 
               {organization.rejection_reason || organization.reviewNote ? (

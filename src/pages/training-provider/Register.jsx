@@ -157,6 +157,7 @@ export default function Register() {
         documentName: document?.name || "",
         documentType: document?.type || "application/pdf",
         documentSize: document?.size || 0,
+        documentFile: document || null,
         status: "pending",
         approvalStatus: "بانتظار الاعتماد",
         source: "self-registration",

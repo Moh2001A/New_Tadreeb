@@ -10,6 +10,63 @@ export const ACTIVE_PROVIDER_ORGANIZATION_KEY = "cis-active-provider-organizatio
 export const PROVIDER_ORGANIZATION_EVENT = "cis-provider-organization-updated";
 const PROVIDER_ACCOUNTS_KEY = "tadreeb-provider-accounts-v1";
 
+const PROVIDER_DOCUMENT_DB = "tadreeb-provider-documents";
+const PROVIDER_DOCUMENT_STORE = "documents";
+
+function openProviderDocumentDB() {
+  return new Promise((resolve, reject) => {
+    if (!browser() || !("indexedDB" in window)) {
+      reject(new Error("تخزين الملفات غير متاح في هذا المتصفح."));
+      return;
+    }
+    const request = indexedDB.open(PROVIDER_DOCUMENT_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(PROVIDER_DOCUMENT_STORE)) {
+        db.createObjectStore(PROVIDER_DOCUMENT_STORE, { keyPath: "id" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("تعذر فتح مخزن الوثائق."));
+  });
+}
+
+export async function saveProviderRegistrationDocument(organizationId, file) {
+  if (!file) return null;
+  const db = await openProviderDocumentDB();
+  const id = `provider-document-${organizationId}`;
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(PROVIDER_DOCUMENT_STORE, "readwrite");
+    tx.objectStore(PROVIDER_DOCUMENT_STORE).put({
+      id,
+      organizationId: String(organizationId),
+      name: file.name,
+      type: file.type || "application/pdf",
+      size: file.size,
+      blob: file,
+      savedAt: new Date().toISOString(),
+    });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("تعذر حفظ وثيقة الجهة."));
+    tx.onabort = () => reject(tx.error || new Error("تم إلغاء حفظ وثيقة الجهة."));
+  });
+  db.close();
+  return { documentId: id, documentName: file.name, documentType: file.type || "application/pdf", documentSize: file.size };
+}
+
+export async function getProviderRegistrationDocument(documentId) {
+  if (!documentId) return null;
+  const db = await openProviderDocumentDB();
+  const result = await new Promise((resolve, reject) => {
+    const tx = db.transaction(PROVIDER_DOCUMENT_STORE, "readonly");
+    const request = tx.objectStore(PROVIDER_DOCUMENT_STORE).get(String(documentId));
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error("تعذر قراءة وثيقة الجهة."));
+  });
+  db.close();
+  return result;
+}
+
 const browser = () => typeof window !== "undefined";
 
 function readProviderAccounts() {
@@ -51,30 +108,34 @@ export function getActiveProviderOrganization() {
   return getOrganization(getActiveProviderOrganizationId());
 }
 
-export function registerProviderOrganization(data) {
+export async function registerProviderOrganization(data) {
   const email = String(data.email || "").trim().toLowerCase();
   if (findOrganizationByEmail(email)) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب مسجلة مسبقاً.");
-  const { password, confirmPassword, ...organizationData } = data;
-  const organization = createOrganization({
+  const { password, confirmPassword, documentFile, ...organizationData } = data;
+  const organization = await createOrganization({
     ...organizationData,
     email,
     status: "pending",
     source: "self-registration",
     approvalStatus: "بانتظار الاعتماد",
   });
-
-  const saveAccount = (created) => {
-    if (password) {
-      const accounts = readProviderAccounts().filter((item) => item.email !== email);
-      accounts.push({ email, password, organizationId: String(created.id) });
-      writeProviderAccounts(accounts);
+  if (!organization) throw new Error("تعذر إنشاء طلب جهة التدريب.");
+  if (documentFile) {
+    try {
+      const documentMeta = await saveProviderRegistrationDocument(organization.id, documentFile);
+      const updated = saveOrganization({ ...organization, ...documentMeta });
+      Object.assign(organization, updated || documentMeta);
+    } catch (error) {
+      // Keep the registration pending but surface the storage failure so the user can retry.
+      throw new Error(error?.message || "تعذر حفظ وثيقة الجهة.");
     }
-    return created;
-  };
-
-  return organization && typeof organization.then === "function"
-    ? organization.then(saveAccount)
-    : saveAccount(organization);
+  }
+  if (password) {
+    const accounts = readProviderAccounts().filter((item) => item.email !== email);
+    accounts.push({ email, password, organizationId: String(organization.id) });
+    writeProviderAccounts(accounts);
+  }
+  return organization;
 }
 
 export function findRegisteredProviderAccount(email) {
