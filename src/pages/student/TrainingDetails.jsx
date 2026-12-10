@@ -221,24 +221,34 @@ export default function TrainingDetails() {
             {/* Opportunity summary */}
             <section className="mb-3 flex flex-col gap-4 rounded-[14px] border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:p-5 xl:min-h-[150px] xl:px-6">
               <img
-                src="/training-company.png"
-                alt={`صورة ${organizationName}`}
+                src={
+                  selectedOpportunity?.imageUrl ||
+                  selectedOpportunity?.image_url ||
+                  selectedOpportunity?.image ||
+                  "/training-company.png"
+                }
+                alt={`صورة ${selectedOpportunity?.title || organizationName}`}
                 className="h-[88px] w-[88px] shrink-0 rounded-[12px] object-cover"
-                onError={(event) => { event.currentTarget.style.display = "none"; }}
+                onError={(event) => {
+                  if (event.currentTarget.dataset.fallbackApplied !== "true") {
+                    event.currentTarget.dataset.fallbackApplied = "true";
+                    event.currentTarget.src = "/training-company.png";
+                  }
+                }}
               />
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="m-0 text-[18px] font-bold leading-8 text-[#1E293B] sm:text-[20px]">
                   {selectedOpportunity?.title || "فرصة التدريب"}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-[8px] bg-[#E8EEFF] px-3 py-1.5 text-[11px] font-medium text-[#31569C]">{selectedOpportunity?.specialization_name || selectedOpportunity?.specialization || "التخصص غير محدد"}</span>
+                  <span className="rounded-[8px] bg-[#E8EEFF] px-3 py-1.5 text-[11px] font-medium text-[#31569C]">{selectedOpportunity?.specialty || selectedOpportunity?.specialization_name || selectedOpportunity?.specialization || "التخصص غير محدد"}</span>
                   <span className="rounded-[8px] bg-[#F1F5F9] px-3 py-1.5 text-[11px] text-[#64748B]">{selectedOpportunity?.mode || "حضوري"}</span>
                   <span className="rounded-[8px] bg-[#DCFCE7] px-3 py-1.5 text-[11px] text-[#16844C]">✓ جهة معتمدة</span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#64748B]">
                   <span className="inline-flex items-center gap-1.5"><MapPin size={14}/>{organizationLocation}</span>
-                  <span className="inline-flex items-center gap-1.5"><CalendarDays size={14}/>{formatDate(selectedOpportunity?.start_date)}</span>
-                  <span className="inline-flex items-center gap-1.5"><Clock3 size={14}/>{selectedOpportunity?.required_hours || selectedOpportunity?.hours || 120} ساعة تدريبية</span>
+                  <span className="inline-flex items-center gap-1.5"><CalendarDays size={14}/>{formatDate(selectedOpportunity?.startDate || selectedOpportunity?.start_date)}</span>
+                  <span className="inline-flex items-center gap-1.5"><Clock3 size={14}/>{selectedOpportunity?.requiredHours || selectedOpportunity?.required_hours || selectedOpportunity?.hours || 120} ساعة تدريبية</span>
                 </div>
               </div>
             </section>
@@ -313,7 +323,7 @@ export default function TrainingDetails() {
                 <div className="mt-5">
                   <h3 className="m-0 text-[15px] font-bold text-[#1E293B]">التخصصات المطلوبة</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="rounded-[9px] bg-[#E8EEFF] px-3 py-2 text-[11px] text-[#31569C]">{selectedOpportunity?.specialization_name || "برمجيات وقواعد بيانات"}</span>
+                    <span className="rounded-[9px] bg-[#E8EEFF] px-3 py-2 text-[11px] text-[#31569C]">{selectedOpportunity?.specialty || selectedOpportunity?.specialization_name || selectedOpportunity?.specialization || "التخصص غير محدد"}</span>
                   </div>
                 </div>
 

@@ -30,7 +30,7 @@ import {
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 
-const TYPE_FILTERS = ["الكل", "داخلي", "خارجي", "حضوري", "عن بعد"];
+const TYPE_FILTERS = ["الكل", "حضوري", "عن بعد"];
 
 const SPECIALTY_COLORS = [
   ["#E8F0FF", "#2853A5"],
