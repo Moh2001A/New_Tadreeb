@@ -1,8 +1,8 @@
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import { getOrganizations, refreshOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
+import { getOrganizations, refreshOrganizations, ORGANIZATIONS_EVENT, deleteOrganization } from "./trainingOrganizationsStore";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Search, Eye, Building2, Clock3, CheckCircle2, XCircle } from "lucide-react";
+import { Search, Eye, Building2, Clock3, CheckCircle2, XCircle, Trash2, AlertTriangle } from "lucide-react";
 
 const PAGE_SIZE = 6;
 const TABS = [
@@ -25,7 +25,7 @@ export default function TrainingOrganizations() {
   const [organizations, setOrganizations] = useState(() => getOrganizations());
   const [activeTab, setActiveTab] = useState("pending");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(1);\n  const [deleteTarget, setDeleteTarget] = useState(null);\n  const [deleteError, setDeleteError] = useState("");\n  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     refreshOrganizations();
@@ -67,6 +67,22 @@ export default function TrainingOrganizations() {
     { state: { organization } }
   );
 
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteOrganization(deleteTarget.id);
+      setOrganizations(getOrganizations());
+      setDeleteTarget(null);
+      setPage(1);
+    } catch (error) {
+      setDeleteError(error?.message || "تعذر حذف جهة التدريب. حاول مرة أخرى.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <AdminPageLayout breadcrumb="جهات التدريب">
             <header className="mb-7">
@@ -101,7 +117,7 @@ export default function TrainingOrganizations() {
                       <th className="px-5 py-4 font-semibold">الجهة</th>
                       <th className="px-5 py-4 font-semibold">التخصص</th>
                       <th className="px-5 py-4 font-semibold">الحالة</th>
-                      <th className="px-5 py-4 font-semibold">التفاصيل</th>
+                      <th className="px-5 py-4 font-semibold">الإجراءات</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -116,10 +132,19 @@ export default function TrainingOrganizations() {
                           <td className="px-5 py-4"><span className="inline-flex rounded-[7px] bg-[#EEF4FF] px-3 py-1.5 text-[#16438F]">{specialization}</span></td>
                           <td className="px-5 py-4"><span className={`inline-flex items-center gap-1 rounded-[7px] px-3 py-1.5 ${status.cls}`}>{item.status === "approved" ? "✓" : item.status === "rejected" ? "×" : "◷"} {status.label}</span></td>
                           <td className="px-5 py-3">
-                            <button type="button" onClick={() => openDetails(item)}
-                              className="inline-flex h-[40px] min-w-[64px] items-center justify-center gap-2 rounded-[8px] border border-[#103B9B] bg-white px-4 text-[#103B9B] transition hover:bg-[#EEF4FF]">
-                              <Eye size={15} /> عرض
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button type="button" onClick={() => openDetails(item)}
+                                className="inline-flex h-[40px] min-w-[64px] items-center justify-center gap-2 rounded-[8px] border border-[#103B9B] bg-white px-4 text-[#103B9B] transition hover:bg-[#EEF4FF]">
+                                <Eye size={15} /> عرض
+                              </button>
+                              {["approved", "rejected"].includes(item.status) && (
+                                <button type="button" onClick={() => { setDeleteTarget(item); setDeleteError(""); }}
+                                  aria-label={`إزالة ${item.name}`} title="إزالة الجهة"
+                                  className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[8px] border border-[#FECACA] bg-white px-3 text-[#B91C1C] transition hover:-translate-y-px hover:bg-[#FEF2F2] hover:shadow-sm">
+                                  <Trash2 size={15} /> إزالة
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -148,6 +173,21 @@ export default function TrainingOrganizations() {
                 </div>
               )}
             </section>
+
+            {deleteTarget && (
+              <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0F172A]/45 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !deleting) setDeleteTarget(null); }}>
+                <section role="alertdialog" aria-modal="true" aria-labelledby="delete-organization-title" className="w-full max-w-[440px] rounded-[14px] bg-white p-6 shadow-2xl">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FEF2F2] text-[#B91C1C]"><AlertTriangle size={23}/></div>
+                  <h2 id="delete-organization-title" className="m-0 text-[17px] font-bold text-[#17233B]">إزالة جهة التدريب</h2>
+                  <p className="mb-5 mt-3 text-[13px] leading-7 text-[#64748B]">هل أنت متأكد من إزالة «{deleteTarget.name}» من قائمة الجهات؟ سيتم حذف سجل الجهة وحساب دخولها التجريبي، ولا يمكن التراجع عن هذه العملية.</p>
+                  {deleteError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-[12px] text-red-700">{deleteError}</p>}
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={deleting} onClick={confirmDelete} className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#B91C1C] px-5 text-[12px] font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-60"><Trash2 size={15}/>{deleting ? "جارٍ الإزالة..." : "تأكيد الإزالة"}</button>
+                    <button type="button" disabled={deleting} onClick={() => setDeleteTarget(null)} className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155] disabled:opacity-60">إلغاء</button>
+                  </div>
+                </section>
+              </div>
+            )}
     </AdminPageLayout>
   );
 }

@@ -234,10 +234,25 @@ export function saveOrganization(org) {
 
 export function deleteOrganization(id) {
   if (DEMO_MODE) {
+    const existing = readDemoOrganizations().find((item) => String(item.id) === String(id));
     const rows = readDemoOrganizations().filter((item) => String(item.id) !== String(id));
     cachedProviders = rows.map(mapProvider);
     hasFetched = true;
     writeDemoOrganizations(cachedProviders);
+    // Remove the associated demo login so a deleted organization cannot keep signing in.
+    if (typeof window !== "undefined" && existing) {
+      try {
+        const accountKey = "tadreeb-provider-accounts-v1";
+        const accounts = JSON.parse(localStorage.getItem(accountKey) || "[]");
+        const email = String(existing.email || existing.contact_email || "").trim().toLowerCase();
+        localStorage.setItem(accountKey, JSON.stringify(accounts.filter(account =>
+          String(account.organizationId) !== String(id) &&
+          (!email || String(account.email || "").trim().toLowerCase() !== email)
+        )));
+        const activeKey = "cis-active-provider-organization-v1";
+        if (sessionStorage.getItem(activeKey) === String(id)) sessionStorage.removeItem(activeKey);
+      } catch { /* keep organization removal successful if an optional demo account key is unavailable */ }
+    }
     return true;
   }
   return api(`/providers/${id}/`, { method: "DELETE" }).then(() => {
