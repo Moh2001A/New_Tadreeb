@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -57,6 +57,7 @@ const control = "h-11 w-full rounded-[8px] border border-[#D7DFEB] bg-white px-3
 
 export default function Register() {
   const navigate = useNavigate();
+  const documentInputRef = useRef(null);
   const [form, setForm] = useState(initialForm);
   const [specializations, setSpecializations] = useState([]);
   const [document, setDocument] = useState(null);
@@ -83,10 +84,7 @@ export default function Register() {
 
   const handleDocument = (event) => {
     const file = event.target.files?.[0] || null;
-    if (!file) {
-      setDocument(null);
-      return;
-    }
+    if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setErrors((current) => ({ ...current, document: "يرجى اختيار ملف بصيغة PDF فقط." }));
       event.target.value = "";
@@ -217,7 +215,7 @@ export default function Register() {
           <Field label="رقم الهاتف" required error={errors.supervisorPhone}><IconInput icon={Phone} type="tel" value={form.supervisorPhone} onChange={v=>updateField("supervisorPhone",v)} placeholder="05XXXXXXXX" error={errors.supervisorPhone}/></Field>
         </div></FormSection>
         <FormSection title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{SPECIALTIES.map(t=><button type="button" key={t} aria-pressed={specializations.includes(t)} onClick={()=>toggleSpecialty(t)} data-tadreeb-motion="button" className={`rounded-full border px-3 py-2 text-[12px] transition motion-safe:hover:-translate-y-px ${specializations.includes(t)?"border-[#103B9B] bg-[#103B9B] text-white":"border-[#DCE3ED] bg-[#EEF2F7] text-[#526174] hover:border-[#103B9B]"}`}>{t}</button>)}</div><p className="mt-3 text-[12px] text-[#64748B]">يمكنك اختيار أكثر من تخصص.</p>{errors.specializations && <ErrorText>{errors.specializations}</ErrorText>}</FormSection>
-        <FormSection title="الوثائق"><div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-[#DCE3ED] bg-[#F8FAFC] p-4"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF0FB] text-[#103B9B]"><FileUp size={20}/></span><div className="min-w-0 flex-1"><p className="text-[13px] font-bold">رفع وثيقة تثبت نشاط الجهة (سجل أو ترخيص)</p><p className="text-[11px] text-[#64748B]">PDF حتى 5 MB</p></div><label className="cursor-pointer rounded-lg border border-[#DCE3ED] bg-white px-4 py-2 text-[13px] font-bold hover:bg-[#EEF2F7] focus-within:ring-2 focus-within:ring-[#103B9B]">اختيار ملف<input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={e=>{handleDocument(e); e.target.value="";}}/></label></div>{document && <div className="mt-2 flex items-center gap-2 text-[12px]"><FileCheck2 size={16}/><span className="min-w-0 flex-1 truncate">{document.name}</span><button type="button" aria-label="إزالة الملف" onClick={()=>setDocument(null)}><X size={16}/></button></div>}{errors.document && <ErrorText>{errors.document}</ErrorText>}</FormSection>
+        <FormSection title="الوثائق"><div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-[#DCE3ED] bg-[#F8FAFC] p-4"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF0FB] text-[#103B9B]"><FileUp size={20}/></span><div className="min-w-0 flex-1"><p className="text-[13px] font-bold">رفع وثيقة تثبت نشاط الجهة (سجل أو ترخيص)</p><p className="text-[11px] text-[#64748B]">PDF حتى 5 MB</p></div><button type="button" onClick={()=>documentInputRef.current?.click()} className="cursor-pointer rounded-lg border border-[#DCE3ED] bg-white px-4 py-2 text-[13px] font-bold hover:bg-[#EEF2F7] focus-visible:ring-2 focus-visible:ring-[#103B9B]">اختيار ملف</button><input ref={documentInputRef} type="file" accept="application/pdf,.pdf" hidden tabIndex={-1} onChange={e=>{handleDocument(e); e.target.value="";}}/></div>{document && <div className="mt-2 flex items-center gap-2 text-[12px]"><FileCheck2 size={16}/><span className="min-w-0 flex-1 truncate">{document.name}</span><button type="button" aria-label="إزالة الملف" onClick={()=>setDocument(null)}><X size={16}/></button></div>}{errors.document && <ErrorText>{errors.document}</ErrorText>}</FormSection>
         <label className="flex items-start gap-2 text-[12px] text-[#334155]"><input type="checkbox" checked={acceptedTerms} onChange={e=>{setAcceptedTerms(e.target.checked);setErrors(c=>({...c,terms:""}));}} className="mt-1 h-4 w-4 accent-[#103B9B]"/>أوافق على شروط استقبال المتدربين وسياسة حماية البيانات.</label>{errors.terms && <ErrorText>{errors.terms}</ErrorText>}
         </> : <FormSection title="حساب الدخول"><div className="space-y-4"><Field label="البريد الإلكتروني للجهة" required error={errors.email}><IconInput icon={Mail} type="email" value={form.email} onChange={v=>updateField("email",v)} placeholder="name@company.ps" error={errors.email}/></Field><Field label="كلمة المرور" required error={errors.password}><PasswordInput value={form.password} onChange={v=>updateField("password",v)} visible={showPassword} toggle={()=>setShowPassword(v=>!v)} placeholder="8 أحرف على الأقل" error={errors.password}/></Field><Field label="تأكيد كلمة المرور" required error={errors.confirmPassword}><PasswordInput value={form.confirmPassword} onChange={v=>updateField("confirmPassword",v)} visible={showConfirm} toggle={()=>setShowConfirm(v=>!v)} placeholder="أعد كتابة كلمة المرور" error={errors.confirmPassword}/></Field></div></FormSection>}
         {errors.general && <ErrorText>{errors.general}</ErrorText>}
