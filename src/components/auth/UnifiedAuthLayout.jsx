@@ -29,11 +29,11 @@ export default function UnifiedAuthLayout({
   return (
     <main
       dir="rtl"
-      className="min-h-dvh w-full lg:h-dvh lg:overflow-hidden bg-white font-['Cairo'] text-[#172338]"
+      className={`min-h-dvh w-full lg:h-dvh lg:overflow-hidden bg-white font-['Cairo'] text-[#172338] ${mode === "register" ? "h-dvh overflow-hidden" : ""}`}
     >
       <div
         dir="ltr"
-        className="grid min-h-dvh w-full lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden"
+        className={`grid w-full lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden ${mode === "register" ? "h-full min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden" : "min-h-dvh"}`}
       >
 
         {/* LEFT: BRAND */}
@@ -84,7 +84,7 @@ export default function UnifiedAuthLayout({
         {/* RIGHT: LOGIN FORM */}
         <section
           dir="rtl"
-          className="relative flex min-h-dvh min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden"
+          className={`relative flex min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden ${mode === "register" ? "h-full min-h-0 overflow-hidden" : "min-h-dvh"}`}
         >
           {mode === "login" && <Link
             to="/"
@@ -97,7 +97,7 @@ export default function UnifiedAuthLayout({
           <div
             dir="ltr"
             className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "pt-6 lg:pt-8" : "pt-8 sm:pt-10 lg:pt-[12vh]"}`}
-            style={{ scrollbarGutter: "stable both-edges" }}
+            style={{ scrollbarGutter: "stable both-edges", ...(mode === "register" ? { touchAction: "pan-y", WebkitOverflowScrolling: "touch" } : {}) }}
           >
             <div dir="rtl" className={`mx-auto w-full ${mode === "register" ? "max-w-[560px]" : "max-w-[480px]"}`}>
 
