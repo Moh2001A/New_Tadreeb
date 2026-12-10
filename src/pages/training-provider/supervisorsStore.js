@@ -5,9 +5,9 @@ import { getActiveProviderOrganizationId } from '../../services/providerOrganiza
 const KEY = 'cis-provider-supervisors-v1';
 const EVENT = 'cis-provider-supervisors-updated';
 export const initialSupervisors = [
-  { id:'sup-ahmad', organizationId:'1', name:'أحمد شحادة', title:'رئيس قسم الدعم الفني', department:'الدعم الفني', capacity:4, email:'ahmad@alquds-tel.ps', phone:'0599444555' },
-  { id:'sup-khaled', organizationId:'1', name:'خالد عودة', title:'مدير تطوير البرمجيات', department:'تطوير البرمجيات', capacity:6, email:'khaled@alquds-tel.ps', phone:'0599000111' },
-  { id:'sup-rana', organizationId:'1', name:'رنا الحلو', title:'مسؤولة تحليل البيانات', department:'البيانات والشبكات', capacity:8, email:'rana@alquds-tel.ps', phone:'0599222333' },
+  { id:'sup-ahmad', organizationId:'1', name:'أحمد شحادة', title:'رئيس قسم الدعم الفني', department:'التصميم الجرافيكي للفضائيات', status:'active', capacity:4, email:'ahmad@alquds-tel.ps', phone:'0599444555' },
+  { id:'sup-khaled', organizationId:'1', name:'خالد عودة', title:'مسؤول التدريب', department:'البرمجيات وقواعد البيانات', status:'active', capacity:6, email:'khaled@alquds-tel.ps', phone:'0599000111' },
+  { id:'sup-rana', organizationId:'1', name:'رنا الحلو', title:'مسؤولة تحليل البيانات', department:'الهيدروليك والنيوماتك', status:'inactive', capacity:8, email:'rana@alquds-tel.ps', phone:'0599222333' },
 ];
 const hasWindow = () => typeof window !== 'undefined';
 function getAllSupervisors() {
@@ -58,7 +58,7 @@ export function validateSupervisor(data, existingId = null) {
 export function saveSupervisor(data, existingId=null) {
   const errors=validateSupervisor(data,existingId); if(Object.keys(errors).length)return {ok:false,errors};
   const allRows=getAllSupervisors(); const rows=getSupervisors(); if(existingId && !rows.some(s=>s.id===existingId))return {ok:false,message:'المشرف غير موجود'};
-  const record={id:existingId||`sup-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,organizationId:String(getActiveProviderOrganizationId()),name:data.name.trim(),title:data.title.trim(),department:data.department.trim(),capacity:Number(data.capacity),email:data.email.trim(),phone:data.phone.replace(/[\s-]/g,'')};
+  const record={id:existingId||`sup-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,organizationId:String(getActiveProviderOrganizationId()),name:data.name.trim(),title:data.title.trim(),department:data.department.trim(),capacity:Number(data.capacity),status:data.status==='inactive'?'inactive':'active',photo:data.photo||'',email:data.email.trim(),phone:data.phone.replace(/[\s-]/g,'')};
   return commit(existingId?allRows.map(s=>s.id===existingId?record:s):[...allRows,record]);
 }
 export function deleteSupervisor(id){

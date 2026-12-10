@@ -88,10 +88,10 @@ export function getProviderProfile() {
     return { ...defaults, ...organizationProfile, specialties: [...(organizationProfile.specialties || defaults.specialties)] };
   }
 }
-export function saveProviderProfile(patch) {
+export async function saveProviderProfile(patch) {
   const next = { ...getProviderProfile(), ...patch };
   if (!canStore()) throw Error("storage-unavailable");
-  updateActiveProviderOrganization({
+  await updateActiveProviderOrganization({
     name: next.name,
     type: next.activity,
     location: next.location,

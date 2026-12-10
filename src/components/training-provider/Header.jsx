@@ -1,7 +1,7 @@
 import PortalHeader from "../shared/PortalHeader";
 import { getCurrentUser } from "../../api/auth";
 
-export default function Header({ onMenu, onLogout, onUnavailable }) {
+export default function Header({ onMenu, onUnavailable }) {
   const organizationName = getCurrentUser()?.full_name || "جهة التدريب";
   return (
     <PortalHeader
@@ -12,7 +12,6 @@ export default function Header({ onMenu, onLogout, onUnavailable }) {
       toggleEvent="toggle-training-provider-sidebar"
       logoutPath="/training-provider/login"
       onMenu={onMenu}
-      onLogout={onLogout}
       onUnavailable={onUnavailable}
     />
   );

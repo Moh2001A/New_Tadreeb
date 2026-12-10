@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Page, primary, btn, Modal } from './ProviderPageUI';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   AlertCircle, Building2, Check, CheckCircle2, ChevronLeft, Download,
   FileText, Image as ImageIcon, LockKeyhole, Pencil, RefreshCw,
@@ -21,7 +22,7 @@ const inputStyle = 'h-[47px] w-full rounded-[8px] border border-[#E0E7F2] bg-whi
 
 function Card({ title, children, className = '' }) {
   return <section className={`rounded-[12px] border border-[#E0E7F2] bg-white p-6 ${className}`}>
-    <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[18px] font-bold text-[#092B78]">{title}</h2>
+    <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#092B78]">{title}</h2>
     {children}
   </section>;
 }
@@ -68,7 +69,7 @@ function EditModal({ profile, onClose, onSaved }) {
     }
     setLogo(file); setErrors(p => ({ ...p, logo: '' }));
   };
-  const submit = e => {
+  const submit = async e => {
     e.preventDefault();
     const next = {};
     if (!draft.name.trim()) next.name = 'هذا الحقل مطلوب';
@@ -84,13 +85,13 @@ function EditModal({ profile, onClose, onSaved }) {
     if (Object.keys(next).length) return;
     try {
       // Only the filename is stored. An actual file upload requires backend storage.
-      const result = saveProviderProfile({ ...draft, name: draft.name.trim(), email: draft.email.trim(), capacity: Number(draft.capacity), logoName: logo?.name || draft.logoName });
+      const result = await saveProviderProfile({ ...draft, name: draft.name.trim(), email: draft.email.trim(), capacity: Number(draft.capacity), logoName: logo?.name || draft.logoName, logoData: logo ? await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(logo);}) : draft.logoData });
       onSaved(result, logo);
     } catch { setErrors(p => ({ ...p, submit: 'تعذر حفظ البيانات في المتصفح' })); }
   };
-  return <Dialog onClose={onClose}>
+  return <Modal title="تعديل ملف الشركة" wide onClose={onClose}>
     <span className="mb-4 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]"><Building2 size={24}/></span>
-    <h2 className="text-[21px] font-bold">تعديل بيانات الجهة</h2>
+    
     <p className="mt-2 text-[13px] text-[#64748B]">ستظهر هذه البيانات للطلاب عند الاطلاع على فرص جهتكم.</p>
     <form onSubmit={submit} noValidate className="mt-6 space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -99,6 +100,9 @@ function EditModal({ profile, onClose, onSaved }) {
         <Field label="الموقع" field="location" required value={draft.location} onChange={update} error={errors.location}/>
         <Field label="سنة التأسيس" field="established" value={draft.established} onChange={update}/>
         <Field label="البريد الإلكتروني" field="email" required type="email" value={draft.email} onChange={update} error={errors.email}/>
+        <Field label="الموقع الإلكتروني" field="website" value={draft.website || ""} onChange={update}/>
+        <Field label="مسؤول التواصل" field="contactName" value={draft.contactName || ""} onChange={update}/>
+        <Field label="هاتف مسؤول التواصل" field="contactPhone" value={draft.contactPhone || ""} onChange={update}/>
         <Field label="الهاتف" field="phone" required type="tel" value={draft.phone} onChange={update} error={errors.phone}/>
         <Field label="الطاقة الاستيعابية (متدربون)" field="capacity" required type="number" value={draft.capacity} onChange={update} error={errors.capacity}/>
       </div>
@@ -114,7 +118,7 @@ function EditModal({ profile, onClose, onSaved }) {
       {errors.submit && <p role="alert" className="text-[12px] text-red-600">{errors.submit}</p>}
       <ActionModalFooter onClose={onClose} onSubmit={submit} action="حفظ التعديلات"/>
     </form>
-  </Dialog>;
+  </Modal>;
 }
 function RenewalModal({ onClose, onSaved }) {
   const [documentName, setDocumentName] = useState('');
@@ -128,7 +132,7 @@ function RenewalModal({ onClose, onSaved }) {
   };
   return <Dialog onClose={onClose} width="max-w-[520px]">
     <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFE5DA] text-[#B93813]"><RefreshCw size={26}/></span>
-    <h2 className="text-[21px] font-bold">تجديد الاعتماد</h2><p className="mt-3 text-[13px] leading-7 text-[#64748B]">سيُرسل الطلب لمكتب التدريب الميداني في الكلية لمراجعته.</p>
+    <h2 className="text-[16px] font-bold">تجديد الاعتماد</h2><p className="mt-3 text-[13px] leading-7 text-[#64748B]">سيُرسل الطلب لمكتب التدريب الميداني في الكلية لمراجعته.</p>
     <form onSubmit={submit} noValidate className="mt-6"><label htmlFor="renew-document" className="mb-2 block text-[13px] font-semibold">مستند حديث (سجل تجاري أو ترخيص) <span className="text-red-600">*</span></label>
       <input id="renew-document" value={documentName} onChange={e => { setDocumentName(e.target.value); setError(''); }} placeholder="اسم المستند أو رقمه" aria-invalid={!!error} className={`${inputStyle} ${error ? '!border-red-500' : ''}`}/>
       {error && <p role="alert" className="mt-2 flex items-center gap-1 text-[11px] text-red-600"><AlertCircle size={13}/>{error}</p>}
@@ -138,7 +142,7 @@ function RenewalModal({ onClose, onSaved }) {
   </Dialog>;
 }
 function LogoutModal({ onClose, onConfirm }) {
-  return <Dialog onClose={onClose} width="max-w-[520px]"><span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFE5DA] text-[#B93813]"><LockKeyhole size={25}/></span><h2 className="text-[20px] font-bold">تسجيل الخروج</h2><p className="mt-3 text-[13px] leading-7 text-[#64748B]">هل تريد تسجيل الخروج من بوابة جهة التدريب؟</p><ActionModalFooter onClose={onClose} onSubmit={onConfirm} action="تسجيل الخروج" danger/></Dialog>;
+  return <Dialog onClose={onClose} width="max-w-[520px]"><span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFE5DA] text-[#B93813]"><LockKeyhole size={25}/></span><h2 className="text-[16px] font-bold">تسجيل الخروج</h2><p className="mt-3 text-[13px] leading-7 text-[#64748B]">هل تريد تسجيل الخروج من بوابة جهة التدريب؟</p><ActionModalFooter onClose={onClose} onSubmit={onConfirm} action="تسجيل الخروج" danger/></Dialog>;
 }
 export default function Profile() {
   const navigate = useNavigate();
@@ -146,7 +150,8 @@ export default function Profile() {
   const [profile, setProfile] = useState(getProviderProfile);
   const [organization, setOrganization] = useState(getActiveProviderOrganization);
   const [tab, setTab] = useState('data');
-  const [modal, setModal] = useState(null);
+  const location = useLocation();
+  const [modal, setModal] = useState(location.state?.edit ? 'edit' : null);
   const [notice, setNotice] = useState('');
   const [renewals, setRenewals] = useState(getRenewalRequests);
   const [logoPreview, setLogoPreview] = useState(null);
@@ -164,7 +169,7 @@ export default function Profile() {
   useEffect(() => () => { if (logoPreview) URL.revokeObjectURL(logoPreview); }, [logoPreview]);
   const onSaved = (_value, file) => {
     if (file) setLogoPreview(URL.createObjectURL(file));
-    setModal(null); setNotice('تم حفظ بيانات الجهة محليًا. رفع الشعار إلى الخادم غير مفعّل بعد.');
+    setProfile(_value); setModal('saved');
   };
   const onRenewed = () => { setModal(null); setNotice('تم حفظ طلب التجديد تجريبيًا في المتصفح، ولم يُرسل للكلية بعد.'); };
   const resubmit = () => {
@@ -175,25 +180,16 @@ export default function Profile() {
     }
   };
   const unavailable = name => setNotice(`صفحة «${name}» غير متاحة حاليًا.`);
-  return <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
-    <Sidebar open={mobile} onClose={() => setMobile(false)} onLogout={() => setModal('logout')} onUnavailable={unavailable}/>
-    <div className="provider-page-scroll h-dvh min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col">
-      <Header onMenu={() => setMobile(true)} onLogout={() => setModal('logout')} onUnavailable={unavailable}/>
-      <main className="mx-auto w-full max-w-[1450px] flex-1 px-4 pb-8 pt-4 sm:px-6 lg:px-8">
-        <div className="mb-1 flex items-center gap-2 text-[12px] text-[#64748B]"><button onClick={() => navigate('/training-provider/dashboard')}>لوحة التحكم</button><ChevronLeft size={15}/><strong className="text-[#17233B]">ملف الجهة</strong></div>
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div><h1 className="text-[29px] font-bold leading-[1.35]">ملف الجهة</h1><p className="mt-1 text-[13px] text-[#64748B]">{profile.name}</p></div>
-          <button onClick={() => setModal(tab === 'data' ? 'edit' : 'renew')} className="flex h-[44px] items-center gap-2 rounded-lg bg-[#09379A] px-5 text-[13px] font-semibold text-white hover:bg-[#072F86]">{tab === 'data' ? <Pencil size={17}/> : <RefreshCw size={17}/>}{tab === 'data' ? 'تعديل البيانات' : 'تجديد الاعتماد'}</button>
-        </div>
-        <div className="mb-6 flex flex-wrap gap-2">{[['data', 'بيانات الجهة'], ['accreditation', 'الاعتماد والمستندات']].map(([value, label]) => <button key={value} onClick={() => setTab(value)} className={`rounded-full border px-5 py-2 text-[12px] font-semibold ${tab === value ? 'border-[#09379A] bg-[#09379A] text-white' : 'border-[#E0E7F2] bg-white text-[#64748B]'}`}>{label}</button>)}</div>
+  return <><Page title="ملف الشركة" subtitle="إدارة بيانات جهة التدريب التي تظهر للطلاب." action={<button className={primary} onClick={()=>setModal(tab==='data'?'edit':'renew')}>{tab==='data'?'تعديل ملف الشركة':'تجديد الاعتماد'}</button>}>
+        <div className="mb-6 flex flex-wrap gap-2">{[['data', 'بيانات الجهة'], ['accreditation', 'الاعتماد والمستندات']].map(([value, label]) => <button key={value} onClick={() => setTab(value)} type="button" aria-pressed={tab === value} className={tab === value ? primary : btn}>{label}</button>)}</div>
         {tab === 'data' ? <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
           <div className="space-y-6">
-            <Card title="المعلومات الأساسية"><div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-2"><Info label="اسم الجهة" value={profile.name}/><Info label="نوع النشاط" value={profile.activity}/><Info label="الموقع" value={profile.location}/><Info label="سنة التأسيس" value={profile.established}/><Info label="البريد الإلكتروني" value={profile.email}/><Info label="الهاتف" value={profile.phone}/></div></Card>
+            <Card title="المعلومات الأساسية"><div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-2"><Info label="اسم الجهة" value={profile.name}/><Info label="نوع النشاط" value={profile.activity}/><Info label="الموقع" value={profile.location}/><Info label="سنة التأسيس" value={profile.established}/><Info label="البريد الإلكتروني" value={profile.email}/><Info label="الهاتف" value={profile.phone}/><Info label="الموقع الإلكتروني" value={profile.website}/><Info label="مسؤول التواصل" value={profile.contactName}/><Info label="هاتف مسؤول التواصل" value={profile.contactPhone}/></div></Card>
             <Card title="نبذة عن الجهة"><p className="text-[13px] leading-8">{profile.bio}</p></Card>
             <Card title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{profile.specialties.map(value => <span key={value} className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] text-[#475569]">{value}</span>)}</div></Card>
           </div>
           <div className="space-y-6">
-            <Card title="شعار الجهة"><div className="flex items-center gap-3"><span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">{logoPreview ? <img src={logoPreview} alt="معاينة الشعار المختار" className="h-full w-full object-contain"/> : <Building2 size={30}/>}</span><div><p className="text-[13px] font-bold">{profile.name}</p><span className={`rounded-full px-3 py-1 text-[11px] ${organization?.status === 'approved' ? 'bg-[#DCFCE7] text-[#15803D]' : organization?.status === 'rejected' ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FFF0D9] text-[#B54708]'}`}>● {organization?.status === 'approved' ? 'معتمدة' : organization?.status === 'rejected' ? 'مرفوضة' : 'بانتظار الاعتماد'}</span></div></div></Card>
+            <Card title="شعار الجهة"><div className="flex items-center gap-3"><span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">{(logoPreview || profile.logoData) ? <img src={logoPreview || profile.logoData} alt="معاينة الشعار المختار" className="h-full w-full object-contain"/> : <Building2 size={30}/>}</span><div><p className="text-[13px] font-bold">{profile.name}</p><span className={`rounded-full px-3 py-1 text-[11px] ${organization?.status === 'approved' ? 'bg-[#DCFCE7] text-[#15803D]' : organization?.status === 'rejected' ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FFF0D9] text-[#B54708]'}`}>● {organization?.status === 'approved' ? 'معتمدة' : organization?.status === 'rejected' ? 'مرفوضة' : 'بانتظار الاعتماد'}</span></div></div></Card>
             <Card title="الطاقة الاستيعابية"><div className="grid grid-cols-2 gap-5"><Info label="الطاقة الاستيعابية" value={`${profile.capacity} متدربًا`}/><Info label="المتدربون الحاليون" value={profile.currentTrainees}/><div className="col-span-2"><Info label="المقاعد المتاحة" value={Math.max(0, profile.capacity - profile.currentTrainees)}/></div></div></Card>
           </div>
         </div> : <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
@@ -236,12 +232,11 @@ export default function Profile() {
           </div>
           <Card title="مراحل الاعتماد"><div className="divide-y divide-[#E0E7F2]">{DEFAULT_STAGES.slice(0, organization?.status === 'approved' ? 4 : 2).map((stage, index) => <div key={stage.name} className="flex items-center gap-3 py-4"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${index === 0 ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FFF0D9] text-[#B54708]'}`}><Check size={20}/></span><div><p className="text-[13px] font-bold">{stage.name}</p><p className="text-[11px] text-[#64748B]">{stage.date}</p></div></div>)}</div></Card>
         </div>}
-        <ProviderFooter/>
-      </main>
-    </div>
+    </Page>
+    {modal === "saved" && <Modal title="تمت العملية بنجاح" onClose={()=>setModal(null)}><p className="rounded-lg bg-green-100 p-3 text-green-800">تم حفظ بيانات الشركة بنجاح.</p><div className="mt-5 text-center"><button className={btn} onClick={()=>setModal(null)}>تم</button></div></Modal>}
     {modal === 'edit' && <EditModal profile={profile} onClose={() => setModal(null)} onSaved={onSaved}/>}
     {modal === 'renew' && <RenewalModal onClose={() => setModal(null)} onSaved={onRenewed}/>}
     {modal === 'logout' && <LogoutModal onClose={() => setModal(null)} onConfirm={() => navigate('/training-provider/login')}/>}
     {notice && <div role="status" className="fixed bottom-5 left-5 z-[120] max-w-[440px] rounded-lg bg-[#17233B] px-4 py-3 text-[12px] text-white shadow-xl">{notice}<button onClick={() => setNotice('')} aria-label="إغلاق التنبيه" className="mr-4 text-white"><X size={15}/></button></div>}
-  </div>;
+  </>;
 }

@@ -113,12 +113,12 @@ export function readDemoDb() {
       }
       if (Array.isArray(db.opportunities)) {
         const legacyDemoTitles = new Set(["تطوير تطبيقات الويب", "الدعم الفني والشبكات"]);
-        if (db.opportunities.length > 0 && db.opportunities.every(item => legacyDemoTitles.has(item.title))) {
+        if (db.opportunities.length > 0 && !db.deletedOpportunityIds?.length && db.opportunities.every(item => legacyDemoTitles.has(item.title))) {
           db.opportunities = MOCK_TRAINING_OPPORTUNITIES.map(item => ({ ...item }));
           changed = true;
         } else {
           const existingIds = new Set(db.opportunities.map(item => String(item.id)));
-          const missingSamples = MOCK_TRAINING_OPPORTUNITIES.filter(item => !existingIds.has(String(item.id)));
+          const missingSamples = MOCK_TRAINING_OPPORTUNITIES.filter(item => !existingIds.has(String(item.id)) && !(db.deletedOpportunityIds || []).includes(String(item.id)));
           if (missingSamples.length) {
             db.opportunities.push(...missingSamples.map(item => ({ ...item })));
             changed = true;
@@ -212,7 +212,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
     return notification || { success: true };
   }
   if (clean === "applications" && method === "GET") return activeRole === "student" ? db.applications.filter(x => String(x.student) === String(currentUser?.id)) : db.applications;
-  if (clean === "opportunities" && method === "GET") return db.opportunities;
+  if (clean === "opportunities" && method === "GET") return activeRole === "student" ? db.opportunities.filter(o => o.status !== "draft") : db.opportunities;
   if (clean === "users" && method === "GET") return db.users;
   if (clean === "departments" && method === "GET") return db.departments;
 

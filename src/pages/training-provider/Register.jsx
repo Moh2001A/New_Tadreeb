@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -23,16 +23,8 @@ import { registerProviderOrganization } from "../../services/providerOrganizatio
 import { findOrganizationByEmail } from "../admin/trainingOrganizationsStore";
 
 const SPECIALTIES = [
-  "الهندسة والأتمتة",
-  "الإلكترونيات الصناعية والتحكم",
-  "الهيدروليك والميكانيك",
-  "التصميم والمونتاج",
-  "البرمجيات وقواعد البيانات",
-  "التصميم الجرافيكي والوسائط",
-  "إدارة الأعمال والمحاسبة",
-  "الصحة والعلوم الطبية",
-  "التعليم والتدريب",
-  "أخرى",
+  "الهيدروليك والنيوماتك", "إلكترونيات صناعية وتحكم", "التصميم والمونتاج",
+  "تصميم جرافيكي للفضائيات", "البرمجيات وقواعد البيانات",
 ];
 
 const ENTITY_TYPES = [
@@ -75,10 +67,7 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
   const [createdOrganization, setCreatedOrganization] = useState(null);
 
-  const selectedSpecialtiesLabel = useMemo(() => {
-    if (!specializations.length) return "لم يتم اختيار تخصص بعد";
-    return `${specializations.length} تخصصات مختارة`;
-  }, [specializations]);
+  const [accountStep, setAccountStep] = useState(false);
 
   const updateField = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -114,7 +103,7 @@ export default function Register() {
     setErrors((current) => ({ ...current, document: "" }));
   };
 
-  const validate = () => {
+  const validate = (includeAccount = true) => {
     const next = {};
     const email = form.email.trim().toLowerCase();
     const phone = form.supervisorPhone.replace(/[\s()-]/g, "");
@@ -126,6 +115,7 @@ export default function Register() {
     if (!form.supervisor.trim()) next.supervisor = "اسم المشرف الميداني مطلوب.";
     if (!phone) next.supervisorPhone = "رقم الهاتف مطلوب.";
     else if (!/^\+?\d{8,15}$/.test(phone)) next.supervisorPhone = "يرجى إدخال رقم هاتف صحيح.";
+    if (includeAccount) {
     if (!email) next.email = "البريد الإلكتروني مطلوب.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "يرجى إدخال بريد إلكتروني صحيح.";
     else if (findOrganizationByEmail(email)) next.email = "هذا البريد مرتبط بجهة تدريب مسجلة مسبقاً.";
@@ -133,6 +123,7 @@ export default function Register() {
     else if (form.password.length < 8) next.password = "يجب ألا تقل كلمة المرور عن 8 أحرف.";
     if (!form.confirmPassword) next.confirmPassword = "يرجى تأكيد كلمة المرور.";
     else if (form.password !== form.confirmPassword) next.confirmPassword = "كلمتا المرور غير متطابقتين.";
+    }
     if (!specializations.length) next.specializations = "اختر تخصصاً واحداً على الأقل.";
     if (!document) next.document = "يرجى إرفاق وثيقة تثبت نشاط الجهة.";
     if (!acceptedTerms) next.terms = "يجب الموافقة على شروط استقبال المتدربين وسياسة حماية البيانات.";
@@ -143,7 +134,8 @@ export default function Register() {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!validate()) return;
+    if (!validate(accountStep)) return;
+    if (!accountStep) { setAccountStep(true); return; }
     setSubmitting(true);
     try {
       const organization = await registerProviderOrganization({
@@ -203,161 +195,47 @@ export default function Register() {
 
   return (
     <ProviderRegisterLayout>
-      <header className="mb-5 text-right">
-        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#D9E4F6] bg-[#EEF4FF] px-3 py-1 text-[11px] font-semibold text-[#103B9B]">
-          <Building2 size={14} /> بوابة جهة التدريب
-        </div>
-        <h1 className="m-0 text-[25px] font-bold leading-tight text-[#172338] sm:text-[29px]">تسجيل جهة تدريب جديدة</h1>
-        <p className="mt-1.5 text-[12px] leading-6 text-[#64748B]">املأ بيانات مؤسستك لإرسال طلب الانضمام إلى بوابة التدريب الميداني. ستراجع الإدارة الطلب قبل تفعيل الحساب.</p>
+      <header className="mb-4 text-right">
+        <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">{accountStep ? "إنشاء حساب الدخول" : "تسجيل جهة تدريب جديدة"}</h1>
+        <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">{accountStep ? "أدخل بيانات الدخول لإكمال إرسال طلب التسجيل." : "املأ بيانات مؤسستك لإرسال طلب الانضمام إلى بوابة التدريب الميداني. ستراجع الإدارة الطلب قبل تفعيل الحساب."}</p>
       </header>
-
-      <nav aria-label="أقسام نموذج التسجيل" className="mb-5 grid grid-cols-2 gap-2 rounded-xl border border-[#E1E7F0] bg-white p-2 sm:grid-cols-4">
-        {[
-          ["01", "بيانات الجهة", "#provider-section-organization"],
-          ["02", "بيانات التواصل", "#provider-section-contact"],
-          ["03", "التخصصات والوثائق", "#provider-section-documents"],
-          ["04", "حساب الدخول", "#provider-section-account"],
-        ].map(([number, label, href]) => (
-          <a key={number} href={href} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-right transition hover:bg-[#F3F6FC]">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF0FB] text-[10px] font-bold text-[#103B9B]">{number}</span>
-            <span className="text-[10px] font-semibold text-[#475569] sm:text-[11px]">{label}</span>
-          </a>
-        ))}
-      </nav>
-
+      <div className="mb-4 grid grid-cols-3 gap-1" aria-hidden="true">{[0,1,2].map(i => <span key={i} className={`h-1.5 rounded-sm ${!accountStep || i < 2 ? "bg-[#103B9B]" : "bg-[#DCE7F8]"}`} />)}</div>
       <form onSubmit={submit} noValidate className="space-y-4">
-        <FormSection id="provider-section-organization" number="01" title="بيانات الجهة" icon={Building2}>
+        {!accountStep ? <>
+        <FormSection title="بيانات الجهة">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="اسم الجهة" required error={errors.name} className="sm:col-span-2">
-              <input id="provider-name" value={form.name} onChange={(e) => updateField("name", e.target.value)} placeholder="اكتب الاسم الرسمي للجهة" className={fieldClass(errors.name)} />
-            </Field>
-            <Field label="نوع الجهة" required error={errors.type}>
-              <select value={form.type} onChange={(e) => updateField("type", e.target.value)} className={fieldClass(errors.type)}>
-                <option value="">اختر نوع الجهة</option>
-                {ENTITY_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
-              </select>
-            </Field>
-            <Field label="المدينة / المنطقة" required error={errors.city}>
-              <div className="relative"><input value={form.city} onChange={(e) => updateField("city", e.target.value)} placeholder="مثال: غزة" className={`${fieldClass(errors.city)} pr-10`} /><MapPin size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" /></div>
-            </Field>
-            <Field label="العنوان التفصيلي">
-              <input value={form.address} onChange={(e) => updateField("address", e.target.value)} placeholder="الحي، الشارع، أو أقرب معلم" className={fieldClass()} />
-            </Field>
-            <Field label="رقم السجل التجاري أو الترخيص">
-              <input value={form.registrationNumber} onChange={(e) => updateField("registrationNumber", e.target.value)} placeholder="أدخل الرقم إن وجد" className={fieldClass()} />
-            </Field>
-            <Field label="عدد المقاعد المتاحة للطلبة" required error={errors.seats}>
-              <div className="relative"><input type="number" min="1" value={form.seats} onChange={(e) => updateField("seats", e.target.value)} placeholder="مثال: 5" className={`${fieldClass(errors.seats)} pr-10`} /><Users size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" /></div>
-            </Field>
-            <Field label="نبذة عن الجهة وطبيعة العمل" className="sm:col-span-2">
-              <textarea rows={3} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder="اكتب نبذة مختصرة عن مجال عمل الجهة وطبيعة التدريب الذي يمكن تقديمه للطلبة..." className="min-h-[94px] w-full resize-y rounded-[8px] border border-[#D7DFEB] bg-white px-3.5 py-3 text-[13px] leading-6 outline-none transition placeholder:text-[#9AA6B7] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10" />
-            </Field>
+            <Field label="اسم الجهة" required error={errors.name} className="sm:col-span-2"><IconInput icon={Building2} value={form.name} onChange={v=>updateField("name",v)} placeholder="اكتب اسم الجهة" error={errors.name}/></Field>
+            <Field label="نوع الجهة" required error={errors.type}><select value={form.type} onChange={e=>updateField("type",e.target.value)} className={fieldClass(errors.type)}><option value="">اختر النوع</option>{ENTITY_TYPES.map(t=><option key={t}>{t}</option>)}</select></Field>
+            <Field label="الموقع" required error={errors.city}><IconInput icon={MapPin} value={form.city} onChange={v=>updateField("city",v)} placeholder="المدينة / المنطقة" error={errors.city}/></Field>
+            <Field label="عدد المقاعد المتاحة للطلبة" required error={errors.seats}><IconInput icon={Users} type="number" value={form.seats} onChange={v=>updateField("seats",v)} placeholder="0" error={errors.seats}/></Field>
+            <Field label="رقم السجل التجاري أو الترخيص"><IconInput icon={BriefcaseBusiness} value={form.registrationNumber} onChange={v=>updateField("registrationNumber",v)} placeholder="اختياري"/></Field>
+            <Field label="نبذة عن الجهة" className="sm:col-span-2"><textarea value={form.description} onChange={e=>updateField("description",e.target.value)} placeholder="مجال العمل وطبيعة التدريب الذي تقدمه للطلبة..." className={`${fieldClass()} !h-20 resize-y py-3`}/></Field>
           </div>
         </FormSection>
-
-        <FormSection id="provider-section-contact" number="02" title="المشرف الميداني وبيانات التواصل" icon={UserRound}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="اسم المشرف الميداني" required error={errors.supervisor}>
-              <div className="relative"><input value={form.supervisor} onChange={(e) => updateField("supervisor", e.target.value)} placeholder="اسم المشرف المسؤول" className={`${fieldClass(errors.supervisor)} pr-10`} /><UserRound size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" /></div>
-            </Field>
-            <Field label="رقم هاتف المشرف" required error={errors.supervisorPhone}>
-              <div className="relative"><input dir="ltr" value={form.supervisorPhone} onChange={(e) => updateField("supervisorPhone", e.target.value)} placeholder="059XXXXXXX" className={`${fieldClass(errors.supervisorPhone)} pl-10 text-left`} /><Phone size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" /></div>
-            </Field>
-            <Field label="البريد الإلكتروني للمشرف (اختياري)" className="sm:col-span-2">
-              <div className="relative"><input dir="ltr" type="email" value={form.supervisorEmail} onChange={(e) => updateField("supervisorEmail", e.target.value)} placeholder="supervisor@company.ps" className={`${fieldClass()} pl-10 text-left`} /><Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" /></div>
-            </Field>
-          </div>
-        </FormSection>
-
-        <FormSection id="provider-section-documents" number="03" title="التخصصات المقبولة والوثائق" icon={BriefcaseBusiness}>
-          <div>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <label className="text-[12px] font-bold text-[#334155]">التخصصات التي يمكن للجهة استقبال طلبة فيها <span className="mr-1 text-red-600">*</span></label>
-              <span className="text-[10px] text-[#64748B]">{selectedSpecialtiesLabel}</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {SPECIALTIES.map((specialty) => {
-                const selected = specializations.includes(specialty);
-                return (
-                  <button key={specialty} type="button" onClick={() => toggleSpecialty(specialty)} aria-pressed={selected} className={`rounded-full border px-3 py-2 text-[11px] font-semibold transition ${selected ? "border-[#103B9B] bg-[#EAF0FB] text-[#103B9B] shadow-sm" : "border-[#DCE3ED] bg-[#F8FAFC] text-[#526174] hover:border-[#AFC1E2] hover:bg-[#F1F5FB]"}`}>
-                    {selected ? "✓ " : "+ "}{specialty}
-                  </button>
-                );
-              })}
-            </div>
-            {errors.specializations && <ErrorText>{errors.specializations}</ErrorText>}
-          </div>
-
-          <div className="mt-5">
-            <label htmlFor="provider-document" className="mb-2 block text-[12px] font-bold text-[#334155]">وثيقة تثبت نشاط الجهة (سجل أو ترخيص) <span className="mr-1 text-red-600">*</span></label>
-            <label htmlFor="provider-document" className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-5 text-center transition hover:border-[#103B9B] hover:bg-[#F8FAFF] ${errors.document ? "border-red-400 bg-red-50/40" : "border-[#BFCDE3] bg-[#F8FAFC]"}`}>
-              <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF0FB] text-[#103B9B]"><FileUp size={20} /></span>
-              <span className="text-[12px] font-bold text-[#334155]">اضغط لاختيار ملف PDF</span>
-              <span className="mt-1 text-[10px] text-[#64748B]">الحد الأقصى لحجم الملف 5 ميجابايت</span>
-              <input id="provider-document" type="file" accept="application/pdf,.pdf" onChange={handleDocument} className="sr-only" />
-            </label>
-            {document && (
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-[#DCE7F8] bg-white px-3 py-2.5">
-                <div className="flex min-w-0 items-center gap-2 text-right"><FileCheck2 size={18} className="shrink-0 text-[#15803D]" /><div className="min-w-0"><p className="truncate text-[11px] font-semibold text-[#334155]">{document.name}</p><p className="text-[10px] text-[#64748B]">{(document.size / (1024 * 1024)).toFixed(2)} MB</p></div></div>
-                <button type="button" onClick={() => setDocument(null)} aria-label="إزالة الملف" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#64748B] hover:bg-red-50 hover:text-red-600"><X size={16} /></button>
-              </div>
-            )}
-            {errors.document && <ErrorText>{errors.document}</ErrorText>}
-            <p className="mt-2 text-[10px] leading-5 text-[#64748B]">في النسخة التجريبية يتم حفظ اسم الملف وبياناته ضمن الطلب، أما تخزين الملف نفسه فيتم عند ربط خدمة الملفات.</p>
-          </div>
-        </FormSection>
-
-        <FormSection id="provider-section-account" number="04" title="حساب الدخول" icon={LockKeyhole}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="البريد الإلكتروني للجهة" required error={errors.email} className="sm:col-span-2">
-              <div className="relative"><input dir="ltr" type="email" value={form.email} onChange={(e) => updateField("email", e.target.value)} placeholder="name@company.ps" autoComplete="email" className={`${fieldClass(errors.email)} pl-10 text-left`} /><Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" /></div>
-            </Field>
-            <Field label="كلمة المرور" required error={errors.password}>
-              <PasswordInput value={form.password} onChange={(value) => updateField("password", value)} visible={showPassword} toggle={() => setShowPassword((value) => !value)} placeholder="8 أحرف على الأقل" error={errors.password} />
-            </Field>
-            <Field label="تأكيد كلمة المرور" required error={errors.confirmPassword}>
-              <PasswordInput value={form.confirmPassword} onChange={(value) => updateField("confirmPassword", value)} visible={showConfirm} toggle={() => setShowConfirm((value) => !value)} placeholder="أعد كتابة كلمة المرور" error={errors.confirmPassword} />
-            </Field>
-          </div>
-        </FormSection>
-
-        <div className="rounded-xl border border-[#DCE7F8] bg-white px-4 py-3.5">
-          <label className="flex cursor-pointer items-start gap-2.5 text-right">
-            <input type="checkbox" checked={acceptedTerms} onChange={(e) => { setAcceptedTerms(e.target.checked); setErrors((current) => ({ ...current, terms: "" })); }} className="mt-1 h-4 w-4 shrink-0 accent-[#103B9B]" />
-            <span className="text-[11px] leading-6 text-[#475569]">أوافق على شروط استقبال المتدربين وسياسة حماية البيانات، وأتعهد بصحة المعلومات والوثائق المقدمة.</span>
-          </label>
-          {errors.terms && <ErrorText>{errors.terms}</ErrorText>}
-        </div>
-
-        {errors.general && <p role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-[12px] leading-6 text-red-700"><AlertCircle size={15} className="mt-1 shrink-0" />{errors.general}</p>}
-
-        <div className="flex flex-col-reverse items-stretch justify-between gap-3 pb-2 sm:flex-row sm:items-center">
-          <p className="m-0 text-center text-[12px] text-[#64748B] sm:text-right">لديك حساب بالفعل؟ <Link to="/training-provider/login" className="font-bold text-[#103B9B] hover:underline">تسجيل الدخول</Link></p>
-          <button type="submit" disabled={submitting} data-tadreeb-motion="button" className="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60">
-            {submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب التسجيل"}<ArrowLeft size={17} />
-          </button>
-        </div>
+        <FormSection title="المشرف الميداني وبيانات التواصل"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="اسم المشرف الميداني" required error={errors.supervisor}><IconInput icon={UserRound} value={form.supervisor} onChange={v=>updateField("supervisor",v)} placeholder="الاسم" error={errors.supervisor}/></Field>
+          <Field label="رقم الهاتف" required error={errors.supervisorPhone}><IconInput icon={Phone} type="tel" value={form.supervisorPhone} onChange={v=>updateField("supervisorPhone",v)} placeholder="05XXXXXXXX" error={errors.supervisorPhone}/></Field>
+        </div></FormSection>
+        <FormSection title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{SPECIALTIES.map(t=><button type="button" key={t} aria-pressed={specializations.includes(t)} onClick={()=>toggleSpecialty(t)} data-tadreeb-motion="button" className={`rounded-full border px-3 py-2 text-[12px] transition motion-safe:hover:-translate-y-px ${specializations.includes(t)?"border-[#103B9B] bg-[#103B9B] text-white":"border-[#DCE3ED] bg-[#EEF2F7] text-[#526174] hover:border-[#103B9B]"}`}>{t}</button>)}</div><p className="mt-3 text-[12px] text-[#64748B]">يمكنك اختيار أكثر من تخصص.</p>{errors.specializations && <ErrorText>{errors.specializations}</ErrorText>}</FormSection>
+        <FormSection title="الوثائق"><div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-[#DCE3ED] bg-[#F8FAFC] p-4"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF0FB] text-[#103B9B]"><FileUp size={20}/></span><div className="min-w-0 flex-1"><p className="text-[13px] font-bold">رفع وثيقة تثبت نشاط الجهة (سجل أو ترخيص)</p><p className="text-[11px] text-[#64748B]">PDF حتى 5 MB</p></div><label className="cursor-pointer rounded-lg border border-[#DCE3ED] bg-white px-4 py-2 text-[13px] font-bold hover:bg-[#EEF2F7] focus-within:ring-2 focus-within:ring-[#103B9B]">اختيار ملف<input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={e=>{handleDocument(e); e.target.value="";}}/></label></div>{document && <div className="mt-2 flex items-center gap-2 text-[12px]"><FileCheck2 size={16}/><span className="min-w-0 flex-1 truncate">{document.name}</span><button type="button" aria-label="إزالة الملف" onClick={()=>setDocument(null)}><X size={16}/></button></div>}{errors.document && <ErrorText>{errors.document}</ErrorText>}</FormSection>
+        <label className="flex items-start gap-2 text-[12px] text-[#334155]"><input type="checkbox" checked={acceptedTerms} onChange={e=>{setAcceptedTerms(e.target.checked);setErrors(c=>({...c,terms:""}));}} className="mt-1 h-4 w-4 accent-[#103B9B]"/>أوافق على شروط استقبال المتدربين وسياسة حماية البيانات.</label>{errors.terms && <ErrorText>{errors.terms}</ErrorText>}
+        </> : <FormSection title="حساب الدخول"><div className="space-y-4"><Field label="البريد الإلكتروني للجهة" required error={errors.email}><IconInput icon={Mail} type="email" value={form.email} onChange={v=>updateField("email",v)} placeholder="name@company.ps" error={errors.email}/></Field><Field label="كلمة المرور" required error={errors.password}><PasswordInput value={form.password} onChange={v=>updateField("password",v)} visible={showPassword} toggle={()=>setShowPassword(v=>!v)} placeholder="8 أحرف على الأقل" error={errors.password}/></Field><Field label="تأكيد كلمة المرور" required error={errors.confirmPassword}><PasswordInput value={form.confirmPassword} onChange={v=>updateField("confirmPassword",v)} visible={showConfirm} toggle={()=>setShowConfirm(v=>!v)} placeholder="أعد كتابة كلمة المرور" error={errors.confirmPassword}/></Field></div></FormSection>}
+        {errors.general && <ErrorText>{errors.general}</ErrorText>}
+        <button type="submit" disabled={submitting} data-tadreeb-motion="button" className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[#0B3286] disabled:opacity-60">{submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب التسجيل"}<ArrowLeft size={17}/></button>
+        {accountStep && <button type="button" onClick={()=>setAccountStep(false)} className="w-full rounded-lg border py-2 text-[13px]">العودة إلى بيانات الجهة</button>}
+        <p className="text-center text-[12px] text-[#64748B]">لديك حساب؟ <Link to="/training-provider/login" className="font-bold text-[#103B9B] hover:underline">تسجيل الدخول</Link></p>
       </form>
     </ProviderRegisterLayout>
   );
 }
 
-function FormSection({ id, number, title, icon: Icon, children }) {
-  return (
-    <section id={id} className="scroll-mt-5 rounded-xl border border-[#E0E7F0] bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.025)] sm:p-5">
-      <div className="mb-4 flex items-center gap-3 border-b border-[#E8EDF4] pb-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EAF0FB] text-[#103B9B]"><Icon size={18} /></span>
-        <div className="min-w-0"><p className="m-0 text-[10px] font-bold text-[#8A98AB]">القسم {number}</p><h2 className="m-0 mt-0.5 text-[14px] font-bold text-[#103B9B]">{title}</h2></div>
-      </div>
-      {children}
-    </section>
-  );
-}
+function FormSection({title,children}) { return <section className="rounded-xl border border-[#E0E7F0] bg-white p-5"><h2 className="mb-4 border-b border-[#E0E7F0] pb-3 text-[16px] font-bold text-[#103B9B]">{title}</h2>{children}</section>; }
+function IconInput({icon:Icon,value,onChange,placeholder,error,type="text"}) { return <div className="relative"><input type={type} min={type==="number"?1:undefined} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} className={`${fieldClass(error)} pr-10 text-right`}/><Icon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"/></div>; }
 
 function Field({ label, required, error, className = "", children }) {
   return (
     <div className={`min-w-0 text-right ${className}`}>
-      <label className="mb-1.5 block text-[11px] font-semibold text-[#334155]">{label}{required && <span className="mr-1 text-red-600">*</span>}</label>
+      <label className="mb-1.5 block text-[13px] font-medium text-[#334155]">{label}{required && <span className="mr-1 text-red-600">*</span>}</label>
       {children}
       {error && <ErrorText>{error}</ErrorText>}
     </div>

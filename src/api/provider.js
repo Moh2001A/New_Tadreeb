@@ -2,6 +2,8 @@
 // provider pages used with their browser stores. Getters read a cache that loads from the
 // API on first use; subscribe() re-renders the page when fresh data arrives.
 import { api, apiList } from "./client";
+import {DEMO_MODE} from "./demoMode";
+import {getActiveProviderOrganizationId} from "../services/providerOrganization";
 
 const EVENT = "tadreeb-provider-data";
 const cache = { applications: [], opportunities: [], logs: [], stats: null };
@@ -12,7 +14,7 @@ const ACCEPTED = ["in_training", "completed", "approved", "certified"];
 
 function toRequest(a) {
   const placement = a.placement;
-  const status = ACCEPTED.includes(a.status) ? "accepted"
+  const status = a.providerDecision === "accepted" || ACCEPTED.includes(a.status) ? "accepted"
     : ["rejected", "withdrawn"].includes(a.status) ? "rejected"
       : "pending";
   return {
@@ -57,7 +59,7 @@ function toOpportunity(o) {
     description: o.description || o.tasks || "",
     requirements: o.requirements ? o.requirements.split(/\r?\n/).filter(Boolean) : [],
     skills: [],
-    status: o.status === "open" ? "published" : "closed",
+    status: ["open", "published"].includes(o.status) ? "published" : o.status === "draft" ? "draft" : "closed",
     createdAt: o.created_at,
     applicants: [],
   };
@@ -94,8 +96,9 @@ export async function refreshProviderData() {
     api("/stats/provider/").catch(() => null),
   ])
     .then(([applications, opportunities, logs, stats]) => {
-      cache.applications = applications.map(toRequest);
-      cache.opportunities = opportunities.map(toOpportunity);
+      const own = DEMO_MODE ? opportunities.filter(o=>String(o.provider)===String(getActiveProviderOrganizationId())) : opportunities;
+      cache.applications = (DEMO_MODE ? applications.filter(a=>own.some(o=>String(o.id)===String(a.placement?.opportunity??a.preferences?.[0]?.opportunity??a.opportunity))) : applications).map(toRequest);
+      cache.opportunities = own.map(toOpportunity);
       cache.logs = logs.map(toLog);
       cache.stats = stats;
       loaded = true;
@@ -112,8 +115,9 @@ function ensureLoaded() {
 
 export function subscribeProviderData(callback) {
   window.addEventListener(EVENT, callback);
-  ensureLoaded();
-  return () => window.removeEventListener(EVENT, callback);
+  const update=()=>refreshProviderData();
+  if(DEMO_MODE){window.addEventListener("tadreeb-demo-data-changed",update);window.addEventListener("storage",update);update();}else ensureLoaded();
+  return () => {window.removeEventListener(EVENT, callback);window.removeEventListener("tadreeb-demo-data-changed",update);window.removeEventListener("storage",update);};
 }
 
 // --- requests (placed students waiting for the provider) ---
