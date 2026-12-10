@@ -8,7 +8,8 @@ import {getActiveProviderOrganizationId,getActiveProviderOrganization} from '../
 import {getCurrentUser} from '../../api/auth';
 import {specialties} from './opportunitiesStore';
 const statuses={published:'منشورة',draft:'مسودة',closed:'مغلقة'};
-const OPPORTUNITY_SPECIALTIES=['الهيدروليك والنيوماتيك','إلكترونيات صناعية وتحكم','التصميم والمونتاج','تصميم جرافيكي للفضائيات','البرمجيات وقواعد البيانات'];\nconst blank={title:'',specialization_name:'',location:'',seats:'',required_hours:'',start_date:'',end_date:'',application_deadline:'',description:'',skills:'',requirements:'',image:''};
+const OPPORTUNITY_SPECIALTIES=['الهيدروليك والنيوماتيك','إلكترونيات صناعية وتحكم','التصميم والمونتاج','تصميم جرافيكي للفضائيات','البرمجيات وقواعد البيانات'];
+const blank={title:'',specialization_name:'',location:'',seats:'',required_hours:'',start_date:'',end_date:'',application_deadline:'',description:'',skills:'',requirements:'',image:''};
 const fields=[['title','عنوان الفرصة'],['specialization_name','التخصص المستهدف'],['seats','عدد المقاعد المتاحة','number'],['location','موقع التدريب'],['start_date','تاريخ البدء','date'],['end_date','تاريخ الانتهاء','date'],['required_hours','مدة التدريب بالساعات','number'],['application_deadline','آخر موعد للتقديم','date']];
 const status=o=>o.status==='open'?'published':o.status;
 const listText=v=>Array.isArray(v)?v.join('، '):v;

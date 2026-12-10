@@ -25,7 +25,10 @@ export default function TrainingOrganizations() {
   const [organizations, setOrganizations] = useState(() => getOrganizations());
   const [activeTab, setActiveTab] = useState("pending");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);\n  const [deleteTarget, setDeleteTarget] = useState(null);\n  const [deleteError, setDeleteError] = useState("");\n  const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     refreshOrganizations();
