@@ -1,4 +1,4 @@
-import { ACADEMIC_PROGRAMS } from "../../constants/academicPrograms.js";
+
 import { getActiveProviderOrganization, updateActiveProviderOrganization } from "../../services/providerOrganization.js";
 // بيانات توضيحية لواجهة جهة التدريب فقط؛ ليست بيانات اعتماد رسمية.
 export const PROFILE_KEY = 'cis-provider-profile-v1';
@@ -16,7 +16,13 @@ function readLegacyForDefaultOrganization(key) {
   return activeId() === '1' ? localStorage.getItem(key) : null;
 }
 
-export const SPECIALTIES = ACADEMIC_PROGRAMS;
+export const SPECIALTIES = [
+  'الهيدروليك والنيوماتيك',
+  'إلكترونيات صناعية وتحكم',
+  'التصميم والمونتاج',
+  'تصميم جرافيكي للفضائيات',
+  'البرمجيات وقواعد البيانات',
+];
 
 export const DEFAULT_PROFILE = {
   name: 'شركة القدس للاتصالات',
@@ -63,7 +69,7 @@ export function getProviderProfile() {
     established: organization.established || defaults.established,
     bio: organization.bio || defaults.bio,
     specialties: Array.isArray(organization.specializations) && organization.specializations.length
-      ? organization.specializations : [...defaults.specialties],
+      ? organization.specializations.filter(value => SPECIALTIES.includes(value)) : [...defaults.specialties],
   } : {};
   if (!canStore()) return { ...defaults, ...organizationProfile, specialties: [...(organizationProfile.specialties || defaults.specialties)] };
   try {
@@ -73,8 +79,8 @@ export function getProviderProfile() {
       ...defaults,
       ...localProfile,
       ...organizationProfile,
-      specialties: Array.isArray(organizationProfile.specialties)
-        ? organizationProfile.specialties
+      specialties: Array.isArray(organizationProfile.specialties) && organizationProfile.specialties.length
+        ? organizationProfile.specialties.filter(x => SPECIALTIES.includes(x))
         : Array.isArray(localProfile.specialties)
           ? localProfile.specialties.filter(x => SPECIALTIES.includes(x))
           : [...defaults.specialties],
