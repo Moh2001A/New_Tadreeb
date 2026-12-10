@@ -308,7 +308,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
       const organizationId = currentUser?.organization_id || sessionStorage.getItem("cis-active-provider-organization-v1") || "1";
       const organization = (() => { try { return JSON.parse(localStorage.getItem("tadreeb-demo-organizations-v1") || "[]").find(item => String(item.id) === String(organizationId)); } catch { return null; } })();
       const specializationNames = { 1: "البرمجيات وقواعد البيانات", 2: "التصميم والمونتاج", 3: "إلكترونيات صناعية وتحكم", 4: "الهيدروليك والنيوماتيك", 5: "التصميم الجرافيكي للفضائيات" };
-      const created = { id: Math.max(0, ...rows.map(row => Number(row.id) || 0)) + 1, ...payload, provider: organizationId, provider_name: organization?.name || currentUser?.full_name || "جهة التدريب", specialization_name: payload.specialization_name || specializationNames[payload.specialization] || "البرمجيات وقواعد البيانات", status: payload.status || "closed", created_at: new Date().toISOString() };
+      const created = { id: Math.max(0, ...rows.map(row => Number(row.id) || 0)) + 1, ...payload, provider: organizationId, provider_name: organization?.name || currentUser?.full_name || "جهة التدريب", specialization_name: payload.specialization_name || specializationNames[payload.specialization] || "البرمجيات وقواعد البيانات", image: payload.image || "", status: payload.status || "closed", created_at: new Date().toISOString() };
       rows.push(created); writeDemoDb(db); return created;
     }
 

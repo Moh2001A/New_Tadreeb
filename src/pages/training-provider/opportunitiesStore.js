@@ -35,6 +35,7 @@ export function toStoreOpportunity(o) {
     numericId: o.id,
     organizationId: String(o.provider || "1"),
     title: o.title,
+    image: o.image || o.image_url || o.imageUrl || '',
     specialty: o.specialization_name || "البرمجيات وقواعد البيانات",
     specializationId: o.specialization,
     mode: "حضوري",
@@ -139,7 +140,9 @@ export async function saveOpportunity(data, { publish = false } = {}) {
 
   const body = {
     title: data.title || "فرصة تدريب",
+    image: data.image || '',
     specialization: specId,
+    specialization_name: data.specialty || '',
     description: data.description || data.tasks || "تدريب عملي",
     tasks: data.tasks || data.description || "أداء مهام التدريب",
     requirements: Array.isArray(data.requirements) ? data.requirements.join("\n") : (data.requirements || "الالتزام بساعات الدوام"),

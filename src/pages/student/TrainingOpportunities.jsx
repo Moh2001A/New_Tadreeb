@@ -1,4 +1,6 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
+import { getActiveStudentId } from '../../services/studentTrainingEligibility';
+import { getStudent } from '../admin/studentsStore';
 import { useEffect, useMemo, useState } from "react";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
@@ -323,8 +325,14 @@ export default function TrainingOpportunities() {
     data: eligibility,
   } = useApi(fetchApplyEligibility, [], { canApply: false, reason: "", application: null });
 
+  const activeStudent = getStudent(getActiveStudentId());
+  const activeSpecialty = String(activeStudent?.specialization_name || activeStudent?.department_name || "").trim();
   const opportunities = (providerOpportunities || [])
-    .filter((opportunity) => ["published", "open", "closed"].includes(opportunity.status))
+    .filter((opportunity) => ["published", "open"].includes(opportunity.status))
+    .filter((opportunity) => {
+      const target = String(opportunity.specialty || opportunity.specialization_name || "").trim();
+      return !target || target === "عام" || target === activeSpecialty;
+    })
     .map((opportunity) => ({
       ...opportunity,
       id: String(opportunity.id),
