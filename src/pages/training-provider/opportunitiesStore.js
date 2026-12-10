@@ -7,7 +7,7 @@ const KEY = "cis-provider-opportunities-v1";
 const EVENT = "cis-provider-opportunities-updated";
 
 export const statusLabel = { draft: "مسودة", published: "منشورة", closed: "مغلقة" };
-export const specialties = ACADEMIC_PROGRAMS;
+export const specialties = ["الهيدروليك والنيوماتيك", "إلكترونيات صناعية وتحكم", "التصميم والمونتاج", "تصميم جرافيكي للفضائيات", "البرمجيات وقواعد البيانات"];
 
 let cachedOpportunities = [];
 let hasFetched = false;
@@ -35,8 +35,7 @@ export function toStoreOpportunity(o) {
     numericId: o.id,
     organizationId: String(o.provider || "1"),
     title: o.title,
-    image: o.image || o.image_url || o.imageUrl || '',
-    specialty: o.specialization_name || "البرمجيات وقواعد البيانات",
+    specialty: o.specialization_name || "البرمجيات وقواعد البيانات",\n    image: o.image || o.image_url || o.imageUrl || "",
     specializationId: o.specialization,
     mode: "حضوري",
     hours: 120,
@@ -140,9 +139,7 @@ export async function saveOpportunity(data, { publish = false } = {}) {
 
   const body = {
     title: data.title || "فرصة تدريب",
-    image: data.image || '',
     specialization: specId,
-    specialization_name: data.specialty || '',
     description: data.description || data.tasks || "تدريب عملي",
     tasks: data.tasks || data.description || "أداء مهام التدريب",
     requirements: Array.isArray(data.requirements) ? data.requirements.join("\n") : (data.requirements || "الالتزام بساعات الدوام"),

@@ -1,6 +1,4 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import { getActiveStudentId } from '../../services/studentTrainingEligibility';
-import { getStudent } from '../admin/studentsStore';
 import { useEffect, useMemo, useState } from "react";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
@@ -308,6 +306,23 @@ function ProposalModal({ onClose }) {
   );
 }
 
+const APPROVED_TRAINING_SPECIALTIES = [
+  "الهيدروليك والنيوماتيك",
+  "إلكترونيات صناعية وتحكم",
+  "التصميم والمونتاج",
+  "تصميم جرافيكي للفضائيات",
+  "البرمجيات وقواعد البيانات",
+];
+function normalizeTrainingSpecialty(value) {
+  const text = String(value || "").trim();
+  const aliases = {
+    "إلكترونيات صناعية": "إلكترونيات صناعية وتحكم",
+    "التصميم الجرافيكي للفضائيات": "تصميم جرافيكي للفضائيات",
+    "تصميم ومونتاج": "التصميم والمونتاج",
+  };
+  return aliases[text] || text;
+}
+
 export default function TrainingOpportunities() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
@@ -325,13 +340,13 @@ export default function TrainingOpportunities() {
     data: eligibility,
   } = useApi(fetchApplyEligibility, [], { canApply: false, reason: "", application: null });
 
-  const activeStudent = getStudent(getActiveStudentId());
-  const activeSpecialty = String(activeStudent?.specialization_name || activeStudent?.department_name || "").trim();
+  const currentDemoUser = getCurrentUser();
+  const currentStudentSpecialty = normalizeTrainingSpecialty(currentDemoUser?.specialization_name || currentDemoUser?.specialization || "");
   const opportunities = (providerOpportunities || [])
     .filter((opportunity) => ["published", "open"].includes(opportunity.status))
     .filter((opportunity) => {
-      const target = String(opportunity.specialty || opportunity.specialization_name || "").trim();
-      return !target || target === "عام" || target === activeSpecialty;
+      const targetSpecialty = normalizeTrainingSpecialty(opportunity.specialty || opportunity.specialization_name || "");
+      return APPROVED_TRAINING_SPECIALTIES.includes(targetSpecialty) && targetSpecialty === currentStudentSpecialty;
     })
     .map((opportunity) => ({
       ...opportunity,
