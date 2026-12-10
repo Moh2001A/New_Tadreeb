@@ -95,44 +95,18 @@ export function toApplication(a) {
 
 export async function fetchMyApplications() {
   if (DEMO_MODE) {
-    const demo = getDemoApplication(getCurrentUser());
-    return demo ? [toApplication({
-      ...demo,
-      status: demo.status || demo.backendStatus || "submitted",
-      status_display: demo.statusDisplay || "قيد المراجعة",
-      created_at: demo.created_at || new Date().toISOString(),
-    })] : [];
+    const rows = await apiList("/applications/");
+    return (rows || []).map((row) => toApplication({
+      ...row,
+      status_display: row.status_display || ({ draft: "مسودة", submitted: "قيد المراجعة", under_review: "قيد المراجعة", accepted: "مقبول من الإدارة", rejected: "مرفوض", in_training: "قيد التدريب", completed: "مكتمل", withdrawn: "تم سحب الطلب" }[row.status] || "قيد المراجعة"),
+    }));
   }
-  try {
-    return (await apiList("/applications/")).map(toApplication);
-  } catch {
-    // Keep a locally submitted demo application visible while the backend is unavailable.
-    const demo = getDemoApplication(getCurrentUser());
-    return demo ? [toApplication({
-      ...demo,
-      status: demo.status || demo.backendStatus || "submitted",
-      status_display: demo.statusDisplay || "قيد المراجعة",
-      created_at: demo.created_at || new Date().toISOString(),
-    })] : [];
-  }
+  return (await apiList("/applications/")).map(toApplication);
 }
 
 /** Withdraw an application. In demo mode, clear only the current student's saved test request. */
 export async function withdrawApplication(applicationId) {
-  if (DEMO_MODE) {
-    const currentUser = getCurrentUser();
-    const demo = getDemoApplication(currentUser);
-    if (!demo || String(demo.id) !== String(applicationId)) {
-      throw new Error("لا يوجد طلب مطابق لسحبه في حسابك الحالي.");
-    }
-    const identity = currentUser?.id ?? currentUser?.university_id ?? currentUser?.username;
-    if (identity == null || String(identity).trim() === "") {
-      throw new Error("تعذر تحديد حساب الطالب الحالي.");
-    }
-    const key = `tadreeb-demo-application-v1:${String(identity).trim()}`;
-    localStorage.removeItem(key);
-    return { ...demo, status: "withdrawn", status_display: "تم سحب الطلب" };
-  }
+  if (DEMO_MODE) return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
   return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
 }
 
@@ -245,56 +219,40 @@ function getMockOpportunitiesForSpecialization(studentSpecialization) {
 
 /** FR-07: only return opportunities belonging to the current student's specialization. */
 export async function fetchOpportunities() {
-  // Do not silently return an empty list when the student profile is missing.
-  // That used to make a profile/session problem look like "zero opportunities".
   const studentSpecialization = await getCurrentStudentSpecialization();
-
-  if (DEMO_MODE) return getMockOpportunitiesForSpecialization(studentSpecialization);
-
   try {
     const filterValue = studentSpecialization.id ?? studentSpecialization.name;
-    const query = filterValue ? `?specialization=${encodeURIComponent(filterValue)}` : "";
+    const query = !DEMO_MODE && filterValue ? `?specialization=${encodeURIComponent(filterValue)}` : "";
     const rows = await apiList(`/opportunities/${query}`);
-    if (Array.isArray(rows)) {
-      return rows
-        .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
-        .map(toOpportunity);
-    }
-  } catch {
-    // Use only matching local sample opportunities if the provider API is unavailable.
+    return (rows || [])
+      .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
+      .map(toOpportunity);
+  } catch (error) {
+    if (DEMO_MODE) throw error;
+    return getMockOpportunitiesForSpecialization(studentSpecialization);
   }
-
-  return getMockOpportunitiesForSpecialization(studentSpecialization);
 }
 
 export async function fetchOpportunity(id) {
-  const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
-  if (!studentSpecialization) throw new Error("تعذر تحديد تخصص الطالب.");
-
-  if (DEMO_MODE) {
-    const mock = getMockOpportunity(id);
-    if (mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
-    throw new Error("هذه الفرصة غير متاحة لتخصصك.");
-  }
+  const studentSpecialization = await getCurrentStudentSpecialization();
   try {
     const row = await api(`/opportunities/${id}/`);
-    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization)) {
-      return toOpportunity(row);
-    }
-  } catch {
-    // Fall back to a matching local sample record during frontend testing.
+    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization)) return toOpportunity(row);
+  } catch (error) {
+    if (DEMO_MODE) throw error;
   }
   const mock = getMockOpportunity(id);
-  if (mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
+  if (!DEMO_MODE && mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
   throw new Error("هذه الفرصة غير متاحة لتخصصك.");
 }
 
 /** FR-06 + one open application at a time: {canApply, reason, application}. */
 export async function fetchApplyEligibility() {
   if (DEMO_MODE) {
-    const demo = getDemoApplication(getCurrentUser());
-    return demo
-      ? { canApply: false, reason: "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.", application: demo }
+    const applications = await fetchMyApplications();
+    const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
+    return open
+      ? { canApply: false, reason: "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.", application: open }
       : { canApply: true, reason: "", application: null };
   }
   try {
@@ -329,49 +287,36 @@ export function updateProfile(fields) {
 
 /** Create the draft with up to 3 ranked opportunities, then submit it (FR-08, FR-09). */
 export async function applyForTraining(opportunityIds, { submit = true } = {}) {
+  const studentSpecialization = await getCurrentStudentSpecialization();
+  const selectedIds = (opportunityIds || []).slice(0, 3);
+  if (!selectedIds.length) throw new Error("اختر فرصة تدريب واحدة على الأقل.");
+
   if (DEMO_MODE) {
-    const opportunityId = String(opportunityIds?.[0] || "");
-    const opportunity = getMockOpportunity(opportunityId);
-    const studentSpecialization = await getCurrentStudentSpecialization().catch(() => null);
-    if (!opportunity || !opportunityMatchesSpecialization(opportunity, studentSpecialization)) {
-      throw new Error("هذه الفرصة غير متاحة لتخصصك.");
+    const opportunities = await apiList("/opportunities/");
+    const selected = selectedIds.map((id) => opportunities.find((item) => String(item.id) === String(id)));
+    if (selected.some((item) => !item || !opportunityMatchesSpecialization(item, studentSpecialization))) {
+      throw new Error("إحدى الفرص المختارة غير متاحة لتخصصك.");
     }
-    const application = {
-      id: `demo-app-${Date.now()}`,
-      backendStatus: "submitted",
-      status: "submitted",
-      statusDisplay: "قيد المراجعة",
-      organizationName: opportunity.provider_name,
-      organization: opportunity.provider_name,
-      opportunityTitle: opportunity.title,
-      preferences: [{ opportunity: opportunityId, provider_name: opportunity.provider_name, opportunity_title: opportunity.title }],
-      created_at: new Date().toISOString(),
-      demo: true,
-    };
-    saveDemoApplication(application, getCurrentUser());
-    return application;
+    const existing = (await apiList("/applications/")).find((item) => ["draft", "needs_changes"].includes(item.status));
+    const payload = { opportunity_ids: selectedIds.map(Number) };
+    const application = existing
+      ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: payload })
+      : await api("/applications/", { method: "POST", body: payload });
+    const submitted = submit ? await api(`/applications/${application.id}/submit/`, { method: "POST" }) : application;
+    return submitted;
   }
+
   try {
     const existing = (await apiList("/applications/")).find(a => ["draft", "needs_changes"].includes(a.status));
     const application = existing
-      ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: { opportunity_ids: opportunityIds } })
-      : await api("/applications/", { method: "POST", body: { opportunity_ids: opportunityIds } });
+      ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: { opportunity_ids: selectedIds } })
+      : await api("/applications/", { method: "POST", body: { opportunity_ids: selectedIds } });
     return submit ? api(`/applications/${application.id}/submit/`, { method: "POST" }) : application;
   } catch (error) {
-    // Local-only application flow for frontend demonstration while provider/API work is pending.
-    const opportunityId = String(opportunityIds?.[0] || "");
+    const opportunityId = String(selectedIds[0]);
     const opportunity = getMockOpportunity(opportunityId);
     if (!opportunity) throw error;
-    const application = {
-      id: `demo-app-${Date.now()}`,
-      backendStatus: "submitted",
-      statusDisplay: "قيد المراجعة",
-      organizationName: opportunity.provider_name,
-      opportunityTitle: opportunity.title,
-      preferences: [{ opportunity: opportunityId, provider_name: opportunity.provider_name, opportunity_title: opportunity.title }],
-      created_at: new Date().toISOString(),
-      demo: true,
-    };
+    const application = { id: `demo-app-${Date.now()}`, backendStatus: "submitted", statusDisplay: "قيد المراجعة", organizationName: opportunity.provider_name, opportunityTitle: opportunity.title, preferences: [{ opportunity: opportunityId, provider_name: opportunity.provider_name, opportunity_title: opportunity.title }], created_at: new Date().toISOString(), demo: true };
     saveDemoApplication(application, getCurrentUser());
     return application;
   }

@@ -7,6 +7,7 @@ import { getStudent } from "../admin/studentsStore";
 import { findTrainingConflict, trainingConflictMessage } from "../../services/activeTrainingGuard";
 import { getActiveStudentId, getStudentApplicationEligibility } from "../../services/studentTrainingEligibility";
 import { api, apiList } from "../../api/client";
+import { DEMO_MODE } from "../../api/demoMode";
 
 const KEY = "cis-provider-applications-v1";
 const EVENT = "cis-provider-applications-updated";
@@ -18,10 +19,10 @@ let isFetching = false;
 function mapBackendToProviderApplication(app) {
   const placement = app.placement;
   const oppId = String(placement?.opportunity ?? app.preferences?.[0]?.opportunity ?? "1");
-  const isConfirmed = Boolean(placement?.provider_confirmed_at);
-  const status = isConfirmed
+  const providerDecision = app.providerDecision || (placement?.provider_confirmed_at ? "accepted" : "pending");
+  const status = providerDecision === "accepted"
     ? "accepted"
-    : app.status === "rejected" || app.status === "withdrawn"
+    : providerDecision === "rejected" || app.status === "rejected" || app.status === "withdrawn"
     ? "rejected"
     : "pending";
 
@@ -29,7 +30,7 @@ function mapBackendToProviderApplication(app) {
     id: String(app.id),
     numericId: app.id,
     name: app.student_name || `طالب ${app.student}`,
-    studentId: String(app.university_id || app.student),
+    studentId: String(app.student_university_id || app.university_id || app.student),
     major: app.specialization_name || "البرمجيات وقواعد البيانات",
     opportunityId: oppId,
     status,
@@ -66,6 +67,14 @@ export async function refreshProviderApplications() {
 
 if (typeof window !== "undefined") {
   refreshProviderApplications();
+  if (DEMO_MODE) {
+    window.addEventListener("tadreeb-demo-data-changed", () => {
+      refreshProviderApplications();
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key === "tadreeb-demo-db-v1") refreshProviderApplications();
+    });
+  }
 }
 
 const canBrowser = () => typeof window !== "undefined";

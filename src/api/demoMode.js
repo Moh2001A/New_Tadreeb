@@ -3,15 +3,15 @@ import { MOCK_TRAINING_OPPORTUNITIES } from "../data/mockTrainingOpportunities";
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
 
 export const DEMO_USERS = [
-  { id: 101, username: "202600101", full_name: "محمد الكفارنة", role: "student", email: "student101@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600101", specialization_name: "تكنولوجيا المعلومات", phone: "0590000101", is_active: true },
-  { id: 102, username: "202600102", full_name: "هبة مطر", role: "student", email: "student102@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600102", specialization_name: "تكنولوجيا المعلومات", phone: "0590000102", is_active: true },
-  { id: 103, username: "202600103", full_name: "حسين الكفارنة", role: "student", email: "student103@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600103", specialization_name: "تكنولوجيا المعلومات", phone: "0590000103", is_active: true },
-  { id: 104, username: "202600104", full_name: "معزوزة حسين", role: "student", email: "student104@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600104", specialization_name: "تكنولوجيا المعلومات", phone: "0590000104", is_active: true },
-  { id: 105, username: "202600105", full_name: "أمل أبو زيد", role: "student", email: "student105@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600105", specialization_name: "تكنولوجيا المعلومات", phone: "0590000105", is_active: true },
-  { id: 106, username: "202600106", full_name: "حلا أبو سيدو", role: "student", email: "student106@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600106", specialization_name: "تكنولوجيا المعلومات", phone: "0590000106", is_active: true },
-  { id: 107, username: "202600107", full_name: "مريم ساق الله", role: "student", email: "student107@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600107", specialization_name: "تكنولوجيا المعلومات", phone: "0590000107", is_active: true },
-  { id: 108, username: "202600108", full_name: "وفاء الحايك", role: "student", email: "student108@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600108", specialization_name: "تكنولوجيا المعلومات", phone: "0590000108", is_active: true },
-  { id: 109, username: "202600109", full_name: "لامز مهاني", role: "student", email: "student109@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600109", specialization_name: "تكنولوجيا المعلومات", phone: "0590000109", is_active: true },
+  { id: 101, username: "202600101", full_name: "محمد الكفارنة", role: "student", email: "student101@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600101", specialization_name: "برمجيات وقواعد البيانات", registered_course: "تدريب ميداني", training_type: "تدريب ميداني", phone: "0590000101", is_active: true },
+  { id: 102, username: "202600102", full_name: "هبة مطر", role: "student", email: "student102@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600102", specialization_name: "تصميم ومونتاج", registered_course: "تدريب ميداني 2", training_type: "تدريب ميداني 2", phone: "0590000102", is_active: true },
+  { id: 103, username: "202600103", full_name: "حسين الكفارنة", role: "student", email: "student103@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600103", specialization_name: "الهيدروليك والنيوماتيك", registered_course: "ورشة هندسية", training_type: "ورشة هندسية", phone: "0590000103", is_active: true },
+  { id: 104, username: "202600104", full_name: "معزوزة حسين", role: "student", email: "student104@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600104", specialization_name: "تصميم ومونتاج", registered_course: "تدريب ميداني 1", training_type: "تدريب ميداني 1", phone: "0590000104", is_active: true },
+  { id: 105, username: "202600105", full_name: "أمل أبو زيد", role: "student", email: "student105@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600105", specialization_name: "التصميم الجرافيكي للفضائيات", registered_course: "تدريب ميداني", training_type: "تدريب ميداني", phone: "0590000105", is_active: true },
+  { id: 106, username: "202600106", full_name: "حلا أبو سيدو", role: "student", email: "student106@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600106", specialization_name: "إلكترونيات صناعية", registered_course: "ورشة هندسية", training_type: "ورشة هندسية", phone: "0590000106", is_active: true },
+  { id: 107, username: "202600107", full_name: "مريم ساق الله", role: "student", email: "student107@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600107", specialization_name: "برمجيات وقواعد البيانات", registered_course: "تدريب ميداني", training_type: "تدريب ميداني", phone: "0590000107", is_active: true },
+  { id: 108, username: "202600108", full_name: "وفاء الحايك", role: "student", email: "student108@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600108", specialization_name: "الهيدروليك والنيوماتيك", registered_course: "ورشة هندسية", training_type: "ورشة هندسية", phone: "0590000108", is_active: true },
+  { id: 109, username: "202600109", full_name: "لامز مهاني", role: "student", email: "student109@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600109", specialization_name: "إلكترونيات صناعية", registered_course: "ورشة هندسية", training_type: "ورشة هندسية", phone: "0590000109", is_active: true },
   { id: 110, username: "202600110", full_name: "يزن خالد", role: "student", email: "student110@demo.tadreeb.local", password: "Tadreeb@2026", university_id: "202600110", specialization_name: "تكنولوجيا المعلومات", phone: "0590000110", is_active: true },
   { id: 2, username: "20261001", full_name: "مسؤول النظام", role: "coordinator", password: "Admin@2026", is_active: true },
   { id: 3, username: "demo_provider", full_name: "جهة التدريب التجريبية", role: "provider", email: "demo_provider@demo.tadreeb.local", password: "Demo12345!", is_active: true },
@@ -30,6 +30,8 @@ const initialData = () => ({
     student_name: user.full_name,
     specialization_name: user.specialization_name,
     department_name: user.specialization_name,
+    registered_course: user.registered_course || "",
+    training_type: user.training_type || "",
     phone: user.phone,
     email: user.email,
     gpa: index === 0 ? 85 : 80,
@@ -61,9 +63,29 @@ export function readDemoDb() {
             user: user.id, username: user.username, university_id: user.university_id,
             full_name: user.full_name, student_name: user.full_name,
             specialization_name: user.specialization_name, department_name: user.specialization_name,
+            registered_course: user.registered_course || "", training_type: user.training_type || "",
             phone: user.phone, email: user.email, gpa: 80, status: "active",
           });
           changed = true;
+        } else {
+          const existing = db.students.find(student => String(student.university_id || student.username) === user.university_id);
+          if (existing) {
+            const nextFields = {
+              full_name: user.full_name,
+              student_name: user.full_name,
+              specialization_name: user.specialization_name,
+              department_name: user.specialization_name,
+              registered_course: user.registered_course || "",
+              training_type: user.training_type || "",
+              email: user.email,
+            };
+            for (const [field, value] of Object.entries(nextFields)) {
+              if (existing[field] !== value) {
+                existing[field] = value;
+                changed = true;
+              }
+            }
+          }
         }
       }
       if (!Array.isArray(db.users)) db.users = [];
@@ -211,8 +233,18 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
     writeDemoDb(db);
     return notification || { success: true };
   }
-  if (clean === "applications" && method === "GET") return activeRole === "student" ? db.applications.filter(x => String(x.student) === String(currentUser?.id)) : db.applications;
-  if (clean === "opportunities" && method === "GET") return activeRole === "student" ? db.opportunities.filter(o => o.status !== "draft") : db.opportunities;
+  if (clean === "applications" && method === "GET") {
+    if (activeRole === "student") return db.applications.filter(x => String(x.student) === String(currentUser?.id) || String(x.student_university_id) === String(currentUser?.university_id || currentUser?.username));
+    return db.applications;
+  }
+  if (clean === "opportunities" && method === "GET") {
+    if (activeRole === "student") return db.opportunities.filter(o => ["open", "published", "active", "approved"].includes(String(o.status || "").toLowerCase()));
+    if (activeRole === "provider") {
+      const organizationId = currentUser?.organization_id || sessionStorage.getItem("cis-active-provider-organization-v1") || "1";
+      return db.opportunities.filter(o => String(o.provider || o.organization_id || "") === String(organizationId));
+    }
+    return db.opportunities;
+  }
   if (clean === "users" && method === "GET") return db.users;
   if (clean === "departments" && method === "GET") return db.departments;
 
@@ -227,9 +259,61 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
   }
   if (method === "POST") {
     const payload = body || (form ? Object.fromEntries(form.entries()) : {});
-    if (clean.endsWith("/submit") || clean.endsWith("/confirm") || clean.includes("/transition") || clean.includes("/read")) {
-      const row = rows.find(item => Number(item.id) === id);
-      if (row) Object.assign(row, payload, { status: payload.status || (clean.includes("confirm") ? "confirmed" : row.status) });
+
+    // A student's application is written once to the shared local demo database.
+    if (clean === "applications" && activeRole === "student") {
+      const selectedIds = payload.opportunity_ids || (payload.opportunity_id ? [payload.opportunity_id] : []);
+      const opportunity = db.opportunities.find(item => String(item.id) === String(selectedIds[0]));
+      if (!opportunity) throw new Error("فرصة التدريب غير موجودة.");
+      const student = db.students.find(item => String(item.user) === String(currentUser?.id)) || {};
+      const created = {
+        id: Math.max(0, ...rows.map(row => Number(row.id) || 0)) + 1,
+        student: currentUser?.id,
+        student_university_id: currentUser?.university_id || currentUser?.username || student.university_id,
+        university_id: currentUser?.university_id || currentUser?.username || student.university_id,
+        student_name: currentUser?.full_name || student.full_name || "طالب",
+        organization_name: opportunity.provider_name || "جهة التدريب",
+        student_phone: student.phone || currentUser?.phone || "",
+        student_email: student.email || currentUser?.email || "",
+        specialization_name: student.specialization_name || currentUser?.specialization_name || opportunity.specialization_name || "",
+        status: "draft",
+        preferences: selectedIds.map((opportunityId, index) => {
+          const item = db.opportunities.find(row => String(row.id) === String(opportunityId));
+          return item ? { rank: index + 1, opportunity: item.id, opportunity_title: item.title, provider: item.provider, provider_name: item.provider_name, specialization_name: item.specialization_name, location: item.location, required_hours: item.required_hours } : null;
+        }).filter(Boolean),
+        created_at: new Date().toISOString(),
+      };
+      rows.push(created); writeDemoDb(db); return created;
+    }
+
+    const applicationRoute = clean.match(/^applications\/(\d+)\/(submit|confirm|transition|assign-supervisor|allocate|withdraw)$/);
+    if (applicationRoute) {
+      const row = rows.find(item => Number(item.id) === Number(applicationRoute[1]));
+      if (!row) return {};
+      const action = applicationRoute[2];
+      if (action === "submit") { row.status = "submitted"; row.submitted_at = new Date().toISOString(); }
+      if (action === "confirm") { row.providerDecision = "accepted"; row.provider_confirmed_at = new Date().toISOString(); }
+      if (action === "transition") { row.status = payload.status || row.status; row.status_reason = payload.reason || row.status_reason || ""; row.academicDecision = row.status === "accepted" ? "approved" : row.status; }
+      if (action === "assign-supervisor") { row.supervisor = payload.supervisor; row.supervisor_name = db.users.find(user => String(user.id) === String(payload.supervisor))?.full_name || "المشرف الأكاديمي"; }
+      if (action === "allocate") {
+        const opportunity = db.opportunities.find(item => String(item.id) === String(payload.opportunity));
+        if (opportunity) row.placement = { ...(row.placement || {}), opportunity: opportunity.id, opportunity_title: opportunity.title, provider: opportunity.provider, provider_name: opportunity.provider_name, start_date: opportunity.start_date || "", end_date: opportunity.end_date || "", location: opportunity.location || "" };
+      }
+      if (action === "withdraw") row.status = "withdrawn";
+      writeDemoDb(db); return row;
+    }
+
+    // New opportunities belong to the currently authenticated provider.
+    if (clean === "opportunities" && activeRole === "provider") {
+      const organizationId = currentUser?.organization_id || sessionStorage.getItem("cis-active-provider-organization-v1") || "1";
+      const organization = (() => { try { return JSON.parse(localStorage.getItem("tadreeb-demo-organizations-v1") || "[]").find(item => String(item.id) === String(organizationId)); } catch { return null; } })();
+      const specializationNames = { 1: "البرمجيات وقواعد البيانات", 2: "التصميم والمونتاج", 3: "إلكترونيات صناعية وتحكم", 4: "الهيدروليك والنيوماتيك", 5: "التصميم الجرافيكي للفضائيات" };
+      const created = { id: Math.max(0, ...rows.map(row => Number(row.id) || 0)) + 1, ...payload, provider: organizationId, provider_name: organization?.name || currentUser?.full_name || "جهة التدريب", specialization_name: payload.specialization_name || specializationNames[payload.specialization] || "البرمجيات وقواعد البيانات", status: payload.status || "closed", created_at: new Date().toISOString() };
+      rows.push(created); writeDemoDb(db); return created;
+    }
+
+    if (clean.endsWith("/read") && clean.startsWith("notifications/")) {
+      const row = rows.find(item => Number(item.id) === id); if (row) row.is_read = true;
       writeDemoDb(db); return row || { success: true };
     }
     const created = { id: Math.max(0, ...rows.map(row => Number(row.id) || 0)) + 1, ...(payload || {}), created_at: new Date().toISOString() };

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
 import { useNavigate } from "react-router-dom";
-import workshopsHero from "../../assets/workshops-hero.webp";
 import {
   ArrowLeft, CalendarDays, MapPin, Globe2, UserRound,
   Star, X, Mail, Phone, MapPinned
@@ -84,7 +83,7 @@ export default function WorkshopsAnnouncements() {
       </header>
 
       <section className="relative isolate h-[230px] overflow-hidden bg-[#F2F6FC]">
-        <div className="absolute inset-y-0 left-0 w-[78%] bg-cover bg-left bg-no-repeat" style={{ backgroundImage: `url(${workshopsHero})` }} />
+        <div className="absolute inset-y-0 left-0 w-[78%] bg-cover bg-left bg-no-repeat" style={{ backgroundImage: "url(/university.jpeg)" }} />
         <div className="absolute inset-0 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/95 via-35% to-transparent" />
         <div className="relative mx-auto flex h-full max-w-[1290px] items-center px-5">
           <div className="ml-auto mr-0 max-w-[470px] py-5 text-right">
