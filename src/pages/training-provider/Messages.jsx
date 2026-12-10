@@ -106,7 +106,7 @@ export default function ProviderMessages() {
   const notify = (text, error = false) => setNotice({ text, error });
 
   const fileRef = useRef(null);
-  const bottomRef = useRef(null);
+  const messagesScrollRef = useRef(null);
 
   const selected = conversations.find((item) => item.id === selectedId) || null;
 
@@ -129,7 +129,8 @@ export default function ProviderMessages() {
   }, [selectedId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const pane = messagesScrollRef.current;
+    if (pane) pane.scrollTop = pane.scrollHeight;
   }, [selectedId, selected?.messages?.length]);
 
   const visibleConversations = useMemo(() => {
@@ -313,7 +314,13 @@ export default function ProviderMessages() {
                       return pinnedMessage ? (
                         <button
                           type="button"
-                          onClick={() => document.getElementById(`message-${pinnedMessage.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                          onClick={() => {
+                            const pane = messagesScrollRef.current;
+                            const target = document.getElementById(`message-${pinnedMessage.id}`);
+                            if (!pane || !target || !pane.contains(target)) return;
+                            const top = pane.scrollTop + target.getBoundingClientRect().top - pane.getBoundingClientRect().top - (pane.clientHeight - target.offsetHeight) / 2;
+                            pane.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                          }}
                           className="flex w-full shrink-0 items-center gap-2 border-b border-[#E8EDF3] bg-[#FFF8E7] px-4 py-2.5 text-right text-[11px] text-[#8A5A12] hover:bg-[#FFF3D1]"
                         >
                           <Pin size={14} className="shrink-0" />
@@ -322,7 +329,7 @@ export default function ProviderMessages() {
                         </button>
                       ) : null;
                     })()}
-                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain bg-white px-5 py-6 sm:px-6">
+                    <div ref={messagesScrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain bg-white px-5 py-6 sm:px-6">
                       {selected.messages.map((message) => {
                         const mine = message.sender === "me";
                         return (
@@ -371,7 +378,7 @@ export default function ProviderMessages() {
                           </div>
                         );
                       })}
-                      <div ref={bottomRef} />
+                      
                     </div>
 
                     {selected.closed ? (
