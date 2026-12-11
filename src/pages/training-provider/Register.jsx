@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -21,10 +21,19 @@ import {
 import ProviderRegisterLayout from "./ProviderRegisterLayout";
 import { registerProviderOrganization } from "../../services/providerOrganization";
 import { findOrganizationByEmail } from "../admin/trainingOrganizationsStore";
+import SpecialtyChips from "../../components/shared/SpecialtyChips";
+import FileDropZone from "../../components/shared/FileDropZone";
+import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
+import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 
-const SPECIALTIES = [
-  "الهيدروليك والنيوماتك", "إلكترونيات صناعية وتحكم", "التصميم والمونتاج",
-  "تصميم جرافيكي للفضائيات", "البرمجيات وقواعد البيانات",
+const SPECIALTIES = PROVIDER_SPECIALTIES;
+
+// The four data-entry sections of the first step, in page order.
+const STEPS = [
+  { key: "organization", label: "بيانات الجهة" },
+  { key: "contact", label: "المشرف والتواصل" },
+  { key: "specialties", label: "التخصصات" },
+  { key: "documents", label: "الوثائق" },
 ];
 
 const ENTITY_TYPES = [
@@ -57,7 +66,6 @@ const control = "h-11 w-full rounded-[8px] border border-[#D7DFEB] bg-white px-3
 
 export default function Register() {
   const navigate = useNavigate();
-  const documentInputRef = useRef(null);
   const [form, setForm] = useState(initialForm);
   const [specializations, setSpecializations] = useState([]);
   const [document, setDocument] = useState(null);
@@ -69,31 +77,34 @@ export default function Register() {
   const [createdOrganization, setCreatedOrganization] = useState(null);
 
   const [accountStep, setAccountStep] = useState(false);
+  const [activeStep, setActiveStep] = useState("organization");
+
+  const stepDone = {
+    organization: Boolean(form.name.trim() && form.type && form.city.trim() && Number.isInteger(Number(form.seats)) && Number(form.seats) >= 1),
+    contact: Boolean(form.supervisor.trim()) && !mobileError(form.supervisorPhone),
+    specialties: specializations.length > 0,
+    documents: Boolean(document),
+  };
 
   const updateField = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "", general: "" }));
   };
 
-  const toggleSpecialty = (value) => {
-    setSpecializations((current) => current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value]);
+  const changeSpecialties = (next) => {
+    setSpecializations(next);
     setErrors((current) => ({ ...current, specializations: "" }));
   };
 
-  const handleDocument = (event) => {
-    const file = event.target.files?.[0] || null;
+  const handleDocument = (file) => {
     if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setErrors((current) => ({ ...current, document: "يرجى اختيار ملف بصيغة PDF فقط." }));
-      event.target.value = "";
       setDocument(null);
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setErrors((current) => ({ ...current, document: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }));
-      event.target.value = "";
       setDocument(null);
       return;
     }
@@ -104,18 +115,17 @@ export default function Register() {
   const validate = (includeAccount = true) => {
     const next = {};
     const email = form.email.trim().toLowerCase();
-    const phone = form.supervisorPhone.replace(/[\s()-]/g, "");
 
     if (!form.name.trim()) next.name = "اسم الجهة مطلوب.";
     if (!form.type) next.type = "يرجى تحديد نوع الجهة.";
     if (!form.city.trim()) next.city = "المدينة أو المنطقة مطلوبة.";
     if (!form.seats || !Number.isInteger(Number(form.seats)) || Number(form.seats) < 1) next.seats = "أدخل عدداً صحيحاً للمقاعد المتاحة.";
     if (!form.supervisor.trim()) next.supervisor = "اسم المشرف الميداني مطلوب.";
-    if (!phone) next.supervisorPhone = "رقم الهاتف مطلوب.";
-    else if (!/^\+?\d{8,15}$/.test(phone)) next.supervisorPhone = "يرجى إدخال رقم هاتف صحيح.";
+    const phoneProblem = mobileError(form.supervisorPhone);
+    if (phoneProblem) next.supervisorPhone = phoneProblem;
     if (includeAccount) {
-    if (!email) next.email = "البريد الإلكتروني مطلوب.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "يرجى إدخال بريد إلكتروني صحيح.";
+    const emailProblem = emailError(email);
+    if (emailProblem) next.email = emailProblem;
     else if (findOrganizationByEmail(email)) next.email = "هذا البريد مرتبط بجهة تدريب مسجلة مسبقاً.";
     if (!form.password) next.password = "كلمة المرور مطلوبة.";
     else if (form.password.length < 8) next.password = "يجب ألا تقل كلمة المرور عن 8 أحرف.";
@@ -127,6 +137,8 @@ export default function Register() {
     if (!acceptedTerms) next.terms = "يجب الموافقة على شروط استقبال المتدربين وسياسة حماية البيانات.";
 
     setErrors(next);
+    const first = Object.keys(next)[0];
+    if (first) requestAnimationFrame(() => window.document.querySelector(`[data-field="${first}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
     return Object.keys(next).length === 0;
   };
 
@@ -148,8 +160,8 @@ export default function Register() {
         capacity: Number(form.seats),
         supervisor: form.supervisor.trim(),
         contact_name: form.supervisor.trim(),
-        phone: form.supervisorPhone.trim(),
-        contact_phone: form.supervisorPhone.trim(),
+        phone: sanitizeMobile(form.supervisorPhone),
+        contact_phone: sanitizeMobile(form.supervisorPhone),
         supervisorEmail: form.supervisorEmail.trim().toLowerCase(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
@@ -198,27 +210,27 @@ export default function Register() {
         <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">{accountStep ? "إنشاء حساب الدخول" : "تسجيل جهة تدريب جديدة"}</h1>
         <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">{accountStep ? "أدخل بيانات الدخول لإكمال إرسال طلب التسجيل." : "املأ بيانات مؤسستك لإرسال طلب الانضمام إلى بوابة التدريب الميداني. ستراجع الإدارة الطلب قبل تفعيل الحساب."}</p>
       </header>
-      <div className="mb-4 grid grid-cols-3 gap-1" aria-hidden="true">{[0,1,2].map(i => <span key={i} className={`h-1.5 rounded-sm ${!accountStep || i < 2 ? "bg-[#103B9B]" : "bg-[#DCE7F8]"}`} />)}</div>
+      <StepProgress steps={STEPS} done={accountStep ? Object.fromEntries(STEPS.map(step => [step.key, true])) : stepDone} active={accountStep ? "" : activeStep} accountStep={accountStep} />
       <form onSubmit={submit} noValidate className="space-y-4">
         {!accountStep ? <>
-        <FormSection title="بيانات الجهة">
+        <FormSection title="بيانات الجهة" step={1} done={stepDone.organization} onFocus={() => setActiveStep("organization")}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="اسم الجهة" required error={errors.name} className="sm:col-span-2"><IconInput icon={Building2} value={form.name} onChange={v=>updateField("name",v)} placeholder="اكتب اسم الجهة" error={errors.name}/></Field>
-            <Field label="نوع الجهة" required error={errors.type}><select value={form.type} onChange={e=>updateField("type",e.target.value)} className={fieldClass(errors.type)}><option value="">اختر النوع</option>{ENTITY_TYPES.map(t=><option key={t}>{t}</option>)}</select></Field>
-            <Field label="الموقع" required error={errors.city}><IconInput icon={MapPin} value={form.city} onChange={v=>updateField("city",v)} placeholder="المدينة / المنطقة" error={errors.city}/></Field>
-            <Field label="عدد المقاعد المتاحة للطلبة" required error={errors.seats}><IconInput icon={Users} type="number" value={form.seats} onChange={v=>updateField("seats",v)} placeholder="0" error={errors.seats}/></Field>
+            <Field name="name" label="اسم الجهة" required error={errors.name} className="sm:col-span-2"><IconInput icon={Building2} value={form.name} onChange={v=>updateField("name",v)} placeholder="اكتب اسم الجهة" error={errors.name}/></Field>
+            <Field name="type" label="نوع الجهة" required error={errors.type}><select value={form.type} onChange={e=>updateField("type",e.target.value)} className={fieldClass(errors.type)}><option value="">اختر النوع</option>{ENTITY_TYPES.map(t=><option key={t}>{t}</option>)}</select></Field>
+            <Field name="city" label="الموقع" required error={errors.city}><IconInput icon={MapPin} value={form.city} onChange={v=>updateField("city",v)} placeholder="المدينة / المنطقة" error={errors.city}/></Field>
+            <Field name="seats" label="عدد المقاعد المتاحة للطلبة" required error={errors.seats}><IconInput icon={Users} type="number" value={form.seats} onChange={v=>updateField("seats",v)} placeholder="0" error={errors.seats}/></Field>
             <Field label="رقم السجل التجاري أو الترخيص"><IconInput icon={BriefcaseBusiness} value={form.registrationNumber} onChange={v=>updateField("registrationNumber",v)} placeholder="اختياري"/></Field>
             <Field label="نبذة عن الجهة" className="sm:col-span-2"><textarea value={form.description} onChange={e=>updateField("description",e.target.value)} placeholder="مجال العمل وطبيعة التدريب الذي تقدمه للطلبة..." className={`${fieldClass()} !h-20 resize-y py-3`}/></Field>
           </div>
         </FormSection>
-        <FormSection title="المشرف الميداني وبيانات التواصل"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="اسم المشرف الميداني" required error={errors.supervisor}><IconInput icon={UserRound} value={form.supervisor} onChange={v=>updateField("supervisor",v)} placeholder="الاسم" error={errors.supervisor}/></Field>
-          <Field label="رقم الهاتف" required error={errors.supervisorPhone}><IconInput icon={Phone} type="tel" value={form.supervisorPhone} onChange={v=>updateField("supervisorPhone",v)} placeholder="05XXXXXXXX" error={errors.supervisorPhone}/></Field>
+        <FormSection title="المشرف الميداني وبيانات التواصل" step={2} done={stepDone.contact} onFocus={() => setActiveStep("contact")}><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field name="supervisor" label="اسم المشرف الميداني" required error={errors.supervisor}><IconInput icon={UserRound} value={form.supervisor} onChange={v=>updateField("supervisor",v)} placeholder="الاسم" error={errors.supervisor}/></Field>
+          <Field label="رقم الجوال" required error={errors.supervisorPhone} hint={!errors.supervisorPhone ? MOBILE_HINT : ""} name="supervisorPhone"><IconInput icon={Phone} type="tel" inputMode="numeric" maxLength={10} dir="ltr" value={form.supervisorPhone} onChange={v=>updateField("supervisorPhone",sanitizeMobile(v))} onBlur={()=>{const problem=form.supervisorPhone?mobileError(form.supervisorPhone):"";setErrors(c=>({...c,supervisorPhone:problem}));}} placeholder={MOBILE_PLACEHOLDER} error={errors.supervisorPhone} valid={!mobileError(form.supervisorPhone)}/></Field>
         </div></FormSection>
-        <FormSection title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{SPECIALTIES.map(t=><button type="button" key={t} aria-pressed={specializations.includes(t)} onClick={()=>toggleSpecialty(t)} data-tadreeb-motion="button" className={`rounded-full border px-3 py-2 text-[12px] transition motion-safe:hover:-translate-y-px ${specializations.includes(t)?"border-[#103B9B] bg-[#103B9B] text-white":"border-[#DCE3ED] bg-[#EEF2F7] text-[#526174] hover:border-[#103B9B]"}`}>{t}</button>)}</div><p className="mt-3 text-[12px] text-[#64748B]">يمكنك اختيار أكثر من تخصص.</p>{errors.specializations && <ErrorText>{errors.specializations}</ErrorText>}</FormSection>
-        <FormSection title="الوثائق"><div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-[#DCE3ED] bg-[#F8FAFC] p-4"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF0FB] text-[#103B9B]"><FileUp size={20}/></span><div className="min-w-0 flex-1"><p className="text-[13px] font-bold">رفع وثيقة تثبت نشاط الجهة (سجل أو ترخيص)</p><p className="text-[11px] text-[#64748B]">PDF حتى 5 MB</p></div><button type="button" onClick={()=>documentInputRef.current?.click()} className="cursor-pointer rounded-lg border border-[#DCE3ED] bg-white px-4 py-2 text-[13px] font-bold hover:bg-[#EEF2F7] focus-visible:ring-2 focus-visible:ring-[#103B9B]">اختيار ملف</button><input ref={documentInputRef} type="file" accept="application/pdf,.pdf" hidden tabIndex={-1} onChange={e=>{handleDocument(e); e.target.value="";}}/></div>{document && <div className="mt-2 flex items-center gap-2 text-[12px]"><FileCheck2 size={16}/><span className="min-w-0 flex-1 truncate">{document.name}</span><button type="button" aria-label="إزالة الملف" onClick={()=>setDocument(null)}><X size={16}/></button></div>}{errors.document && <ErrorText>{errors.document}</ErrorText>}</FormSection>
+        <FormSection title="التخصصات المقبولة" step={3} done={stepDone.specialties} onFocus={() => setActiveStep("specialties")}><div data-field="specializations"><SpecialtyChips options={SPECIALTIES} value={specializations} onChange={changeSpecialties} error={errors.specializations} ariaLabel="التخصصات المقبولة"/></div><p className="mt-3 text-[12px] text-[#64748B]">{specializations.length ? `تم اختيار ${specializations.length} من ${SPECIALTIES.length} تخصصات.` : "يمكنك اختيار أكثر من تخصص."}</p>{errors.specializations && <ErrorText>{errors.specializations}</ErrorText>}</FormSection>
+        <FormSection title="الوثائق" step={4} done={stepDone.documents} onFocus={() => setActiveStep("documents")}><div data-field="document" onFocusCapture={() => setActiveStep("documents")}><FileDropZone accept="application/pdf,.pdf" onFile={handleDocument} icon={FileUp} title="رفع وثيقة تثبت نشاط الجهة (سجل أو ترخيص)" hint="PDF حتى 5 MB" buttonLabel={document ? "استبدال الملف" : "اختيار ملف"} error={errors.document}/></div>{document && <div className="mt-2 flex items-center gap-2 rounded-lg border border-[#B9E7C8] bg-[#F0FDF4] px-3 py-2 text-[12px] text-[#166534]"><FileCheck2 size={16}/><span className="min-w-0 flex-1 truncate" dir="auto">{document.name}</span><span className="shrink-0 text-[11px] text-[#15803D]">{(document.size / 1024 / 1024).toFixed(2)} MB</span><button type="button" aria-label="إزالة الملف" onClick={()=>setDocument(null)} className="rounded p-1 hover:bg-white"><X size={16}/></button></div>}{errors.document && <ErrorText>{errors.document}</ErrorText>}</FormSection>
         <label className="flex items-start gap-2 text-[12px] text-[#334155]"><input type="checkbox" checked={acceptedTerms} onChange={e=>{setAcceptedTerms(e.target.checked);setErrors(c=>({...c,terms:""}));}} className="mt-1 h-4 w-4 accent-[#103B9B]"/>أوافق على شروط استقبال المتدربين وسياسة حماية البيانات.</label>{errors.terms && <ErrorText>{errors.terms}</ErrorText>}
-        </> : <FormSection title="حساب الدخول"><div className="space-y-4"><Field label="البريد الإلكتروني للجهة" required error={errors.email}><IconInput icon={Mail} type="email" value={form.email} onChange={v=>updateField("email",v)} placeholder="name@company.ps" error={errors.email}/></Field><Field label="كلمة المرور" required error={errors.password}><PasswordInput value={form.password} onChange={v=>updateField("password",v)} visible={showPassword} toggle={()=>setShowPassword(v=>!v)} placeholder="8 أحرف على الأقل" error={errors.password}/></Field><Field label="تأكيد كلمة المرور" required error={errors.confirmPassword}><PasswordInput value={form.confirmPassword} onChange={v=>updateField("confirmPassword",v)} visible={showConfirm} toggle={()=>setShowConfirm(v=>!v)} placeholder="أعد كتابة كلمة المرور" error={errors.confirmPassword}/></Field></div></FormSection>}
+        </> : <FormSection title="حساب الدخول"><div className="space-y-4"><Field label="البريد الإلكتروني للجهة" required error={errors.email} name="email"><IconInput icon={Mail} type="email" dir="ltr" value={form.email} onBlur={()=>{const problem=form.email?emailError(form.email):"";setErrors(c=>({...c,email:problem}));}} onChange={v=>updateField("email",v)} placeholder="name@company.ps" error={errors.email}/></Field><Field name="password" label="كلمة المرور" required error={errors.password}><PasswordInput value={form.password} onChange={v=>updateField("password",v)} visible={showPassword} toggle={()=>setShowPassword(v=>!v)} placeholder="8 أحرف على الأقل" error={errors.password}/></Field><Field name="confirmPassword" label="تأكيد كلمة المرور" required error={errors.confirmPassword}><PasswordInput value={form.confirmPassword} onChange={v=>updateField("confirmPassword",v)} visible={showConfirm} toggle={()=>setShowConfirm(v=>!v)} placeholder="أعد كتابة كلمة المرور" error={errors.confirmPassword}/></Field></div></FormSection>}
         {errors.general && <ErrorText>{errors.general}</ErrorText>}
         <button type="submit" disabled={submitting} data-tadreeb-motion="button" className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[#0B3286] disabled:opacity-60">{submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب التسجيل"}<ArrowLeft size={17}/></button>
         {accountStep && <button type="button" onClick={()=>setAccountStep(false)} className="w-full rounded-lg border py-2 text-[13px]">العودة إلى بيانات الجهة</button>}
@@ -228,15 +240,40 @@ export default function Register() {
   );
 }
 
-function FormSection({title,children}) { return <section className="rounded-xl border border-[#E0E7F0] bg-white p-5"><h2 className="mb-4 border-b border-[#E0E7F0] pb-3 text-[16px] font-bold text-[#103B9B]">{title}</h2>{children}</section>; }
-function IconInput({icon:Icon,value,onChange,placeholder,error,type="text"}) { return <div className="relative"><input type={type} min={type==="number"?1:undefined} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} className={`${fieldClass(error)} pr-10 text-right`}/><Icon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"/></div>; }
-
-function Field({ label, required, error, className = "", children }) {
+function StepProgress({ steps, done, active, accountStep }) {
+  const completed = steps.filter(step => done[step.key]).length;
   return (
-    <div className={`min-w-0 text-right ${className}`}>
+    <div className="mb-5" role="progressbar" aria-label="تقدم تعبئة الطلب" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
+      <div className="grid grid-cols-4 gap-1.5">
+        {steps.map((step, index) => {
+          const isDone = done[step.key];
+          const isActive = active === step.key;
+          return (
+            <div key={step.key} className="min-w-0">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#DCE7F8]">
+                <span className={`block h-full rounded-full transition-all duration-500 ease-out ${isDone ? "w-full bg-[#103B9B]" : isActive ? "w-1/2 bg-[#6F8FD8]" : "w-0 bg-[#103B9B]"}`} />
+              </div>
+              <p className={`m-0 mt-1.5 truncate text-[10px] font-semibold transition-colors sm:text-[11px] ${isDone ? "text-[#103B9B]" : isActive ? "text-[#4466B5]" : "text-[#94A3B8]"}`}>
+                {isDone ? "✓ " : `${index + 1}. `}{step.label}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      {accountStep && <p className="m-0 mt-2 text-[11px] font-semibold text-[#15803D]">اكتملت بيانات الجهة — الخطوة الأخيرة: إنشاء حساب الدخول.</p>}
+    </div>
+  );
+}
+
+function FormSection({title,step,done,onFocus,children}) { return <section onFocusCapture={onFocus} onPointerDownCapture={onFocus} className={`rounded-xl border bg-white p-5 transition-colors ${done ? "border-[#C9D7F2]" : "border-[#E0E7F0]"}`}><h2 className="mb-4 flex items-center gap-2 border-b border-[#E0E7F0] pb-3 text-[16px] font-bold text-[#103B9B]">{step && <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] transition-colors ${done ? "bg-[#103B9B] text-white" : "bg-[#EAF0FC] text-[#103B9B]"}`}>{done ? <CheckCircle2 size={14}/> : step}</span>}{title}</h2>{children}</section>; }
+function IconInput({icon:Icon,value,onChange,onBlur,placeholder,error,valid,type="text",inputMode,maxLength,dir}) { return <div className="relative"><input type={type} inputMode={inputMode} maxLength={maxLength} dir={dir} min={type==="number"?1:undefined} value={value} onChange={e=>onChange(e.target.value)} onBlur={onBlur} placeholder={placeholder} aria-invalid={!!error} className={`${fieldClass(error)} pr-10 text-right ${valid && value ? "!border-[#86C9A0]" : ""}`}/><Icon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"/>{valid && value ? <CheckCircle2 size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#16A34A]"/> : null}</div>; }
+
+function Field({ label, required, error, hint, name, className = "", children }) {
+  return (
+    <div data-field={name} className={`min-w-0 text-right ${className}`}>
       <label className="mb-1.5 block text-[13px] font-medium text-[#334155]">{label}{required && <span className="mr-1 text-red-600">*</span>}</label>
       {children}
-      {error && <ErrorText>{error}</ErrorText>}
+      {error ? <ErrorText>{error}</ErrorText> : hint ? <p className="mt-1.5 text-[10px] leading-5 text-[#64748B]">{hint}</p> : null}
     </div>
   );
 }

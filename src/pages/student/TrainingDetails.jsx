@@ -267,11 +267,15 @@ export default function TrainingDetails() {
               {/* College supervision / left card */}
               <div className="order-2 flex min-w-0 flex-col gap-3 lg:order-2">
                 <aside className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6">
-                  <h2 className="m-0 text-[17px] font-bold text-[#1E293B]">إشراف الكلية</h2>
+                  <h2 className="m-0 text-[17px] font-bold text-[#1E293B]">الإشراف</h2>
                   <div className="mt-5 space-y-4 text-right">
                     <div>
+                      <p className="m-0 text-[11px] text-[#64748B]">المشرف الميداني (جهة التدريب):</p>
+                      <p className={`m-0 mt-1 text-[12px] ${selectedOpportunity?.supervisor_name ? "font-bold text-[#103B9B]" : "font-medium text-[#64748B]"}`}>{selectedOpportunity?.supervisor_name || "يُحدَّد من جهة التدريب"}</p>
+                    </div>
+                    <div>
                       <p className="m-0 text-[11px] text-[#64748B]">المشرف الأكاديمي:</p>
-                      <p className="m-0 mt-1 text-[12px] font-medium text-[#64748B]">{selectedOpportunity?.supervisor_name || "د. سمير مصطفى خليل"}</p>
+                      <p className="m-0 mt-1 text-[12px] font-medium text-[#64748B]">د. سمير مصطفى خليل</p>
                     </div>
                     <div>
                       <p className="m-0 text-[12px] font-bold text-[#1E293B]">عدد المقاعد</p>

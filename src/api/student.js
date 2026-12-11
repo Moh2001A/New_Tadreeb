@@ -60,6 +60,9 @@ export function toOpportunity(o) {
     is_closed: closed,
     closure_reason: o.closure_reason || o.closed_reason || o.closureReason || o.close_reason || o.status_reason || "",
     imageUrl: o.image_url || o.image || "",
+    // Field supervisor chosen by the training provider for this opportunity.
+    supervisor_name: o.supervisor_name || o.supervisorName || (typeof o.supervisor === "string" ? o.supervisor : "") || "",
+    supervisorName: o.supervisor_name || o.supervisorName || (typeof o.supervisor === "string" ? o.supervisor : "") || "",
   };
 }
 

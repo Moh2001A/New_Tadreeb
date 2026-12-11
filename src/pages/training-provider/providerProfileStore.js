@@ -30,7 +30,7 @@ export const DEFAULT_PROFILE = {
   location: 'غزة - الرمال',
   established: '2008',
   email: 'info@alquds-tel.ps',
-  phone: '08 282 0000',
+  phone: '0599000000',
   capacity: 20,
   currentTrainees: 14,
   bio: 'شركة رائدة في حلول الاتصالات وتطوير البرمجيات، وتستقبل طلاب كلية الهندسة وتكنولوجيا المعلومات سنويًا.',

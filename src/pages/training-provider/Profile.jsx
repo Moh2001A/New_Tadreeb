@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Page, primary, btn, Modal } from './ProviderPageUI';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   AlertCircle, Building2, Check, CheckCircle2, ChevronLeft, Download,
   FileText, Image as ImageIcon, LockKeyhole, Pencil, RefreshCw,
-  Send, Upload, X,
+  Send, X,
 } from 'lucide-react';
 import Header from '../../components/training-provider/Header';
 import Sidebar from '../../components/training-provider/Sidebar';
@@ -16,24 +16,32 @@ import {
 } from './providerProfileStore';
 import { getActiveProviderOrganization, getProviderRegistrationDocument, PROVIDER_ORGANIZATION_EVENT } from '../../services/providerOrganization';
 import { ORGANIZATIONS_EVENT } from '../admin/trainingOrganizationsStore';
+import SpecialtyChips from '../../components/shared/SpecialtyChips';
+import FileDropZone from '../../components/shared/FileDropZone';
+import ImageCropModal from '../../components/shared/ImageCropModal';
+import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from '../../utils/formValidation';
 
 const blue = '#09379A';
 const inputStyle = 'h-[47px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[13px] outline-none focus:border-[#09379A] focus:ring-2 focus:ring-[#09379A]/10';
 
 function Card({ title, children, className = '' }) {
-  return <section className={`rounded-[12px] border border-[#E0E7F2] bg-white p-6 ${className}`}>
+  return <section className={`min-w-0 rounded-[12px] border border-[#E0E7F2] bg-white p-4 sm:p-6 ${className}`}>
     <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#092B78]">{title}</h2>
     {children}
   </section>;
 }
-function Info({ label, value }) {
-  return <div className="text-right"><p className="text-[12px] text-[#64748B]">{label}</p><p className="mt-1 text-[13px] font-semibold text-[#17233B]">{value || '—'}</p></div>;
+function Info({ label, value, ltr = false }) {
+  // min-w-0 + overflow-wrap:anywhere keep long values (emails, websites) inside the card on phones.
+  return <div className="min-w-0 text-right"><p className="text-[12px] text-[#64748B]">{label}</p><p dir={ltr && value ? 'ltr' : undefined} className={`mt-1 text-[13px] font-semibold text-[#17233B] [overflow-wrap:anywhere] ${ltr ? 'text-right' : ''}`}>{value || '—'}</p></div>;
 }
-function Field({ label, field, value, onChange, error, required, type = 'text' }) {
-  return <div><label htmlFor={`profile-${field}`} className="mb-2 block text-[13px] font-semibold">{label}{required && <span className="mr-1 text-red-600">*</span>}</label>
-    <input id={`profile-${field}`} type={type} value={value} onChange={e => onChange(field, e.target.value)} aria-invalid={!!error}
-      className={`${inputStyle} ${error ? '!border-red-500' : ''}`} />
-    {error && <p role="alert" className="mt-1 flex items-center gap-1 text-[11px] text-red-600"><AlertCircle size={13}/>{error}</p>}
+function Field({ label, field, value, onChange, onBlur, error, required, type = 'text', hint, valid, ...inputProps }) {
+  return <div className="min-w-0"><label htmlFor={`profile-${field}`} className="mb-2 block text-[13px] font-semibold">{label}{required && <span className="mr-1 text-red-600">*</span>}</label>
+    <div className="relative">
+      <input id={`profile-${field}`} type={type} value={value} onChange={e => onChange(field, e.target.value)} onBlur={onBlur} aria-invalid={!!error}
+        className={`${inputStyle} ${error ? '!border-red-500' : valid ? '!border-[#86C9A0]' : ''} ${inputProps.dir === 'ltr' ? 'text-right' : ''}`} {...inputProps} />
+      {valid && !error && <CheckCircle2 size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-green-600"/>}
+    </div>
+    {error ? <p role="alert" className="mt-1 flex items-center gap-1 text-[11px] text-red-600"><AlertCircle size={13}/>{error}</p> : hint ? <p className="mt-1 text-[11px] text-[#64748B]">{hint}</p> : null}
   </div>;
 }
 function Dialog({ children, onClose, width = 'max-w-[720px]' }) {
@@ -55,19 +63,28 @@ function ActionModalFooter({ onClose, onSubmit, action, icon: Icon = Check, dang
 function EditModal({ profile, onClose, onSaved }) {
   const [draft, setDraft] = useState(() => ({ ...profile, specialties: [...profile.specialties] }));
   const [errors, setErrors] = useState({});
-  const [logo, setLogo] = useState(null);
-  const uploadRef = useRef(null);
-  const update = (key, value) => { setDraft(p => ({ ...p, [key]: value })); setErrors(p => ({ ...p, [key]: '' })); };
-  const toggleSpecialty = value => setDraft(p => ({ ...p, specialties: p.specialties.includes(value) ? p.specialties.filter(x => x !== value) : [...p.specialties, value] }));
-  const chooseLogo = e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 300 * 1024) {
-      setErrors(p => ({ ...p, logo: 'يُسمح بصور PNG أو JPG بحجم لا يتجاوز 300 كيلوبايت' }));
-      e.target.value = '';
+  const [cropSrc, setCropSrc] = useState('');
+  const update = (key, value) => {
+    const next = ['phone', 'contactPhone'].includes(key) ? sanitizeMobile(value) : key === 'email' ? value.trim() : value;
+    setDraft(p => ({ ...p, [key]: next })); setErrors(p => ({ ...p, [key]: '' }));
+  };
+  const checkField = key => () => {
+    const value = draft[key];
+    const problem = key === 'email' ? (value ? emailError(value) : '')
+      : key === 'phone' || key === 'contactPhone' ? (value ? mobileError(value) : '')
+      : '';
+    setErrors(p => ({ ...p, [key]: problem }));
+  };
+  // The logo is cropped to a square and stored as a compact JPEG, so any image size up to 5 MB is fine.
+  const chooseLogo = file => {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setErrors(p => ({ ...p, logo: 'يُسمح بصور PNG أو JPG أو WebP بحجم لا يتجاوز 5 ميجابايت' }));
       return;
     }
-    setLogo(file); setErrors(p => ({ ...p, logo: '' }));
+    setErrors(p => ({ ...p, logo: '' }));
+    const reader = new FileReader();
+    reader.onload = () => setCropSrc(String(reader.result || ''));
+    reader.readAsDataURL(file);
   };
   const submit = async e => {
     e.preventDefault();
@@ -75,18 +92,22 @@ function EditModal({ profile, onClose, onSaved }) {
     if (!draft.name.trim()) next.name = 'هذا الحقل مطلوب';
     if (!draft.activity.trim()) next.activity = 'هذا الحقل مطلوب';
     if (!draft.location.trim()) next.location = 'هذا الحقل مطلوب';
-    if (!draft.email.trim()) next.email = 'هذا الحقل مطلوب';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) next.email = 'صيغة البريد الإلكتروني غير صحيحة';
-    if (!draft.phone.trim()) next.phone = 'هذا الحقل مطلوب';
+    const emailProblem = emailError(draft.email); if (emailProblem) next.email = emailProblem;
+    const phoneProblem = mobileError(draft.phone); if (phoneProblem) next.phone = phoneProblem;
+    const contactPhoneProblem = mobileError(draft.contactPhone, { required: false }); if (contactPhoneProblem) next.contactPhone = contactPhoneProblem;
+    const year = String(draft.established || '').trim();
+    if (year && (!/^\d{4}$/.test(year) || Number(year) < 1900 || Number(year) > new Date().getFullYear())) next.established = `أدخل سنة صحيحة بين 1900 و${new Date().getFullYear()}`;
+    const website = String(draft.website || '').trim();
+    if (website && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+([/?#]\S*)?$/i.test(website)) next.website = 'صيغة الموقع الإلكتروني غير صحيحة (مثال: www.company.ps)';
     if (!draft.capacity || !Number.isInteger(Number(draft.capacity)) || Number(draft.capacity) < 1) next.capacity = 'أدخل عددًا صحيحًا أكبر من صفر';
     if (!draft.bio.trim()) next.bio = 'هذا الحقل مطلوب';
     if (!draft.specialties.length) next.specialties = 'اختر تخصصًا واحدًا على الأقل';
     setErrors(next);
-    if (Object.keys(next).length) return;
+    const first = Object.keys(next)[0];
+    if (first) { requestAnimationFrame(() => document.getElementById(`profile-${first}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })); return; }
     try {
-      // Only the filename is stored. An actual file upload requires backend storage.
-      const result = await saveProviderProfile({ ...draft, name: draft.name.trim(), email: draft.email.trim(), capacity: Number(draft.capacity), logoName: logo?.name || draft.logoName, logoData: logo ? await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(logo);}) : draft.logoData });
-      onSaved(result, logo);
+      const result = await saveProviderProfile({ ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), phone: sanitizeMobile(draft.phone), contactPhone: sanitizeMobile(draft.contactPhone), website: website, capacity: Number(draft.capacity) });
+      onSaved(result, null);
     } catch { setErrors(p => ({ ...p, submit: 'تعذر حفظ البيانات في المتصفح' })); }
   };
   return <Modal title="تعديل ملف الجهة" wide onClose={onClose}>
@@ -98,26 +119,27 @@ function EditModal({ profile, onClose, onSaved }) {
         <Field label="اسم الجهة" field="name" required value={draft.name} onChange={update} error={errors.name}/>
         <Field label="نوع النشاط" field="activity" required value={draft.activity} onChange={update} error={errors.activity}/>
         <Field label="الموقع" field="location" required value={draft.location} onChange={update} error={errors.location}/>
-        <Field label="سنة التأسيس" field="established" value={draft.established} onChange={update}/><Field label="رقم السجل التجاري أو الترخيص" field="registrationNumber" value={draft.registrationNumber || ""} onChange={update}/>
-        <Field label="البريد الإلكتروني" field="email" required type="email" value={draft.email} onChange={update} error={errors.email}/>
-        <Field label="الموقع الإلكتروني" field="website" value={draft.website || ""} onChange={update}/>
+        <Field label="سنة التأسيس" field="established" inputMode="numeric" maxLength={4} placeholder="مثال: 2008" value={draft.established || ''} onChange={(k, v) => update(k, v.replace(/\D/g, '').slice(0, 4))} error={errors.established}/><Field label="رقم السجل التجاري أو الترخيص" field="registrationNumber" value={draft.registrationNumber || ""} onChange={update}/>
+        <Field label="البريد الإلكتروني" field="email" required type="email" dir="ltr" autoComplete="email" placeholder="name@company.ps" value={draft.email} onChange={update} onBlur={checkField('email')} error={errors.email} valid={!!draft.email && !emailError(draft.email)}/>
+        <Field label="الموقع الإلكتروني" field="website" dir="ltr" placeholder="www.company.ps" value={draft.website || ""} onChange={update} error={errors.website}/>
         <Field label="مسؤول التواصل" field="contactName" value={draft.contactName || ""} onChange={update}/>
-        <Field label="هاتف مسؤول التواصل" field="contactPhone" value={draft.contactPhone || ""} onChange={update}/>
-        <Field label="الهاتف" field="phone" required type="tel" value={draft.phone} onChange={update} error={errors.phone}/>
+        <Field label="جوال مسؤول التواصل" field="contactPhone" type="tel" dir="ltr" inputMode="numeric" maxLength={10} placeholder={MOBILE_PLACEHOLDER} value={draft.contactPhone || ""} onChange={update} onBlur={checkField('contactPhone')} error={errors.contactPhone} hint={MOBILE_HINT} valid={!!draft.contactPhone && !mobileError(draft.contactPhone)}/>
+        <Field label="رقم الجوال" field="phone" required type="tel" dir="ltr" inputMode="numeric" maxLength={10} placeholder={MOBILE_PLACEHOLDER} value={draft.phone} onChange={update} onBlur={checkField('phone')} error={errors.phone} hint={MOBILE_HINT} valid={!!draft.phone && !mobileError(draft.phone)}/>
         <Field label="الطاقة الاستيعابية (متدربون)" field="capacity" required type="number" value={draft.capacity} onChange={update} error={errors.capacity}/>
       </div>
-      <div><label className="mb-2 block text-[13px] font-semibold">شعار الجهة</label>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#A6B8D5] bg-[#F8FAFC] p-4">
-          <div className="flex items-center gap-3"><span className="rounded-lg bg-[#E7EDF8] p-3 text-[#09379A]"><ImageIcon size={19}/></span><div><p className="text-[12px] font-bold">{logo?.name || draft.logoName || 'لم يتم اختيار ملف'}</p><p className="text-[11px] text-[#64748B]">حتى 300 كيلوبايت، JPG أو PNG</p></div></div>
-          <input ref={uploadRef} type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" onChange={chooseLogo} className="hidden"/>
-          <button type="button" onClick={() => uploadRef.current?.click()} className="flex items-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-4 py-2 text-[12px]"><Upload size={15}/>رفع شعار</button>
-        </div>{errors.logo && <p className="mt-1 text-[11px] text-red-600">{errors.logo}</p>}
+      <div><p className="mb-2 block text-[13px] font-semibold">شعار الجهة</p>
+        <FileDropZone accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onFile={chooseLogo} icon={ImageIcon} error={errors.logo}
+          preview={draft.logoData ? <img src={draft.logoData} alt="شعار الجهة الحالي" className="h-full w-full object-contain"/> : null}
+          title={draft.logoData ? 'تم اختيار الشعار' : 'لم يتم اختيار ملف'} hint="JPG أو PNG أو WebP حتى 5 ميجابايت — يُقتص بشكل مربع قبل الحفظ" buttonLabel={draft.logoData ? 'تغيير الشعار' : 'رفع شعار'}/>
+        {draft.logoData && <button type="button" onClick={() => setDraft(p => ({ ...p, logoData: '', logoName: '' }))} className="mt-2 text-[11px] font-semibold text-red-600 hover:underline">إزالة الشعار</button>}
+        {errors.logo && <p className="mt-1 text-[11px] text-red-600">{errors.logo}</p>}
       </div>
       <div><label htmlFor="provider-bio" className="mb-2 block text-[13px] font-semibold">نبذة عن الجهة <span className="text-red-600">*</span></label><textarea id="provider-bio" rows={4} value={draft.bio} onChange={e => update('bio', e.target.value)} className={`${inputStyle} h-auto min-h-[120px] py-3 ${errors.bio ? '!border-red-500' : ''}`}/>{errors.bio && <p role="alert" className="mt-1 text-[11px] text-red-600">{errors.bio}</p>}</div>
-      <div><p className="mb-3 text-[13px] font-semibold">التخصصات المقبولة</p><div className="flex flex-wrap gap-2">{SPECIALTIES.map(item => <button key={item} type="button" onClick={() => toggleSpecialty(item)} aria-pressed={draft.specialties.includes(item)} className={`rounded-full border px-3 py-2 text-[12px] ${draft.specialties.includes(item) ? 'border-[#09379A] bg-[#EEF3FF] text-[#09379A]' : 'border-[#E0E7F2] text-[#64748B]'}`}>{item}</button>)}</div>{errors.specialties && <p role="alert" className="mt-2 text-[11px] text-red-600">{errors.specialties}</p>}</div>
+      <div id="profile-specialties"><p className="mb-3 text-[13px] font-semibold">التخصصات المقبولة <span className="text-red-600">*</span></p><SpecialtyChips options={SPECIALTIES} value={draft.specialties} onChange={next => { setDraft(p => ({ ...p, specialties: next })); setErrors(p => ({ ...p, specialties: '' })); }} error={errors.specialties} ariaLabel="التخصصات المقبولة"/><p className="mt-2 text-[11px] text-[#64748B]">{draft.specialties.length ? `تم اختيار ${draft.specialties.length} من ${SPECIALTIES.length} تخصصات.` : 'يمكنك اختيار أكثر من تخصص.'}</p>{errors.specialties && <p role="alert" className="mt-2 text-[11px] text-red-600">{errors.specialties}</p>}</div>
       {errors.submit && <p role="alert" className="text-[12px] text-red-600">{errors.submit}</p>}
       <ActionModalFooter onClose={onClose} onSubmit={submit} action="حفظ التعديلات"/>
     </form>
+    {cropSrc && <ImageCropModal src={cropSrc} aspect={1} outputWidth={400} title="اقتصاص شعار الجهة" onCancel={() => setCropSrc('')} onConfirm={data => { setDraft(p => ({ ...p, logoData: data, logoName: 'logo.jpg' })); setCropSrc(''); }}/>}
   </Modal>;
 }
 function RenewalModal({ onClose, onSaved }) {
@@ -184,12 +206,12 @@ export default function Profile() {
         <div className="mb-6 flex flex-wrap gap-2">{[['data', 'بيانات الجهة'], ['accreditation', 'الاعتماد والمستندات']].map(([value, label]) => <button key={value} onClick={() => setTab(value)} type="button" aria-pressed={tab === value} className={tab === value ? primary : btn}>{label}</button>)}</div>
         {tab === 'data' ? <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
           <div className="space-y-6">
-            <Card title="المعلومات الأساسية"><div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-2"><Info label="اسم الجهة" value={profile.name}/><Info label="نوع النشاط" value={profile.activity}/><Info label="الموقع" value={profile.location}/><Info label="سنة التأسيس" value={profile.established}/><Info label="رقم السجل التجاري أو الترخيص" value={profile.registrationNumber}/><Info label="البريد الإلكتروني" value={profile.email}/><Info label="الهاتف" value={profile.phone}/><Info label="الموقع الإلكتروني" value={profile.website}/><Info label="مسؤول التواصل" value={profile.contactName}/><Info label="هاتف مسؤول التواصل" value={profile.contactPhone}/></div></Card>
-            <Card title="نبذة عن الجهة"><p className="text-[13px] leading-8">{profile.bio}</p></Card>
+            <Card title="المعلومات الأساسية"><div className="grid grid-cols-1 gap-x-6 gap-y-5 min-[420px]:grid-cols-2"><Info label="اسم الجهة" value={profile.name}/><Info label="نوع النشاط" value={profile.activity}/><Info label="الموقع" value={profile.location}/><Info label="سنة التأسيس" value={profile.established}/><Info label="رقم السجل التجاري أو الترخيص" value={profile.registrationNumber}/><Info label="البريد الإلكتروني" value={profile.email} ltr/><Info label="رقم الجوال" value={profile.phone} ltr/><Info label="الموقع الإلكتروني" value={profile.website} ltr/><Info label="مسؤول التواصل" value={profile.contactName}/><Info label="جوال مسؤول التواصل" value={profile.contactPhone} ltr/></div></Card>
+            <Card title="نبذة عن الجهة"><p className="text-[13px] leading-8 [overflow-wrap:anywhere]">{profile.bio}</p></Card>
             <Card title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{profile.specialties.map(value => <span key={value} className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] text-[#475569]">{value}</span>)}</div></Card>
           </div>
           <div className="space-y-6">
-            <Card title="شعار الجهة"><div className="flex items-center gap-3"><span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">{(logoPreview || profile.logoData) ? <img src={logoPreview || profile.logoData} alt="معاينة الشعار المختار" className="h-full w-full object-contain"/> : <Building2 size={30}/>}</span><div><p className="text-[13px] font-bold">{profile.name}</p><span className={`rounded-full px-3 py-1 text-[11px] ${organization?.status === 'approved' ? 'bg-[#DCFCE7] text-[#15803D]' : organization?.status === 'rejected' ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FFF0D9] text-[#B54708]'}`}>● {organization?.status === 'approved' ? 'معتمدة' : organization?.status === 'rejected' ? 'مرفوضة' : 'بانتظار الاعتماد'}</span></div></div></Card>
+            <Card title="شعار الجهة"><div className="flex items-center gap-3"><span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">{(logoPreview || profile.logoData) ? <img src={logoPreview || profile.logoData} alt="معاينة الشعار المختار" className="h-full w-full object-contain"/> : <Building2 size={30}/>}</span><div className="min-w-0"><p className="text-[13px] font-bold [overflow-wrap:anywhere]">{profile.name}</p><span className={`rounded-full px-3 py-1 text-[11px] ${organization?.status === 'approved' ? 'bg-[#DCFCE7] text-[#15803D]' : organization?.status === 'rejected' ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FFF0D9] text-[#B54708]'}`}>● {organization?.status === 'approved' ? 'معتمدة' : organization?.status === 'rejected' ? 'مرفوضة' : 'بانتظار الاعتماد'}</span></div></div></Card>
             <Card title="الطاقة الاستيعابية"><div className="grid grid-cols-2 gap-5"><Info label="الطاقة الاستيعابية" value={`${profile.capacity} متدربًا`}/><Info label="المتدربون الحاليون" value={profile.currentTrainees}/><div className="col-span-2"><Info label="المقاعد المتاحة" value={Math.max(0, profile.capacity - profile.currentTrainees)}/></div></div></Card>
           </div>
         </div> : <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
