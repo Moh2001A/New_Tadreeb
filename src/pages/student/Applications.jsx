@@ -203,7 +203,7 @@ export default function Applications() {
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-start gap-3 border-t border-[#E2E8F0] pt-5">
-                  {accepted && <button data-tadreeb-motion="button" onClick={() => navigate(`/student/applications/${encodeURIComponent(application.id)}/accepted`)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">الانتقال إلى تدريبي <ArrowLeft size={16}/></button>}
+                  {accepted && <button data-tadreeb-motion="button" onClick={() => navigate("/student/training-profile")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">الانتقال إلى تدريبي <ArrowLeft size={16}/></button>}
                   {rejected && <button data-tadreeb-motion="button" onClick={() => navigate("/student/opportunities")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">استعراض فرص أخرى <ArrowLeft size={16}/></button>}
                   {canWithdraw && (
                     <button data-tadreeb-motion="button"

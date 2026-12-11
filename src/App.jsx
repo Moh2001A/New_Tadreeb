@@ -23,7 +23,6 @@ import TrainingApplication from "./pages/student/TrainingApplication";
 import TrainingDocuments from "./pages/student/TrainingDocuments";
 import Applications from "./pages/student/Applications";
 import ApplicationStatus from "./pages/student/ApplicationStatus";
-import TrainingAccepted from "./pages/student/TrainingAccepted";
 import TrainingProfile from "./pages/student/TrainingProfile";
 import TrainingPlan from "./pages/student/TrainingPlan";
 import DailyTrainingLog from "./pages/student/DailyTrainingLog";
@@ -185,7 +184,7 @@ function App() {
 
         <Route
           path="/student/applications/:id/accepted"
-          element={<TrainingAccepted />}
+          element={<Navigate to="/student/training-profile" replace />}
         />
 
         <Route
