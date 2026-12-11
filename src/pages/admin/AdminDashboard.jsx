@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, ChevronLeft, ClipboardList } from "lucide-react";
+import { getCurrentUser } from "../../api/auth";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
@@ -33,6 +34,8 @@ function ViewAll({ onClick }) {
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const user = getCurrentUser();
+  const name = user?.full_name?.trim() || "المشرف الأكاديمي";
   const [organizations, setOrganizations] = useState(() => getOrganizations());
   const [requests, setRequests] = useState(() => getExternalTrainingRequests());
 
@@ -57,16 +60,16 @@ export default function AdminDashboard() {
 
   return (
     <AdminPageLayout className="space-y-0">
-      <header className="m-0 flex w-full flex-col items-start gap-0 text-right">
-        <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#14213D] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
-          لوحة التحكم
+      <header className="flex min-h-[136px] w-full flex-col justify-center rounded-[12px] bg-[#103B9B] px-5 py-6 text-right text-white sm:px-8">
+        <h1 className="m-0 text-[24px] font-bold leading-[1.5] sm:text-[28px]">
+          مرحباً، {name}
         </h1>
-        <p className="m-0 mt-[6px] text-[12px] font-normal leading-[21px] text-[#64748B] sm:text-[13px] xl:text-[14px] xl:leading-[22px]">
-          ملخص مهامك: اعتماد الجهات، ومتابعة تسجيل الطلبة، واستمارات الجهات
+        <p className="m-0 mt-[8px] text-[13px] font-normal leading-6 text-white/90 sm:text-[14px]">
+          نظرة عامة على تسجيل الطلبة واعتماد جهات التدريب ومتابعة الاستمارات الواردة.
         </p>
       </header>
 
-      <section className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <SummaryCard title="طلاب مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
         <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList}/>
       </section>
