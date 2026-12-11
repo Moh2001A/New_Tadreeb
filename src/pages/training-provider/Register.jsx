@@ -206,12 +206,15 @@ export default function Register() {
 
   return (
     <ProviderRegisterLayout>
+      {/* Title and progress stay pinned while only the form scrolls beneath them. */}
+      <div className="sticky -top-6 z-20 -mx-2 -mt-6 mb-1 bg-white px-2 pt-8 lg:-top-8 lg:-mt-8 lg:pt-10 shadow-[0_10px_12px_-12px_rgba(15,23,42,0.25)]">
       <header className="mb-4 text-right">
         <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">{accountStep ? "إنشاء حساب الدخول" : "تسجيل جهة تدريب جديدة"}</h1>
         <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">{accountStep ? "أدخل بيانات الدخول لإكمال إرسال طلب التسجيل." : "املأ بيانات مؤسستك لإرسال طلب الانضمام إلى بوابة التدريب الميداني. ستراجع الإدارة الطلب قبل تفعيل الحساب."}</p>
       </header>
       <StepProgress steps={STEPS} done={accountStep ? Object.fromEntries(STEPS.map(step => [step.key, true])) : stepDone} active={accountStep ? "" : activeStep} accountStep={accountStep} />
-      <form onSubmit={submit} noValidate className="space-y-4">
+      </div>
+      <form onSubmit={submit} noValidate className="space-y-4 pt-3 [&_input]:scroll-mt-48 [&_select]:scroll-mt-48 [&_textarea]:scroll-mt-48 [&_button]:scroll-mt-48">
         {!accountStep ? <>
         <FormSection title="بيانات الجهة" step={1} done={stepDone.organization} onFocus={() => setActiveStep("organization")}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -243,7 +246,7 @@ export default function Register() {
 function StepProgress({ steps, done, active, accountStep }) {
   const completed = steps.filter(step => done[step.key]).length;
   return (
-    <div className="mb-5" role="progressbar" aria-label="تقدم تعبئة الطلب" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
+    <div className="pb-3" role="progressbar" aria-label="تقدم تعبئة الطلب" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
       <div className="grid grid-cols-4 gap-1.5">
         {steps.map((step, index) => {
           const isDone = done[step.key];
