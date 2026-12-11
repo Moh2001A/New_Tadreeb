@@ -2,6 +2,9 @@ import { DEMO_MODE, readDemoDb, DEMO_USERS } from "../../api/demoMode";
 import { getTokens } from "../../api/client";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { normalizeStudent } from "../../api/studentsApi";
+import { getExternalTrainingRequests } from "../../services/externalTrainingRequestsStore";
+import { evaluationPassed, getStudentForms, localToday } from "../../services/trainingEvaluation";
+import { getCoursePlan } from "../student/trainingCoursePlan";
 
 // Use the shared demo database in demo mode and the backend otherwise.
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
@@ -71,6 +74,9 @@ export async function loadStudentRows() {
   const applications = apps.status === "fulfilled" ? apps.value : [];
   const evaluations = evals.status === "fulfilled" ? evals.value : [];
 
+  const externalRequests = DEMO_MODE ? getExternalTrainingRequests() : [];
+  const today = localToday();
+
   return {
     warning: apps.status !== "fulfilled" || evals.status !== "fulfilled",
     rows: students.map((student) => {
@@ -80,36 +86,82 @@ export async function loadStudentRows() {
           String(item.university_id || item.student_university_id || "_") === String(student.id)
         )
         .sort((a, b) => String(b.submitted_at || b.created_at || "").localeCompare(String(a.submitted_at || a.created_at || "")))[0];
+      const external = externalRequests.find((item) => String(item.studentId) === String(student.id) && item.status !== "rejected") || null;
+      const live = application && !["rejected", "withdrawn", "draft"].includes(application.status) ? application : null;
 
-      const registered = (
-        ["accepted", "assigned", "in_training", "completed", "approved", "certified"].includes(application?.status) &&
-        Boolean(application?.placement?.provider_confirmed_at || ["in_training", "completed", "certified"].includes(application?.status))
-      ) || ["قيد التدريب", "منتهٍ", "مسجل في جهة"].includes(student.status);
-      const pending = !registered && (
-        (application && !["rejected", "withdrawn", "draft"].includes(application.status)) ||
-        student.status === "بانتظار الاعتماد"
-      );
+      // One training per student: the provider's opportunity or the approved external proposal.
+      let source = null;
+      let stage = "none";
+      if (live) {
+        source = "internal";
+        const accepted = live.providerDecision === "accepted" || ["accepted", "in_training", "completed", "certified"].includes(live.status);
+        if (live.status === "completed" || live.status === "certified") stage = "completed";
+        else if (live.status === "in_training" || (accepted && live.placement?.start_date && String(live.placement.start_date) <= today)) stage = "active";
+        else if (accepted) stage = "accepted";
+        else stage = "pending";
+      } else if (external) {
+        source = "external";
+        if (external.status !== "approved") stage = "pending";
+        else if (external.trainingCompleted) stage = "completed";
+        else stage = String(external.startDate || "") <= today ? "active" : "accepted";
+      }
+
+      const evaluation = source === "internal"
+        ? (live.evaluation || evaluations.find((item) => String(item.application) === String(live.id) && item.kind === "provider") || null)
+        : source === "external" ? external.evaluation || null : null;
+      const passed = evaluationPassed(evaluation);
+      const plan = getCoursePlan(student.major, student.courseName);
 
       return {
         ...student,
-        application,
-        registration: registered ? "registered" : pending ? "pending" : "none",
-        organization: application?.placement?.provider_name || application?.organization_name || student.organization || "—",
+        application: live || application,
+        external,
+        source,
+        stage,
+        registration: stage,
+        passed,
+        plan,
+        evaluation,
+        forms: source === "external" ? getStudentForms(student.id, plan.codes) : [],
+        organization: source === "external" ? external.organizationName : live?.placement?.provider_name || live?.organization_name || live?.preferences?.[0]?.provider_name || "—",
+        opportunityTitle: source === "external" ? `تدريب خارجي — ${external.department || external.organizationType || ""}` : live?.placement?.opportunity_title || live?.preferences?.[0]?.opportunity_title || "—",
+        startDate: source === "external" ? external.startDate : live?.placement?.start_date || "",
+        endDate: source === "external" ? external.endDate : live?.placement?.end_date || "",
+        supervisor: source === "external" ? external.contactPerson : live?.supervisor_name || "",
+        completedAt: source === "external" ? external.completedAt : live?.completed_at || "",
         course: student.courseName || (!DEMO_MODE && application?.course_name) || "—",
-        evaluation: evaluations.find((item) => application && String(item.application) === String(application.id) && item.kind === "provider"),
       };
     }),
   };
 }
 
 export const labels = {
-  registered: "مسجل في جهة",
-  pending: "قيد المراجعة",
   none: "غير مسجل في جهة",
+  pending: "قيد المراجعة",
+  accepted: "مقبول — لم يبدأ",
+  active: "قيد التدريب",
+  completed: "أنهى التدريب",
 };
 export const colors = {
-  registered: "bg-[#D1FAE5] text-[#047857]",
-  pending: "bg-[#FEF3C7] text-[#A16207]",
   none: "bg-[#F1F5F9] text-[#64748B]",
+  pending: "bg-[#FEF3C7] text-[#A16207]",
+  accepted: "bg-[#E0F2FE] text-[#0369A1]",
+  active: "bg-[#EAF0FC] text-[#09379A]",
+  completed: "bg-[#D1FAE5] text-[#047857]",
+  failed: "bg-[#FEE2E2] text-[#B91C1C]",
 };
+export function stageLabel(row) {
+  if (row.stage === "completed" && row.passed === false) return "أنهى التدريب — راسب";
+  return labels[row.stage] || labels.none;
+}
+export function stageColor(row) {
+  return row.stage === "completed" && row.passed === false ? colors.failed : colors[row.stage] || colors.none;
+}
+export function evaluationText(evaluation) {
+  if (!evaluation) return "";
+  const passed = evaluationPassed(evaluation);
+  if (evaluation.stages) return Object.entries(evaluation.stages).map(([code, r]) => `${code}: ${r.result === "pass" ? "ناجح" : "راسب"}`).join(" · ");
+  if (evaluation.score != null) return `${evaluation.score} / 100 — ${passed ? "ناجح" : "راسب"}`;
+  return passed ? "ناجح" : passed === false ? "راسب" : "تم التقييم";
+}
 export const buttonClass = "inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#09379A] bg-white px-4 text-[13px] text-[#09379A] transition hover:-translate-y-px hover:bg-[#EFF4FF] hover:shadow-sm motion-reduce:transform-none";

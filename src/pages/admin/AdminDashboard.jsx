@@ -1,10 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, ChevronLeft, ClipboardList } from "lucide-react";
+import { Users, ChevronLeft, ClipboardList, Activity, Award } from "lucide-react";
 import { getCurrentUser } from "../../api/auth";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
+import { loadStudentRows } from "./studentRegistrationView";
+import { localToday } from "../../services/trainingEvaluation";
+
+// What the admin has to act on for each external request.
+function requestState(item) {
+  if (item.status === "approved") {
+    if (item.trainingCompleted) return ["منتهٍ", "bg-[#DDF7EC] text-[#087A55]"];
+    return String(item.startDate || "") <= localToday() ? ["قيد التدريب — بانتظار التقييم", "bg-[#FFF4D6] text-[#9A6700]"] : ["معتمد — لم يبدأ", "bg-[#E0F2FE] text-[#0369A1]"];
+  }
+  if (item.status === "rejected") return ["مرفوض", "bg-[#FEE2E2] text-[#B91C1C]"];
+  if (item.status === "needs_changes") return ["بحاجة إلى تعديل", "bg-[#FFF0E5] text-[#B45309]"];
+  return ["بانتظار قرارك", "bg-[#FFF0D9] text-[#B54708]"];
+}
 
 function SummaryCard({ title, value, icon: Icon }) {
   return (
@@ -38,6 +51,16 @@ export default function AdminDashboard() {
   const name = user?.full_name?.trim() || "المشرف الأكاديمي";
   const [organizations, setOrganizations] = useState(() => getOrganizations());
   const [requests, setRequests] = useState(() => getExternalTrainingRequests());
+  const [students, setStudents] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => loadStudentRows().then((result) => { if (alive) setStudents(result.rows || []); }).catch(() => {});
+    load();
+    window.addEventListener("tadreeb-demo-data-changed", load);
+    window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, load);
+    window.addEventListener("storage", load);
+    return () => { alive = false; window.removeEventListener("tadreeb-demo-data-changed", load); window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, load); window.removeEventListener("storage", load); };
+  }, []);
 
   useEffect(() => {
     const refreshOrganizationsList = () => setOrganizations(getOrganizations());
@@ -55,8 +78,11 @@ export default function AdminDashboard() {
   }, []);
 
   const pendingOrganizations = useMemo(() => organizations.filter((item) => ["pending", "review", "renewal"].includes(item.status)), [organizations]);
-  const latestRequests = requests.slice(0, 2);
-  const newRequests = requests.filter((item) => !["approved", "rejected"].includes(item.status));
+  const latestRequests = [...requests].sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || ""))).slice(0, 4);
+  const count = (stage) => students.filter((row) => row.stage === stage).length;
+  const registered = students.filter((row) => ["accepted", "active", "completed"].includes(row.stage)).length;
+  const awaitingDecision = requests.filter((item) => ["pending", "under_review"].includes(item.status)).length;
+  const awaitingEvaluation = requests.filter((item) => item.status === "approved" && !item.trainingCompleted && String(item.startDate || "") <= localToday()).length;
 
   return (
     <AdminPageLayout className="space-y-0">
@@ -69,9 +95,11 @@ export default function AdminDashboard() {
         </p>
       </header>
 
-      <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SummaryCard title="طلاب مسجلين في جهات" value={`${organizations.filter((item) => item.status === "approved").length} من ${organizations.length}`} icon={Users}/>
-        <SummaryCard title="استمارات واردة جديدة" value={newRequests.length} icon={ClipboardList}/>
+      <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard title="طلاب مسجلون في جهات" value={`${registered} من ${students.length}`} icon={Users}/>
+        <SummaryCard title="قيد التدريب الآن" value={count("active")} icon={Activity}/>
+        <SummaryCard title="أنهوا التدريب" value={`${students.filter((row) => row.stage === "completed" && row.passed !== false).length} ناجح · ${students.filter((row) => row.stage === "completed" && row.passed === false).length} راسب`} icon={Award}/>
+        <SummaryCard title="بانتظار قرارك" value={`${awaitingDecision} طلب · ${awaitingEvaluation} تقييم`} icon={ClipboardList}/>
       </section>
 
       <section className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -87,16 +115,16 @@ export default function AdminDashboard() {
           </div> : <p className="m-0 py-5 text-center text-[12px] text-[#94A3B8]">لا توجد جهات بانتظار الاعتماد حالياً.</p>}
         </Panel>
 
-        <Panel title="آخر الاستمارات الواردة" action={<ViewAll onClick={() => navigate("/admin/external-training-requests")}/> }>
+        <Panel title="طلبات اعتماد الفرص الخارجية" action={<ViewAll onClick={() => navigate("/admin/external-training-requests")}/> }>
           {latestRequests.length ? <div className="space-y-4">
             {latestRequests.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F7] pb-3 last:border-0 last:pb-0">
-              <span className="rounded-[8px] bg-[#DDF7EC] px-3 py-1.5 text-[11px] font-semibold text-[#087A55]">استمارة مستلمة</span>
+              <span className={`rounded-[8px] px-3 py-1.5 text-[11px] font-semibold ${requestState(item)[1]}`}>{requestState(item)[0]}</span>
               <span className="min-w-0 flex-1 text-right">
                 <strong className="block text-[13px] font-bold text-[#263449]">{item.studentName || "طالب"}</strong>
                 <span className="mt-1 block text-[12px] text-[#64748B]">{item.organizationName || item.organization || "طلب تدريب"}</span>
               </span>
             </div>)}
-          </div> : <p className="m-0 py-5 text-center text-[12px] text-[#94A3B8]">لا توجد استمارات واردة حالياً.</p>}
+          </div> : <p className="m-0 py-5 text-center text-[12px] text-[#94A3B8]">لا توجد طلبات اعتماد خارجية حالياً.</p>}
         </Panel>
       </section>
     </AdminPageLayout>

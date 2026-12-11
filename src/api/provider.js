@@ -4,6 +4,16 @@
 import { api, apiList } from "./client";
 import {DEMO_MODE} from "./demoMode";
 import {getActiveProviderOrganizationId} from "../services/providerOrganization";
+import {evaluationPassed, localToday} from "../services/trainingEvaluation";
+
+// Same lifecycle as the provider's students page: new → accepted → active → completed (or rejected).
+export function trainingStage(a) {
+  if (["completed", "certified"].includes(a.status)) return "completed";
+  if (["rejected", "withdrawn"].includes(a.status) || a.providerDecision === "rejected") return "rejected";
+  const accepted = a.providerDecision === "accepted" || ["accepted", "assigned", "approved", "in_training"].includes(a.status) || Boolean(a.placement?.provider_confirmed_at);
+  if (a.status === "in_training" || (accepted && a.placement?.start_date && String(a.placement.start_date) <= localToday())) return "active";
+  return accepted ? "accepted" : "new";
+}
 
 const EVENT = "tadreeb-provider-data";
 const cache = { applications: [], opportunities: [], logs: [], stats: null };
@@ -26,6 +36,8 @@ function toRequest(a) {
     opportunityId: String(placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? ""),
     opportunityTitle: placement?.opportunity_title || "",
     status,
+    stage: trainingStage(a),
+    passed: evaluationPassed(a.evaluation),
     backendStatus: a.status,
     statusDisplay: a.status_display,
     date: (a.submitted_at || a.created_at || "").slice(0, 10),

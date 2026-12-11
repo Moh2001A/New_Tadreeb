@@ -1,6 +1,4 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import { getActiveStudentId } from '../../services/studentTrainingEligibility';
-import { getStudent } from '../admin/studentsStore';
 import { useNavigate } from "react-router-dom";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
@@ -45,16 +43,12 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
   const statistics = [
     { title: 'الساعات المنجزة', value: Number(training?.completedHours) || 0, icon: Clock3 },
     { title: 'تدريبي الحالي', value: training && ['active','not_started'].includes(training.status) ? 1 : 0, icon: BriefcaseBusiness },
-    { title: 'طلباتي الحالية', value: myApplications.length, icon: ClipboardList },
+    { title: 'طلباتي الحالية', value: (myApplications || []).filter(a => !['rejected', 'withdrawn', 'draft'].includes(a.backendStatus)).length, icon: ClipboardList },
     { title: 'فرص تدريب متاحة', value: availableOpportunities.length, icon: Compass },
   ];
-  const activeStudent = getStudent(getActiveStudentId());
-  const activeSpecialty = String(activeStudent?.specialization_name || activeStudent?.department_name || "").trim();
+  // fetchOpportunities already returns only the opportunities of the student's specialization.
   const opportunities = availableOpportunities
-    .filter(o => {
-      const target = String(o.specialty || o.specialization_name || "").trim();
-      return (!target || target === "عام" || target === activeSpecialty) && ["published", "open"].includes(o.status);
-    }).slice(0,3).map((o,index) => ({
+    .slice(0,3).map((o,index) => ({
     id: o.id, title: o.title, field: o.specialty || o.specialization_name || '—', type: o.mode || o.type || 'غير محدد',
     icon: [Code2, BarChart3, Network][index % 3],
     iconBg: ['#E5F8FC','#FFF5E5','#E9FBF5'][index % 3],
