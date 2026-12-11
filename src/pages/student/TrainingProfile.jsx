@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight, Award, Check, CheckCircle2, ClipboardList, Clock3,
-  Download, FileText, Info, Mail, Trash2, UploadCloud,
+  Download, FileText, Info, Mail, Printer, Trash2, UploadCloud, X,
 } from "lucide-react";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -64,6 +64,42 @@ function saveQuestionnaire(studentId, value) {
 function getReports(studentId) {
   const all = readJson(REPORTS_KEY, {});
   return Array.isArray(all[String(studentId)]) ? all[String(studentId)] : demoReports;
+}
+
+// Which course(s) the student's specialty trains under, and how the paper form is graded.
+// kind "pass": ناجح / راسب per stage. kind "score": a mark out of 100.
+function getCoursePlan(specialty, registeredCourse) {
+  const text = `${specialty || ""} ${registeredCourse || ""}`;
+  if (/ورشة هندسية/.test(registeredCourse || "") && /هيدروليك|نيوماتي/.test(text)) {
+    return { codes: ["MECH2011"], kind: "score", workshop: true, credit: "ساعتان معتمدتان" };
+  }
+  if (/مونتاج/.test(text)) {
+    return {
+      codes: ["COGR1003", "COGR1004"], kind: "pass", workshop: false, credit: "ساعة معتمدة لكل مرحلة",
+      stages: [
+        { code: "COGR1003", label: "المرحلة الأولى" },
+        { code: "COGR1004", label: "المرحلة الثانية" },
+      ],
+    };
+  }
+  if (/تصميم|جرافيك/.test(text)) return { codes: ["COGR1003"], kind: "pass", workshop: false, credit: "ساعة معتمدة" };
+  if (/إلكترونيات|الكترونيات|تحكم/.test(text)) return { codes: ["CRTL2013"], kind: "score", workshop: false, credit: "ساعتان معتمدتان" };
+  return { codes: ["COMP1001"], kind: "score", workshop: false, credit: "ساعتان معتمدتان" };
+}
+
+function formHtml({ code, studentName, studentId, organization, specialty, kind }) {
+  const grade = kind === "pass"
+    ? "<p>النتيجة: &#9744; ناجح &nbsp;&nbsp; &#9744; راسب</p>"
+    : "<p>العلامة النهائية: ........ / 100</p>";
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>استمارة التقييم ${code}</title>
+<style>body{font-family:Cairo,Tahoma,Arial,sans-serif;margin:40px;color:#1E293B}h1{font-size:20px;color:#103B9B;margin:0 0 4px}h2{font-size:15px;margin:28px 0 10px;border-bottom:1px solid #CBD5E1;padding-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #94A3B8;padding:8px;text-align:right}th{background:#F1F5F9}.meta p{margin:4px 0;font-size:13px}.sign{display:flex;justify-content:space-between;margin-top:48px;font-size:13px}</style></head>
+<body><h1>استمارة تقييم التدريب الميداني — ${code}</h1><p style="font-size:12px;color:#64748B">كلية الدراسات المتوسطة - جامعة الأزهر · بوابة التدريب الميداني</p>
+<div class="meta"><h2>بيانات الطالب</h2><p>اسم الطالب: ${studentName}</p><p>الرقم الجامعي: ${studentId}</p><p>التخصص: ${specialty}</p><p>جهة التدريب: ${organization}</p></div>
+<h2>معايير التقييم (تعبّأ من جهة التدريب)</h2><table><tr><th>المعيار</th><th style="width:22%">التقدير</th></tr>
+<tr><td>الالتزام بالحضور والمواعيد</td><td></td></tr><tr><td>المهارات الفنية في مجال التخصص</td><td></td></tr><tr><td>العمل ضمن فريق والتواصل</td><td></td></tr><tr><td>المبادرة وحل المشكلات</td><td></td></tr><tr><td>الانضباط والسلوك المهني</td><td></td></tr></table>
+<h2>النتيجة</h2>${grade}<p>ملاحظات المشرف الميداني: ..............................................................</p>
+<div class="sign"><span>توقيع المشرف الميداني: ..................</span><span>ختم الجهة</span><span>التاريخ: ..../..../........</span></div></body></html>`;
 }
 
 function InfoField({ label, value }) {
@@ -175,12 +211,14 @@ export default function TrainingProfile() {
   const finished = ["completed", "finished", "منتهٍ", "مكتمل"].includes(rawStatus);
   const notStarted = !training || ["not_started", "not started", "لم يبدأ", "assigned", "accepted"].includes(rawStatus);
   const progress = required > 0 ? Math.min(100, Math.round((completed / required) * 100)) : 0;
-  const courseName = getCourseName(training, profile);
   const specialty = getSpecialty(training, profile);
+  const plan = getCoursePlan(specialty, profile?.registered_course || profile?.training_type);
+  const namedCourse = getCourseName(training, profile);
+  const courseName = namedCourse !== "—" ? namedCourse : plan.codes.join(" / ");
   const organization = training?.organization || training?.organizationName || training?.providerName || "—";
   const evaluation = training?.evaluation || training?.providerEvaluation || training?.finalEvaluation || null;
-  const evaluationKind = getEvaluationKind(`${courseName} ${specialty}`, training);
-  const isWorkshop = /ورشة هندسية/.test(`${courseName} ${training?.opportunity || ""}`);
+  const evaluationKind = plan.kind || getEvaluationKind(`${courseName} ${specialty}`, training);
+  const isWorkshop = plan.workshop || /ورشة هندسية/.test(`${courseName} ${training?.opportunity || ""}`);
   const firstTabLabel = isWorkshop ? "التقارير" : "رفع الاستمارة";
   const evaluationScore = getEvaluationScore(evaluation);
   const evaluationResult = getEvaluationResult(evaluation);
@@ -194,21 +232,74 @@ export default function TrainingProfile() {
     setError("");
   };
 
+  const validateForm = (file) => {
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    if (extension !== "pdf") return "يرجى اختيار الاستمارة الموقّعة بصيغة PDF فقط.";
+    if (file.size > 10 * 1024 * 1024) return "حجم الملف يجب ألا يتجاوز 10 ميجابايت.";
+    return "";
+  };
+
   const handleChooseFile = (file) => {
     setError("");
     setNotice("");
     if (!file) return;
-    const extension = file.name.split(".").pop()?.toLowerCase();
-    const allowed = ["pdf", "doc", "docx"];
-    if (!allowed.includes(extension)) {
-      setError("يرجى اختيار ملف PDF أو Word فقط.");
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      setError("حجم الملف يجب ألا يتجاوز 10 ميجابايت.");
-      return;
-    }
+    const problem = validateForm(file);
+    if (problem) { setError(problem); return; }
     setSelectedFile(file);
+  };
+
+  const [dragging, setDragging] = useState(false);
+  const dropProps = {
+    onDragOver: (event) => { event.preventDefault(); setDragging(true); },
+    onDragLeave: () => setDragging(false),
+    onDrop: (event) => { event.preventDefault(); setDragging(false); handleChooseFile(event.dataTransfer.files?.[0]); },
+  };
+
+  const studentName = profile?.full_name || profile?.student_name || "الطالب";
+  const formFor = (code) => formHtml({ code, studentName, studentId, organization, specialty, kind: evaluationKind });
+  const downloadForm = (code) => {
+    const url = URL.createObjectURL(new Blob([formFor(code)], { type: "text/html;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `استمارة_${code}.html`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+  const printForm = (code) => {
+    const frame = document.createElement("iframe");
+    frame.style.cssText = "position:fixed;width:0;height:0;border:0;left:-9999px";
+    document.body.appendChild(frame);
+    frame.contentDocument.open();
+    frame.contentDocument.write(formFor(code));
+    frame.contentDocument.close();
+    setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); setTimeout(() => frame.remove(), 1000); }, 250);
+  };
+
+  // Two-stage courses keep one uploaded form per course code.
+  const [stageForms, setStageForms] = useState({});
+  useEffect(() => {
+    const next = {};
+    (plan.stages || []).forEach(({ code }) => { next[code] = getQuestionnaire(`${studentId}:${code}`); });
+    setStageForms(next);
+  }, [studentId, plan.stages?.length]);
+  const stageInput = useRef(null);
+  const [stageTarget, setStageTarget] = useState("");
+  const uploadStage = (file) => {
+    setError(""); setNotice("");
+    if (!file || !stageTarget) return;
+    const problem = validateForm(file);
+    if (problem) { setError(problem); return; }
+    const saved = { name: file.name, size: file.size, sizeLabel: `${(file.size / 1024 / 1024).toFixed(1)} MB`, uploadedAt: new Date().toISOString(), status: "uploaded" };
+    if (!saveQuestionnaire(`${studentId}:${stageTarget}`, saved)) { setError("تعذر حفظ الاستمارة في المتصفح."); return; }
+    setStageForms((current) => ({ ...current, [stageTarget]: saved }));
+    setNotice(`تم رفع استمارة ${stageTarget} وهي بانتظار مراجعة المشرف.`);
+  };
+  const stageResult = (code) => {
+    const entry = evaluation?.stages?.[code] || evaluation?.[code];
+    const result = getEvaluationResult(entry);
+    if (result) return { label: result, tone: result === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700", note: "اعتمد المشرف النتيجة." };
+    if (stageForms[code]) return { label: "قيد المراجعة", tone: "bg-cyan-50 text-cyan-700", note: "النتيجة بانتظار الاعتماد." };
+    return { label: "لم تُرفع بعد", tone: "bg-slate-100 text-slate-600", note: "حمّل الاستمارة واطبعها ثم ارفعها موقّعة." };
   };
 
   const handleUpload = async () => {
@@ -314,8 +405,8 @@ export default function TrainingProfile() {
                     <p className="mt-4 text-[13px] leading-8 text-[#64748B]">{currentReport.tasks}</p>
                     <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المرفقات</h3>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E8EDF4] bg-[#F8FAFC] p-4">
-                      <span className="text-[12px] text-[#103B9B]">{currentReport.file || "لا يوجد مرفق"} <span className="text-[#94A3B8]">· PDF · {currentReport.size || "—"}</span></span>
-                      <button type="button" onClick={() => downloadReport(currentReport)} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Download size={15} />تحميل ملخص التقرير</button>
+                      <span className="text-[12px] text-[#103B9B]"><span dir="auto">{currentReport.file || "لا يوجد مرفق"}</span> <span className="text-[#94A3B8]">· {currentReport.size || "—"} · pdf</span></span>
+                      <button type="button" onClick={() => downloadReport(currentReport)} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Download size={15} />تحميل المرفق</button>
                     </div>
                     {currentReport.review && (
                       <div className="mt-6 rounded-[9px] bg-[#D5F8E8] p-5 text-[#087B56]">
@@ -351,7 +442,7 @@ export default function TrainingProfile() {
                       <Award size={23} className="mt-1 shrink-0" />
                       <div>
                         <h2 className="text-[15px] font-bold">اكتمل تدريبك بنجاح</h2>
-                        <p className="mt-1 text-[12px] leading-6">تم إنهاء التدريب واعتماد ساعاتك، شهادتك جاهزة للاستعراض والتحميل.</p>
+                        <p className="mt-1 text-[12px] leading-6">اعتمد المشرف الأكاديمي الاستمارة والنتيجة؛ شهادتك جاهزة للاستعراض والتحميل.</p>
                       </div>
                     </div>
                     <button type="button" onClick={() => navigate("/student/certificate")} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]">عرض الشهادة<ArrowRight size={15} className="rotate-180" /></button>
@@ -409,66 +500,108 @@ export default function TrainingProfile() {
                     )}
                     {activeTab === "questionnaire" && !isWorkshop && (
                       <section>
-                        <h2 className="mb-4 text-[15px] font-bold text-[#263244]">رفع الاستمارة</h2>
-                        <label htmlFor="training-questionnaire-file" className="flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-[11px] border border-dashed border-[#9CA8B8] bg-transparent px-5 py-8 text-center transition hover:border-[#103B9B] hover:bg-[#F8FAFF]">
-                          <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-[12px] bg-[#EEF3FF] text-[#103B9B]"><UploadCloud size={27} /></span>
-                          <strong className="text-[13px] font-bold text-[#263244]">{selectedFile ? selectedFile.name : "اسحب الملف هنا أو اضغط للرفع"}</strong>
-                          <span className="mt-2 text-[11px] text-[#7A8494]">PDF, Word - بحد أقصى 10MB</span>
-                          <input ref={fileInput} id="training-questionnaire-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" onChange={(event) => handleChooseFile(event.target.files?.[0])} />
-                        </label>
-                        {error && <p role="alert" className="mt-3 text-[12px] text-rose-700">{error}</p>}
-                        {notice && <p role="status" className="mt-3 text-[12px] text-emerald-700">{notice}</p>}
-                        <div className="mt-4 flex justify-end">
-                          <button type="button" disabled={uploading || !selectedFile} onClick={handleUpload} className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50">
-                            <UploadCloud size={15} />{uploading ? "جارٍ الرفع..." : "رفع الاستمارة"}
-                          </button>
-                        </div>
-                        {questionnaire && (
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-3">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF3FF] text-[#103B9B]"><FileText size={22} /></span>
-                              <div className="min-w-0">
-                                <p className="break-all text-[12px] font-bold text-[#263244]">{questionnaire.name}</p>
-                                <p className="mt-1 text-[10px] text-[#8993A2]">{questionnaire.sizeLabel || `${(Number(questionnaire.size || 0) / 1024 / 1024).toFixed(1)} MB`}</p>
-                              </div>
-                            </div>
-                            <button type="button" onClick={removeQuestionnaire} aria-label="حذف الاستمارة" className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"><Trash2 size={17} /></button>
+                        <h2 className="text-[16px] font-bold text-[#263244]">استمارة التقييم الورقية</h2>
+                        <p className="mt-2 text-[12px] leading-6 text-[#7A8494]">حمّل الاستمارة واطبعها، سلّمها للشركة لتعبئتها وتوقيعها وختمها، ثم ارفع النسخة الموقّعة للمراجعة.</p>
+                        {plan.stages ? (
+                          <p className="mt-3 rounded-[9px] bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#103B9B]"><Info size={14} className="ml-1 inline" />مادتك على مرحلتين ({plan.codes.join(" و ")})، ولكل مرحلة استمارة مستقلة. ارفع كل استمارة من تبويب «التقييم».</p>
+                        ) : (
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <button type="button" onClick={() => downloadForm(plan.codes[0])} className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"><Download size={15} />تحميل الاستمارة</button>
+                            <button type="button" onClick={() => printForm(plan.codes[0])} className="inline-flex h-[36px] items-center gap-2 rounded-full border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Printer size={15} />طباعة الاستمارة</button>
                           </div>
+                        )}
+                        {!plan.stages && (
+                          <>
+                            <label htmlFor="training-questionnaire-file" {...dropProps} className={`mt-4 flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-[11px] border-2 border-dashed px-5 py-8 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CA8B8] bg-transparent hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}>
+                              <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-[12px] bg-[#EEF3FF] text-[#103B9B]"><UploadCloud size={27} /></span>
+                              <strong className="text-[13px] font-bold text-[#263244]">{dragging ? "أفلت الملف هنا" : selectedFile ? selectedFile.name : "اسحب الاستمارة الموقّعة والمختومة هنا أو اخترها من جهازك"}</strong>
+                              <span className="mt-2 text-[11px] text-[#7A8494]">PDF · حتى 10 MB</span>
+                              <input ref={fileInput} id="training-questionnaire-file" type="file" accept=".pdf,application/pdf" className="sr-only" onChange={(event) => { handleChooseFile(event.target.files?.[0]); event.target.value = ""; }} />
+                            </label>
+                            {error && <p role="alert" className="mt-3 text-[12px] text-rose-700">{error}</p>}
+                            {notice && <p role="status" className="mt-3 text-[12px] text-emerald-700">{notice}</p>}
+                            <div className="mt-4 flex justify-start">
+                              <button type="button" disabled={uploading || !selectedFile} onClick={handleUpload} className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50">
+                                <UploadCloud size={15} />{uploading ? "جارٍ الرفع..." : "رفع الاستمارة الموقّعة"}
+                              </button>
+                            </div>
+                            {questionnaire && (
+                              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF3FF] text-[#103B9B]"><FileText size={22} /></span>
+                                  <div className="min-w-0">
+                                    <p className="break-all text-[12px] font-bold text-[#263244]"><span dir="auto">{questionnaire.name}</span> <span className="font-semibold text-[#B7791F]">· {questionnaire.status === "approved" ? "معتمدة" : "بانتظار مراجعة المشرف"}</span></p>
+                                    <p className="mt-1 text-[10px] text-[#8993A2]">{questionnaire.sizeLabel || `${(Number(questionnaire.size || 0) / 1024 / 1024).toFixed(1)} MB`}</p>
+                                  </div>
+                                </div>
+                                <button type="button" onClick={removeQuestionnaire} aria-label="حذف الاستمارة" className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"><Trash2 size={17} /></button>
+                              </div>
+                            )}
+                          </>
                         )}
                       </section>
                     )}
 
-                    {activeTab === "evaluation" && (
+                    {activeTab === "evaluation" && plan.stages && (
                       <section>
-                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">تقييم مادة «{courseName}»: {evaluationKind === "pass" ? "النتيجة ناجح أو راسب، تضعها جهة التدريب." : "علامة من 100 تضعها جهة التدريب."}</p>
+                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">لكل مرحلة استمارة ونتيجة مستقلتان (ناجح / راسب). {plan.credit}.</p>
+                        <input ref={stageInput} type="file" accept=".pdf,application/pdf" className="sr-only" onChange={(event) => { uploadStage(event.target.files?.[0]); event.target.value = ""; }} />
+                        <div className="grid gap-4 md:grid-cols-2">
+                          {plan.stages.map(({ code, label }) => {
+                            const result = stageResult(code);
+                            return (
+                              <article key={code} className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                                <div className="flex flex-wrap items-center gap-3">
+                                  <h3 className="text-[16px] font-bold text-[#263244]">{code}</h3>
+                                  <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${result.tone}`}>{result.label === "ناجح" && <Check size={13} />}{result.label}</span>
+                                </div>
+                                <p className="mt-3 text-[12px] text-[#7A8494]">{label} · ساعة معتمدة · {result.note}</p>
+                                <p className="mt-3 break-all text-[12px] text-[#263244]">الاستمارة المرفوعة: <span dir="auto">{stageForms[code]?.name || "—"}</span></p>
+                                <div className="mt-5 flex flex-wrap gap-2">
+                                  <button type="button" onClick={() => downloadForm(code)} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"><Download size={15} />تحميل</button>
+                                  <button type="button" onClick={() => printForm(code)} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Printer size={15} />طباعة</button>
+                                  <button type="button" onClick={() => { setStageTarget(code); requestAnimationFrame(() => stageInput.current?.click()); }} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"><UploadCloud size={15} />{stageForms[code] ? "استبدال الاستمارة" : "رفع الاستمارة"}</button>
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                        {error && <p role="alert" className="mt-3 text-[12px] text-rose-700">{error}</p>}
+                        {notice && <p role="status" className="mt-3 text-[12px] text-emerald-700">{notice}</p>}
+                        <div className="mt-5 flex items-start gap-2 rounded-[9px] bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]"><Info size={15} className="mt-1.5 shrink-0" />عبّئ الاستمارة لدى الشركة ثم ارفعها بعد توقيعها وختمها. يعتمد المشرف نتيجة كل مرحلة على حدة.</div>
+                      </section>
+                    )}
+
+                    {activeTab === "evaluation" && !plan.stages && (
+                      <section>
+                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">{courseName} · {plan.credit} · {evaluationKind === "pass" ? "النتيجة ناجح أو راسب في الاستمارة الورقية." : "علامة من 100 في الاستمارة الورقية."}</p>
                         {!evaluation ? (
-                          <div className="rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-12 text-center">
+                          <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-10 text-center">
                             <Clock3 size={27} className="mx-auto text-[#94A3B8]" />
-                            <h3 className="mt-3 text-[14px] font-bold text-[#263244]">بانتظار تقييم جهة التدريب</h3>
-                            <p className="mt-2 text-[12px] text-[#8993A2]">ستظهر النتيجة هنا بعد إدخالها واعتمادها من جهة التدريب.</p>
+                            <h3 className="mt-3 text-[14px] font-bold text-[#263244]">{questionnaire ? "الاستمارة قيد مراجعة المشرف" : "بانتظار رفع الاستمارة الموقّعة"}</h3>
+                            <p className="mt-2 text-[12px] text-[#8993A2]">{questionnaire ? "ستظهر النتيجة هنا بعد أن يعتمدها المشرف الأكاديمي." : "ارفع الاستمارة الموقّعة والمختومة من تبويب «رفع الاستمارة»، وستظهر النتيجة هنا بعد اعتمادها."}</p>
+                            {!questionnaire && !isWorkshop && <button type="button" onClick={() => setTab("questionnaire")} className="mt-4 inline-flex h-[40px] items-center rounded-[9px] border border-[#103B9B] px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]">الذهاب لرفع الاستمارة</button>}
                           </div>
                         ) : evaluationKind === "pass" ? (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-6">
                             <div className="flex flex-wrap items-center gap-3">
                               <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
-                              <span className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>{evaluationResult || "تم التقييم"} <Check size={13} /></span>
+                              <span className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>{evaluationResult === "راسب" ? <X size={13} /> : <Check size={13} />}{evaluationResult || "تم التقييم"}</span>
                             </div>
-                            <p className="mt-4 text-[12px] text-[#7A8494]">تم تقييم أدائك من قبل جهة التدريب.</p>
-                            <p className="mt-5 text-[12px] leading-7 text-[#263244]">ملاحظات الجهة: {evaluationNote}</p>
+                            <p className="mt-4 text-[12px] text-[#7A8494]">النتيجة المسجلة في الاستمارة الورقية الموقّعة والمختومة.</p>
+                            <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700"><Check size={12} />اعتمدها المشرف الأكاديمي</span>
                           </div>
                         ) : (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                            <div className="flex flex-wrap items-center gap-3">
-                              <h3 className="text-[15px] font-bold text-[#263244]">{courseName}</h3>
-                              {evaluationScore !== null && <p className="text-[12px] text-[#7A8494]"><strong className="text-[27px] text-[#103B9B]">{evaluationScore}</strong> / 100</p>}
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
+                              {evaluationScore !== null && <p className="text-[12px] text-[#7A8494]"><span className="mx-1">100 /</span><strong className="text-[27px] text-[#103B9B]">{evaluationScore}</strong></p>}
                             </div>
-                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className={`h-full rounded-full ${isWorkshop ? "bg-[#10B981]" : "bg-[#103B9B]"}`} style={{ width: `${evaluationScore}%` }} /></div>}
-                            <p className="mt-5 text-[12px] text-[#7A8494]">{evaluationScore !== null ? "العلامة التي وضعتها جهة التدريب." : "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض."}</p>
-                            {evaluationScore !== null && <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[10px] font-bold text-emerald-700"><Check size={12} />علامة معتمدة من الشركة</span>}
-                            {evaluationNote && evaluationNote !== "لا توجد ملاحظات إضافية من جهة التدريب." && <p className="mt-4 text-[12px] leading-7 text-[#64748B]">{evaluationNote}</p>}
+                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className="h-full rounded-full bg-[#103B9B]" style={{ width: `${evaluationScore}%` }} /></div>}
+                            <p className="mt-5 text-[12px] text-[#7A8494]">{evaluationScore !== null ? "العلامة المسجلة في الاستمارة الورقية الموقّعة والمختومة." : "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض."}</p>
+                            {evaluationScore !== null && <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700"><Check size={12} />اعتمدها المشرف الأكاديمي</span>}
                           </div>
                         )}
-                        {evaluationKind === "pass" && <div className="mt-5 rounded-[9px] bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]"><Info size={15} className="ml-2 inline" />نتيجة التقييم: ناجح أو راسب فقط، دون علامة رقمية.</div>}
                       </section>
                     )}
                   </>

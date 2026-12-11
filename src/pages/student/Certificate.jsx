@@ -13,6 +13,8 @@ import { getMyApplications } from "./studentApplicationView";
 import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getTrainingStudent } from "../admin/trainingMonitoringStore";
+import { useApi } from "../../api/useApi";
+import { fetchCurrentTraining, fetchMyApplications } from "../../api/student";
 
 const REQUIRED_HOURS_FALLBACK = 150;
 const REQUIRED_REPORTS = 3;
@@ -32,8 +34,9 @@ function readStudentState() {
 
 function getApplicationState(application, training) {
   if (!application) return training ? "accepted" : "not_applied";
+  // The backend lifecycle status is the most precise; overallStatus is only accepted/rejected/pending.
   const status = String(
-    application.overallStatus || application.status || application.backendStatus || ""
+    application.backendStatus || application.overallStatus || application.status || ""
   ).toLowerCase();
 
   if (["rejected", "withdrawn"].includes(status)) return "rejected";
@@ -97,8 +100,15 @@ export default function Certificate() {
     };
   }, [refresh]);
 
-  const { user, studentId, application, training, monitoring } = snapshot;
-  const applicationState = getApplicationState(application, training);
+  // Same data source as the "تدريبي" page, so both pages always agree on the training state.
+  const liveApplications = useApi(fetchMyApplications, [], null);
+  const liveTraining = useApi(fetchCurrentTraining, [], null);
+  const { user, studentId, monitoring } = snapshot;
+  const application = (liveApplications.data || []).find((row) => !["withdrawn", "draft"].includes(String(row.backendStatus)))
+    || (liveApplications.data || [])[0] || snapshot.application;
+  const training = liveTraining.data || snapshot.training;
+  const loading = (liveApplications.loading && !liveApplications.data) || (liveTraining.loading && !liveTraining.data);
+  const applicationState = loading ? "loading" : getApplicationState(application, training);
 
   const progress = useMemo(() => {
     if (!training) return null;
