@@ -173,7 +173,7 @@ export default function TrainingProfile() {
   const required = Number(training?.requiredHours ?? training?.required_hours ?? 120) || 120;
   const rawStatus = String(training?.status || "").toLowerCase();
   const finished = ["completed", "finished", "منتهٍ", "مكتمل"].includes(rawStatus);
-  const notStarted = !training || ["not_started", "not started", "لم يبدأ", "assigned"].includes(rawStatus);
+  const notStarted = !training || ["not_started", "not started", "لم يبدأ", "assigned", "accepted"].includes(rawStatus);
   const progress = required > 0 ? Math.min(100, Math.round((completed / required) * 100)) : 0;
   const courseName = getCourseName(training, profile);
   const specialty = getSpecialty(training, profile);
@@ -332,8 +332,15 @@ export default function TrainingProfile() {
             ) : notStarted ? (
               <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
                 <div className="mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><ClipboardList size={34} strokeWidth={1.8} /></div>
-                <h2 className="text-[20px] font-bold text-[#202B3D]">لم يبدأ تدريبك بعد</h2>
-                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم.</p>
+                <h2 className="text-[20px] font-bold text-[#202B3D]">{training ? "تم قبولك — تدريبك لم يبدأ بعد" : "لم يبدأ تدريبك بعد"}</h2>
+                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">{training ? "ستظهر هنا متابعة الحضور والتقارير والتقييم فور بدء فترة التدريب." : "بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم."}</p>
+                {training && (
+                  <div className="mt-5 grid w-full max-w-lg grid-cols-1 gap-3 text-right sm:grid-cols-3">
+                    <div className="rounded-[10px] bg-[#F8FAFC] p-3"><p className="text-[11px] text-[#7A8494]">جهة التدريب</p><p className="mt-1 text-[13px] font-bold text-[#202B3D]">{organization}</p></div>
+                    <div className="rounded-[10px] bg-[#F8FAFC] p-3"><p className="text-[11px] text-[#7A8494]">تاريخ البدء</p><p className="mt-1 text-[13px] font-bold text-[#103B9B]">{training.startDate || "يُحدَّد لاحقاً"}</p></div>
+                    <div className="rounded-[10px] bg-[#F8FAFC] p-3"><p className="text-[11px] text-[#7A8494]">المشرف الميداني</p><p className="mt-1 text-[13px] font-bold text-[#202B3D]">{training.supervisor || "—"}</p></div>
+                  </div>
+                )}
                 <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="mt-6 inline-flex h-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none">عرض حالة طلبي</button>
               </section>
             ) : (

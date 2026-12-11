@@ -338,11 +338,20 @@ export async function fetchCurrentTraining() {
   const application = await fetchMyApplication();
   if (!application?.placement) return null;
   const progress = await api(`/daily-logs/progress/?application=${application.id}`).catch(() => null);
-  const status = { in_training: "active", assigned: "not_started" }[application.backendStatus] || "completed";
+  // Lifecycle: accepted/assigned → not started until the start date; in_training → active;
+  // completed/certified → finished. Anything else is treated as not started (never as finished).
+  const backend = String(application.backendStatus || "").toLowerCase();
+  const today = new Date().toISOString().slice(0, 10);
+  const started = Boolean(application.startDate) && String(application.startDate).slice(0, 10) <= today;
+  const status = ["completed", "certified"].includes(backend) ? "completed"
+    : backend === "in_training" ? "active"
+      : ["accepted", "assigned", "approved"].includes(backend) && started ? "active"
+        : "not_started";
   return {
     id: application.id,
     applicationId: application.id,
     status,
+    backendStatus: backend,
     organization: application.organizationName,
     opportunity: application.opportunityTitle,
     supervisor: application.supervisor,
