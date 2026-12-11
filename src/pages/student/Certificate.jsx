@@ -14,7 +14,8 @@ import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getTrainingStudent } from "../admin/trainingMonitoringStore";
 import { useApi } from "../../api/useApi";
-import { fetchCurrentTraining, fetchMyApplications } from "../../api/student";
+import { fetchCurrentTraining, fetchMyApplications, fetchProfile } from "../../api/student";
+import { getCoursePlan } from "./trainingCoursePlan";
 
 const REQUIRED_HOURS_FALLBACK = 150;
 const REQUIRED_REPORTS = 3;
@@ -103,6 +104,7 @@ export default function Certificate() {
   // Same data source as the "تدريبي" page, so both pages always agree on the training state.
   const liveApplications = useApi(fetchMyApplications, [], null);
   const liveTraining = useApi(fetchCurrentTraining, [], null);
+  const profile = useApi(fetchProfile, [], null).data;
   const { user, studentId, monitoring } = snapshot;
   const application = (liveApplications.data || []).find((row) => !["withdrawn", "draft"].includes(String(row.backendStatus)))
     || (liveApplications.data || [])[0] || snapshot.application;
@@ -130,7 +132,7 @@ export default function Certificate() {
 
     return {
       organization: training.organization || application?.organizationName || "جهة التدريب",
-      major: training.major || application?.specialty || user?.specialization_name || "—",
+      major: training.major || profile?.specialization_name || application?.specialization || user?.specialization_name || "—",
       studentName: user?.full_name || user?.student_name || monitoring?.name || "الطالب",
       completedHours,
       requiredHours,
@@ -142,7 +144,7 @@ export default function Certificate() {
       percentage,
       completionDate: training.closedAt || monitoring?.completedAt || "",
     };
-  }, [training, monitoring, application, user]);
+  }, [training, monitoring, application, user, profile]);
 
   const isCertificateReady = Boolean(
     progress &&
@@ -154,15 +156,15 @@ export default function Certificate() {
 
   const requirements = progress ? [
     {
-      label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل (${progress.weeklyReports} من ${progress.requiredReports})`,
+      label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل`,
       completed: progress.weeklyReports >= progress.requiredReports,
     },
     {
       label: `إكمال ${progress.requiredHours} ساعة تدريب (متبقي ${progress.remainingHours} ساعة)`,
       completed: progress.completedHours >= progress.requiredHours,
     },
-    { label: "إتمام تقييم المشرف", completed: progress.evaluationCompleted },
-    { label: "اعتماد إنهاء التدريب", completed: progress.trainingCompleted },
+    { label: "تقييم المشرف", completed: progress.evaluationCompleted },
+    { label: "إنهاء التدريب", completed: progress.trainingCompleted },
   ] : [];
 
   const handleDownload = () => {
@@ -170,6 +172,14 @@ export default function Certificate() {
   };
 
   const studentName = progress?.studentName || user?.full_name || user?.student_name || "الطالب";
+  const plan = getCoursePlan(progress?.major || user?.specialization_name, profile?.registered_course || profile?.training_type || user?.registered_course);
+  const evaluation = training?.evaluation || training?.finalEvaluation || null;
+  const rawResult = String(evaluation?.result || evaluation?.decision || "").toLowerCase();
+  const score = Number(evaluation?.score ?? evaluation?.finalScore);
+  const resultText = ["fail", "failed", "راسب"].includes(rawResult) ? "راسب"
+    : Number.isFinite(score) && evaluation?.score != null ? `${score} من 100`
+      : "ناجح";
+  const issuedDate = String(progress?.completionDate || new Date().toISOString()).slice(0, 10).replaceAll("-", "/");
 
   return (
     <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
@@ -185,7 +195,7 @@ export default function Certificate() {
 
             <header className="mb-5 text-right">
               <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">الشهادة</h1>
-              <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">تابع حالة استحقاق شهادة إنجاز التدريب الميداني.</p>
+              <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">شهادة إنجاز التدريب الميداني الصادرة عن جهة التدريب</p>
             </header>
 
             {applicationState === "not_applied" && (
@@ -231,10 +241,7 @@ export default function Certificate() {
             {applicationState === "accepted" && training && !isCertificateReady && progress && (
               <section className="rounded-[13px] border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-[18px] font-bold text-[#263244]">شهادة إنجاز التدريب</h2>
-                    <p className="mt-1 text-[12px] text-[#64748B]">{progress.organization}</p>
-                  </div>
+                  <h2 className="text-[18px] font-bold text-[#263244]">شهادة إنجاز التدريب</h2>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 py-1.5 text-[11px] font-semibold text-[#64748B]">
                     <LockKeyhole size={14} /> {training.status === "not_started" ? "لم يبدأ التدريب" : "غير متاحة بعد"}
                   </span>
@@ -248,10 +255,9 @@ export default function Certificate() {
                   <div className="h-[9px] w-full overflow-hidden rounded-full bg-[#EDF1F5]" role="progressbar" aria-valuenow={progress.percentage} aria-valuemin={0} aria-valuemax={100}>
                     <div className="h-full rounded-full bg-[#103B9B] transition-all duration-500" style={{ width: `${progress.percentage}%` }} />
                   </div>
-                  <p className="mt-2 text-left text-[11px] text-[#64748B]">نسبة الإنجاز: {progress.percentage}%</p>
                 </div>
 
-                <div className="mt-6 space-y-4">
+                <div className="mt-5 space-y-4">
                   {requirements.map((item) => <Requirement key={item.label} completed={item.completed}>{item.label}</Requirement>)}
                 </div>
 
@@ -259,15 +265,12 @@ export default function Certificate() {
                   <Info size={19} className="mt-0.5 shrink-0" />
                   <p className="text-[12px] leading-6">
                     {training.status === "not_started"
-                      ? "ستبدأ متابعة ساعات التدريب والتقارير والتقييم بعد تسجيل بدء التدريب."
-                      : "تصبح الشهادة متاحة بعد استكمال الساعات والتقارير واعتماد التقييم وإنهاء التدريب."}
+                      ? "ستبدأ متابعة الساعات والتقارير والتقييم فور بدء فترة التدريب."
+                      : "تصبح الشهادة متاحة للتحميل فور اكتمال الشروط أعلاه."}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap justify-end gap-3">
-                  <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/finish-training")} className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white px-5 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]">
-                    متابعة متطلبات الإنهاء
-                  </button>
+                <div className="mt-4 flex flex-wrap gap-3">
                   <button data-tadreeb-motion="button" type="button" disabled className="inline-flex h-[44px] cursor-not-allowed items-center gap-2 rounded-[10px] bg-[#8299C7] px-6 text-[13px] font-semibold text-white opacity-90">
                     <Award size={17} /> تحميل الشهادة
                   </button>
@@ -280,17 +283,18 @@ export default function Certificate() {
                 <section id="certificate-print" className="relative overflow-hidden rounded-[13px] border-2 border-[#103B9B] bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-10">
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]"><GraduationCap size={300} /></div>
                   <div className="relative z-10">
-                    <div className="mx-auto flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#103B9B] text-white"><GraduationCap size={43} /></div>
+                    <div className="mx-auto flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full bg-[#103B9B] text-white">
+                      <img src="/logo.svg" alt="شعار جامعة الأزهر" className="h-[52px] w-[52px] object-contain" onError={(event) => { event.currentTarget.style.display = "none"; event.currentTarget.nextElementSibling.style.display = "block"; }} />
+                      <GraduationCap size={40} style={{ display: "none" }} />
+                    </div>
                     <p className="mt-5 text-[13px] text-[#64748B]">جامعة الأزهر - كلية الدراسات المتوسطة</p>
-                    <h2 className="mt-7 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">شهادة إنجاز التدريب الميداني</h2>
-                    <p className="mt-6 text-[14px] leading-8 text-[#475569]">تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة</p>
-                    <h3 className="mt-2 text-[22px] font-bold text-[#103B9B] sm:text-[27px]">{studentName}</h3>
-                    <p className="mx-auto mt-5 max-w-[560px] text-[14px] leading-8 text-[#475569]">
-                      قد أنجز/ت {progress.requiredHours} ساعة في تدريب <strong className="text-[#103B9B]">{progress.major}</strong> لدى جهة التدريب، واستوفى/ت جميع متطلبات التدريب الميداني.
+                    <h2 className="mt-6 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">شهادة إنجاز التدريب الميداني</h2>
+                    <p className="mx-auto mt-5 max-w-[660px] text-[15px] leading-9 text-[#263244] sm:text-[17px]">
+                      تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة <strong className="text-[#103B9B]">{studentName}</strong> أتمّ/ت التدريب في تخصص {progress.major} ({plan.codes.join(" / ")} · {plan.credit})، واعتمد المشرف النتيجة: {resultText}.
                     </p>
-                    <div className="mt-12 grid grid-cols-2 gap-5 text-[12px] text-[#64748B]">
-                      <div><p>ختم جهة التدريب</p><p className="mt-6 text-[#94A3B8]">__________________</p></div>
-                      <div><p>تاريخ إصدار الشهادة</p><p className="mt-6 font-semibold text-[#263244]" dir="ltr">{progress.completionDate || new Date().toLocaleDateString("en-CA")}</p></div>
+                    <div className="mx-auto mt-12 grid max-w-[640px] grid-cols-2 gap-5 text-[12px] text-[#64748B]">
+                      <div className="text-right"><p>ختم جهة التدريب</p><p className="mt-5 tracking-[3px] text-[#94A3B8]">---------------</p></div>
+                      <div className="text-left"><p>التاريخ</p><p className="mt-5 text-[13px] font-semibold text-[#263244]" dir="ltr">{issuedDate}</p></div>
                     </div>
                   </div>
                 </section>
@@ -298,7 +302,7 @@ export default function Certificate() {
                 <aside className="rounded-[13px] border border-[#E0E5EC] bg-white p-5">
                   <h3 className="text-[17px] font-bold text-[#263244]">حالة الشهادة</h3>
                   <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]"><CheckCircle2 size={16} /> جاهزة للتحميل</span>
-                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">أُتيحت الشهادة بعد استكمال الساعات والتقارير واعتماد التقييم وإنهاء التدريب.</p>
+                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">أُصدرت الشهادة بعد اعتماد المشرف للاستمارة والنتيجة.</p>
                   <button data-tadreeb-motion="button" onClick={handleDownload} className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]">
                     <Download size={17} /> تحميل PDF
                   </button>

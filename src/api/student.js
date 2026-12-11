@@ -91,6 +91,11 @@ export function toApplication(a) {
     history: a.history || [],
     allowedActions: a.allowed_actions || [],
     overallStatus: status,
+    // Completion data recorded on the request (evaluation, approved hours, weekly reports).
+    evaluation: a.evaluation || a.final_evaluation || null,
+    completedHours: a.completed_hours ?? a.confirmed_hours,
+    reportsSubmitted: a.reports_submitted ?? a.weekly_reports,
+    completedAt: a.completed_at || "",
     academicDecision: status === "accepted" ? "approved" : status,
     note: a.status_reason || a.status_display,
   };
@@ -357,8 +362,11 @@ export async function fetchCurrentTraining() {
     supervisor: application.supervisor,
     startDate: application.startDate,
     endDate: application.endDate,
-    completedHours: progress?.confirmed_hours ?? 0,
+    completedHours: progress?.confirmed_hours ?? application.completedHours ?? 0,
     requiredHours: progress?.required_hours ?? 0,
+    evaluation: application.evaluation || null,
+    reportsSubmitted: application.reportsSubmitted,
+    closedAt: status === "completed" ? (application.completedAt || application.endDate || "") : "",
     remainingHours: progress?.remaining_hours ?? 0,
     percent: progress?.percent ?? 0,
   };
