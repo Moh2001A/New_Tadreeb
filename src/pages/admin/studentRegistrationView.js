@@ -1,3 +1,4 @@
+import { DEMO_MODE, readDemoDb } from "../../api/demoMode";
 import { getTokens } from "../../api/client";
 import { normalizeStudent } from "../../api/studentsApi";
 
@@ -43,11 +44,12 @@ async function liveList(path) {
 export async function loadStudentRows() {
   // Students are mandatory; if the real endpoint fails, show an error instead
   // of substituting seeded/demo students.
-  const rawStudents = await liveList("/students/");
+  const db = DEMO_MODE ? readDemoDb() : null;
+  const rawStudents = db ? db.students.map(s => ({...s, user_id: s.user_id ?? s.user})) : await liveList("/students/");
   const students = rawStudents.map(normalizeStudent);
   const [apps, evals] = await Promise.allSettled([
-    liveList("/applications/"),
-    liveList("/evaluations/"),
+    db ? Promise.resolve(db.applications) : liveList("/applications/"),
+    db ? Promise.resolve(db.evaluations || []) : liveList("/evaluations/"),
   ]);
   const applications = apps.status === "fulfilled" ? apps.value : [];
   const evaluations = evals.status === "fulfilled" ? evals.value : [];

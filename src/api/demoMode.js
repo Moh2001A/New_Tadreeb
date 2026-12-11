@@ -165,6 +165,18 @@ export function readDemoDb() {
           return normalized;
         });
       }
+      // Repair provider decisions saved by earlier demo builds.
+      for (const a of db.applications) {
+        if (a.providerDecision !== "accepted" || ["rejected", "withdrawn", "draft"].includes(a.status)) continue;
+        if (["submitted", "under_review", "needs_changes"].includes(a.status)) {
+          a.status = "accepted"; a.status_display = "مقبول من جهة التدريب"; a.status_reason = ""; changed = true;
+        }
+        const o = db.opportunities.find(x => String(x.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity));
+        if (o && !a.seat_reserved) {
+          const seats = Number(o.free_seats ?? o.freeSeats ?? o.seats);
+          if (Number.isFinite(seats)) { o.free_seats = o.freeSeats = Math.max(0, seats - 1); a.seat_reserved = true; changed = true; }
+        }
+      }
       if (changed) writeDemoDb(db);
       return db;
     }

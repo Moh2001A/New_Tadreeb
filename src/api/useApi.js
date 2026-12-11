@@ -27,7 +27,8 @@ export function useApi(loader, deps = [], initial = null) {
     if (import.meta.env.VITE_DEMO_MODE !== "false") {
       const refreshDemoData = () => reload();
       window.addEventListener("tadreeb-demo-data-changed", refreshDemoData);
-      return () => window.removeEventListener("tadreeb-demo-data-changed", refreshDemoData);
+      window.addEventListener("storage", refreshDemoData);
+      return () => { window.removeEventListener("tadreeb-demo-data-changed", refreshDemoData); window.removeEventListener("storage", refreshDemoData); };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
