@@ -1,9 +1,9 @@
-import { DEMO_MODE, readDemoDb } from "../../api/demoMode";
+import { DEMO_MODE, readDemoDb, DEMO_USERS } from "../../api/demoMode";
 import { getTokens } from "../../api/client";
+import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { normalizeStudent } from "../../api/studentsApi";
 
-// This page intentionally bypasses DEMO_MODE: the admin student directory
-// must always reflect records returned by the real backend.
+// Use the shared demo database in demo mode and the backend otherwise.
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 
 async function liveList(path) {
@@ -46,7 +46,24 @@ export async function loadStudentRows() {
   // of substituting seeded/demo students.
   const db = DEMO_MODE ? readDemoDb() : null;
   const rawStudents = db ? db.students.map(s => ({...s, user_id: s.user_id ?? s.user})) : await liveList("/students/");
-  const students = rawStudents.map(normalizeStudent);
+  const students = await Promise.all(rawStudents.map(async (raw) => {
+    const student = normalizeStudent(raw);
+    const universityId = String(raw.university_id || raw.username || student.universityId || student.id).trim();
+    const rawCourse = raw.registered_course || raw.registeredCourse || raw.course_name || raw.course?.name || (typeof raw.course === "string" ? raw.course : "") || raw.training_type || "";
+    let courseName = rawCourse;
+    if (DEMO_MODE) {
+      const record = await getUniversityStudentRecord(universityId).catch(() => null);
+      const account = DEMO_USERS.find(user => user.role === "student" && String(user.university_id) === universityId);
+      if (record?.isTrainingCourseRegistered) {
+        courseName = record.registeredCourse || account?.registered_course || rawCourse;
+      } else if (account?.registered_course) {
+        courseName = account.registered_course;
+      } else {
+        courseName = "";
+      }
+    }
+    return { ...student, courseName };
+  }));
   const [apps, evals] = await Promise.allSettled([
     db ? Promise.resolve(db.applications) : liveList("/applications/"),
     db ? Promise.resolve(db.evaluations || []) : liveList("/evaluations/"),
@@ -78,7 +95,7 @@ export async function loadStudentRows() {
         application,
         registration: registered ? "registered" : pending ? "pending" : "none",
         organization: application?.placement?.provider_name || application?.organization_name || student.organization || "—",
-        course: application?.course_name || student.courseName || "—",
+        course: student.courseName || (!DEMO_MODE && application?.course_name) || "—",
         evaluation: evaluations.find((item) => application && String(item.application) === String(application.id) && item.kind === "provider"),
       };
     }),
