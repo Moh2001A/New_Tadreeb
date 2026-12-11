@@ -66,8 +66,12 @@ export function getProviderProfile() {
     capacity: Number(organization.capacity ?? organization.seats ?? defaults.capacity),
     approvalStatus: organization.status || "pending",
     reviewNote: organization.reviewNote || "",
-    established: organization.established || defaults.established,
-    bio: organization.bio || defaults.bio,
+    bio: organization.bio ?? organization.description ?? defaults.bio,
+    contactName: organization.contact_name ?? organization.supervisor ?? "",
+    contactPhone: organization.contact_phone ?? organization.phone ?? "",
+    registrationNumber: organization.registrationNumber ?? "",
+    ...(organization.established != null ? { established: organization.established } : {}),
+    ...(organization.website != null ? { website: organization.website } : {}),
     specialties: Array.isArray(organization.specializations) && organization.specializations.length
       ? organization.specializations.filter(value => SPECIALTIES.includes(value)) : [...defaults.specialties],
   } : {};
@@ -105,8 +109,14 @@ export async function saveProviderProfile(patch) {
     phone: next.phone,
     capacity: Number(next.capacity),
     seats: Number(next.capacity),
-    supervisor: next.supervisor || "",
+    supervisor: next.contactName || "",
+    contact_name: next.contactName || "",
+    contact_phone: next.contactPhone || next.phone,
+    established: next.established,
+    website: next.website,
+    registrationNumber: next.registrationNumber,
     bio: next.bio,
+    description: next.bio,
     specializations: next.specialties,
   });
   localStorage.setItem(profileKey(activeId()), JSON.stringify(next));

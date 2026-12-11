@@ -63,7 +63,7 @@ const menus = {
     ["المشرفون", "/training-provider/supervisors", UserRoundCog],
     ["الرسائل", "/training-provider/messages", Mail],
     ["الإعدادات", "/training-provider/settings", Settings],
-    ["ملف الشركة", "/training-provider/profile", Building2],
+    ["ملف الجهة", "/training-provider/profile", Building2],
   ],
 };
 

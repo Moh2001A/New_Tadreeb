@@ -14,7 +14,7 @@ import {
   PROFILE_EVENT, getProviderProfile, getRenewalRequests,
   saveProviderProfile, saveRenewalRequest, resubmitProviderAccreditation,
 } from './providerProfileStore';
-import { getActiveProviderOrganization, PROVIDER_ORGANIZATION_EVENT } from '../../services/providerOrganization';
+import { getActiveProviderOrganization, getProviderRegistrationDocument, PROVIDER_ORGANIZATION_EVENT } from '../../services/providerOrganization';
 import { ORGANIZATIONS_EVENT } from '../admin/trainingOrganizationsStore';
 
 const blue = '#09379A';
@@ -89,7 +89,7 @@ function EditModal({ profile, onClose, onSaved }) {
       onSaved(result, logo);
     } catch { setErrors(p => ({ ...p, submit: 'تعذر حفظ البيانات في المتصفح' })); }
   };
-  return <Modal title="تعديل ملف الشركة" wide onClose={onClose}>
+  return <Modal title="تعديل ملف الجهة" wide onClose={onClose}>
     <span className="mb-4 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]"><Building2 size={24}/></span>
     
     <p className="mt-2 text-[13px] text-[#64748B]">ستظهر هذه البيانات للطلاب عند الاطلاع على فرص جهتكم.</p>
@@ -98,7 +98,7 @@ function EditModal({ profile, onClose, onSaved }) {
         <Field label="اسم الجهة" field="name" required value={draft.name} onChange={update} error={errors.name}/>
         <Field label="نوع النشاط" field="activity" required value={draft.activity} onChange={update} error={errors.activity}/>
         <Field label="الموقع" field="location" required value={draft.location} onChange={update} error={errors.location}/>
-        <Field label="سنة التأسيس" field="established" value={draft.established} onChange={update}/>
+        <Field label="سنة التأسيس" field="established" value={draft.established} onChange={update}/><Field label="رقم السجل التجاري أو الترخيص" field="registrationNumber" value={draft.registrationNumber || ""} onChange={update}/>
         <Field label="البريد الإلكتروني" field="email" required type="email" value={draft.email} onChange={update} error={errors.email}/>
         <Field label="الموقع الإلكتروني" field="website" value={draft.website || ""} onChange={update}/>
         <Field label="مسؤول التواصل" field="contactName" value={draft.contactName || ""} onChange={update}/>
@@ -180,11 +180,11 @@ export default function Profile() {
     }
   };
   const unavailable = name => setNotice(`صفحة «${name}» غير متاحة حاليًا.`);
-  return <><Page title="ملف الشركة" subtitle="إدارة بيانات جهة التدريب التي تظهر للطلاب." action={<button className={primary} onClick={()=>setModal(tab==='data'?'edit':'renew')}>{tab==='data'?'تعديل ملف الشركة':'تجديد الاعتماد'}</button>}>
+  return <><Page title="ملف الجهة" subtitle="إدارة بيانات جهة التدريب التي تظهر للطلاب." action={<button className={primary} onClick={()=>setModal(tab==='data'?'edit':'renew')}>{tab==='data'?'تعديل ملف الجهة':'تجديد الاعتماد'}</button>}>
         <div className="mb-6 flex flex-wrap gap-2">{[['data', 'بيانات الجهة'], ['accreditation', 'الاعتماد والمستندات']].map(([value, label]) => <button key={value} onClick={() => setTab(value)} type="button" aria-pressed={tab === value} className={tab === value ? primary : btn}>{label}</button>)}</div>
         {tab === 'data' ? <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
           <div className="space-y-6">
-            <Card title="المعلومات الأساسية"><div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-2"><Info label="اسم الجهة" value={profile.name}/><Info label="نوع النشاط" value={profile.activity}/><Info label="الموقع" value={profile.location}/><Info label="سنة التأسيس" value={profile.established}/><Info label="البريد الإلكتروني" value={profile.email}/><Info label="الهاتف" value={profile.phone}/><Info label="الموقع الإلكتروني" value={profile.website}/><Info label="مسؤول التواصل" value={profile.contactName}/><Info label="هاتف مسؤول التواصل" value={profile.contactPhone}/></div></Card>
+            <Card title="المعلومات الأساسية"><div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-2"><Info label="اسم الجهة" value={profile.name}/><Info label="نوع النشاط" value={profile.activity}/><Info label="الموقع" value={profile.location}/><Info label="سنة التأسيس" value={profile.established}/><Info label="رقم السجل التجاري أو الترخيص" value={profile.registrationNumber}/><Info label="البريد الإلكتروني" value={profile.email}/><Info label="الهاتف" value={profile.phone}/><Info label="الموقع الإلكتروني" value={profile.website}/><Info label="مسؤول التواصل" value={profile.contactName}/><Info label="هاتف مسؤول التواصل" value={profile.contactPhone}/></div></Card>
             <Card title="نبذة عن الجهة"><p className="text-[13px] leading-8">{profile.bio}</p></Card>
             <Card title="التخصصات المقبولة"><div className="flex flex-wrap gap-2">{profile.specialties.map(value => <span key={value} className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] text-[#475569]">{value}</span>)}</div></Card>
           </div>
@@ -196,7 +196,12 @@ export default function Profile() {
           <div className="space-y-6">
             <Card title="حالة الاعتماد"><div className={`flex items-center gap-4 rounded-xl border p-5 ${organization?.status === 'approved' ? 'border-[#93E4B5] bg-[#DCFCE7]' : organization?.status === 'rejected' ? 'border-red-200 bg-red-50' : 'border-[#F5D7A5] bg-[#FFF8E8]'}`}><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white ${organization?.status === 'approved' ? 'bg-[#14833D]' : organization?.status === 'rejected' ? 'bg-[#C81E1E]' : 'bg-[#B7791F]'}`}><CheckCircle2 size={27}/></span><div><h3 className="text-[15px] font-bold">{organization?.status === 'approved' ? 'الجهة معتمدة للتدريب الميداني' : organization?.status === 'rejected' ? 'طلب اعتماد الجهة مرفوض' : 'طلب الاعتماد بانتظار مراجعة الإدارة'}</h3><p className="mt-1 text-[12px] text-[#64748B]">{organization?.reviewNote || (organization?.status === 'approved' ? 'يمكن للجهة نشر فرص التدريب واستقبال الطلبات.' : 'يمكنك استكمال بيانات الجهة، وستتاح صلاحية النشر بعد الاعتماد.')}</p></div></div>{organization?.status === 'rejected' && <button type="button" onClick={resubmit} className="mt-4 flex h-10 items-center gap-2 rounded-lg bg-[#09379A] px-4 text-[12px] font-semibold text-white"><Send size={15}/>إعادة تقديم طلب الاعتماد</button>}</Card>
             <Card title="المستندات">
-              {String(organization?.id) !== "1" ? (
+              {organization?.documentId ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <span className="flex items-center gap-3 text-[13px]"><FileText size={21}/>{organization.documentName || "وثيقة التسجيل"}</span>
+                  <button type="button" className={btn} onClick={async () => { try { const doc = await getProviderRegistrationDocument(organization.documentId); if (!doc?.blob) throw new Error(); const url = URL.createObjectURL(doc.blob); const a = document.createElement("a"); a.href = url; a.download = doc.name || "document.pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); } catch { setNotice("تعذر العثور على الوثيقة في هذا المتصفح."); } }}>تحميل</button>
+                </div>
+              ) : String(organization?.id) !== "1" ? (
                 <p className="py-5 text-[12px] leading-7 text-[#64748B]">
                   لم تُرفق مستندات اعتماد بهذه الجهة بعد. يمكن استكمالها عند تفعيل رفع المستندات وربطها بالخادم.
                 </p>
@@ -233,7 +238,7 @@ export default function Profile() {
           <Card title="مراحل الاعتماد"><div className="divide-y divide-[#E0E7F2]">{DEFAULT_STAGES.slice(0, organization?.status === 'approved' ? 4 : 2).map((stage, index) => <div key={stage.name} className="flex items-center gap-3 py-4"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${index === 0 ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FFF0D9] text-[#B54708]'}`}><Check size={20}/></span><div><p className="text-[13px] font-bold">{stage.name}</p><p className="text-[11px] text-[#64748B]">{stage.date}</p></div></div>)}</div></Card>
         </div>}
     </Page>
-    {modal === "saved" && <Modal title="تمت العملية بنجاح" onClose={()=>setModal(null)}><p className="rounded-lg bg-green-100 p-3 text-green-800">تم حفظ بيانات الشركة بنجاح.</p><div className="mt-5 text-center"><button className={btn} onClick={()=>setModal(null)}>تم</button></div></Modal>}
+    {modal === "saved" && <Modal title="تمت العملية بنجاح" onClose={()=>setModal(null)}><p className="rounded-lg bg-green-100 p-3 text-green-800">تم حفظ بيانات الجهة بنجاح.</p><div className="mt-5 text-center"><button className={btn} onClick={()=>setModal(null)}>تم</button></div></Modal>}
     {modal === 'edit' && <EditModal profile={profile} onClose={() => setModal(null)} onSaved={onSaved}/>}
     {modal === 'renew' && <RenewalModal onClose={() => setModal(null)} onSaved={onRenewed}/>}
     {modal === 'logout' && <LogoutModal onClose={() => setModal(null)} onConfirm={() => navigate('/training-provider/login')}/>}

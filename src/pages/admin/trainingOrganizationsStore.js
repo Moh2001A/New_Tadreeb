@@ -74,7 +74,7 @@ function mapProvider(p) {
     capacity: p.capacity ?? p.students ?? 10,
     status,
     approvalStatus: status === "approved" ? "معتمدة" : status === "rejected" ? "مرفوضة" : "بانتظار الاعتماد",
-    phone: p.contact_phone || p.phone || "—",
+    phone: p.phone || p.contact_phone || "—",
     email: p.contact_email || p.email || "—",
     supervisor: p.contact_name || p.supervisor || "—",
     contact_name: p.contact_name || p.supervisor || "",
