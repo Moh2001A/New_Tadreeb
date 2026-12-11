@@ -15,6 +15,8 @@ function writeAll(items) {
   if (typeof window === "undefined") throw new Error("التخزين غير متاح.");
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(UPDATED_EVENT));
+  // Student pages reload their data on this event (see useApi).
+  window.dispatchEvent(new Event("tadreeb-demo-data-changed"));
 }
 
 export function getExternalTrainingRequests() {
@@ -67,6 +69,27 @@ export function updateExternalTrainingRequest(id, status, adminNote = "") {
     statusLabel: labels[status] || "قيد المراجعة",
     adminNote,
     updatedAt: new Date().toISOString(),
+  };
+  writeAll(items);
+  return items[index];
+}
+
+/** The administration grades the uploaded paper form; this ends the external training. */
+export function completeExternalTraining(id, evaluation) {
+  const items = readAll();
+  const index = items.findIndex((item) => String(item.id) === String(id));
+  if (index < 0) throw new Error("طلب التدريب غير موجود.");
+  if (items[index].status !== "approved") throw new Error("لا يمكن تقييم تدريب غير معتمد.");
+  if (items[index].trainingCompleted) throw new Error("تم تقييم هذا التدريب وإنهاؤه مسبقاً.");
+  const now = new Date().toISOString();
+  items[index] = {
+    ...items[index],
+    evaluation: { ...evaluation, by: "admin", at: now },
+    trainingCompleted: true,
+    completedAt: now,
+    completedHours: Number(items[index].requiredHours) || 120,
+    statusLabel: "منتهٍ",
+    updatedAt: now,
   };
   writeAll(items);
   return items[index];

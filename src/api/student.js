@@ -6,6 +6,49 @@ import { MOCK_TRAINING_OPPORTUNITIES, getMockOpportunity, getDemoApplication, sa
 // Field names on the backend: docs/API_MAP.md, section 3.
 import { api, apiDownload, apiList } from "./client";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
+import { getStudentExternalTrainingRequest } from "../services/externalTrainingRequestsStore";
+
+// A student-proposed (external) training is handled exactly like an application:
+// pending/under review -> the request is open; approved -> accepted, and the training
+// starts on the start date the student entered in the proposal form.
+const EXTERNAL_STATUS = { pending: "submitted", under_review: "under_review", approved: "accepted" };
+
+function externalApplicationRaw(request) {
+  const status = request?.status === "approved" && request.trainingCompleted ? "completed" : EXTERNAL_STATUS[request?.status];
+  if (!status) return null; // needs_changes / rejected: no open request
+  const title = `تدريب خارجي${request.department ? ` — ${request.department}` : ""}`;
+  const target = {
+    opportunity: request.id,
+    opportunity_title: title,
+    provider_name: request.organizationName,
+    location: request.location,
+    required_hours: request.requiredHours,
+    specialization_name: request.specialization,
+  };
+  return {
+    id: request.id,
+    is_external: true,
+    status,
+    status_display: request.statusLabel || (status === "accepted" ? "معتمد من الإدارة" : "قيد المراجعة"),
+    status_reason: request.adminNote || "",
+    submitted_at: request.createdAt,
+    created_at: request.createdAt,
+    supervisor_name: request.contactPerson || "",
+    preferences: [{ rank: 1, ...target }],
+    placement: ["accepted", "completed"].includes(status) ? { ...target, start_date: request.startDate, end_date: request.endDate } : null,
+    completed_hours: request.completedHours,
+    evaluation: request.evaluation || null,
+    completed_at: request.completedAt || "",
+  };
+}
+
+function currentExternalApplication() {
+  const user = getCurrentUser();
+  const studentId = user?.university_id || user?.username;
+  if (!studentId) return null;
+  const raw = externalApplicationRaw(getStudentExternalTrainingRequest(studentId));
+  return raw ? toApplication(raw) : null;
+}
 
 // Backend lifecycle → the three states the student pages show.
 const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
@@ -96,6 +139,7 @@ export function toApplication(a) {
     completedHours: a.completed_hours ?? a.confirmed_hours,
     reportsSubmitted: a.reports_submitted ?? a.weekly_reports,
     completedAt: a.completed_at || "",
+    isExternal: Boolean(a.is_external),
     academicDecision: status === "accepted" ? "approved" : status,
     note: a.status_reason || a.status_display,
   };
@@ -104,10 +148,12 @@ export function toApplication(a) {
 export async function fetchMyApplications() {
   if (DEMO_MODE) {
     const rows = await apiList("/applications/");
-    return (rows || []).map((row) => toApplication({
+    const applications = (rows || []).map((row) => toApplication({
       ...row,
       status_display: row.status_display || ({ draft: "مسودة", submitted: "قيد المراجعة", under_review: "قيد المراجعة", accepted: "مقبول من الإدارة", rejected: "مرفوض", in_training: "قيد التدريب", completed: "مكتمل", withdrawn: "تم سحب الطلب" }[row.status] || "قيد المراجعة"),
     }));
+    const external = currentExternalApplication();
+    return external ? [external, ...applications] : applications;
   }
   return (await apiList("/applications/")).map(toApplication);
 }
@@ -264,7 +310,7 @@ export async function fetchApplyEligibility() {
     const applications = await fetchMyApplications();
     const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
     return open
-      ? { canApply: false, reason: "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.", application: open }
+      ? { canApply: false, reason: open.isExternal ? `لديك اقتراح تدريب خارجي لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.` : "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.", application: open }
       : { canApply: true, reason: "", application: null };
   }
   try {
@@ -362,6 +408,7 @@ export async function fetchCurrentTraining() {
     applicationId: application.id,
     status,
     backendStatus: backend,
+    isExternal: Boolean(application.isExternal),
     organization: application.organizationName,
     location: application.location,
     opportunity: application.opportunityTitle,
@@ -369,7 +416,7 @@ export async function fetchCurrentTraining() {
     startDate: application.startDate,
     endDate: application.endDate,
     completedHours: progress?.confirmed_hours ?? application.completedHours ?? 0,
-    requiredHours: progress?.required_hours ?? 0,
+    requiredHours: progress?.required_hours ?? (Number(application.requiredHours) || 120),
     evaluation: application.evaluation || null,
     reportsSubmitted: application.reportsSubmitted,
     closedAt: status === "completed" ? (application.completedAt || application.endDate || "") : "",

@@ -429,10 +429,10 @@ export default function TrainingOpportunities() {
                   <Info size={19} className="mt-1 shrink-0 text-[#103B9B]" />
                   <div>
                     <h2 className="text-[13px] font-bold text-[#103B9B]">
-                      لديك طلب قائم لدى {currentOrganization}
+                      {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي لدى" : "لديك طلب قائم لدى"} {currentOrganization}
                     </h2>
                     <p className="mt-1 text-[11px] leading-6 text-[#64748B]">
-                      يمكنك التقديم لدى جهة واحدة فقط. يمكنك متابعة حالة طلبك من صفحة طلباتي.
+                      {currentApplication?.isExternal ? (currentApplication.backendStatus === "accepted" ? "اعتمدت الإدارة اقتراحك، ولا يمكن التقديم على فرص أخرى. تابع تدريبك من صفحة تدريبي." : "اقتراحك قيد مراجعة الإدارة، ولا يمكن التقديم على فرص أخرى حتى يصدر القرار.") : "يمكنك التقديم لدى جهة واحدة فقط. يمكنك متابعة حالة طلبك من صفحة طلباتي."}
                     </p>
                   </div>
                 </div>
@@ -593,7 +593,7 @@ export default function TrainingOpportunities() {
                             <button type="button" disabled className="h-[39px] min-w-[130px] cursor-not-allowed rounded-[9px] bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]">
                               التقديم غير متاح
                             </button>
-                            <span className="text-[10px] text-[#9AA3AF]">لديك طلب قائم</span>
+                            <span className="text-[10px] text-[#9AA3AF]">{currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي" : "لديك طلب قائم"}</span>
                           </>
                         ) : (
                           <button

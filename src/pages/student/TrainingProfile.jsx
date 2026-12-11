@@ -8,6 +8,7 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCoursePlan } from "./trainingCoursePlan";
+import { evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
 import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
@@ -104,6 +105,12 @@ function StatusPill({ status }) {
       {statusLabel[status] || status}
     </span>
   );
+}
+
+function formatSize(bytes) {
+  const size = Number(bytes);
+  if (!Number.isFinite(size) || size <= 0) return "";
+  return size < 1024 * 1024 ? `${Math.max(1, Math.round(size / 1024))} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
 }
 
 function formatDate(value) {
@@ -213,8 +220,15 @@ export default function TrainingProfile() {
   const organization = training?.organization || training?.organizationName || training?.providerName || "—";
   const evaluation = training?.evaluation || training?.providerEvaluation || training?.finalEvaluation || null;
   const evaluationKind = plan.kind || getEvaluationKind(`${courseName} ${specialty}`, training);
-  const isWorkshop = plan.workshop || /ورشة هندسية/.test(`${courseName} ${training?.opportunity || ""}`);
+  const isWorkshop = !training?.isExternal && (plan.workshop || /ورشة هندسية/.test(`${courseName} ${training?.opportunity || ""}`));
   const firstTabLabel = isWorkshop ? "التقارير" : "رفع الاستمارة";
+  const isExternal = Boolean(training?.isExternal);
+  const evaluatorName = isExternal ? "المشرف الأكاديمي" : "جهة التدريب";
+  const passed = evaluationPassed(evaluation);
+  // External trainees upload the paper form; provider trainees are graded by the provider directly.
+  const trainingTabs = isExternal ? [["questionnaire", "رفع الاستمارة"], ["evaluation", "التقييم"]]
+    : isWorkshop ? [["questionnaire", "التقارير"], ["evaluation", "التقييم"]]
+      : [["evaluation", "التقييم"]];
   const evaluationScore = getEvaluationScore(evaluation);
   const evaluationResult = getEvaluationResult(evaluation);
   const evaluationNote = evaluation?.note || evaluation?.notes || evaluation?.comment ||
@@ -226,6 +240,14 @@ export default function TrainingProfile() {
     setNotice("");
     setError("");
   };
+
+  const readDataUrl = (file) => new Promise((resolve) => {
+    if (file.size > 3 * 1024 * 1024) { resolve(""); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(file);
+  });
 
   const validateForm = (file) => {
     const extension = file.name.split(".").pop()?.toLowerCase();
@@ -279,12 +301,12 @@ export default function TrainingProfile() {
   }, [studentId, plan.stages?.length]);
   const stageInput = useRef(null);
   const [stageTarget, setStageTarget] = useState("");
-  const uploadStage = (file) => {
+  const uploadStage = async (file) => {
     setError(""); setNotice("");
     if (!file || !stageTarget) return;
     const problem = validateForm(file);
     if (problem) { setError(problem); return; }
-    const saved = { name: file.name, size: file.size, sizeLabel: `${(file.size / 1024 / 1024).toFixed(1)} MB`, uploadedAt: new Date().toISOString(), status: "uploaded" };
+    const saved = { name: file.name, size: file.size, sizeLabel: formatSize(file.size), uploadedAt: new Date().toISOString(), status: "uploaded", dataUrl: await readDataUrl(file) };
     if (!saveQuestionnaire(`${studentId}:${stageTarget}`, saved)) { setError("تعذر حفظ الاستمارة في المتصفح."); return; }
     setStageForms((current) => ({ ...current, [stageTarget]: saved }));
     setNotice(`تم رفع استمارة ${stageTarget} وهي بانتظار مراجعة المشرف.`);
@@ -292,7 +314,8 @@ export default function TrainingProfile() {
   const stageResult = (code) => {
     const entry = evaluation?.stages?.[code] || evaluation?.[code];
     const result = getEvaluationResult(entry);
-    if (result) return { label: result, tone: result === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700", note: "اعتمد المشرف النتيجة." };
+    if (result) return { label: result, tone: result === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700", note: `${evaluation?.by === "admin" ? "اعتمد المشرف الأكاديمي" : "اعتمدت جهة التدريب"} النتيجة.` };
+    if (!training?.isExternal) return { label: "بانتظار التقييم", tone: "bg-slate-100 text-slate-600", note: "تضع جهة التدريب النتيجة في نهاية التدريب." };
     if (stageForms[code]) return { label: "قيد المراجعة", tone: "bg-cyan-50 text-cyan-700", note: "النتيجة بانتظار الاعتماد." };
     return { label: "لم تُرفع بعد", tone: "bg-slate-100 text-slate-600", note: "حمّل الاستمارة واطبعها ثم ارفعها موقّعة." };
   };
@@ -312,9 +335,10 @@ export default function TrainingProfile() {
       const saved = {
         name: selectedFile.name,
         size: selectedFile.size,
-        sizeLabel: `${(selectedFile.size / 1024 / 1024).toFixed(1)} MB`,
+        sizeLabel: formatSize(selectedFile.size),
         uploadedAt: new Date().toISOString(),
         status: "uploaded",
+        dataUrl: await readDataUrl(selectedFile),
       };
       if (!saveQuestionnaire(studentId, saved)) {
         throw new Error("تعذر حفظ بيانات الاستمارة في المتصفح.");
@@ -379,7 +403,7 @@ export default function TrainingProfile() {
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
                 {isReportDetail && currentReport
                   ? `${currentReport.title} · ${organization}`
-                  : isWorkshop || notStarted ? "تابع حضورك وتقاريرك وتقييمك في مكان واحد" : "تابع حضورك ورفع استمارتك وتقييمك في مكان واحد"}
+                  : training && !training.isExternal && !isWorkshop && !notStarted ? "تابع تدريبك وتقييمك في مكان واحد" : isWorkshop || notStarted ? "تابع حضورك وتقاريرك وتقييمك في مكان واحد" : "تابع حضورك ورفع استمارتك وتقييمك في مكان واحد"}
               </p>
             </header>
 
@@ -454,8 +478,8 @@ export default function TrainingProfile() {
                   <div className="flex min-w-0 items-start gap-4">
                     <span className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#103B9B] text-white"><CheckCircle2 size={27} /></span>
                     <div className="min-w-0">
-                      <h2 className="text-[19px] font-bold text-[#172033]">تم قبولك — تدريبك لم يبدأ بعد</h2>
-                      <p className="mt-1 text-[13px] leading-7 text-[#64748B]">ستُفتح متابعة الحضور ورفع الاستمارة والتقييم فور بدء التدريب أو عند تأكيد جهة التدريب حضورك.</p>
+                      <h2 className="text-[19px] font-bold text-[#172033]">{training.isExternal ? "تم اعتماد تدريبك الخارجي — لم يبدأ بعد" : "تم قبولك — تدريبك لم يبدأ بعد"}</h2>
+                      <p className="mt-1 text-[13px] leading-7 text-[#64748B]">{training.isExternal ? "اعتمدت الإدارة فرصة التدريب التي اقترحتها. ستُفتح متابعة التدريب ورفع الاستمارة والتقييم تلقائياً في موعد البدء الذي حددته." : "ستُفتح متابعة الحضور ورفع الاستمارة والتقييم فور بدء التدريب أو عند تأكيد جهة التدريب حضورك."}</p>
                     </div>
                   </div>
                   {daysLabel && (
@@ -479,16 +503,19 @@ export default function TrainingProfile() {
                   </div>
                 </section>
 
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr]">
+                <div className={`grid grid-cols-1 gap-5 ${training.isExternal ? "lg:grid-cols-[1.3fr_1fr]" : ""}`}>
                   <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
                     <h3 className="mb-4 text-[15px] font-bold text-[#263244]">استعد ليومك الأول</h3>
                     <ol className="space-y-3">
-                      {["تواصل مع جهة التدريب وتأكّد من موعد ومكان الحضور.", `حمّل استمارة التقييم الورقية (${plan.codes.join(" و ")}) واطبعها.`, "سلّم الاستمارة للمشرف الميداني في أول يوم تدريب.", "بعد بدء التدريب ارفع الاستمارة الموقّعة والمختومة من هذه الصفحة."].map((step, index) => (
+                      {(training.isExternal
+                        ? ["تواصل مع جهة التدريب وتأكّد من موعد ومكان الحضور.", `حمّل استمارة التقييم الورقية (${plan.codes.join(" و ")}) واطبعها.`, "سلّم الاستمارة للمشرف الميداني في أول يوم تدريب.", "بعد بدء التدريب ارفع الاستمارة الموقّعة والمختومة من هذه الصفحة ليقيّمك المشرف الأكاديمي عليها."]
+                        : ["تواصل مع جهة التدريب وتأكّد من موعد ومكان الحضور.", "احضر في موعد البدء والتزم بساعات التدريب ومهام المشرف الميداني.", "في نهاية التدريب تقيّمك جهة التدريب، وتظهر نتيجتك هنا وتصدر شهادتك."]).map((step, index) => (
                         <li key={step} className="flex items-start gap-3 text-[13px] leading-6 text-[#475569]"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-[11px] font-bold text-[#103B9B]">{index + 1}</span>{step}</li>
                       ))}
                     </ol>
+                    {!training.isExternal && <button type="button" onClick={() => navigate("/student/messages")} className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />مراسلة الجهة</button>}
                   </section>
-                  <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                  {training.isExternal && <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
                     <h3 className="text-[15px] font-bold text-[#263244]">استمارة التقييم</h3>
                     <p className="mt-1 text-[12px] leading-6 text-[#7A8494]">يمكنك تحميلها وطباعتها من الآن، ويُفتح رفعها بعد بدء التدريب.</p>
                     <div className="mt-4 space-y-2">
@@ -503,21 +530,30 @@ export default function TrainingProfile() {
                       ))}
                     </div>
                     <button type="button" onClick={() => navigate("/student/messages")} className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />مراسلة الجهة</button>
-                  </section>
+                  </section>}
                 </div>
               </div>
             ) : (
               <>
-                {finished && (
+                {finished && passed !== false && (
                   <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[11px] border border-[#9BE5C2] bg-[#D5F8E8] px-5 py-4 text-[#087B56]">
                     <div className="flex min-w-0 items-start gap-3">
                       <Award size={23} className="mt-1 shrink-0" />
                       <div>
                         <h2 className="text-[15px] font-bold">اكتمل تدريبك بنجاح</h2>
-                        <p className="mt-1 text-[12px] leading-6">اعتمد المشرف الأكاديمي الاستمارة والنتيجة؛ شهادتك جاهزة للاستعراض والتحميل.</p>
+                        <p className="mt-1 text-[12px] leading-6">{evaluation?.by === "admin" ? "اعتمد المشرف الأكاديمي الاستمارة والنتيجة" : "قيّمتك جهة التدريب واعتمدت نتيجتك"}؛ شهادتك جاهزة للاستعراض والتحميل.</p>
                       </div>
                     </div>
                     <button type="button" onClick={() => navigate("/student/certificate")} className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]">عرض الشهادة<ArrowRight size={15} className="rotate-180" /></button>
+                  </section>
+                )}
+                {finished && passed === false && (
+                  <section className="mb-5 flex items-start gap-3 rounded-[11px] border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
+                    <XCircle size={23} className="mt-1 shrink-0" />
+                    <div>
+                      <h2 className="text-[15px] font-bold">انتهى تدريبك — لم تجتز التقييم</h2>
+                      <p className="mt-1 text-[12px] leading-6">لم تصدر شهادة إنجاز التدريب. راجع ملاحظات {evaluation?.by === "admin" ? "المشرف الأكاديمي" : "جهة التدريب"} أدناه، وتواصل مع إدارة التدريب الميداني لمعرفة الخطوات التالية.</p>
+                    </div>
                   </section>
                 )}
 
@@ -550,27 +586,29 @@ export default function TrainingProfile() {
                   </div>
                 </section>
 
-                {finished ? (
-                  <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1 opacity-70">
-                    <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">{firstTabLabel}</button>
-                    <button type="button" disabled className="min-h-[43px] cursor-not-allowed border-b-[3px] border-transparent px-5 text-[12px] text-[#8993A2]">التقييم</button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1">
-                      {[["questionnaire", firstTabLabel], ["evaluation", "التقييم"]].map(([key, label]) => (
-                        <button key={key} type="button" onClick={() => setTab(key)} className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 text-[12px] transition ${activeTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}>{label}</button>
-                      ))}
-                    </div>
+                {(() => {
+                  const tabs = finished ? [["evaluation", "التقييم"]] : trainingTabs;
+                  const currentTab = tabs.some(([key]) => key === activeTab) ? activeTab : tabs[0][0];
+                  return (
+                    <>
+                      {tabs.length > 1 ? (
+                        <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1">
+                          {tabs.map(([key, label]) => (
+                            <button key={key} type="button" onClick={() => setTab(key)} className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 text-[12px] transition ${currentTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}>{label}</button>
+                          ))}
+                        </div>
+                      ) : (
+                        <h2 className="mb-4 text-[16px] font-bold text-[#263244]">{finished ? "النتيجة النهائية" : `التقييم — ${evaluatorName}`}</h2>
+                      )}
 
-                    {activeTab === "questionnaire" && isWorkshop && (
+                    {currentTab === "questionnaire" && isWorkshop && (
                       <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5">
                         <h2 className="mb-4 text-[15px] font-bold">التقارير</h2>
                         {reports.map(report => <button key={report.id} type="button" onClick={() => navigate(`/student/training-profile?report=${encodeURIComponent(report.id)}`)} className="mb-3 flex w-full items-center justify-between gap-3 rounded-lg border border-[#E1E6ED] p-4 text-right transition hover:bg-[#F0F4FF]"><span>{report.title}</span><StatusPill status={report.status}/></button>)}
                         <button type="button" onClick={() => navigate("/student/reports")} className="mt-2 text-sm font-semibold text-[#103B9B]">إدارة التقارير</button>
                       </section>
                     )}
-                    {activeTab === "questionnaire" && !isWorkshop && (
+                    {currentTab === "questionnaire" && !isWorkshop && (
                       <section>
                         <h2 className="text-[16px] font-bold text-[#263244]">استمارة التقييم الورقية</h2>
                         <p className="mt-2 text-[12px] leading-6 text-[#7A8494]">حمّل الاستمارة واطبعها، سلّمها للشركة لتعبئتها وتوقيعها وختمها، ثم ارفع النسخة الموقّعة للمراجعة.</p>
@@ -603,7 +641,7 @@ export default function TrainingProfile() {
                                   <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF3FF] text-[#103B9B]"><FileText size={22} /></span>
                                   <div className="min-w-0">
                                     <p className="break-all text-[12px] font-bold text-[#263244]"><span dir="auto">{questionnaire.name}</span> <span className="font-semibold text-[#B7791F]">· {questionnaire.status === "approved" ? "معتمدة" : "بانتظار مراجعة المشرف"}</span></p>
-                                    <p className="mt-1 text-[10px] text-[#8993A2]">{questionnaire.sizeLabel || `${(Number(questionnaire.size || 0) / 1024 / 1024).toFixed(1)} MB`}</p>
+                                    <p className="mt-1 text-[10px] text-[#8993A2]">{formatSize(questionnaire.size) || questionnaire.sizeLabel}</p>
                                   </div>
                                 </div>
                                 <button type="button" onClick={removeQuestionnaire} aria-label="حذف الاستمارة" className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"><Trash2 size={17} /></button>
@@ -614,9 +652,9 @@ export default function TrainingProfile() {
                       </section>
                     )}
 
-                    {activeTab === "evaluation" && plan.stages && (
+                    {currentTab === "evaluation" && plan.stages && (
                       <section>
-                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">لكل مرحلة استمارة ونتيجة مستقلتان (ناجح / راسب). {plan.credit}.</p>
+                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">{isExternal ? "لكل مرحلة استمارة ونتيجة مستقلتان (ناجح / راسب)." : "لكل مرحلة نتيجة مستقلة (ناجح / راسب) تضعها جهة التدريب."} {plan.credit}.</p>
                         <input ref={stageInput} type="file" accept=".pdf,application/pdf" className="sr-only" onChange={(event) => { uploadStage(event.target.files?.[0]); event.target.value = ""; }} />
                         <div className="grid gap-4 md:grid-cols-2">
                           {plan.stages.map(({ code, label }) => {
@@ -628,31 +666,32 @@ export default function TrainingProfile() {
                                   <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${result.tone}`}>{result.label === "ناجح" && <Check size={13} />}{result.label}</span>
                                 </div>
                                 <p className="mt-3 text-[12px] text-[#7A8494]">{label} · ساعة معتمدة · {result.note}</p>
-                                <p className="mt-3 break-all text-[12px] text-[#263244]">الاستمارة المرفوعة: <span dir="auto">{stageForms[code]?.name || "—"}</span></p>
-                                <div className="mt-5 flex flex-wrap gap-2">
+                                {isExternal && <p className="mt-3 break-all text-[12px] text-[#263244]">الاستمارة المرفوعة: <span dir="auto">{stageForms[code]?.name || "—"}</span></p>}
+                                {isExternal && !finished && <div className="mt-5 flex flex-wrap gap-2">
                                   <button type="button" onClick={() => downloadForm(code)} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"><Download size={15} />تحميل</button>
                                   <button type="button" onClick={() => printForm(code)} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Printer size={15} />طباعة</button>
                                   <button type="button" onClick={() => { setStageTarget(code); requestAnimationFrame(() => stageInput.current?.click()); }} className="inline-flex h-[40px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"><UploadCloud size={15} />{stageForms[code] ? "استبدال الاستمارة" : "رفع الاستمارة"}</button>
-                                </div>
+                                </div>}
                               </article>
                             );
                           })}
                         </div>
                         {error && <p role="alert" className="mt-3 text-[12px] text-rose-700">{error}</p>}
                         {notice && <p role="status" className="mt-3 text-[12px] text-emerald-700">{notice}</p>}
-                        <div className="mt-5 flex items-start gap-2 rounded-[9px] bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]"><Info size={15} className="mt-1.5 shrink-0" />عبّئ الاستمارة لدى الشركة ثم ارفعها بعد توقيعها وختمها. يعتمد المشرف نتيجة كل مرحلة على حدة.</div>
+                        {!finished && <div className="mt-5 flex items-start gap-2 rounded-[9px] bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]"><Info size={15} className="mt-1.5 shrink-0" />{isExternal ? "عبّئ الاستمارة لدى الشركة ثم ارفعها بعد توقيعها وختمها. يعتمد المشرف الأكاديمي نتيجة كل مرحلة على حدة." : "تقيّمك جهة التدريب في نهاية التدريب، وتظهر نتيجة كل مرحلة هنا."}</div>}
+                        {evaluation?.note && <p className="mt-4 rounded-[9px] bg-[#F8FAFC] px-4 py-3 text-[12px] leading-7 text-[#475569]">ملاحظات {evaluation.by === "admin" ? "المشرف الأكاديمي" : "جهة التدريب"}: {evaluation.note}</p>}
                       </section>
                     )}
 
-                    {activeTab === "evaluation" && !plan.stages && (
+                    {currentTab === "evaluation" && !plan.stages && (
                       <section>
-                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">{courseName} · {plan.credit} · {evaluationKind === "pass" ? "النتيجة ناجح أو راسب في الاستمارة الورقية." : "علامة من 100 في الاستمارة الورقية."}</p>
+                        <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">{courseName} · {plan.credit} · {evaluationKind === "pass" ? (isExternal ? "النتيجة ناجح أو راسب في الاستمارة الورقية." : "النتيجة ناجح أو راسب تضعها جهة التدريب.") : (isExternal ? "علامة من 100 في الاستمارة الورقية." : "علامة من 100 تضعها جهة التدريب.")}</p>
                         {!evaluation ? (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-10 text-center">
                             <Clock3 size={27} className="mx-auto text-[#94A3B8]" />
-                            <h3 className="mt-3 text-[14px] font-bold text-[#263244]">{questionnaire ? "الاستمارة قيد مراجعة المشرف" : "بانتظار رفع الاستمارة الموقّعة"}</h3>
-                            <p className="mt-2 text-[12px] text-[#8993A2]">{questionnaire ? "ستظهر النتيجة هنا بعد أن يعتمدها المشرف الأكاديمي." : "ارفع الاستمارة الموقّعة والمختومة من تبويب «رفع الاستمارة»، وستظهر النتيجة هنا بعد اعتمادها."}</p>
-                            {!questionnaire && !isWorkshop && <button type="button" onClick={() => setTab("questionnaire")} className="mt-4 inline-flex h-[40px] items-center rounded-[9px] border border-[#103B9B] px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]">الذهاب لرفع الاستمارة</button>}
+                            <h3 className="mt-3 text-[14px] font-bold text-[#263244]">{!isExternal ? "بانتظار تقييم جهة التدريب" : questionnaire ? "الاستمارة قيد مراجعة المشرف" : "بانتظار رفع الاستمارة الموقّعة"}</h3>
+                            <p className="mt-2 text-[12px] text-[#8993A2]">{!isExternal ? "تقيّمك جهة التدريب في نهاية فترة التدريب، وتظهر نتيجتك هنا فور اعتمادها." : questionnaire ? "ستظهر النتيجة هنا بعد أن يعتمدها المشرف الأكاديمي." : "ارفع الاستمارة الموقّعة والمختومة من تبويب «رفع الاستمارة»، وستظهر النتيجة هنا بعد اعتمادها."}</p>
+                            {isExternal && !questionnaire && <button type="button" onClick={() => setTab("questionnaire")} className="mt-4 inline-flex h-[40px] items-center rounded-[9px] border border-[#103B9B] px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]">الذهاب لرفع الاستمارة</button>}
                           </div>
                         ) : evaluationKind === "pass" ? (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-6">
@@ -660,24 +699,28 @@ export default function TrainingProfile() {
                               <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
                               <span className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>{evaluationResult === "راسب" ? <X size={13} /> : <Check size={13} />}{evaluationResult || "تم التقييم"}</span>
                             </div>
-                            <p className="mt-4 text-[12px] text-[#7A8494]">النتيجة المسجلة في الاستمارة الورقية الموقّعة والمختومة.</p>
-                            <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700"><Check size={12} />اعتمدها المشرف الأكاديمي</span>
+                            <p className="mt-4 text-[12px] text-[#7A8494]">{evaluation.by === "admin" ? "النتيجة المسجلة في الاستمارة الورقية الموقّعة والمختومة." : "النتيجة التي اعتمدتها جهة التدريب."}</p>
+                            <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700"><Check size={12} />{evaluatorLabel(evaluation)}</span>
+                            {evaluation.note && <p className="mt-4 text-[12px] leading-7 text-[#475569]">الملاحظات: {evaluation.note}</p>}
                           </div>
                         ) : (
                           <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
                             <div className="flex flex-wrap items-baseline gap-2">
                               <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
-                              {evaluationScore !== null && <p className="text-[12px] text-[#7A8494]"><span className="mx-1">100 /</span><strong className="text-[27px] text-[#103B9B]">{evaluationScore}</strong></p>}
+                              {evaluationScore !== null && <p className="text-[12px] text-[#7A8494]"><span className="mx-1">100 /</span><strong className={`text-[27px] ${passed === false ? "text-rose-600" : "text-[#103B9B]"}`}>{evaluationScore}</strong></p>}
+                              {passed !== null && <span className={`rounded-lg px-3 py-1 text-[11px] font-bold ${passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{passed ? "ناجح" : "راسب"}</span>}
                             </div>
-                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className="h-full rounded-full bg-[#103B9B]" style={{ width: `${evaluationScore}%` }} /></div>}
-                            <p className="mt-5 text-[12px] text-[#7A8494]">{evaluationScore !== null ? "العلامة المسجلة في الاستمارة الورقية الموقّعة والمختومة." : "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض."}</p>
-                            {evaluationScore !== null && <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700"><Check size={12} />اعتمدها المشرف الأكاديمي</span>}
+                            {evaluationScore !== null && <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]"><div className={`h-full rounded-full ${passed === false ? "bg-rose-500" : "bg-[#103B9B]"}`} style={{ width: `${evaluationScore}%` }} /></div>}
+                            <p className="mt-5 text-[12px] text-[#7A8494]">{evaluationScore === null ? "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض." : evaluation.by === "admin" ? "العلامة المسجلة في الاستمارة الورقية الموقّعة والمختومة." : "العلامة التي اعتمدتها جهة التدريب."}</p>
+                            {evaluationScore !== null && <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700"><Check size={12} />{evaluatorLabel(evaluation)}</span>}
+                            {evaluation.note && <p className="mt-4 text-[12px] leading-7 text-[#475569]">الملاحظات: {evaluation.note}</p>}
                           </div>
                         )}
                       </section>
                     )}
-                  </>
-                )}
+                    </>
+                  );
+                })()}
               </>
             )}
             <AcademicFooter audience="student" />

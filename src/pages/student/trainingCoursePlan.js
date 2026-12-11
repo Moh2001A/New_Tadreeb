@@ -2,8 +2,9 @@
 // kind "pass": ناجح / راسب per stage. kind "score": a mark out of 100.
 export function getCoursePlan(specialty, registeredCourse) {
   const text = `${specialty || ""} ${registeredCourse || ""}`;
-  if (/ورشة هندسية/.test(registeredCourse || "") && /هيدروليك|نيوماتي/.test(text)) {
-    return { codes: ["MECH2011"], kind: "score", workshop: true, credit: "ساعتان معتمدتان" };
+  if (/هيدروليك|نيوماتي/.test(text)) {
+    // Weekly reports apply to the engineering workshop course only.
+    return { codes: ["MECH2011"], kind: "score", workshop: /ورشة هندسية/.test(registeredCourse || ""), credit: "ساعتان معتمدتان" };
   }
   if (/مونتاج/.test(text)) {
     return {

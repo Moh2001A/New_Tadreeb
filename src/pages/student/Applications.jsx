@@ -74,7 +74,8 @@ export default function Applications() {
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawError, setWithdrawError] = useState("");
   const [withdrawnApplicationId, setWithdrawnApplicationId] = useState(null);
-  const applications = useMemo(() => Array.isArray(data) ? data : [], [data]);
+  // External proposals are shown in their own card above, not as a regular application.
+  const applications = useMemo(() => Array.isArray(data) ? data.filter((item) => !item.isExternal) : [], [data]);
   const application = applications.find((item) => String(item.id) !== String(withdrawnApplicationId)) || null;
   const status = String(application?.backendStatus || "").toLowerCase();
   const accepted = ACCEPTED.includes(status);
@@ -123,7 +124,8 @@ export default function Applications() {
               <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">طلب اعتماد فرصة خارجية</h2><span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#103B9B]">{external.statusLabel}</span></div>
               <div className="mt-5 grid gap-4 sm:grid-cols-3"><Detail label="جهة التدريب" value={external.organizationName}/><Detail label="رقم الطلب" value={external.id}/><Detail label="تاريخ الإرسال" value={formatDate(external.createdAt)}/></div>
               {external.adminNote && <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm">ملاحظة المشرف: {external.adminNote}</p>}
-              {external.status === "approved" && <p className="mt-4 text-sm text-emerald-700">تم اعتماد الفرصة. يرجى استكمال إجراءات بدء التدريب مع المشرف.</p>}
+              {external.status === "approved" && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-4"><p className="text-sm text-emerald-700">تم اعتماد الفرصة. {String(external.startDate || "") <= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) ? "بدأ تدريبك بتاريخ" : "يبدأ تدريبك بتاريخ"} <b dir="ltr">{external.startDate}</b> لدى {external.organizationName}.</p><button data-tadreeb-motion="button" onClick={() => navigate("/student/training-profile")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#09379A]">الانتقال إلى تدريبي</button></div>}
+              {["pending", "under_review"].includes(external.status) && <p className="mt-4 text-sm text-[#64748B]">لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.</p>}
               {["needs_changes", "rejected"].includes(external.status) && <button onClick={() => navigate("/student/opportunities")} className="mt-4 rounded-lg border border-[#103B9B] px-4 py-2 text-sm text-[#103B9B]">{external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : "اقتراح فرصة أخرى"}</button>}
             </section>}
             {external && !application ? null : loading ? (

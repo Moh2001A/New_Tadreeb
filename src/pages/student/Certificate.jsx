@@ -17,8 +17,9 @@ import { useApi } from "../../api/useApi";
 import { DEMO_MODE } from "../../api/demoMode";
 import { fetchCurrentTraining, fetchMyApplications, fetchProfile } from "../../api/student";
 import { getCoursePlan } from "./trainingCoursePlan";
+import { DEFAULT_REQUIRED_HOURS, evaluationPassed, getStudentForms, localDate } from "../../services/trainingEvaluation";
 
-const REQUIRED_HOURS_FALLBACK = 150;
+const REQUIRED_HOURS_FALLBACK = DEFAULT_REQUIRED_HOURS;
 const REQUIRED_REPORTS = 3;
 
 function readStudentState() {
@@ -147,24 +148,26 @@ export default function Certificate() {
     };
   }, [training, monitoring, application, user, profile]);
 
-  const isCertificateReady = Boolean(
-    progress &&
-    progress.completedHours >= progress.requiredHours &&
-    progress.weeklyReports >= progress.requiredReports &&
-    progress.evaluationCompleted &&
-    progress.trainingCompleted
-  );
+  // The certificate is issued once the evaluator (provider, or academic supervisor for an
+  // external training) has graded the student, ended the training, and the result is a pass.
+  const isExternal = Boolean(training?.isExternal);
+  const passed = evaluationPassed(training?.evaluation);
+  const isCertificateReady = Boolean(progress && progress.trainingCompleted && progress.evaluationCompleted && passed === true);
+  const failedTraining = Boolean(progress && progress.trainingCompleted && passed === false);
+  const workshopReports = /ورشة هندسية/.test(String(profile?.registered_course || "")) && !isExternal;
+  const formUploaded = isExternal && getStudentForms(String(profile?.university_id || studentId), getCoursePlan(progress?.major).codes).length > 0;
 
   const requirements = progress ? [
-    {
+    ...(workshopReports ? [{
       label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل`,
-      completed: progress.weeklyReports >= progress.requiredReports,
-    },
+      completed: progress.weeklyReports >= progress.requiredReports || progress.trainingCompleted,
+    }] : []),
     {
-      label: `إكمال ${progress.requiredHours} ساعة تدريب (متبقي ${progress.remainingHours} ساعة)`,
-      completed: progress.completedHours >= progress.requiredHours,
+      label: `إكمال ${progress.requiredHours} ساعة تدريب${progress.trainingCompleted ? "" : ` (متبقي ${progress.remainingHours} ساعة)`}`,
+      completed: progress.completedHours >= progress.requiredHours || progress.trainingCompleted,
     },
-    { label: "تقييم المشرف", completed: progress.evaluationCompleted },
+    ...(isExternal ? [{ label: "رفع استمارة التقييم الموقّعة والمختومة", completed: formUploaded || progress.trainingCompleted }] : []),
+    { label: isExternal ? "تقييم المشرف الأكاديمي" : "تقييم جهة التدريب", completed: progress.evaluationCompleted },
     { label: "إنهاء التدريب", completed: progress.trainingCompleted },
   ] : [];
 
@@ -177,10 +180,11 @@ export default function Certificate() {
   const evaluation = training?.evaluation || training?.finalEvaluation || null;
   const rawResult = String(evaluation?.result || evaluation?.decision || "").toLowerCase();
   const score = Number(evaluation?.score ?? evaluation?.finalScore);
-  const resultText = ["fail", "failed", "راسب"].includes(rawResult) ? "راسب"
+  const resultText = evaluation?.stages ? (passed ? "ناجح" : "راسب")
+    : ["fail", "failed", "راسب"].includes(rawResult) ? "راسب"
     : Number.isFinite(score) && evaluation?.score != null ? `${score} من 100`
       : "ناجح";
-  const issuedDate = String(progress?.completionDate || new Date().toISOString()).slice(0, 10).replaceAll("-", "/");
+  const issuedDate = localDate(progress?.completionDate || new Date().toISOString()).replaceAll("-", "/");
 
   return (
     <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
@@ -239,7 +243,17 @@ export default function Certificate() {
               />
             )}
 
-            {applicationState === "accepted" && training && !isCertificateReady && progress && (
+            {applicationState === "accepted" && failedTraining && (
+              <EmptyState
+                icon={XCircle}
+                title="لم تجتز تقييم التدريب"
+                description={`انتهى تدريبك لدى ${progress.organization}، لكن نتيجة التقييم لم تستوفِ شرط النجاح، لذلك لم تصدر شهادة إنجاز التدريب. راجع ملاحظات ${isExternal ? "المشرف الأكاديمي" : "جهة التدريب"} في صفحة تدريبي.`}
+                action="عرض النتيجة في تدريبي"
+                onAction={() => navigate("/student/training-profile")}
+              />
+            )}
+
+            {applicationState === "accepted" && training && !isCertificateReady && !failedTraining && progress && (
               <section className="rounded-[13px] border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[18px] font-bold text-[#263244]">شهادة إنجاز التدريب</h2>
@@ -291,7 +305,7 @@ export default function Certificate() {
                     <p className="mt-5 text-[13px] text-[#64748B]">جامعة الأزهر - كلية الدراسات المتوسطة</p>
                     <h2 className="mt-6 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">شهادة إنجاز التدريب الميداني</h2>
                     <p className="mx-auto mt-5 max-w-[660px] text-[15px] leading-9 text-[#263244] sm:text-[17px]">
-                      تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة <strong className="text-[#103B9B]">{studentName}</strong> أتمّ/ت التدريب في تخصص {progress.major} ({plan.codes.join(" / ")} · {plan.credit})، واعتمد المشرف النتيجة: {resultText}.
+                      تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة <strong className="text-[#103B9B]">{studentName}</strong> أتمّ/ت التدريب في تخصص {progress.major} ({plan.codes.join(" / ")} · {plan.credit})، و{isExternal ? "اعتمد المشرف الأكاديمي" : "اعتمدت جهة التدريب"} النتيجة: {resultText}.
                     </p>
                     <div className="mx-auto mt-12 grid max-w-[640px] grid-cols-2 gap-5 text-[12px] text-[#64748B]">
                       <div className="text-right"><p>ختم جهة التدريب</p><p className="mt-5 tracking-[3px] text-[#94A3B8]">---------------</p></div>
@@ -303,7 +317,7 @@ export default function Certificate() {
                 <aside className="rounded-[13px] border border-[#E0E5EC] bg-white p-5">
                   <h3 className="text-[17px] font-bold text-[#263244]">حالة الشهادة</h3>
                   <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]"><CheckCircle2 size={16} /> جاهزة للتحميل</span>
-                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">أُصدرت الشهادة بعد اعتماد المشرف للاستمارة والنتيجة.</p>
+                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">{isExternal ? "أُصدرت الشهادة بعد اعتماد المشرف الأكاديمي للاستمارة والنتيجة." : "أُصدرت الشهادة بعد تقييم جهة التدريب واعتماد النتيجة."}</p>
                   <button data-tadreeb-motion="button" onClick={handleDownload} className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]">
                     <Download size={17} /> تحميل PDF
                   </button>

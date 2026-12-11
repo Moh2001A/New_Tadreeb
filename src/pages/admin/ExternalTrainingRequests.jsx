@@ -6,14 +6,31 @@ import {
   Download, X, AlertTriangle,
 } from "lucide-react";
 import {
+  completeExternalTraining,
   getExternalTrainingRequests,
   updateExternalTrainingRequest,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
 } from "../../services/externalTrainingRequestsStore";
+import EvaluationForm from "../../components/shared/EvaluationForm";
+import { getCoursePlan } from "../student/trainingCoursePlan";
+import { evaluationPassed, getStudentForms, localDate, localToday, markStudentFormsApproved } from "../../services/trainingEvaluation";
+
+function trainingPhase(item) {
+  if (item.status !== "approved") return "";
+  if (item.trainingCompleted) return "completed";
+  return String(item.startDate || "") <= localToday() ? "active" : "waiting";
+}
+
+function resultSummary(evaluation) {
+  if (!evaluation) return "";
+  if (evaluation.stages) return Object.entries(evaluation.stages).map(([code, r]) => `${code}: ${r.result === "pass" ? "ناجح" : "راسب"}`).join(" · ");
+  if (evaluation.score != null) return `${evaluation.score} / 100 — ${evaluationPassed(evaluation) ? "ناجح" : "راسب"}`;
+  return evaluationPassed(evaluation) ? "ناجح" : "راسب";
+}
 
 const FILTERS = [
   ["all", "الكل"], ["pending", "جديد"], ["under_review", "قيد المراجعة"],
-  ["needs_changes", "بحاجة إلى تعديل"], ["approved", "معتمد"], ["rejected", "مرفوض"],
+  ["needs_changes", "بحاجة إلى تعديل"], ["approved", "معتمد"], ["to_evaluate", "بانتظار التقييم"], ["completed", "منتهٍ"], ["rejected", "مرفوض"],
 ];
 
 const statusStyles = {
@@ -53,7 +70,12 @@ export default function ExternalTrainingRequests() {
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase();
     return requests.filter((item) => {
-      const matchesFilter = filter === "all" || item.status === filter;
+      const phase = trainingPhase(item);
+      const matchesFilter = filter === "all"
+        || (filter === "completed" ? phase === "completed"
+          : filter === "to_evaluate" ? phase === "active"
+            : filter === "approved" ? item.status === "approved" && phase !== "completed"
+              : item.status === filter);
       const matchesSearch = !q || [
         item.id, item.studentName, item.studentId, item.organizationName,
         item.specialization, item.department,
@@ -78,7 +100,22 @@ export default function ExternalTrainingRequests() {
     }
   };
 
+  const [evaluating, setEvaluating] = useState(false);
+  const finish = (evaluation) => {
+    try {
+      const updated = completeExternalTraining(selected.id, evaluation);
+      markStudentFormsApproved(selected.studentId);
+      setSelected(updated);
+      setEvaluating(false);
+      setError("");
+      refresh();
+    } catch (err) {
+      setError(err.message || "تعذر حفظ التقييم.");
+    }
+  };
+
   const openRequest = (item) => {
+    setEvaluating(false);
     setSelected(item);
     setNote(item.adminNote || "");
     setError("");
@@ -125,7 +162,9 @@ export default function ExternalTrainingRequests() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="m-0 text-[14px] font-bold text-[#263449]">{item.organizationName}</h2>
-                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyles[item.status] || statusStyles.pending}`}>{item.statusLabel}</span>
+                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyles[item.status] || statusStyles.pending}`}>{item.trainingCompleted ? "منتهٍ" : item.status === "approved" ? "معتمد" : item.statusLabel}</span>
+                      {trainingPhase(item) === "active" && <span className="rounded-full bg-[#FFF4D6] px-2.5 py-1 text-[10px] font-semibold text-[#9A6700]">قيد التدريب · بانتظار التقييم</span>}
+                      {trainingPhase(item) === "waiting" && <span className="rounded-full bg-[#F1F4F8] px-2.5 py-1 text-[10px] font-semibold text-[#64748B]">يبدأ {item.startDate}</span>}
                     </div>
                     <p className="mt-2 text-[11px] text-[#64748B]">{item.studentName} · {item.studentId} · {item.specialization}</p>
                     <p className="mt-1 text-[11px] text-[#94A3B8]">{item.organizationType} · {item.department} · تاريخ الإرسال: {formatDate(item.createdAt)}</p>
@@ -171,6 +210,41 @@ export default function ExternalTrainingRequests() {
                 <label className="mb-2 block text-[12px] font-semibold text-[#263449]">ملاحظة الإدارة / سبب الرفض</label>
                 <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] outline-none focus:border-[#103B9B]" placeholder="اكتب ملاحظاتك للطالب..."/>
               </div>
+              {selected.status === "approved" && (() => {
+                const plan = getCoursePlan(selected.specialization);
+                const phase = trainingPhase(selected);
+                const forms = getStudentForms(selected.studentId, plan.codes);
+                const missing = plan.stages ? plan.stages.filter(({ code }) => !forms.some((f) => f.code === code)).map((s) => s.code) : forms.length ? [] : plan.codes;
+                return (
+                  <div className="rounded-[10px] border border-[#C9D7F2] bg-[#F8FAFF] p-4">
+                    <h3 className="mb-1 flex items-center gap-2 text-[13px] font-bold text-[#263449]"><CheckCircle2 size={16} className="text-[#103B9B]"/> التقييم النهائي وإنهاء التدريب</h3>
+                    <p className="mb-4 text-[11px] leading-6 text-[#64748B]">يقيّم المشرف الأكاديمي الطالب على استمارة التقييم الورقية الموقّعة والمختومة من جهة التدريب الخارجية ({plan.codes.join(" / ")}).</p>
+                    <div className="mb-4 space-y-2">
+                      {forms.length ? forms.map((form) => (
+                        <div key={form.key} className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-white px-3 py-2 text-[12px]">
+                          <span className="flex items-center gap-2"><FileText size={15} className="text-[#103B9B]"/>{form.code && <b>{form.code}</b>}<span dir="auto" className="break-all">{form.name}</span><span className={`rounded-full px-2 py-0.5 text-[10px] ${form.status === "approved" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{form.status === "approved" ? "معتمدة" : "بانتظار المراجعة"}</span></span>
+                          {form.dataUrl ? <a href={form.dataUrl} download={form.name} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-[7px] bg-[#EEF3FF] px-3 py-1.5 text-[11px] font-semibold text-[#17449D]"><Download size={13}/> عرض الاستمارة</a> : <span className="text-[10px] text-[#94A3B8]">الملف غير متاح للعرض</span>}
+                        </div>
+                      )) : <p className="rounded-[8px] bg-white px-3 py-3 text-[12px] text-[#94A3B8]">لم يرفع الطالب استمارة التقييم بعد.</p>}
+                    </div>
+                    {phase === "completed" ? (
+                      <div className={`rounded-[9px] p-3 text-[12px] ${evaluationPassed(selected.evaluation) ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+                        <b>النتيجة: {resultSummary(selected.evaluation)}</b>
+                        <p className="mt-1">انتهى التدريب بتاريخ {localDate(selected.completedAt)}.{evaluationPassed(selected.evaluation) ? " صدرت شهادة الطالب." : ""}</p>
+                        {selected.evaluation?.note && <p className="mt-1">الملاحظات: {selected.evaluation.note}</p>}
+                      </div>
+                    ) : phase === "waiting" ? (
+                      <p className="rounded-[9px] bg-white p-3 text-[12px] text-[#64748B]">يبدأ التدريب بتاريخ {selected.startDate}. يمكن التقييم بعد بدء التدريب ورفع الاستمارة.</p>
+                    ) : missing.length ? (
+                      <p className="rounded-[9px] bg-amber-50 p-3 text-[12px] text-amber-800">التدريب جارٍ. بانتظار رفع الطالب للاستمارة الموقّعة{plan.stages ? ` (${missing.join(" و ")})` : ""} قبل التقييم.</p>
+                    ) : evaluating ? (
+                      <EvaluationForm plan={plan} onSubmit={finish} onCancel={() => setEvaluating(false)} hint="باعتماد النتيجة ينتهي تدريب الطالب، وتُعتمد استمارته، ويرى النتيجة في صفحة تدريبي، وتصدر شهادته إذا كان ناجحاً."/>
+                    ) : (
+                      <button type="button" onClick={() => setEvaluating(true)} className="inline-flex h-[40px] items-center gap-2 rounded-[8px] bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"><CheckCircle2 size={14}/> تقييم الطالب وإنهاء التدريب</button>
+                    )}
+                  </div>
+                );
+              })()}
               {error && <p role="alert" className="text-[11px] text-red-600">{error}</p>}
               {!["approved", "rejected"].includes(selected.status) && <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
                 <button type="button" onClick={() => act("under_review")} className="inline-flex h-[40px] items-center gap-2 rounded-[8px] border border-[#17449D] px-4 text-[11px] font-semibold text-[#17449D] hover:bg-[#EEF3FF]"><Clock3 size={14}/> قيد المراجعة</button>
