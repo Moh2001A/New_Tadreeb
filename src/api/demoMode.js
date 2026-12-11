@@ -233,6 +233,10 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
     }
     return student || {};
   }
+  // Notifications addressed to one student (e.g. a rescheduled training) are only shown to that student.
+  if (clean === "notifications" && method === "GET") {
+    return (db.notifications || []).filter(item => item.student == null || String(item.student) === String(currentUser?.id));
+  }
   if (clean === "notifications/read-all" && method === "POST") {
     db.notifications = (db.notifications || []).map(item => ({ ...item, is_read: true }));
     writeDemoDb(db);

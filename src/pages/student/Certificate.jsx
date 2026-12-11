@@ -14,6 +14,7 @@ import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getTrainingStudent } from "../admin/trainingMonitoringStore";
 import { useApi } from "../../api/useApi";
+import { DEMO_MODE } from "../../api/demoMode";
 import { fetchCurrentTraining, fetchMyApplications, fetchProfile } from "../../api/student";
 import { getCoursePlan } from "./trainingCoursePlan";
 
@@ -107,8 +108,8 @@ export default function Certificate() {
   const profile = useApi(fetchProfile, [], null).data;
   const { user, studentId, monitoring } = snapshot;
   const application = (liveApplications.data || []).find((row) => !["withdrawn", "draft"].includes(String(row.backendStatus)))
-    || (liveApplications.data || [])[0] || snapshot.application;
-  const training = liveTraining.data || snapshot.training;
+    || (liveApplications.data || [])[0] || (DEMO_MODE ? null : snapshot.application);
+  const training = liveTraining.data || (DEMO_MODE ? null : snapshot.training);
   const loading = (liveApplications.loading && !liveApplications.data) || (liveTraining.loading && !liveTraining.data);
   const applicationState = loading ? "loading" : getApplicationState(application, training);
 

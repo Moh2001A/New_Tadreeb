@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowRight, Award, Check, CheckCircle2, ClipboardList, Clock3,
-  Download, FileText, Info, Mail, Printer, Trash2, UploadCloud, X,
+  ArrowRight, Award, BriefcaseBusiness, CalendarDays, Check, CheckCircle2, ClipboardList, Clock3,
+  Download, FileText, Hourglass, Info, Mail, MapPin, Printer, Search, Trash2, UploadCloud, UserRound, X, XCircle,
 } from "lucide-react";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -11,8 +11,9 @@ import { getCoursePlan } from "./trainingCoursePlan";
 import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
+import { DEMO_MODE } from "../../api/demoMode";
 import {
-  fetchCurrentTraining, fetchProfile,
+  fetchCurrentTraining, fetchMyApplication, fetchProfile,
   uploadApplicationDocument,
 } from "../../api/student";
 
@@ -157,7 +158,10 @@ export default function TrainingProfile() {
   const location = useLocation();
   const profileState = useApi(fetchProfile, []);
   const liveState = useApi(fetchCurrentTraining, []);
-  const training = liveState.data || getCurrentTraining();
+  const applicationState = useApi(fetchMyApplication, [], null);
+  const myApplication = applicationState.data;
+  // Demo data lives in the demo database only; the old local sample store would show a fake training.
+  const training = liveState.data || (DEMO_MODE ? null : getCurrentTraining());
   const profile = profileState.data;
   const studentId = String(profile?.university_id || getActiveStudentId() || "student");
   const query = new URLSearchParams(location.search);
@@ -191,6 +195,17 @@ export default function TrainingProfile() {
   const finished = ["completed", "finished", "منتهٍ", "مكتمل"].includes(rawStatus);
   const notStarted = !training || ["not_started", "not started", "لم يبدأ", "assigned", "accepted"].includes(rawStatus);
   const progress = required > 0 ? Math.min(100, Math.round((completed / required) * 100)) : 0;
+  const daysToStart = (() => {
+    if (!training?.startDate) return null;
+    const start = new Date(`${String(training.startDate).slice(0, 10)}T00:00:00`);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const diff = Math.round((start - today) / 86400000);
+    return Number.isFinite(diff) ? Math.max(0, diff) : null;
+  })();
+  const daysLabel = daysToStart === null ? "" : daysToStart === 0 ? "يبدأ اليوم" : daysToStart === 1 ? "يبدأ غداً" : daysToStart === 2 ? "بعد يومين" : daysToStart <= 10 ? `بعد ${daysToStart} أيام` : `بعد ${daysToStart} يوماً`;
+  const requestStage = !myApplication ? "none"
+    : ["rejected", "withdrawn"].includes(myApplication.backendStatus) ? "closed"
+      : myApplication.backendStatus === "draft" ? "draft" : "review";
   const specialty = getSpecialty(training, profile);
   const plan = getCoursePlan(specialty, profile?.registered_course || profile?.training_type);
   const namedCourse = getCourseName(training, profile);
@@ -400,20 +415,97 @@ export default function TrainingProfile() {
                   </>
                 )}
               </section>
-            ) : notStarted ? (
-              <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
-                <div className="mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><ClipboardList size={34} strokeWidth={1.8} /></div>
-                <h2 className="text-[20px] font-bold text-[#202B3D]">{training ? "تم قبولك — تدريبك لم يبدأ بعد" : "لم يبدأ تدريبك بعد"}</h2>
-                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">{training ? "ستظهر هنا متابعة الحضور والتقارير والتقييم فور بدء فترة التدريب." : "بعد قبول طلبك ستظهر هنا متابعة الحضور والتقارير والتقييم."}</p>
-                {training && (
-                  <div className="mt-5 grid w-full max-w-lg grid-cols-1 gap-3 text-right sm:grid-cols-3">
-                    <div className="rounded-[10px] bg-[#F8FAFC] p-3"><p className="text-[11px] text-[#7A8494]">جهة التدريب</p><p className="mt-1 text-[13px] font-bold text-[#202B3D]">{organization}</p></div>
-                    <div className="rounded-[10px] bg-[#F8FAFC] p-3"><p className="text-[11px] text-[#7A8494]">تاريخ البدء</p><p className="mt-1 text-[13px] font-bold text-[#103B9B]">{training.startDate || "يُحدَّد لاحقاً"}</p></div>
-                    <div className="rounded-[10px] bg-[#F8FAFC] p-3"><p className="text-[11px] text-[#7A8494]">المشرف الميداني</p><p className="mt-1 text-[13px] font-bold text-[#202B3D]">{training.supervisor || "—"}</p></div>
-                  </div>
+            ) : !training && (applicationState.loading || liveState.loading) ? (
+              <section className="min-h-[360px] animate-pulse rounded-[12px] border border-[#E1E6ED] bg-white" aria-busy="true" />
+            ) : !training ? (
+              <section className="flex min-h-[380px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
+                <div className={`mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full ${requestStage === "closed" ? "bg-rose-50 text-rose-600" : "bg-[#EEF3FF] text-[#103B9B]"}`}>
+                  {requestStage === "review" ? <Hourglass size={32} strokeWidth={1.8} /> : requestStage === "closed" ? <XCircle size={32} strokeWidth={1.8} /> : <BriefcaseBusiness size={32} strokeWidth={1.8} />}
+                </div>
+                <h2 className="text-[20px] font-bold text-[#202B3D]">
+                  {requestStage === "review" ? "طلبك قيد المراجعة" : requestStage === "closed" ? "لا يوجد تدريب نشط حالياً" : requestStage === "draft" ? "لم تُكمل طلب التدريب بعد" : "لم تتقدم لأي فرصة تدريب بعد"}
+                </h2>
+                <p className="mt-3 max-w-md text-[13px] leading-7 text-[#8993A2]">
+                  {requestStage === "review"
+                    ? `قدّمت على «${myApplication.opportunityTitle}» لدى ${myApplication.organizationName}. ستظهر هنا متابعة تدريبك فور قبول طلبك.`
+                    : requestStage === "closed"
+                      ? "طلبك السابق لم يُقبل أو تم سحبه. تصفّح الفرص المتاحة لتخصصك وقدّم على فرصة جديدة."
+                      : "اختر فرصة تدريب تناسب تخصصك وقدّم عليها. بعد قبول طلبك ستتابع من هنا حضورك واستمارتك وتقييمك."}
+                </p>
+                {requestStage === "none" && (
+                  <ol className="mt-6 grid w-full max-w-xl grid-cols-1 gap-3 text-right sm:grid-cols-3">
+                    {[["1", "تصفّح الفرص", "المتاحة لتخصصك"], ["2", "قدّم طلبك", "وأرفق المستندات"], ["3", "تابع تدريبك", "بعد قبول الجهة"]].map(([n, title, hint]) => (
+                      <li key={n} className="flex items-center gap-3 rounded-[10px] bg-[#F8FAFC] p-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#103B9B] text-[12px] font-bold text-white">{n}</span><span><b className="block text-[12px] text-[#202B3D]">{title}</b><span className="text-[11px] text-[#7A8494]">{hint}</span></span></li>
+                    ))}
+                  </ol>
                 )}
-                <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="mt-6 inline-flex h-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none">عرض حالة طلبي</button>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  {requestStage !== "review" && (
+                    <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/opportunities")} className="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"><Search size={16} />{requestStage === "draft" ? "إكمال التقديم على فرصة" : "التقدم لفرصة تدريب"}</button>
+                  )}
+                  {requestStage !== "none" && (
+                    <button data-tadreeb-motion="button" type="button" onClick={() => navigate("/student/applications")} className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF]">عرض حالة طلبي</button>
+                  )}
+                </div>
               </section>
+            ) : notStarted ? (
+              <div className="space-y-5">
+                <section className="flex flex-wrap items-center justify-between gap-5 rounded-[12px] border border-[#C9D7F2] bg-gradient-to-l from-[#EEF3FF] to-white p-5 sm:p-6">
+                  <div className="flex min-w-0 items-start gap-4">
+                    <span className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#103B9B] text-white"><CheckCircle2 size={27} /></span>
+                    <div className="min-w-0">
+                      <h2 className="text-[19px] font-bold text-[#172033]">تم قبولك — تدريبك لم يبدأ بعد</h2>
+                      <p className="mt-1 text-[13px] leading-7 text-[#64748B]">ستُفتح متابعة الحضور ورفع الاستمارة والتقييم فور بدء التدريب أو عند تأكيد جهة التدريب حضورك.</p>
+                    </div>
+                  </div>
+                  {daysLabel && (
+                    <div className="rounded-[12px] border border-[#C9D7F2] bg-white px-6 py-3 text-center shadow-sm">
+                      <p className="text-[11px] text-[#7A8494]">موعد البدء</p>
+                      <p className="text-[22px] font-bold leading-9 text-[#103B9B]">{daysLabel}</p>
+                      <p className="text-[11px] text-[#64748B]">{formatDate(training.startDate)}</p>
+                    </div>
+                  )}
+                </section>
+
+                <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                  <h3 className="mb-4 text-[15px] font-bold text-[#263244]">بيانات تدريبك</h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {[[BriefcaseBusiness, "جهة التدريب", organization], [MapPin, "الموقع", training.location && training.location !== "—" ? training.location : "يُحدَّد من الجهة"], [UserRound, "المشرف الميداني", training.supervisor || "يُحدَّد من الجهة"], [CalendarDays, "فترة التدريب", training.startDate ? `${formatDate(training.startDate)} – ${formatDate(training.endDate)}` : "تُحدَّد لاحقاً"]].map(([Icon, label, value]) => (
+                      <div key={label} className="flex min-w-0 items-start gap-3 rounded-[10px] bg-[#F8FAFC] p-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF3FF] text-[#103B9B]"><Icon size={17} /></span>
+                        <div className="min-w-0"><p className="text-[11px] text-[#7A8494]">{label}</p><p className="mt-0.5 break-words text-[13px] font-bold text-[#202B3D]">{value}</p></div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr]">
+                  <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                    <h3 className="mb-4 text-[15px] font-bold text-[#263244]">استعد ليومك الأول</h3>
+                    <ol className="space-y-3">
+                      {["تواصل مع جهة التدريب وتأكّد من موعد ومكان الحضور.", `حمّل استمارة التقييم الورقية (${plan.codes.join(" و ")}) واطبعها.`, "سلّم الاستمارة للمشرف الميداني في أول يوم تدريب.", "بعد بدء التدريب ارفع الاستمارة الموقّعة والمختومة من هذه الصفحة."].map((step, index) => (
+                        <li key={step} className="flex items-start gap-3 text-[13px] leading-6 text-[#475569]"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-[11px] font-bold text-[#103B9B]">{index + 1}</span>{step}</li>
+                      ))}
+                    </ol>
+                  </section>
+                  <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                    <h3 className="text-[15px] font-bold text-[#263244]">استمارة التقييم</h3>
+                    <p className="mt-1 text-[12px] leading-6 text-[#7A8494]">يمكنك تحميلها وطباعتها من الآن، ويُفتح رفعها بعد بدء التدريب.</p>
+                    <div className="mt-4 space-y-2">
+                      {plan.codes.map((code) => (
+                        <div key={code} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[#F8FAFC] px-3 py-2">
+                          <span className="text-[13px] font-bold text-[#263244]">{code}</span>
+                          <span className="flex gap-2">
+                            <button type="button" onClick={() => downloadForm(code)} className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-[#103B9B] px-3 text-[11px] font-bold text-white hover:bg-[#0B3286]"><Download size={14} />تحميل</button>
+                            <button type="button" onClick={() => printForm(code)} className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-[#103B9B] bg-white px-3 text-[11px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"><Printer size={14} />طباعة</button>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" onClick={() => navigate("/student/messages")} className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />مراسلة الجهة</button>
+                  </section>
+                </div>
+              </div>
             ) : (
               <>
                 {finished && (

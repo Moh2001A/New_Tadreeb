@@ -121,7 +121,11 @@ export async function withdrawApplication(applicationId) {
 /** The student's open application (one at a time), or null. */
 export async function fetchMyApplication() {
   const rows = await fetchMyApplications();
-  return rows[0] || null;
+  // Prefer the live request (accepted / in training / under review) over closed ones.
+  const rank = (row) => (["in_training", "completed", "certified"].includes(row.backendStatus) ? 0
+    : ["accepted", "assigned", "approved"].includes(row.backendStatus) ? 1
+      : ["rejected", "withdrawn", "draft"].includes(row.backendStatus) ? 3 : 2);
+  return [...rows].sort((a, b) => rank(a) - rank(b))[0] || null;
 }
 
 const SPECIALIZATION_ALIASES = [
@@ -346,7 +350,8 @@ export async function fetchCurrentTraining() {
   // Lifecycle: accepted/assigned → not started until the start date; in_training → active;
   // completed/certified → finished. Anything else is treated as not started (never as finished).
   const backend = String(application.backendStatus || "").toLowerCase();
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const started = Boolean(application.startDate) && String(application.startDate).slice(0, 10) <= today;
   const status = ["completed", "certified"].includes(backend) ? "completed"
     : backend === "in_training" ? "active"
@@ -358,6 +363,7 @@ export async function fetchCurrentTraining() {
     status,
     backendStatus: backend,
     organization: application.organizationName,
+    location: application.location,
     opportunity: application.opportunityTitle,
     supervisor: application.supervisor,
     startDate: application.startDate,
