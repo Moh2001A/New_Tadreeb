@@ -6,6 +6,7 @@ import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 import { loadStudentRows } from "./studentRegistrationView";
+import { pendingFormsCount } from "../../services/externalFormsQueue";
 import { localToday } from "../../services/trainingEvaluation";
 
 // What the admin has to act on for each external request.
@@ -82,7 +83,8 @@ export default function AdminDashboard() {
   const count = (stage) => students.filter((row) => row.stage === stage).length;
   const registered = students.filter((row) => ["accepted", "active", "completed"].includes(row.stage)).length;
   const awaitingDecision = requests.filter((item) => ["pending", "under_review"].includes(item.status)).length;
-  const awaitingEvaluation = requests.filter((item) => item.status === "approved" && !item.trainingCompleted && String(item.startDate || "") <= localToday()).length;
+  // Evaluation forms (from providers or external students) waiting for the academic supervisor.
+  const awaitingEvaluation = pendingFormsCount();
 
   return (
     <AdminPageLayout className="space-y-0">

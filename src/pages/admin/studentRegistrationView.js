@@ -122,7 +122,8 @@ export async function loadStudentRows() {
         passed,
         plan,
         evaluation,
-        forms: source === "external" ? getStudentForms(student.id, plan.codes) : [],
+        forms: source === "external" ? getStudentForms(student.id, plan.codes) : live?.provider_form ? [{ key: `APP:${live.id}`, code: "", ...live.provider_form }] : [],
+        formKey: source === "external" ? `EXT:${external.id}` : live ? `APP:${live.id}` : "",
         organization: source === "external" ? external.organizationName : live?.placement?.provider_name || live?.organization_name || live?.preferences?.[0]?.provider_name || "—",
         opportunityTitle: source === "external" ? `تدريب خارجي — ${external.department || external.organizationType || ""}` : live?.placement?.opportunity_title || live?.preferences?.[0]?.opportunity_title || "—",
         startDate: source === "external" ? external.startDate : live?.placement?.start_date || "",
@@ -131,7 +132,7 @@ export async function loadStudentRows() {
         completedAt: source === "external" ? external.completedAt : live?.completed_at || "",
         completedHours: source === "external" ? Number(external.completedHours) || 0 : Number(live?.completed_hours) || 0,
         requiredHours: source === "external" ? Number(external.requiredHours) || 120 : Number(live?.placement?.required_hours || db?.opportunities?.find((o) => String(o.id) === String(live?.placement?.opportunity ?? live?.preferences?.[0]?.opportunity))?.required_hours) || 120,
-        progressUpdates: source === "internal" && Array.isArray(live?.progress_updates) ? live.progress_updates : [],
+
         course: student.courseName || (!DEMO_MODE && application?.course_name) || "—",
       };
     }),

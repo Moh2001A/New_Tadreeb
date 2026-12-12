@@ -2,24 +2,20 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { ArrowRight, CheckCircle2, Clock3, Download, ExternalLink, FileText, Pencil, RefreshCw, RotateCcw, Search, XCircle } from "lucide-react";
-import {
-  completeExternalTraining,
-  returnExternalForm,
-  updateExternalEvaluation,
-  EXTERNAL_TRAINING_REQUESTS_EVENT,
-} from "../../services/externalTrainingRequestsStore";
-import { getExternalFormRows } from "../../services/externalFormsQueue";
+import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
+import { completeTraining, getEvaluationFormRows, returnForm, updateEvaluation } from "../../services/externalFormsQueue";
+import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import EvaluationForm from "../../components/shared/EvaluationForm";
 import { evaluationPassed, FORMS_EVENT, localDate } from "../../services/trainingEvaluation";
 
 // The signed paper evaluation forms uploaded by students on an external (student-proposed)
 // training. This is the one place where the academic supervisor grades them; grading ends the training.
-const FILTERS = [["all", "الكل"], ["pending", "بانتظار التقييم"], ["returned", "أُعيدت للطالب"], ["missing", "لم تُرفع بعد"], ["passed", "ناجح"], ["failed", "راسب"]];
+const FILTERS = [["all", "الكل"], ["pending", "بانتظار التقييم"], ["returned", "أُعيدت للتعديل"], ["missing", "بانتظار رفع الاستمارة"], ["passed", "ناجح"], ["failed", "راسب"]];
 
 const CHIP = {
   pending: ["بانتظار التقييم", "bg-amber-50 text-amber-700", Clock3],
-  returned: ["أُعيدت للطالب للتعديل", "bg-orange-50 text-orange-700", RotateCcw],
-  missing: ["لم تُرفع الاستمارة", "bg-slate-100 text-slate-600", FileText],
+  returned: ["أُعيدت للتعديل", "bg-orange-50 text-orange-700", RotateCcw],
+  missing: ["بانتظار رفع الاستمارة", "bg-slate-100 text-slate-600", FileText],
   passed: ["ناجح — منتهٍ", "bg-emerald-50 text-emerald-700", CheckCircle2],
   failed: ["راسب — منتهٍ", "bg-red-50 text-red-700", XCircle],
 };
@@ -34,14 +30,14 @@ function resultText(evaluation) {
 export default function IncomingForms() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [rows, setRows] = useState(getExternalFormRows);
+  const [rows, setRows] = useState(getEvaluationFormRows);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [mode, setMode] = useState(""); // "" | "return" | "edit"
   const [reason, setReason] = useState("");
-  const refresh = () => setRows(getExternalFormRows());
+  const refresh = () => setRows(getEvaluationFormRows());
 
   useEffect(() => {
     refresh();
@@ -51,7 +47,7 @@ export default function IncomingForms() {
   }, []);
   useEffect(() => { setError(""); setDone(""); setMode(""); setReason(""); }, [id]);
 
-  const row = rows.find((item) => String(item.id) === String(id));
+  const row = rows.find((item) => String(item.key) === String(id));
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase();
     return rows.filter((item) => (filter === "all" || item.state === filter) && (!q || [item.studentName, item.studentId, item.organizationName, item.specialization].some((v) => String(v || "").toLocaleLowerCase().includes(q))));
@@ -69,11 +65,11 @@ export default function IncomingForms() {
       setError(err.message || "تعذر حفظ العملية.");
     }
   };
-  const finish = (evaluation) => run(() => completeExternalTraining(row.id, evaluation), evaluationPassed(evaluation) ? "تم اعتماد النتيجة وإنهاء التدريب، وصدرت شهادة الطالب، ووصله إشعار." : "تم اعتماد النتيجة وإنهاء التدريب. الطالب لم يجتز التقييم، ووصله إشعار.");
-  const editResult = (evaluation) => run(() => updateExternalEvaluation(row.id, evaluation), "تم تعديل النتيجة وإشعار الطالب.");
+  const finish = (evaluation) => run(() => completeTraining(row, evaluation), evaluationPassed(evaluation) ? "تم اعتماد النتيجة وإنهاء التدريب، وصدرت شهادة الطالب، ووصله إشعار." : "تم اعتماد النتيجة وإنهاء التدريب. الطالب لم يجتز التقييم، ووصله إشعار.");
+  const editResult = (evaluation) => run(() => updateEvaluation(row, evaluation), "تم تعديل النتيجة وإشعار الطالب.");
   const sendBack = () => {
     if (reason.trim().length < 5) { setError("اكتب سبب إعادة الاستمارة بوضوح (5 أحرف على الأقل)."); return; }
-    run(() => returnExternalForm(row.id, reason), "أُعيدت الاستمارة للطالب مع السبب، ووصله إشعار ليرفع نسخة صحيحة.");
+    run(() => returnForm(row, reason), row.kind === "internal" ? "أُعيدت الاستمارة لجهة التدريب مع السبب لترفع نسخة صحيحة." : "أُعيدت الاستمارة للطالب مع السبب، ووصله إشعار ليرفع نسخة صحيحة.");
   };
 
   const button = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition hover:-translate-y-px hover:shadow-sm";
@@ -84,7 +80,7 @@ export default function IncomingForms() {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="m-0 text-[26px] font-bold text-[#17233B]">{id ? "تقييم استمارة التدريب" : "استمارات التقييم الواردة"}</h1>
-            <p className="mt-2 text-sm text-slate-500">استمارات التقييم الورقية الموقّعة والمختومة التي يرفعها طلاب التدريب الخارجي. يقيّم المشرف الأكاديمي الطالب عليها، وباعتماد النتيجة ينتهي تدريبه.</p>
+            <p className="mt-2 text-sm text-slate-500">استمارات تقييم الطالب المتدرب الموقّعة والمختومة: ترفعها جهة التدريب في نهاية التدريب، أو يرفعها الطالب في التدريب الخارجي. يراجعها المشرف الأكاديمي ويقيّم الطالب، وباعتماد النتيجة ينتهي التدريب.</p>
           </div>
           {id ? <button className={`${button} border-slate-200 text-[#17449D]`} onClick={() => navigate("/admin/incoming-forms")}><ArrowRight size={15}/> العودة للاستمارات</button>
             : <button className={`${button} border-slate-200 text-[#17449D]`} onClick={refresh}><RefreshCw size={15}/> تحديث</button>}
@@ -104,15 +100,17 @@ export default function IncomingForms() {
                     <span className="flex flex-wrap items-center gap-2"><FileText size={15} className="text-[#17449D]"/>{f.code && <b>{f.code}</b>}<span dir="auto" className="break-all">{f.name}</span><span className="text-slate-400">· {localDate(f.uploadedAt)}</span>{f.status === "returned" && <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">أُعيدت للتعديل</span>}{f.status === "approved" && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">معتمدة</span>}</span>
                     {f.dataUrl ? <a href={f.dataUrl} download={f.name} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#17449D]"><Download size={13}/> عرض الاستمارة</a> : <span className="text-slate-400">الملف غير متاح للعرض</span>}
                   </div>))}</div>
-                  : <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">لم يرفع الطالب الاستمارة بعد.</p>}
-                {row.state === "returned" && row.formReturn && <p className="mt-3 rounded-lg bg-orange-50 p-3 text-xs leading-6 text-orange-800">أُعيدت للطالب بتاريخ {localDate(row.formReturn.at)} — السبب: {row.formReturn.note}. بانتظار رفع نسخة جديدة.</p>}
+                  : <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">{row.kind === "internal" ? "لم ترفع جهة التدريب استمارة تقييم الطالب بعد." : "لم يرفع الطالب الاستمارة بعد."}</p>}
+                {row.kind === "internal" && row.forms.length > 0 && (row.hiring || row.providerNote) && <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-700">{row.hiring && <p>توصية الجهة بالتوظيف: <b>{(HIRING_OPTIONS.find(([k]) => k === row.hiring) || [])[1]}</b></p>}{row.providerNote && <p>ملاحظة الجهة: {row.providerNote}</p>}</div>}
+                {row.state === "returned" && row.returnInfo && <p className="mt-3 rounded-lg bg-orange-50 p-3 text-xs leading-6 text-orange-800">أُعيدت إلى {row.uploader} بتاريخ {localDate(row.returnInfo.at)} — السبب: {row.returnInfo.note}. بانتظار رفع نسخة جديدة.</p>}
                 {row.state === "missing" && row.forms.length > 0 && <p className="mt-2 text-xs text-amber-700">بانتظار استمارة {row.missing.join(" و ")}.</p>}
-                <button className={`${button} mt-5 border-[#17449D] text-[#17449D]`} onClick={() => navigate("/admin/external-training-requests")}><ExternalLink size={14}/> طلب الاعتماد الخارجي</button>
+                {row.kind === "external" ? <button className={`${button} mt-5 border-[#17449D] text-[#17449D]`} onClick={() => navigate("/admin/external-training-requests")}><ExternalLink size={14}/> طلب الاعتماد الخارجي</button>
+                  : <button className={`${button} mt-5 border-[#17449D] text-[#17449D]`} onClick={() => navigate(`/admin/students/${encodeURIComponent(row.studentId)}`)}><ExternalLink size={14}/> تفاصيل الطالب</button>}
               </section>
 
               <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <h2 className="mb-4 text-lg font-bold text-[#17233B]">التقييم النهائي</h2>
-                {row.trainingCompleted ? (
+                {row.completed ? (
                   mode === "edit" ? (
                     <>
                       <p className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">النتيجة الحالية: {resultText(row.evaluation)}. ستُستبدل بالنتيجة الجديدة ويصل الطالب إشعار بالتعديل.</p>
@@ -130,10 +128,10 @@ export default function IncomingForms() {
                     </>
                   )
                 ) : row.state !== "pending" ? (
-                  <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">{row.state === "returned" ? "أُعيدت الاستمارة للطالب. يُتاح التقييم بعد أن يرفع نسخة صحيحة." : `يُتاح التقييم بعد أن يرفع الطالب الاستمارة الموقّعة والمختومة${row.plan.stages ? ` لكل مرحلة (${row.missing.join(" و ")})` : ""}.`}</p>
+                  <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">{row.state === "returned" ? `أُعيدت الاستمارة إلى ${row.uploader}. يُتاح التقييم بعد رفع نسخة صحيحة.` : row.kind === "internal" ? "التدريب جارٍ. يُتاح التقييم بعد أن ترفع جهة التدريب استمارة تقييم الطالب في نهاية التدريب." : `يُتاح التقييم بعد أن يرفع الطالب الاستمارة الموقّعة والمختومة${row.plan.stages ? ` لكل مرحلة (${row.missing.join(" و ")})` : ""}.`}</p>
                 ) : mode === "return" ? (
                   <div className="space-y-3">
-                    <p className="text-sm text-slate-600">ستُعاد الاستمارة للطالب مع السبب، ويُطلب منه رفع نسخة صحيحة. لا ينتهي التدريب.</p>
+                    <p className="text-sm text-slate-600">ستُعاد الاستمارة إلى {row.uploader} مع السبب، ويُطلب رفع نسخة صحيحة. لا ينتهي التدريب.</p>
                     <label className="block text-sm font-semibold">سبب الإعادة *<textarea rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setError(""); }} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-[#103B9B]" placeholder="مثال: الاستمارة غير مختومة من جهة التدريب، أو التوقيع غير واضح."/></label>
                     <div className="flex flex-wrap gap-2">
                       <button className={`${button} border-orange-600 bg-orange-600 text-white`} onClick={sendBack}><RotateCcw size={14}/> تأكيد الإعادة للطالب</button>
@@ -142,7 +140,7 @@ export default function IncomingForms() {
                   </div>
                 ) : (
                   <>
-                    <EvaluationForm plan={row.plan} onSubmit={finish} hint="باعتماد النتيجة ينتهي تدريب الطالب، وتُعتمد استمارته، ويصله إشعار بالنتيجة، وتصدر شهادته إذا كان ناجحاً."/>
+                    <EvaluationForm plan={row.plan} onSubmit={finish} hint={`${row.plan.kind === "score" ? "أدخل مجموع الاستمارة (20 بنداً × 5 = 100). " : ""}باعتماد النتيجة ينتهي تدريب الطالب، وتُعتمد الاستمارة، ويصله إشعار بالنتيجة، وتصدر شهادته إذا كان ناجحاً.`}/>
                     <div className="mt-4 border-t border-slate-100 pt-4">
                       <p className="mb-2 text-xs text-slate-500">الاستمارة غير واضحة أو ناقصة توقيع أو ختم؟</p>
                       <button className={`${button} border-orange-500 text-orange-700`} onClick={() => { setMode("return"); setDone(""); }}><RotateCcw size={14}/> إعادة الاستمارة للتعديل</button>
@@ -169,16 +167,16 @@ export default function IncomingForms() {
               {filtered.length ? <div className="divide-y divide-slate-100">{filtered.map((item) => {
                 const [label, tone, Icon] = CHIP[item.state];
                 return (
-                  <article key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                  <article key={item.key} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2"><h2 className="m-0 text-sm font-bold text-[#263449]">{item.studentName}</h2><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone}`}><Icon size={12}/>{label}</span>{item.trainingCompleted && <span className="text-[11px] font-semibold text-slate-600">{resultText(item.evaluation)}</span>}</div>
-                      <p className="mt-1.5 text-xs text-slate-500">{item.studentId} · {item.specialization} · {item.plan.codes.join(" / ")}</p>
+                      <div className="flex flex-wrap items-center gap-2"><h2 className="m-0 text-sm font-bold text-[#263449]">{item.studentName}</h2><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone}`}><Icon size={12}/>{label}</span>{item.completed && <span className="text-[11px] font-semibold text-slate-600">{resultText(item.evaluation)}</span>}</div>
+                      <p className="mt-1.5 text-xs text-slate-500">{item.studentId} · {item.specialization} · {item.plan.codes.join(" / ")} · <span className={item.kind === "internal" ? "text-[#17449D]" : "text-[#B45309]"}>{item.kind === "internal" ? "ترفعها جهة التدريب" : "تدريب خارجي — يرفعها الطالب"}</span></p>
                       <p className="mt-1 text-xs text-slate-400">{item.organizationName}{item.uploadedAt ? ` · رُفعت ${localDate(item.uploadedAt)}` : ""}</p>
                     </div>
-                    <button className={`${button} shrink-0 ${item.state === "pending" ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#103B9B] bg-white text-[#103B9B]"}`} onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(item.id)}`)}>{item.state === "pending" ? "تقييم الطالب" : "عرض"}</button>
+                    <button className={`${button} shrink-0 ${item.state === "pending" ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#103B9B] bg-white text-[#103B9B]"}`} onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(item.key)}`)}>{item.state === "pending" ? "تقييم الطالب" : "عرض"}</button>
                   </article>
                 );
-              })}</div> : <div className="px-5 py-16 text-center"><FileText size={34} className="mx-auto text-slate-400"/><h2 className="mt-4 text-base font-bold text-[#263449]">{rows.length ? "لا توجد نتائج مطابقة" : "لا توجد استمارات بعد"}</h2><p className="mt-2 text-xs text-slate-400">تظهر هنا استمارات طلاب التدريب الخارجي بعد بدء تدريبهم.</p></div>}
+              })}</div> : <div className="px-5 py-16 text-center"><FileText size={34} className="mx-auto text-slate-400"/><h2 className="mt-4 text-base font-bold text-[#263449]">{rows.length ? "لا توجد نتائج مطابقة" : "لا توجد استمارات بعد"}</h2><p className="mt-2 text-xs text-slate-400">تظهر هنا استمارات الطلاب بعد بدء تدريبهم.</p></div>}
             </section>
           </>
         )}
