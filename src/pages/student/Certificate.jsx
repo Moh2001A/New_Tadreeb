@@ -152,7 +152,8 @@ export default function Certificate() {
   // external training) has graded the student, ended the training, and the result is a pass.
   const isExternal = Boolean(training?.isExternal);
   const passed = evaluationPassed(training?.evaluation);
-  const isCertificateReady = Boolean(progress && progress.trainingCompleted && progress.evaluationCompleted && passed === true);
+  const hoursComplete = Boolean(progress && progress.completedHours >= progress.requiredHours);
+  const isCertificateReady = Boolean(progress && progress.trainingCompleted && progress.evaluationCompleted && passed === true && hoursComplete);
   const failedTraining = Boolean(progress && progress.trainingCompleted && passed === false);
   const workshopReports = /ورشة هندسية/.test(String(profile?.registered_course || "")) && !isExternal;
   const formUploaded = isExternal && getStudentForms(String(profile?.university_id || studentId), getCoursePlan(progress?.major).codes).length > 0;
@@ -164,7 +165,7 @@ export default function Certificate() {
     }] : []),
     {
       label: `إكمال ${progress.requiredHours} ساعة تدريب${progress.trainingCompleted ? "" : ` (متبقي ${progress.remainingHours} ساعة)`}`,
-      completed: progress.completedHours >= progress.requiredHours || progress.trainingCompleted,
+      completed: hoursComplete,
     },
     ...(isExternal ? [{ label: "رفع استمارة التقييم الموقّعة والمختومة", completed: formUploaded || progress.trainingCompleted }] : []),
     { label: isExternal ? "تقييم المشرف الأكاديمي" : "تقييم جهة التدريب", completed: progress.evaluationCompleted },
@@ -281,7 +282,9 @@ export default function Certificate() {
                   <p className="text-[12px] leading-6">
                     {training.status === "not_started"
                       ? "ستبدأ متابعة الساعات والتقارير والتقييم فور بدء فترة التدريب."
-                      : "تصبح الشهادة متاحة للتحميل فور اكتمال الشروط أعلاه."}
+                      : progress.trainingCompleted && !hoursComplete
+                        ? `انتهى تدريبك واعتُمدت نتيجتك، لكن الساعات المنجزة (${progress.completedHours} من ${progress.requiredHours}) لم تكتمل، لذلك لم تصدر الشهادة. تواصل مع إدارة التدريب الميداني.`
+                        : "تصبح الشهادة متاحة للتحميل فور اكتمال الشروط أعلاه."}
                   </p>
                 </div>
 

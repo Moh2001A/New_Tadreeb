@@ -129,6 +129,9 @@ export async function loadStudentRows() {
         endDate: source === "external" ? external.endDate : live?.placement?.end_date || "",
         supervisor: source === "external" ? external.contactPerson : live?.supervisor_name || "",
         completedAt: source === "external" ? external.completedAt : live?.completed_at || "",
+        completedHours: source === "external" ? Number(external.completedHours) || 0 : Number(live?.completed_hours) || 0,
+        requiredHours: source === "external" ? Number(external.requiredHours) || 120 : Number(live?.placement?.required_hours || db?.opportunities?.find((o) => String(o.id) === String(live?.placement?.opportunity ?? live?.preferences?.[0]?.opportunity))?.required_hours) || 120,
+        progressUpdates: source === "internal" && Array.isArray(live?.progress_updates) ? live.progress_updates : [],
         course: student.courseName || (!DEMO_MODE && application?.course_name) || "—",
       };
     }),

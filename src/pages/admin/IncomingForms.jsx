@@ -1,19 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import { ArrowRight, CheckCircle2, Clock3, Download, ExternalLink, FileText, RefreshCw, Search, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, Download, ExternalLink, FileText, Pencil, RefreshCw, RotateCcw, Search, XCircle } from "lucide-react";
 import {
   completeExternalTraining,
-  getExternalTrainingRequests,
+  returnExternalForm,
+  updateExternalEvaluation,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
 } from "../../services/externalTrainingRequestsStore";
+import { getExternalFormRows } from "../../services/externalFormsQueue";
 import EvaluationForm from "../../components/shared/EvaluationForm";
-import { getCoursePlan } from "../student/trainingCoursePlan";
-import { evaluationPassed, getStudentForms, localDate, localToday, markStudentFormsApproved } from "../../services/trainingEvaluation";
+import { evaluationPassed, FORMS_EVENT, localDate } from "../../services/trainingEvaluation";
 
 // The signed paper evaluation forms uploaded by students on an external (student-proposed)
-// training. The academic supervisor grades each one here; grading ends the training.
-const FILTERS = [["all", "الكل"], ["pending", "بانتظار التقييم"], ["missing", "لم تُرفع بعد"], ["passed", "ناجح"], ["failed", "راسب"]];
+// training. This is the one place where the academic supervisor grades them; grading ends the training.
+const FILTERS = [["all", "الكل"], ["pending", "بانتظار التقييم"], ["returned", "أُعيدت للطالب"], ["missing", "لم تُرفع بعد"], ["passed", "ناجح"], ["failed", "راسب"]];
+
+const CHIP = {
+  pending: ["بانتظار التقييم", "bg-amber-50 text-amber-700", Clock3],
+  returned: ["أُعيدت للطالب للتعديل", "bg-orange-50 text-orange-700", RotateCcw],
+  missing: ["لم تُرفع الاستمارة", "bg-slate-100 text-slate-600", FileText],
+  passed: ["ناجح — منتهٍ", "bg-emerald-50 text-emerald-700", CheckCircle2],
+  failed: ["راسب — منتهٍ", "bg-red-50 text-red-700", XCircle],
+};
 
 function resultText(evaluation) {
   if (!evaluation) return "";
@@ -22,49 +31,25 @@ function resultText(evaluation) {
   return evaluationPassed(evaluation) ? "ناجح" : "راسب";
 }
 
-function buildRows() {
-  return getExternalTrainingRequests()
-    .filter((item) => item.status === "approved" && String(item.startDate || "") <= localToday())
-    .map((item) => {
-      const plan = getCoursePlan(item.specialization);
-      const forms = getStudentForms(item.studentId, plan.codes);
-      const missing = plan.stages ? plan.stages.filter(({ code }) => !forms.some((f) => f.code === code)).map((s) => s.code) : forms.length ? [] : plan.codes;
-      const passed = evaluationPassed(item.evaluation);
-      const state = item.trainingCompleted ? (passed === false ? "failed" : "passed") : missing.length ? "missing" : "pending";
-      return { ...item, plan, forms, missing, state, passed, uploadedAt: forms.map((f) => f.uploadedAt).sort().pop() || "" };
-    })
-    .sort((a, b) => ["pending", "missing", "passed", "failed"].indexOf(a.state) - ["pending", "missing", "passed", "failed"].indexOf(b.state));
-}
-
-const CHIP = {
-  pending: ["بانتظار التقييم", "bg-amber-50 text-amber-700", Clock3],
-  missing: ["لم تُرفع الاستمارة", "bg-slate-100 text-slate-600", FileText],
-  passed: ["ناجح — منتهٍ", "bg-emerald-50 text-emerald-700", CheckCircle2],
-  failed: ["راسب — منتهٍ", "bg-red-50 text-red-700", XCircle],
-};
-
 export default function IncomingForms() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [rows, setRows] = useState(buildRows);
+  const [rows, setRows] = useState(getExternalFormRows);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
-  const refresh = () => setRows(buildRows());
+  const [mode, setMode] = useState(""); // "" | "return" | "edit"
+  const [reason, setReason] = useState("");
+  const refresh = () => setRows(getExternalFormRows());
 
   useEffect(() => {
     refresh();
-    window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
-    window.addEventListener("tadreeb-demo-data-changed", refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
-      window.removeEventListener("tadreeb-demo-data-changed", refresh);
-      window.removeEventListener("storage", refresh);
-    };
+    const events = [EXTERNAL_TRAINING_REQUESTS_EVENT, FORMS_EVENT, "tadreeb-demo-data-changed", "storage"];
+    events.forEach((name) => window.addEventListener(name, refresh));
+    return () => events.forEach((name) => window.removeEventListener(name, refresh));
   }, []);
-  useEffect(() => { setError(""); setDone(""); }, [id]);
+  useEffect(() => { setError(""); setDone(""); setMode(""); setReason(""); }, [id]);
 
   const row = rows.find((item) => String(item.id) === String(id));
   const filtered = useMemo(() => {
@@ -72,16 +57,23 @@ export default function IncomingForms() {
     return rows.filter((item) => (filter === "all" || item.state === filter) && (!q || [item.studentName, item.studentId, item.organizationName, item.specialization].some((v) => String(v || "").toLocaleLowerCase().includes(q))));
   }, [rows, filter, search]);
 
-  const finish = (evaluation) => {
+  const run = (action, message) => {
     try {
-      completeExternalTraining(row.id, evaluation);
-      markStudentFormsApproved(row.studentId);
+      action();
       setError("");
-      setDone(evaluationPassed(evaluation) ? "تم اعتماد النتيجة وإنهاء التدريب، وصدرت شهادة الطالب." : "تم اعتماد النتيجة وإنهاء التدريب. الطالب لم يجتز التقييم.");
+      setMode("");
+      setReason("");
+      setDone(message);
       refresh();
     } catch (err) {
-      setError(err.message || "تعذر حفظ التقييم.");
+      setError(err.message || "تعذر حفظ العملية.");
     }
+  };
+  const finish = (evaluation) => run(() => completeExternalTraining(row.id, evaluation), evaluationPassed(evaluation) ? "تم اعتماد النتيجة وإنهاء التدريب، وصدرت شهادة الطالب، ووصله إشعار." : "تم اعتماد النتيجة وإنهاء التدريب. الطالب لم يجتز التقييم، ووصله إشعار.");
+  const editResult = (evaluation) => run(() => updateExternalEvaluation(row.id, evaluation), "تم تعديل النتيجة وإشعار الطالب.");
+  const sendBack = () => {
+    if (reason.trim().length < 5) { setError("اكتب سبب إعادة الاستمارة بوضوح (5 أحرف على الأقل)."); return; }
+    run(() => returnExternalForm(row.id, reason), "أُعيدت الاستمارة للطالب مع السبب، ووصله إشعار ليرفع نسخة صحيحة.");
   };
 
   const button = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition hover:-translate-y-px hover:shadow-sm";
@@ -108,27 +100,54 @@ export default function IncomingForms() {
                 </dl>
                 <h3 className="mb-2 mt-6 text-sm font-bold">الاستمارات المرفوعة</h3>
                 {row.forms.length ? <div className="space-y-2">{row.forms.map((f) => (
-                  <div key={f.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs">
-                    <span className="flex items-center gap-2"><FileText size={15} className="text-[#17449D]"/>{f.code && <b>{f.code}</b>}<span dir="auto" className="break-all">{f.name}</span><span className="text-slate-400">· {localDate(f.uploadedAt)}</span></span>
+                  <div key={f.key} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${f.status === "returned" ? "border-orange-200 bg-orange-50/50" : "border-slate-200"}`}>
+                    <span className="flex flex-wrap items-center gap-2"><FileText size={15} className="text-[#17449D]"/>{f.code && <b>{f.code}</b>}<span dir="auto" className="break-all">{f.name}</span><span className="text-slate-400">· {localDate(f.uploadedAt)}</span>{f.status === "returned" && <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">أُعيدت للتعديل</span>}{f.status === "approved" && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">معتمدة</span>}</span>
                     {f.dataUrl ? <a href={f.dataUrl} download={f.name} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#17449D]"><Download size={13}/> عرض الاستمارة</a> : <span className="text-slate-400">الملف غير متاح للعرض</span>}
                   </div>))}</div>
                   : <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">لم يرفع الطالب الاستمارة بعد.</p>}
-                {row.missing.length > 0 && row.forms.length > 0 && <p className="mt-2 text-xs text-amber-700">بانتظار استمارة {row.missing.join(" و ")}.</p>}
+                {row.state === "returned" && row.formReturn && <p className="mt-3 rounded-lg bg-orange-50 p-3 text-xs leading-6 text-orange-800">أُعيدت للطالب بتاريخ {localDate(row.formReturn.at)} — السبب: {row.formReturn.note}. بانتظار رفع نسخة جديدة.</p>}
+                {row.state === "missing" && row.forms.length > 0 && <p className="mt-2 text-xs text-amber-700">بانتظار استمارة {row.missing.join(" و ")}.</p>}
                 <button className={`${button} mt-5 border-[#17449D] text-[#17449D]`} onClick={() => navigate("/admin/external-training-requests")}><ExternalLink size={14}/> طلب الاعتماد الخارجي</button>
               </section>
 
               <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <h2 className="mb-4 text-lg font-bold text-[#17233B]">التقييم النهائي</h2>
                 {row.trainingCompleted ? (
-                  <div className={`rounded-lg p-4 text-sm ${row.passed === false ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>
-                    <p className="font-bold">النتيجة: {resultText(row.evaluation)} — {row.passed === false ? "راسب" : "ناجح"}</p>
-                    <p className="mt-1">انتهى التدريب بتاريخ {localDate(row.completedAt)}.{row.passed === false ? "" : " صدرت شهادة الطالب."}</p>
-                    {row.evaluation?.note && <p className="mt-1">الملاحظات: {row.evaluation.note}</p>}
+                  mode === "edit" ? (
+                    <>
+                      <p className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">النتيجة الحالية: {resultText(row.evaluation)}. ستُستبدل بالنتيجة الجديدة ويصل الطالب إشعار بالتعديل.</p>
+                      <EvaluationForm plan={row.plan} submitLabel="حفظ النتيجة المعدّلة" onSubmit={editResult} onCancel={() => setMode("")}/>
+                    </>
+                  ) : (
+                    <>
+                      <div className={`rounded-lg p-4 text-sm ${row.passed === false ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>
+                        <p className="font-bold">النتيجة: {resultText(row.evaluation)}{row.evaluation?.score != null || row.evaluation?.stages ? ` — ${row.passed === false ? "راسب" : "ناجح"}` : ""}</p>
+                        <p className="mt-1">انتهى التدريب بتاريخ {localDate(row.completedAt)}.{row.passed === false ? "" : " صدرت شهادة الطالب."}</p>
+                        {row.evaluation?.editedAt && <p className="mt-1 text-xs opacity-80">عُدّلت النتيجة بتاريخ {localDate(row.evaluation.editedAt)}.</p>}
+                        {row.evaluation?.note && <p className="mt-1">الملاحظات: {row.evaluation.note}</p>}
+                      </div>
+                      <button className={`${button} mt-4 border-[#17449D] text-[#17449D]`} onClick={() => { setMode("edit"); setDone(""); }}><Pencil size={14}/> تعديل النتيجة</button>
+                    </>
+                  )
+                ) : row.state !== "pending" ? (
+                  <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">{row.state === "returned" ? "أُعيدت الاستمارة للطالب. يُتاح التقييم بعد أن يرفع نسخة صحيحة." : `يُتاح التقييم بعد أن يرفع الطالب الاستمارة الموقّعة والمختومة${row.plan.stages ? ` لكل مرحلة (${row.missing.join(" و ")})` : ""}.`}</p>
+                ) : mode === "return" ? (
+                  <div className="space-y-3">
+                    <p className="text-sm text-slate-600">ستُعاد الاستمارة للطالب مع السبب، ويُطلب منه رفع نسخة صحيحة. لا ينتهي التدريب.</p>
+                    <label className="block text-sm font-semibold">سبب الإعادة *<textarea rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setError(""); }} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-[#103B9B]" placeholder="مثال: الاستمارة غير مختومة من جهة التدريب، أو التوقيع غير واضح."/></label>
+                    <div className="flex flex-wrap gap-2">
+                      <button className={`${button} border-orange-600 bg-orange-600 text-white`} onClick={sendBack}><RotateCcw size={14}/> تأكيد الإعادة للطالب</button>
+                      <button className={`${button} border-slate-200 text-slate-700`} onClick={() => { setMode(""); setError(""); }}>إلغاء</button>
+                    </div>
                   </div>
-                ) : row.missing.length ? (
-                  <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">يُتاح التقييم بعد أن يرفع الطالب الاستمارة الموقّعة والمختومة{row.plan.stages ? ` لكل مرحلة (${row.missing.join(" و ")})` : ""}.</p>
                 ) : (
-                  <EvaluationForm plan={row.plan} onSubmit={finish} hint="باعتماد النتيجة ينتهي تدريب الطالب، وتُعتمد استمارته، ويرى النتيجة في صفحة تدريبي، وتصدر شهادته إذا كان ناجحاً."/>
+                  <>
+                    <EvaluationForm plan={row.plan} onSubmit={finish} hint="باعتماد النتيجة ينتهي تدريب الطالب، وتُعتمد استمارته، ويصله إشعار بالنتيجة، وتصدر شهادته إذا كان ناجحاً."/>
+                    <div className="mt-4 border-t border-slate-100 pt-4">
+                      <p className="mb-2 text-xs text-slate-500">الاستمارة غير واضحة أو ناقصة توقيع أو ختم؟</p>
+                      <button className={`${button} border-orange-500 text-orange-700`} onClick={() => { setMode("return"); setDone(""); }}><RotateCcw size={14}/> إعادة الاستمارة للتعديل</button>
+                    </div>
+                  </>
                 )}
                 {done && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{done}</p>}
                 {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}

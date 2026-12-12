@@ -137,6 +137,7 @@ export function toApplication(a) {
     // Completion data recorded on the request (evaluation, approved hours, weekly reports).
     evaluation: a.evaluation || a.final_evaluation || null,
     completedHours: a.completed_hours ?? a.confirmed_hours,
+    progressUpdates: Array.isArray(a.progress_updates) ? a.progress_updates : [],
     reportsSubmitted: a.reports_submitted ?? a.weekly_reports,
     completedAt: a.completed_at || "",
     isExternal: Boolean(a.is_external),
@@ -419,6 +420,7 @@ export async function fetchCurrentTraining() {
     requiredHours: progress?.required_hours ?? (Number(application.requiredHours) || 120),
     evaluation: application.evaluation || null,
     reportsSubmitted: application.reportsSubmitted,
+    progressUpdates: application.progressUpdates || [],
     closedAt: status === "completed" ? (application.completedAt || application.endDate || "") : "",
     remainingHours: progress?.remaining_hours ?? 0,
     percent: progress?.percent ?? 0,

@@ -1,4 +1,11 @@
+import { evaluationPassed, markStudentFormsApproved, notifyStudent, returnStudentForms } from "./trainingEvaluation";
+
 const STORAGE_KEY = "tadreeb-external-training-approval-requests-v1";
+
+function resultLabel(evaluation) {
+  if (evaluation?.score != null) return `${evaluation.score} من 100`;
+  return evaluationPassed(evaluation) ? "ناجح" : "راسب";
+}
 const UPDATED_EVENT = "tadreeb-external-training-requests-updated";
 
 function readAll() {
@@ -89,9 +96,43 @@ export function completeExternalTraining(id, evaluation) {
     completedAt: now,
     completedHours: Number(items[index].requiredHours) || 120,
     statusLabel: "منتهٍ",
+    formReturn: null,
     updatedAt: now,
   };
   writeAll(items);
+  markStudentFormsApproved(items[index].studentId);
+  const passed = evaluationPassed(evaluation);
+  notifyStudent(items[index].studentId, passed
+    ? { title: "اكتمل تدريبك — شهادتك جاهزة", message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. يمكنك الآن تحميل شهادة إنجاز التدريب.`, target_path: "/student/certificate" }
+    : { title: "صدرت نتيجة تدريبك", message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. اطّلع على التفاصيل في صفحة تدريبي.` });
+  return items[index];
+}
+
+/** Correct the result after the training was ended. */
+export function updateExternalEvaluation(id, evaluation) {
+  const items = readAll();
+  const index = items.findIndex((item) => String(item.id) === String(id));
+  if (index < 0) throw new Error("طلب التدريب غير موجود.");
+  if (!items[index].trainingCompleted) throw new Error("لم يُقيَّم هذا التدريب بعد.");
+  const now = new Date().toISOString();
+  items[index] = { ...items[index], evaluation: { ...evaluation, by: "admin", at: items[index].evaluation?.at || now, editedAt: now }, updatedAt: now };
+  writeAll(items);
+  notifyStudent(items[index].studentId, { title: "تم تعديل نتيجة تدريبك", message: `عدّل المشرف الأكاديمي نتيجة تدريبك لدى ${items[index].organizationName}: النتيجة الآن ${resultLabel(evaluation)}.`, target_path: evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile" });
+  return items[index];
+}
+
+/** Send the uploaded form back to the student (unclear, unsigned, missing stamp...). */
+export function returnExternalForm(id, note) {
+  const items = readAll();
+  const index = items.findIndex((item) => String(item.id) === String(id));
+  if (index < 0) throw new Error("طلب التدريب غير موجود.");
+  if (items[index].trainingCompleted) throw new Error("انتهى هذا التدريب ولا يمكن إعادة استمارته.");
+  if (!String(note || "").trim()) throw new Error("اكتب سبب إعادة الاستمارة ليظهر للطالب.");
+  const now = new Date().toISOString();
+  items[index] = { ...items[index], formReturn: { note: note.trim(), at: now }, updatedAt: now };
+  writeAll(items);
+  returnStudentForms(items[index].studentId, note.trim());
+  notifyStudent(items[index].studentId, { title: "أُعيدت استمارة التقييم للتعديل", message: `أعاد المشرف الأكاديمي استمارة تدريبك: ${note.trim()} — ارفع نسخة صحيحة من صفحة تدريبي.` });
   return items[index];
 }
 

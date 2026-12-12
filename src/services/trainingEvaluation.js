@@ -1,3 +1,5 @@
+import { DEMO_USERS, readDemoDb, writeDemoDb } from "../api/demoMode";
+
 // Shared rules for the final training evaluation.
 // Internal training (a provider's opportunity): the training provider evaluates the student.
 // External training (a student proposal): the student uploads the signed paper form and the
@@ -72,6 +74,32 @@ export function getStudentForms(studentId, codes = []) {
   return list;
 }
 
+export const FORMS_EVENT = "tadreeb-student-forms-updated";
+
+/** The academic supervisor sends the uploaded form(s) back to the student with a reason. */
+export function returnStudentForms(studentId, note) {
+  const all = readForms();
+  const id = String(studentId || "");
+  const at = new Date().toISOString();
+  Object.keys(all).forEach((key) => {
+    if (key === id || key.startsWith(`${id}:`)) all[key] = { ...all[key], status: "returned", returnNote: note, returnedAt: at };
+  });
+  try { localStorage.setItem(FORMS_KEY, JSON.stringify(all)); } catch { /* storage full */ }
+  window.dispatchEvent(new Event(FORMS_EVENT));
+}
+
+/** Adds a notification for one student (identified by university ID) in the demo database. */
+export function notifyStudent(universityId, { title, message, target_path = "/student/training-profile" }) {
+  try {
+    const db = readDemoDb();
+    const user = DEMO_USERS.find((item) => String(item.university_id) === String(universityId));
+    const student = db.students?.find((item) => String(item.university_id) === String(universityId));
+    const nextId = Math.max(0, ...(db.notifications || []).map((item) => Number(item.id) || 0)) + 1;
+    db.notifications = [{ id: nextId, student: user?.id ?? student?.user ?? universityId, title, message, kind: "training", target_path, is_read: false, created_at: new Date().toISOString() }, ...(db.notifications || [])];
+    writeDemoDb(db);
+  } catch { /* notifications are best effort */ }
+}
+
 export function markStudentFormsApproved(studentId) {
   const all = readForms();
   const id = String(studentId || "");
@@ -79,4 +107,5 @@ export function markStudentFormsApproved(studentId) {
     if (key === id || key.startsWith(`${id}:`)) all[key] = { ...all[key], status: "approved" };
   });
   try { localStorage.setItem(FORMS_KEY, JSON.stringify(all)); } catch { /* storage full */ }
+  window.dispatchEvent(new Event(FORMS_EVENT));
 }
