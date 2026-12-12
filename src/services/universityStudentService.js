@@ -24,7 +24,7 @@ const DEFAULT_STUDENTS = {
   "202600103": {
     studentId: "202600103", fullName: "حسين الكفارنة",
     specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
+    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني",
   },
   "202600104": {
     studentId: "202600104", fullName: "معزوزة حسين",
