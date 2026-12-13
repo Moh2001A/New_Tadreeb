@@ -44,7 +44,7 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
     setPanel("");
     endSession();
     if (onLogout) onLogout();
-    else navigate(logoutPath || "/");
+    else navigate(logoutPath || (role === "provider" ? "/training-provider/login" : role === "admin" ? "/admin/login" : "/student/login"), { replace: true });
   };
 
   const menuItems = role === "provider"

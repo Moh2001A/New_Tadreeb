@@ -207,7 +207,8 @@ export default function PortalSidebar({
           ? "/training-provider/login"
           : role === "admin"
             ? "/admin/login"
-            : "/"
+            : "/student/login",
+        { replace: true }
       );
     }
   };

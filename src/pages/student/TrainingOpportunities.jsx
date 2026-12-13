@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { createExternalTrainingRequest, getStudentExternalTrainingRequest } from "../../services/externalTrainingRequestsStore";
+import { MOBILE_HINT, MOBILE_PLACEHOLDER, mobileError, sanitizeMobile } from "../../utils/formValidation";
 
 import {
   Search,
@@ -99,6 +100,7 @@ function ProposalModal({ onClose }) {
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [sentRequest, setSentRequest] = useState(null);
   const existingRequest = studentId ? getStudentExternalTrainingRequest(studentId) : null;
 
@@ -151,6 +153,11 @@ function ProposalModal({ onClose }) {
     }
     if (!form.organizationName.trim() || !form.department.trim() || !form.location.trim()) {
       setError("يرجى استكمال اسم الجهة والقسم وموقع الجهة.");
+      return;
+    }
+    const phoneProblem = mobileError(form.contactPhone, { required: false });
+    if (phoneProblem) {
+      setError(`رقم التواصل: ${phoneProblem}`);
       return;
     }
     if (!form.startDate || !form.endDate || form.endDate < form.startDate) {
@@ -270,7 +277,8 @@ function ProposalModal({ onClose }) {
                 </label>
                 <label className="block text-[12px] font-semibold text-[#263244]">
                   رقم التواصل (اختياري)
-                  <input value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} placeholder="رقم هاتف الجهة" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                  <input value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: sanitizeMobile(e.target.value) })} inputMode="numeric" maxLength={10} dir="ltr" placeholder={MOBILE_PLACEHOLDER} aria-invalid={Boolean(form.contactPhone && mobileError(form.contactPhone, { required: false }))} className={`mt-2 h-[44px] w-full rounded-[9px] border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}/>
+                  <span className={`mt-1 block text-[10px] font-normal ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "text-red-600" : "text-[#64748B]"}`}>{form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? mobileError(form.contactPhone, { required: false }) : MOBILE_HINT}</span>
                 </label>
               </div>
 
@@ -289,9 +297,13 @@ function ProposalModal({ onClose }) {
 
               <div>
                 <label className="mb-2 block text-[12px] font-semibold text-[#263244]">الاستبيان المختوم من جهة التدريب *</label>
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border border-dashed border-[#9CB1D8] bg-[#F8FAFF] px-4 py-6 text-center transition hover:border-[#103B9B] hover:bg-[#F0F4FF]">
+                <label
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files?.[0]); }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border-2 border-dashed px-4 py-6 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CB1D8] bg-[#F8FAFF] hover:border-[#103B9B] hover:bg-[#F0F4FF]"}`}>
                   <UploadCloud size={25} className="text-[#103B9B]"/>
-                  <span className="text-[12px] font-semibold text-[#103B9B]">{questionnaire ? questionnaire.name : editing?.questionnaire ? `${editing.questionnaire.name} (المرفق الحالي — اضغط للاستبدال)` : "اضغط لإرفاق الاستبيان المختوم"}</span>
+                  <span className="text-[12px] font-semibold text-[#103B9B]">{dragging ? "أفلت الملف هنا" : questionnaire ? questionnaire.name : editing?.questionnaire ? `${editing.questionnaire.name} (المرفق الحالي — اضغط أو اسحب للاستبدال)` : "اسحب الاستبيان المختوم هنا أو اضغط للاختيار"}</span>
                   <span className="text-[10px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
                   <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" onChange={(e) => handleFile(e.target.files?.[0])}/>
                 </label>

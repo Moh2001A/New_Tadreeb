@@ -3,6 +3,7 @@
 // The provider never grades the student and never changes the student's pages by itself.
 import { readDemoDb, writeDemoDb } from "../api/demoMode";
 import { evaluationPassed } from "./trainingEvaluation";
+import { pushRoleNotification } from "./roleNotifications";
 
 const opportunityOf = (db, a) => db.opportunities.find((o) => String(o.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity));
 const resultLabel = (evaluation) => evaluation?.score != null ? `${evaluation.score} من 100` : evaluationPassed(evaluation) ? "ناجح" : "راسب";
@@ -25,7 +26,9 @@ function update(applicationId, change) {
 export function submitProviderForm(applicationId, form) {
   return update(applicationId, (a) => {
     if (["completed", "certified"].includes(a.status)) throw new Error("انتهى تدريب هذا الطالب.");
+    const resent = a.provider_form?.status === "returned";
     a.provider_form = { ...form, status: "submitted", uploadedAt: new Date().toISOString(), returnNote: "", returnedAt: "" };
+    pushRoleNotification({ audience: "admin", kind: "form", title: resent ? "أعادت جهة تدريب رفع استمارة" : "استمارة تقييم جديدة من جهة تدريب", message: `${a.placement?.provider_name || "جهة التدريب"} — استمارة تقييم الطالب ${a.student_name || ""}. راجعها واعتمد النتيجة.`, target: `/admin/incoming-forms/${encodeURIComponent(`APP:${a.id}`)}` });
   });
 }
 
@@ -35,6 +38,7 @@ export function returnProviderForm(applicationId, note) {
   return update(applicationId, (a) => {
     if (!a.provider_form) throw new Error("لم تُرفع استمارة لهذا الطالب.");
     a.provider_form = { ...a.provider_form, status: "returned", returnNote: note.trim(), returnedAt: new Date().toISOString() };
+    pushRoleNotification({ audience: "provider", organizationId: a.placement?.provider, kind: "form", title: "أُعيدت استمارة تقييم للتعديل", message: `أعاد المشرف الأكاديمي استمارة الطالب ${a.student_name || ""}: ${note.trim()}. ارفع نسخة صحيحة.`, target: "/training-provider/requests" });
   });
 }
 
@@ -52,6 +56,7 @@ export function completeInternalTraining(applicationId, evaluation) {
     a.completed_hours = Number(o?.required_hours || a.placement?.required_hours) || 120;
     a.provider_form = { ...a.provider_form, status: "approved" };
     const passed = evaluationPassed(evaluation);
+    pushRoleNotification({ audience: "provider", organizationId: o?.provider ?? a.placement?.provider, kind: "evaluation", title: "اعتُمدت نتيجة طالب وانتهى تدريبه", message: `اعتمد المشرف الأكاديمي استمارة الطالب ${a.student_name || ""}: النتيجة ${resultLabel(evaluation)}.`, target: "/training-provider/requests" });
     notify(db, a.student,
       passed ? "اكتمل تدريبك — شهادتك جاهزة" : "صدرت نتيجة تدريبك",
       `راجع المشرف الأكاديمي استمارة تقييمك من ${o?.provider_name || "جهة التدريب"}: النتيجة ${resultLabel(evaluation)}.${passed ? " يمكنك الآن تحميل شهادة إنجاز التدريب." : ""}`,

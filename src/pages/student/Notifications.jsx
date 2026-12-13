@@ -525,14 +525,34 @@ function NotificationCard({
     config.report;
 
   return (
+    // The whole card opens the notification; the arrow button stays as a visible affordance.
     <article
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      aria-label={`فتح ${notification.title}`}
       className={`
+        group
         relative
         w-full
+        cursor-pointer
         overflow-hidden
         rounded-[14px]
         border
-        transition
+        transition-all
+        duration-200
+        hover:border-[#B9CCF2]
+        hover:bg-[#F5F8FF]
+        hover:shadow-[0_6px_18px_rgba(9,55,154,0.10)]
+        focus-visible:outline-none
+        focus-visible:ring-2
+        focus-visible:ring-[#09379A]/40
 
         ${
           notification.unread
@@ -731,8 +751,9 @@ function NotificationCard({
 
         <button data-tadreeb-motion="button"
           type="button"
-          onClick={onClick}
-          aria-label={`فتح ${notification.title}`}
+          onClick={(event) => { event.stopPropagation(); onClick(); }}
+          tabIndex={-1}
+          aria-hidden="true"
           className="
             flex
             h-[38px]
@@ -753,6 +774,7 @@ function NotificationCard({
             hover:border-[#C9D9F8]
             hover:bg-[#F5F8FF]
             hover:text-[#09379A]
+            group-hover:text-[#09379A]
 
             md:h-[36px]
             md:w-[36px]

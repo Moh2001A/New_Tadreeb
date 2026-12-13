@@ -1,3 +1,4 @@
+import { pushRoleNotification } from "../services/roleNotifications";
 import { MOCK_TRAINING_OPPORTUNITIES } from "../data/mockTrainingOpportunities";
 // Enable isolated frontend testing by default. Set VITE_DEMO_MODE=false to use the live API.
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
@@ -304,12 +305,21 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
       rows.push(created); writeDemoDb(db); return created;
     }
 
+    const providerOfApplication = (row) => {
+      const opportunityId = row.placement?.opportunity ?? row.preferences?.[0]?.opportunity;
+      const opportunity = db.opportunities.find(item => String(item.id) === String(opportunityId));
+      return { providerId: opportunity?.provider ?? row.preferences?.[0]?.provider, title: opportunity?.title || row.preferences?.[0]?.opportunity_title || "فرصة التدريب" };
+    };
     const applicationRoute = clean.match(/^applications\/(\d+)\/(submit|confirm|transition|assign-supervisor|allocate|withdraw)$/);
     if (applicationRoute) {
       const row = rows.find(item => Number(item.id) === Number(applicationRoute[1]));
       if (!row) return {};
       const action = applicationRoute[2];
-      if (action === "submit") { row.status = "submitted"; row.submitted_at = new Date().toISOString(); }
+      if (action === "submit") {
+        row.status = "submitted"; row.submitted_at = new Date().toISOString();
+        const { providerId, title } = providerOfApplication(row);
+        pushRoleNotification({ audience: "provider", organizationId: providerId, kind: "request", title: "طلب تدريب جديد", message: `قدّم ${row.student_name || "طالب"} طلباً على «${title}». راجع الطلب واتخذ قرارك.`, target: "/training-provider/requests" });
+      }
       if (action === "confirm") { row.providerDecision = "accepted"; row.provider_confirmed_at = new Date().toISOString(); }
       if (action === "transition") { row.status = payload.status || row.status; row.status_reason = payload.reason || row.status_reason || ""; row.academicDecision = row.status === "accepted" ? "approved" : row.status; }
       if (action === "assign-supervisor") { row.supervisor = payload.supervisor; row.supervisor_name = db.users.find(user => String(user.id) === String(payload.supervisor))?.full_name || "المشرف الأكاديمي"; }
@@ -317,7 +327,11 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
         const opportunity = db.opportunities.find(item => String(item.id) === String(payload.opportunity));
         if (opportunity) row.placement = { ...(row.placement || {}), opportunity: opportunity.id, opportunity_title: opportunity.title, provider: opportunity.provider, provider_name: opportunity.provider_name, start_date: opportunity.start_date || "", end_date: opportunity.end_date || "", location: opportunity.location || "" };
       }
-      if (action === "withdraw") row.status = "withdrawn";
+      if (action === "withdraw") {
+        row.status = "withdrawn";
+        const { providerId, title } = providerOfApplication(row);
+        pushRoleNotification({ audience: "provider", organizationId: providerId, kind: "request", title: "سحب طالب طلبه", message: `سحب ${row.student_name || "طالب"} طلبه على «${title}».`, target: "/training-provider/requests" });
+      }
       writeDemoDb(db); return row;
     }
 

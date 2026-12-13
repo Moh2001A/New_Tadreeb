@@ -76,7 +76,7 @@ export default function EvaluationForm({ plan, submitLabel = "اعتماد ال�
       )}
       <div>
         <label htmlFor="evaluation-note" className="mb-2 block text-[12px] font-semibold text-[#263449]">ملاحظات (اختياري)</label>
-        <textarea id="evaluation-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] outline-none focus:border-[#103B9B]" placeholder="ملاحظات تظهر للطالب مع النتيجة..." />
+        <textarea id="evaluation-note" rows={4} value={note} onChange={(e) => setNote(e.target.value)} className="block min-h-[104px] w-full resize-y rounded-[9px] border border-[#DCE3EC] bg-white p-3 text-[13px] leading-6 outline-none focus:border-[#103B9B]" placeholder="ملاحظات تظهر للطالب مع النتيجة..." />
       </div>
       {hint && <p className="rounded-[9px] bg-[#F5F8FF] p-3 text-[11px] leading-6 text-[#334155]">{hint}</p>}
       {error && <p role="alert" className="flex items-center gap-1 text-[12px] text-red-600"><AlertCircle size={14} />{error}</p>}

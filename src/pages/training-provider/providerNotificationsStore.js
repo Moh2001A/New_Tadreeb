@@ -1,4 +1,7 @@
 import { api, apiList } from "../../api/client.js";
+import { DEMO_MODE } from "../../api/demoMode";
+import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
+import { getRoleNotifications, subscribeRoleNotifications } from "../../services/roleNotifications";
 
 const EVENT = "cis-provider-notifications-change";
 
@@ -42,6 +45,13 @@ if (typeof window !== "undefined") {
 }
 
 export function getProviderNotifications() {
+  // Demo mode: the system events pushed for this organization (same list as the notifications page).
+  if (DEMO_MODE) {
+    return getRoleNotifications("provider", getActiveProviderOrganizationId()).map((n) => ({
+      id: n.id, title: n.title, description: n.message, kind: n.kind, read: n.read, path: n.target,
+      time: n.createdAt ? new Date(n.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "",
+    }));
+  }
   if (!hasFetched && !isFetching) {
     refreshProviderNotifications();
   }
@@ -72,6 +82,7 @@ export async function markAllProviderNotificationsRead() {
 
 export function subscribeProviderNotifications(callback) {
   if (typeof window === "undefined") return () => {};
+  if (DEMO_MODE) return subscribeRoleNotifications(callback);
   window.addEventListener(EVENT, callback);
   return () => {
     window.removeEventListener(EVENT, callback);

@@ -1,4 +1,5 @@
 import { evaluationPassed, markStudentFormsApproved, notifyStudent, returnStudentForms } from "./trainingEvaluation";
+import { pushRoleNotification } from "./roleNotifications";
 
 const STORAGE_KEY = "tadreeb-external-training-approval-requests-v1";
 
@@ -54,6 +55,7 @@ export function createExternalTrainingRequest(request) {
     adminNote: "",
   };
   writeAll([saved, ...items.filter(item => item.id !== saved.id)]);
+  pushRoleNotification({ audience: "admin", kind: "review", title: existing ? "أعاد طالب إرسال اقتراح فرصة بعد التعديل" : "طلب اعتماد فرصة خارجية جديد", message: `${saved.studentName || "طالب"} — ${saved.organizationName || "جهة تدريب"}. راجع الطلب واتخذ قرارك.`, target: "/admin/external-training-requests" });
   return saved;
 }
 

@@ -9,6 +9,7 @@ import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCoursePlan } from "./trainingCoursePlan";
 import { evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
+import { pushRoleNotification } from "../../services/roleNotifications";
 import { downloadEvaluationForm, printEvaluationForm } from "../../services/evaluationFormTemplate";
 import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
@@ -318,6 +319,7 @@ export default function TrainingProfile() {
         throw new Error("تعذر حفظ بيانات الاستمارة في المتصفح.");
       }
       setQuestionnaire(saved);
+      if (training?.isExternal) pushRoleNotification({ audience: "admin", kind: "form", title: "رفع طالب استمارة تقييم", message: `${profile?.full_name || "طالب"} — تدريب خارجي لدى ${organization}. راجع الاستمارة وقيّم الطالب.`, target: "/admin/incoming-forms" });
       setSelectedFile(null);
       if (fileInput.current) fileInput.current.value = "";
       setNotice("تم رفع الاستمارة بنجاح.");

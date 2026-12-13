@@ -1,3 +1,4 @@
+import { pushRoleNotification } from "./roleNotifications";
 import {
   createOrganization,
   findOrganizationByEmail,
@@ -120,6 +121,7 @@ export async function registerProviderOrganization(data) {
     approvalStatus: "بانتظار الاعتماد",
   });
   if (!organization) throw new Error("تعذر إنشاء طلب جهة التدريب.");
+  pushRoleNotification({ audience: "admin", kind: "organization", title: "طلب تسجيل جهة تدريب جديدة", message: `${organization.name || organizationData.name || "جهة تدريب"} أرسلت طلب انضمام بانتظار اعتمادك.`, target: "/admin/training-organizations" });
   if (documentFile) {
     try {
       const documentMeta = await saveProviderRegistrationDocument(organization.id, documentFile);
