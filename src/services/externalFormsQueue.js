@@ -6,7 +6,7 @@ import { DEMO_MODE, readDemoDb } from "../api/demoMode";
 import { completeExternalTraining, getExternalTrainingRequests, returnExternalForm, updateExternalEvaluation } from "./externalTrainingRequestsStore";
 import { completeInternalTraining, returnProviderForm, updateInternalEvaluation } from "./internalTrainingForms";
 import { evaluationPassed, getStudentForms, localToday } from "./trainingEvaluation";
-import { getCoursePlan } from "../pages/student/trainingCoursePlan";
+import { getCoursePlan, registeredCourseOf } from "../pages/student/trainingCoursePlan";
 
 export const FORM_STATES = ["pending", "returned", "missing", "passed", "failed"];
 
@@ -20,7 +20,7 @@ function externalRows() {
   return getExternalTrainingRequests()
     .filter((item) => item.status === "approved" && String(item.startDate || "") <= localToday())
     .map((item) => {
-      const plan = getCoursePlan(item.specialization);
+      const plan = getCoursePlan(item.specialization, registeredCourseOf(item.studentId));
       const forms = getStudentForms(item.studentId, plan.codes);
       const current = forms.filter((form) => form.status !== "returned");
       const missing = plan.stages

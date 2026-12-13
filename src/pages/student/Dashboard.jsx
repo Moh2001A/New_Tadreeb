@@ -41,7 +41,8 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
   const availableOpportunities = (useApi(fetchOpportunities, [], []).data || []).filter(o => ['published', 'open'].includes(o.status));
   const recentNotifications = useApi(fetchNotifications, [], []).data || [];
   const statistics = [
-    { title: 'الساعات المنجزة', value: Number(training?.completedHours) || 0, icon: Clock3 },
+    // Hours are not tracked any more; the training is complete once its evaluation form is graded.
+    { title: 'حالة تدريبي', value: !training ? 'لا يوجد' : training.status === 'completed' ? 'مكتمل' : training.status === 'active' ? 'جارٍ' : 'لم يبدأ', icon: Clock3 },
     { title: 'تدريبي الحالي', value: training && ['active','not_started'].includes(training.status) ? 1 : 0, icon: BriefcaseBusiness },
     { title: 'طلباتي الحالية', value: (myApplications || []).filter(a => !['rejected', 'withdrawn', 'draft'].includes(a.backendStatus)).length, icon: ClipboardList },
     { title: 'فرص تدريب متاحة', value: availableOpportunities.length, icon: Compass },
