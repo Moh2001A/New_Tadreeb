@@ -449,6 +449,7 @@ export async function fetchCurrentTraining() {
     workshopDescription: application.workshopDescription,
     organization: application.organizationName,
     location: application.location,
+    providerId: application.placement?.provider ?? application.preferences?.[0]?.provider ?? "",
     opportunity: application.opportunityTitle,
     supervisor: application.supervisor,
     startDate: application.startDate,

@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, Menu, Building2, LogOut, Mail } from "lucide-react";
-import { getUnreadMessageCount, MESSAGES_EVENT } from "../../pages/student/studentMessagesStore";
+import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
 import { logout as endSession } from "../../api/auth";
 
 export default function PortalHeader({ role = "student", name, subtitle, initials, avatar, toggleEvent, logoutPath, onLogout, onUnavailable, onMenu }) {
   const navigate = useNavigate();
   const [panel, setPanel] = useState("");
-  const [unreadMessages, setUnreadMessages] = useState(() => role === "student" ? getUnreadMessageCount() : 0);
+  const [unreadMessages, setUnreadMessages] = useState(() => getUnreadMessageCount());
   const wrap = useRef(null);
 
   useEffect(() => {
-    if (role !== "student") return;
     const refresh = () => setUnreadMessages(getUnreadMessageCount());
     refresh();
     window.addEventListener(MESSAGES_EVENT, refresh);
@@ -80,6 +79,7 @@ export default function PortalHeader({ role = "student", name, subtitle, initial
         {(role === "admin" || role === "provider") && (
           <button type="button" aria-label="الرسائل" onClick={() => { setPanel(""); navigate(role === "provider" ? "/training-provider/messages" : "/admin/messages"); }} className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]">
             <Mail size={20} strokeWidth={1.8} />
+            {unreadMessages > 0 && <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[10px] font-bold leading-none text-white">{unreadMessages > 99 ? "99+" : unreadMessages}</span>}
           </button>
         )}
         {panel === "user" && <div dir="rtl" className="absolute left-0 top-[52px] z-50 w-[226px] rounded-[11px] border border-[#E0E7F2] bg-white p-2 text-right shadow-xl">{menuItems.map(([label, Icon]) => <button key={label} type="button" onClick={() => { setPanel(""); if (label === "تسجيل الخروج") logout(); else goTo(label); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[13px] text-[#1E293B] hover:bg-[#F8FAFC]"><Icon size={17}/>{label}</button>)}</div>}

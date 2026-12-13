@@ -6,7 +6,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearActiveStudentId } from "../../services/studentTrainingEligibility";
 import { logout as endSession } from "../../api/auth";
 import { fetchNotifications } from "../../api/student";
-import { getUnreadMessageCount, MESSAGES_EVENT } from "../../pages/student/studentMessagesStore";
+import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
 import { useApi } from "../../api/useApi";
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
@@ -97,7 +97,7 @@ export default function PortalSidebar({
   const controlled = typeof open === "boolean";
   const isOpen = controlled ? open : internalOpen;
   const items = menus[role] || menus.student;
-  const [unreadMessages, setUnreadMessages] = useState(() => role === "student" ? getUnreadMessageCount() : 0);
+  const [unreadMessages, setUnreadMessages] = useState(() => getUnreadMessageCount());
   const [newRequests, setNewRequests] = useState(0);
   const [pendingForms, setPendingForms] = useState(0);
   useEffect(() => {
@@ -157,7 +157,6 @@ export default function PortalSidebar({
   }, [role]);
 
   useEffect(() => {
-    if (role !== "student") return;
     const refresh = () => setUnreadMessages(getUnreadMessageCount());
     refresh();
     window.addEventListener(MESSAGES_EVENT, refresh);
@@ -318,7 +317,7 @@ export default function PortalSidebar({
 
                     {role === "admin" && path === "/admin/external-training-requests" && newRequests > 0 && <span className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">{newRequests}</span>}
                     {role === "admin" && path === "/admin/incoming-forms" && pendingForms > 0 && <span title="استمارات بانتظار التقييم" className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">{pendingForms}</span>}
-                    {isStudent && label === "الرسائل" && unreadMessages > 0 && (
+                    {label === "الرسائل" && unreadMessages > 0 && (
                       <span
                         aria-label={`${unreadMessages} رسائل غير مقروءة`}
                         className="mr-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white"

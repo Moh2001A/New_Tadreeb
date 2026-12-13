@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, BadgeCheck, Bell, Building2, CalendarCheck, CheckCheck, ClipboardCheck, Clock3, FileText, Inbox, Star } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bell, Building2, CalendarCheck, CheckCheck, ClipboardCheck, Clock3, FileText, Inbox, MessageSquare, Star } from "lucide-react";
 
 const VISUALS = {
   request: [Inbox, "bg-[#EEF4FF] text-[#09379A]", "طلب تدريب"],
@@ -9,6 +9,7 @@ const VISUALS = {
   approval: [BadgeCheck, "bg-[#DCFCE7] text-[#15803D]", "اعتماد"],
   organization: [Building2, "bg-[#FFF0D9] text-[#B54708]", "اعتماد جهات"],
   review: [ClipboardCheck, "bg-[#DDF6FF] text-[#08759B]", "مراجعة"],
+  message: [MessageSquare, "bg-[#EEF3FF] text-[#103B9B]", "رسالة"],
 };
 
 function formatTime(value) {

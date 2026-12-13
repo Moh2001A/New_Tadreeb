@@ -212,6 +212,9 @@ export default function TrainingProfile() {
   const isWorkshopCourse = Boolean(training?.isWorkshopCourse) || /ورشة هندسية/.test(String(profile?.registered_course || ""));
   const firstTabLabel = isWorkshop ? "التقارير" : "رفع الاستمارة";
   const isExternal = Boolean(training?.isExternal);
+  // The provider has an account only on a provider opportunity; otherwise the academic supervisor is the contact.
+  const contactLink = () => `/student/messages?to=${encodeURIComponent(training?.providerId && !training?.isExternal && !training?.isWorkshopCourse ? `provider:${training.providerId}` : "admin")}`;
+  const contactLabel = training?.providerId && !training?.isExternal && !training?.isWorkshopCourse ? "مراسلة الجهة" : "مراسلة المشرف الأكاديمي";
   const evaluatorName = "المشرف الأكاديمي";
   const passed = evaluationPassed(evaluation);
   // External trainees upload the paper form; provider trainees are graded by the provider directly.
@@ -497,7 +500,7 @@ export default function TrainingProfile() {
                         <li key={step} className="flex items-start gap-3 text-[13px] leading-6 text-[#475569]"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-[11px] font-bold text-[#103B9B]">{index + 1}</span>{step}</li>
                       ))}
                     </ol>
-                    {!training.isExternal && <button type="button" onClick={() => navigate("/student/messages")} className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />مراسلة الجهة</button>}
+                    {!training.isExternal && <button type="button" onClick={() => navigate(contactLink())} className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />{contactLabel}</button>}
                   </section>
                   {training.isExternal && <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
                     <h3 className="text-[15px] font-bold text-[#263244]">استمارة التقييم</h3>
@@ -513,7 +516,7 @@ export default function TrainingProfile() {
                         </div>
                       ))}
                     </div>
-                    <button type="button" onClick={() => navigate("/student/messages")} className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />مراسلة الجهة</button>
+                    <button type="button" onClick={() => navigate(contactLink())} className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"><Mail size={15} />{contactLabel}</button>
                   </section>}
                 </div>
               </div>
@@ -554,11 +557,7 @@ export default function TrainingProfile() {
                         {finished ? "منتهٍ" : "جارٍ"}
                       </span>
                     </div>
-                    <button type="button" onClick={() => {
-                      const email = training?.organizationEmail || training?.organization_email || training?.providerEmail || "";
-                      if (email) window.location.href = `mailto:${email}`;
-                      else navigate("/student/messages");
-                    }} className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Mail size={15} />{isWorkshopCourse ? "مراسلة الإدارة" : "مراسلة الجهة"}</button>
+                    <button type="button" onClick={() => navigate(contactLink())} className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"><Mail size={15} />{contactLabel}</button>
                   </div>
                 </section>
 
