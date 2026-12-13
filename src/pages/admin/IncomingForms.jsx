@@ -134,7 +134,7 @@ export default function IncomingForms() {
                     <p className="text-sm text-slate-600">ستُعاد الاستمارة إلى {row.uploader} مع السبب، ويُطلب رفع نسخة صحيحة. لا ينتهي التدريب.</p>
                     <label className="block text-sm font-semibold">سبب الإعادة *<textarea rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setError(""); }} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-[#103B9B]" placeholder="مثال: الاستمارة غير مختومة من جهة التدريب، أو التوقيع غير واضح."/></label>
                     <div className="flex flex-wrap gap-2">
-                      <button className={`${button} border-orange-600 bg-orange-600 text-white`} onClick={sendBack}><RotateCcw size={14}/> تأكيد الإعادة للطالب</button>
+                      <button className={`${button} border-orange-600 bg-orange-600 text-white`} onClick={sendBack}><RotateCcw size={14}/> {row.kind === "internal" ? "تأكيد الإعادة لجهة التدريب" : "تأكيد الإعادة للطالب"}</button>
                       <button className={`${button} border-slate-200 text-slate-700`} onClick={() => { setMode(""); setError(""); }}>إلغاء</button>
                     </div>
                   </div>

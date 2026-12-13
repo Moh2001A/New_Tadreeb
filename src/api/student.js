@@ -7,6 +7,7 @@ import { MOCK_TRAINING_OPPORTUNITIES, getMockOpportunity, getDemoApplication, sa
 import { api, apiDownload, apiList } from "./client";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
 import { getStudentExternalTrainingRequest } from "../services/externalTrainingRequestsStore";
+import { getWorkshopEvaluation, studentWorkshopProfile, workshopForStudent } from "../services/engineeringWorkshops";
 
 // A student-proposed (external) training is handled exactly like an application:
 // pending/under review -> the request is open; approved -> accepted, and the training
@@ -40,6 +41,26 @@ function externalApplicationRaw(request) {
     evaluation: request.evaluation || null,
     completed_at: request.completedAt || "",
   };
+}
+
+// A student registered in the engineering-workshop course trains in the college's workshop, not at
+// a provider: the workshop is shown as the student's training, and the admin's grade ends it.
+function currentWorkshopApplication(universityId) {
+  const workshop = workshopForStudent(universityId);
+  if (!workshop) return null;
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const evaluation = getWorkshopEvaluation(workshop.id, universityId);
+  const status = evaluation ? "completed" : String(workshop.date || "") <= today ? "in_training" : "accepted";
+  const target = { opportunity: workshop.id, opportunity_title: workshop.title, provider_name: "كلية الدراسات المتوسطة — ورشة هندسية", location: workshop.location, required_hours: workshop.hours };
+  return toApplication({
+    id: `WS-${workshop.id}`, is_workshop: true, status, status_display: { completed: "مكتمل", in_training: "قيد الورشة", accepted: "مسجل في الورشة" }[status],
+    created_at: workshop.date, supervisor_name: workshop.trainer || "",
+    preferences: [{ rank: 1, ...target }],
+    placement: { ...target, start_date: workshop.date, end_date: workshop.endDate || "" },
+    evaluation, completed_at: evaluation?.at || "", completed_hours: evaluation ? Number(workshop.hours) || 120 : 0,
+    workshop_schedule: workshop.time || "", workshop_description: workshop.description || "",
+  });
 }
 
 function currentExternalApplication() {
@@ -141,6 +162,9 @@ export function toApplication(a) {
     reportsSubmitted: a.reports_submitted ?? a.weekly_reports,
     completedAt: a.completed_at || "",
     isExternal: Boolean(a.is_external),
+    isWorkshopCourse: Boolean(a.is_workshop),
+    workshopSchedule: a.workshop_schedule || "",
+    workshopDescription: a.workshop_description || "",
     academicDecision: status === "accepted" ? "approved" : status,
     note: a.status_reason || a.status_display,
   };
@@ -153,6 +177,12 @@ export async function fetchMyApplications() {
       ...row,
       status_display: row.status_display || ({ draft: "مسودة", submitted: "قيد المراجعة", under_review: "قيد المراجعة", accepted: "مقبول من الإدارة", rejected: "مرفوض", in_training: "قيد التدريب", completed: "مكتمل", withdrawn: "تم سحب الطلب" }[row.status] || "قيد المراجعة"),
     }));
+    const user = getCurrentUser();
+    const universityId = user?.university_id || user?.username;
+    if (studentWorkshopProfile(universityId)) {
+      const workshop = currentWorkshopApplication(universityId);
+      return workshop ? [workshop] : [];
+    }
     const external = currentExternalApplication();
     return external ? [external, ...applications] : applications;
   }
@@ -308,6 +338,10 @@ export async function fetchOpportunity(id) {
 /** FR-06 + one open application at a time: {canApply, reason, application}. */
 export async function fetchApplyEligibility() {
   if (DEMO_MODE) {
+    const me = getCurrentUser();
+    if (studentWorkshopProfile(me?.university_id || me?.username)) {
+      return { canApply: false, reason: "مساقك هذا الفصل «ورشة هندسية» تقدمها الكلية، ولا يتطلب التقديم على فرص تدريب.", application: null, workshopCourse: true };
+    }
     const applications = await fetchMyApplications();
     const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
     return open
@@ -410,6 +444,9 @@ export async function fetchCurrentTraining() {
     status,
     backendStatus: backend,
     isExternal: Boolean(application.isExternal),
+    isWorkshopCourse: Boolean(application.isWorkshopCourse),
+    workshopSchedule: application.workshopSchedule,
+    workshopDescription: application.workshopDescription,
     organization: application.organizationName,
     location: application.location,
     opportunity: application.opportunityTitle,

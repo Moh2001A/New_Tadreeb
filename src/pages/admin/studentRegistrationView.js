@@ -5,6 +5,7 @@ import { normalizeStudent } from "../../api/studentsApi";
 import { getExternalTrainingRequests } from "../../services/externalTrainingRequestsStore";
 import { evaluationPassed, getStudentForms, localToday } from "../../services/trainingEvaluation";
 import { getCoursePlan } from "../student/trainingCoursePlan";
+import { getWorkshopEvaluation, isWorkshopCourse, workshopForStudent } from "../../services/engineeringWorkshops";
 
 // Use the shared demo database in demo mode and the backend otherwise.
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
@@ -89,10 +90,16 @@ export async function loadStudentRows() {
       const external = externalRequests.find((item) => String(item.studentId) === String(student.id) && item.status !== "rejected") || null;
       const live = application && !["rejected", "withdrawn", "draft"].includes(application.status) ? application : null;
 
-      // One training per student: the provider's opportunity or the approved external proposal.
+      // One training per student: the college's engineering workshop (its own course), the provider's
+      // opportunity, or the approved external proposal.
       let source = null;
       let stage = "none";
-      if (live) {
+      const workshop = isWorkshopCourse(student.courseName) ? workshopForStudent(student.id) : null;
+      const workshopEvaluation = workshop ? getWorkshopEvaluation(workshop.id, student.id) : null;
+      if (isWorkshopCourse(student.courseName)) {
+        source = workshop ? "workshop" : null;
+        if (workshop) stage = workshopEvaluation ? "completed" : String(workshop.date || "") <= today ? "active" : "accepted";
+      } else if (live) {
         source = "internal";
         const accepted = live.providerDecision === "accepted" || ["accepted", "in_training", "completed", "certified"].includes(live.status);
         if (live.status === "completed" || live.status === "certified") stage = "completed";
@@ -106,7 +113,7 @@ export async function loadStudentRows() {
         else stage = String(external.startDate || "") <= today ? "active" : "accepted";
       }
 
-      const evaluation = source === "internal"
+      const evaluation = source === "workshop" ? workshopEvaluation : source === "internal"
         ? (live.evaluation || evaluations.find((item) => String(item.application) === String(live.id) && item.kind === "provider") || null)
         : source === "external" ? external.evaluation || null : null;
       const passed = evaluationPassed(evaluation);
@@ -124,12 +131,13 @@ export async function loadStudentRows() {
         evaluation,
         forms: source === "external" ? getStudentForms(student.id, plan.codes) : live?.provider_form ? [{ key: `APP:${live.id}`, code: "", ...live.provider_form }] : [],
         formKey: source === "external" ? `EXT:${external.id}` : live ? `APP:${live.id}` : "",
-        organization: source === "external" ? external.organizationName : live?.placement?.provider_name || live?.organization_name || live?.preferences?.[0]?.provider_name || "—",
-        opportunityTitle: source === "external" ? `تدريب خارجي — ${external.department || external.organizationType || ""}` : live?.placement?.opportunity_title || live?.preferences?.[0]?.opportunity_title || "—",
-        startDate: source === "external" ? external.startDate : live?.placement?.start_date || "",
-        endDate: source === "external" ? external.endDate : live?.placement?.end_date || "",
-        supervisor: source === "external" ? external.contactPerson : live?.supervisor_name || "",
-        completedAt: source === "external" ? external.completedAt : live?.completed_at || "",
+        workshopId: workshop?.id || "",
+        organization: source === "workshop" ? "الكلية — ورشة هندسية" : source === "external" ? external.organizationName : live?.placement?.provider_name || live?.organization_name || live?.preferences?.[0]?.provider_name || "—",
+        opportunityTitle: source === "workshop" ? workshop.title : source === "external" ? `تدريب خارجي — ${external.department || external.organizationType || ""}` : live?.placement?.opportunity_title || live?.preferences?.[0]?.opportunity_title || "—",
+        startDate: source === "workshop" ? workshop.date : source === "external" ? external.startDate : live?.placement?.start_date || "",
+        endDate: source === "workshop" ? workshop.endDate : source === "external" ? external.endDate : live?.placement?.end_date || "",
+        supervisor: source === "workshop" ? workshop.trainer : source === "external" ? external.contactPerson : live?.supervisor_name || "",
+        completedAt: source === "workshop" ? workshopEvaluation?.at || "" : source === "external" ? external.completedAt : live?.completed_at || "",
         completedHours: source === "external" ? Number(external.completedHours) || 0 : Number(live?.completed_hours) || 0,
         requiredHours: source === "external" ? Number(external.requiredHours) || 120 : Number(live?.placement?.required_hours || db?.opportunities?.find((o) => String(o.id) === String(live?.placement?.opportunity ?? live?.preferences?.[0]?.opportunity))?.required_hours) || 120,
 

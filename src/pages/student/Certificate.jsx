@@ -108,8 +108,10 @@ export default function Certificate() {
   const liveTraining = useApi(fetchCurrentTraining, [], null);
   const profile = useApi(fetchProfile, [], null).data;
   const { user, studentId, monitoring } = snapshot;
-  const application = (liveApplications.data || []).find((row) => !["withdrawn", "draft"].includes(String(row.backendStatus)))
-    || (liveApplications.data || [])[0] || (DEMO_MODE ? null : snapshot.application);
+  // The live request first (training / accepted / under review), newest first — never an older closed one.
+  const rankOf = (row) => { const st = String(row.backendStatus || ""); return ["in_training", "completed", "certified"].includes(st) ? 0 : ["accepted", "assigned", "approved"].includes(st) ? 1 : ["rejected", "withdrawn", "draft"].includes(st) ? 3 : 2; };
+  const application = [...(liveApplications.data || [])].sort((x, y) => rankOf(x) - rankOf(y) || String(y.submittedAt || "").localeCompare(String(x.submittedAt || "")))[0]
+    || (DEMO_MODE ? null : snapshot.application);
   const training = liveTraining.data || (DEMO_MODE ? null : snapshot.training);
   const loading = (liveApplications.loading && !liveApplications.data) || (liveTraining.loading && !liveTraining.data);
   const applicationState = loading ? "loading" : getApplicationState(application, training);
@@ -155,14 +157,16 @@ export default function Certificate() {
   const isCertificateReady = Boolean(progress && progress.trainingCompleted && progress.evaluationCompleted && passed === true);
   const failedTraining = Boolean(progress && progress.trainingCompleted && passed === false);
   const workshopReports = /ورشة هندسية/.test(String(profile?.registered_course || "")) && !isExternal;
-  const formUploaded = isExternal && getStudentForms(String(profile?.university_id || studentId), getCoursePlan(progress?.major).codes).length > 0;
+  const formUploaded = isExternal && getStudentForms(String(profile?.university_id || studentId), getCoursePlan(progress?.major, profile?.registered_course || profile?.training_type || user?.registered_course).codes).length > 0;
 
   const requirements = progress ? [
     ...(workshopReports ? [{
       label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل`,
       completed: progress.weeklyReports >= progress.requiredReports || progress.trainingCompleted,
     }] : []),
-    isExternal
+    training?.isWorkshopCourse
+      ? { label: "حضور الورشة الهندسية", completed: training.status !== "not_started" }
+      : isExternal
       ? { label: "رفع استمارة التقييم الموقّعة والمختومة", completed: formUploaded || progress.trainingCompleted }
       : { label: "استلام استمارة التقييم من جهة التدريب", completed: ["submitted", "approved"].includes(training?.providerFormStatus) || progress.trainingCompleted },
     { label: "مراجعة المشرف الأكاديمي واعتماد النتيجة", completed: progress.evaluationCompleted },
@@ -293,10 +297,10 @@ export default function Certificate() {
                     <p className="mt-5 text-[13px] text-[#64748B]">جامعة الأزهر - كلية الدراسات المتوسطة</p>
                     <h2 className="mt-6 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">شهادة إنجاز التدريب الميداني</h2>
                     <p className="mx-auto mt-5 max-w-[660px] text-[15px] leading-9 text-[#263244] sm:text-[17px]">
-                      تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة <strong className="text-[#103B9B]">{studentName}</strong> أتمّ/ت التدريب في تخصص {progress.major} ({plan.codes.join(" / ")} · {plan.credit})، واعتمد المشرف الأكاديمي النتيجة: {resultText}.
+                      تشهد <strong className="text-[#103B9B]">{training?.isWorkshopCourse ? "كلية الدراسات المتوسطة" : progress.organization}</strong> أن الطالب/ة <strong className="text-[#103B9B]">{studentName}</strong> {training?.isWorkshopCourse ? <>أتمّ/ت الورشة الهندسية «{training.opportunity}» في تخصص {progress.major}</> : <>أتمّ/ت التدريب في تخصص {progress.major}</>} ({plan.codes.join(" / ")} · {plan.credit})، واعتمد المشرف الأكاديمي النتيجة: {resultText}.
                     </p>
                     <div className="mx-auto mt-12 grid max-w-[640px] grid-cols-2 gap-5 text-[12px] text-[#64748B]">
-                      <div className="text-right"><p>ختم جهة التدريب</p><p className="mt-5 tracking-[3px] text-[#94A3B8]">---------------</p></div>
+                      <div className="text-right"><p>{training?.isWorkshopCourse ? "ختم الكلية" : "ختم جهة التدريب"}</p><p className="mt-5 tracking-[3px] text-[#94A3B8]">---------------</p></div>
                       <div className="text-left"><p>التاريخ</p><p className="mt-5 text-[13px] font-semibold text-[#263244]" dir="ltr">{issuedDate}</p></div>
                     </div>
                   </div>
@@ -305,7 +309,7 @@ export default function Certificate() {
                 <aside className="rounded-[13px] border border-[#E0E5EC] bg-white p-5">
                   <h3 className="text-[17px] font-bold text-[#263244]">حالة الشهادة</h3>
                   <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]"><CheckCircle2 size={16} /> جاهزة للتحميل</span>
-                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">أُصدرت الشهادة بعد اعتماد المشرف الأكاديمي لاستمارة التقييم والنتيجة.</p>
+                  <p className="mt-4 text-[12px] leading-7 text-[#64748B]">{training?.isWorkshopCourse ? "أُصدرت الشهادة بعد تقييم المشرف الأكاديمي في الورشة الهندسية." : "أُصدرت الشهادة بعد اعتماد المشرف الأكاديمي لاستمارة التقييم والنتيجة."}</p>
                   <button data-tadreeb-motion="button" onClick={handleDownload} className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]">
                     <Download size={17} /> تحميل PDF
                   </button>

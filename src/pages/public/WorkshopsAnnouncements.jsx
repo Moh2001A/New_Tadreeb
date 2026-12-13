@@ -10,9 +10,9 @@ const dateLabel = (value) => new Intl.DateTimeFormat("en-GB", { year: "numeric",
 
 export default function WorkshopsAnnouncements() {
   const navigate = useNavigate();
-  const [events, setEvents] = useState(() => getWorkshopEvents({ publishedOnly: true }));
+  const [events, setEvents] = useState(() => getWorkshopEvents({ publishedOnly: true }).filter((event) => event.scope !== "course"));
   useEffect(() => {
-    const refresh = () => setEvents(getWorkshopEvents({ publishedOnly: true }));
+    const refresh = () => setEvents(getWorkshopEvents({ publishedOnly: true }).filter((event) => event.scope !== "course"));
     window.addEventListener(WORKSHOPS_EVENT, refresh);
     window.addEventListener("storage", refresh);
     return () => {

@@ -76,7 +76,18 @@ export default function Applications() {
   const [withdrawnApplicationId, setWithdrawnApplicationId] = useState(null);
   // External proposals are shown in their own card above, not as a regular application.
   const applications = useMemo(() => Array.isArray(data) ? data.filter((item) => !item.isExternal) : [], [data]);
-  const application = applications.find((item) => String(item.id) !== String(withdrawnApplicationId)) || null;
+  // Show the live request (training / accepted / under review) before closed ones, newest first;
+  // an older withdrawn or rejected request must not hide the current one.
+  const rankOf = (item) => {
+    const s = String(item.backendStatus || "").toLowerCase();
+    if (["in_training", "completed", "certified"].includes(s)) return 0;
+    if (["accepted", "assigned", "approved"].includes(s)) return 1;
+    if (["rejected", "withdrawn", "draft"].includes(s)) return 3;
+    return 2;
+  };
+  const application = applications
+    .filter((item) => String(item.id) !== String(withdrawnApplicationId))
+    .sort((x, y) => rankOf(x) - rankOf(y) || String(y.submittedAt || y.date || "").localeCompare(String(x.submittedAt || x.date || "")))[0] || null;
   const status = String(application?.backendStatus || "").toLowerCase();
   const accepted = ACCEPTED.includes(status);
   const rejected = REJECTED.includes(status);

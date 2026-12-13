@@ -517,6 +517,14 @@ export default function TrainingOpportunities() {
               )}
             </section>
 
+            {eligibility?.workshopCourse ? (
+              <section className="mt-4 flex flex-col items-center rounded-[12px] border border-[#C9D7F2] bg-[#F5F8FF] px-6 py-10 text-center">
+                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#103B9B] text-white"><Building2 size={26} /></span>
+                <h2 className="text-[17px] font-bold text-[#172033]">مساقك هذا الفصل «ورشة هندسية»</h2>
+                <p className="mt-2 max-w-lg text-[13px] leading-7 text-[#475569]">الورشة الهندسية تنظّمها الكلية لتخصصك، ويُسجَّل فيها طلاب المساق تلقائياً، لذلك لا تحتاج للتقدم على فرص التدريب أو اقتراح فرصة خارجية. تابع ورشتك من صفحة «تدريبي».</p>
+                <button type="button" onClick={() => navigate("/student/training-profile")} className="mt-5 inline-flex h-[42px] items-center rounded-[9px] bg-[#103B9B] px-6 text-[13px] font-bold text-white hover:bg-[#0A2F7F]">الذهاب إلى تدريبي</button>
+              </section>
+            ) : <>
             <div className="mb-3 mt-4 flex items-center justify-between">
               <p className="text-[11px] text-[#64748B]">
                 الفرص المتاحة: <strong className="text-[#263244]">{filteredOpportunities.length}</strong>
@@ -634,17 +642,27 @@ export default function TrainingOpportunities() {
             <section className="mt-4 flex flex-col justify-between gap-3 rounded-[12px] bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
               <div className="flex items-center gap-3 text-[#103B9B]">
                 <Building2 size={19} />
-                <span className="text-[13px] font-bold">لم تجد فرصة مناسبة لتخصصك؟</span>
+                <div>
+                  <span className="block text-[13px] font-bold">لم تجد فرصة مناسبة لتخصصك؟</span>
+                  {currentApplication && (
+                    <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                      {currentApplication.isExternal ? "لديك اقتراح تدريب خارجي قائم، تابع حالته من صفحة طلبي." : "لديك طلب قائم على فرصة تدريب، ولا يمكن اقتراح فرصة خارجية معه."}
+                    </span>
+                  )}
+                </div>
               </div>
+              {/* A student may hold one open request only: a provider opportunity or an external proposal. */}
               <button
                 type="button"
+                disabled={Boolean(currentApplication)}
                 onClick={() => setShowProposal(true)}
-                className="flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2F7F]"
+                className="flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2F7F] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
               >
                 <span className="text-[17px] leading-none">+</span>
-                طلب اعتماد فرصة تدريب خارجية
+                {currentApplication ? "الاقتراح غير متاح" : "طلب اعتماد فرصة تدريب خارجية"}
               </button>
             </section>
+            </>}
           </div>
 
           <AcademicFooter audience="student" />
