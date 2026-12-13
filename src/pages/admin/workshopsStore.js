@@ -10,15 +10,28 @@ const SEED_EVENTS = [
   { id: "seed-6", type: "announcement", title: "لقاء تعريفي بالتدريب الميداني للفصل القادم", date: "2026-12-09", time: "12:00 م", location: "قاعة المؤتمرات", audience: "الجميع", tag: "إعلان", description: "لقاء تعريفي يوضح آلية التدريب الميداني، متطلبات التسجيل، وآلية متابعة الطالب خلال فترة التدريب.", status: "published" },
 ];
 
+// A hydraulics engineering workshop that is already running, to test grading and ending a workshop.
+const SEED_COURSE_WORKSHOP = { id: "seed-course-hydraulics", type: "workshop", scope: "course", specialty: "hydraulics", title: "ورشة صيانة الأنظمة الهيدروليكية", date: "2026-12-01", endDate: "2027-01-15", time: "السبت–الأربعاء 8:00 ص", location: "مختبر الهيدروليك - مبنى الهندسة", trainer: "م. خالد أبو شعبان", hours: "120", audience: "طلبة ورشة هندسية — الهيدروليك والنيوماتيك", tag: "ورشة هندسية", description: "ورشة عملية في مختبر الهيدروليك على دوائر التحكم الهيدروليكية والنيوماتيكية وصيانتها.", status: "published" };
+const SEED_COURSE_FLAG = "tadreeb-seed-course-workshop-v1";
+
 function readStored() {
+  let events;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return SEED_EVENTS;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : SEED_EVENTS;
+    const parsed = raw ? JSON.parse(raw) : null;
+    events = Array.isArray(parsed) ? parsed : [...SEED_EVENTS];
   } catch {
-    return SEED_EVENTS;
+    events = [...SEED_EVENTS];
   }
+  // Add the running workshop once to existing browsers too; if the admin deletes it, it stays deleted.
+  try {
+    if (localStorage.getItem(SEED_COURSE_FLAG) !== "done") {
+      if (!events.some((event) => event.id === SEED_COURSE_WORKSHOP.id)) events = [SEED_COURSE_WORKSHOP, ...events];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+      localStorage.setItem(SEED_COURSE_FLAG, "done");
+    }
+  } catch { /* storage unavailable */ }
+  return events;
 }
 
 export function getWorkshopEvents({ publishedOnly = false } = {}) {

@@ -51,6 +51,11 @@ const DEFAULT_STUDENTS = {
     specialization: "الهيدروليك والنيوماتيك",
     isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
   },
+  "202600111": {
+    studentId: "202600111", fullName: "أحمد سالم",
+    specialization: "الهيدروليك والنيوماتيك",
+    isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
+  },
   "202600109": {
     studentId: "202600109", fullName: "لامز مهاني",
     specialization: "إلكترونيات صناعية",

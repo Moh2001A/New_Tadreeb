@@ -66,7 +66,20 @@ function OpportunityImage({ src, title }) {
 function ProposalModal({ onClose }) {
   const user = getCurrentUser() || {};
   const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
-  const [form, setForm] = useState({
+  const previous = studentId ? getStudentExternalTrainingRequest(studentId) : null;
+  const editing = previous?.status === "needs_changes" ? previous : null;
+  const [form, setForm] = useState(editing ? {
+    organizationName: editing.organizationName || "",
+    organizationType: editing.organizationType || "مستشفى",
+    department: editing.department || "",
+    location: editing.location || "",
+    contactPerson: editing.contactPerson || "",
+    contactPhone: editing.contactPhone || "",
+    startDate: editing.startDate || "",
+    endDate: editing.endDate || "",
+    requiredHours: editing.requiredHours || "120",
+    notes: editing.notes || "",
+  } : {
     organizationName: "",
     organizationType: "مستشفى",
     department: "",
@@ -144,14 +157,14 @@ function ProposalModal({ onClose }) {
       setError("يرجى إدخال فترة تدريب صحيحة.");
       return;
     }
-    if (!questionnaire) {
+    if (!questionnaire && !editing?.questionnaire) {
       setError("إرفاق الاستبيان المختوم من جهة التدريب إلزامي.");
       return;
     }
 
     setSaving(true);
     try {
-      const fileData = await readFileAsDataUrl(questionnaire);
+      const fileData = questionnaire ? await readFileAsDataUrl(questionnaire) : editing.questionnaire.dataUrl;
       const saved = createExternalTrainingRequest({
         ...form,
         organizationName: form.organizationName.trim(),
@@ -160,12 +173,12 @@ function ProposalModal({ onClose }) {
         studentName: studentInfo.studentName || user.username || "طالب",
         studentId,
         specialization: studentInfo.specialization || "غير محدد",
-        questionnaire: {
+        questionnaire: questionnaire ? {
           name: questionnaire.name,
           type: questionnaire.type,
           size: questionnaire.size,
           dataUrl: fileData,
-        },
+        } : editing.questionnaire,
       });
       setSentRequest(saved);
     } catch (err) {
@@ -213,7 +226,8 @@ function ProposalModal({ onClose }) {
           <>
             <header className="flex items-start justify-between gap-4 border-b border-[#EDF0F5] px-5 py-5 sm:px-8">
               <div>
-                <h2 className="text-[20px] font-bold text-[#202B3C]">طلب اعتماد فرصة تدريب خارجية</h2>
+                <h2 className="text-[20px] font-bold text-[#202B3C]">{editing ? "تعديل طلب اعتماد الفرصة الخارجية" : "طلب اعتماد فرصة تدريب خارجية"}</h2>
+                {editing?.adminNote && <p className="mt-2 rounded-[8px] bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">ملاحظة المشرف: {editing.adminNote}</p>}
                 <p className="mt-2 text-[11px] leading-6 text-[#7A8493]">
                   إذا اتفقت مع جهة تدريب خارجية، أرسل بيانات التدريب وأرفق الاستبيان المختوم لمراجعته من قبل الإدارة.
                 </p>
@@ -277,7 +291,7 @@ function ProposalModal({ onClose }) {
                 <label className="mb-2 block text-[12px] font-semibold text-[#263244]">الاستبيان المختوم من جهة التدريب *</label>
                 <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border border-dashed border-[#9CB1D8] bg-[#F8FAFF] px-4 py-6 text-center transition hover:border-[#103B9B] hover:bg-[#F0F4FF]">
                   <UploadCloud size={25} className="text-[#103B9B]"/>
-                  <span className="text-[12px] font-semibold text-[#103B9B]">{questionnaire ? questionnaire.name : "اضغط لإرفاق الاستبيان المختوم"}</span>
+                  <span className="text-[12px] font-semibold text-[#103B9B]">{questionnaire ? questionnaire.name : editing?.questionnaire ? `${editing.questionnaire.name} (المرفق الحالي — اضغط للاستبدال)` : "اضغط لإرفاق الاستبيان المختوم"}</span>
                   <span className="text-[10px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
                   <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" onChange={(e) => handleFile(e.target.files?.[0])}/>
                 </label>
@@ -294,7 +308,7 @@ function ProposalModal({ onClose }) {
               {error && <p role="alert" className="text-[12px] text-red-600">{error}</p>}
               <footer className="flex flex-wrap gap-3 border-t border-[#EDF0F5] pt-5">
                 <button type="submit" disabled={saving} className="inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60">
-                  <Send size={15}/> {saving ? "جارٍ الإرسال..." : "إرسال طلب الاعتماد"}
+                  <Send size={15}/> {saving ? "جارٍ الإرسال..." : editing ? "إعادة إرسال الطلب بعد التعديل" : "إرسال طلب الاعتماد"}
                 </button>
                 <button type="button" onClick={onClose} className="h-[44px] rounded-[9px] border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]">إلغاء</button>
               </footer>
@@ -333,7 +347,7 @@ export default function TrainingOpportunities() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeType, setActiveType] = useState("الكل");
   const [showFilters, setShowFilters] = useState(false);
-  const [showProposal, setShowProposal] = useState(false);
+  const [showProposal, setShowProposal] = useState(() => new URLSearchParams(window.location.search).has("propose"));
 
   const {
     data: providerOpportunities,

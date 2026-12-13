@@ -10,7 +10,7 @@ import {
   updateExternalTrainingRequest,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
 } from "../../services/externalTrainingRequestsStore";
-import { getCoursePlan } from "../student/trainingCoursePlan";
+import { getCoursePlan, registeredCourseOf } from "../student/trainingCoursePlan";
 import { evaluationPassed, getStudentForms, localDate, localToday } from "../../services/trainingEvaluation";
 
 function trainingPhase(item) {
@@ -52,6 +52,8 @@ export default function ExternalTrainingRequests() {
   const [selected, setSelected] = useState(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  // Confirmation shown after each decision, so the admin sees that it was saved.
+  const [done, setDone] = useState(null);
 
   const refresh = () => setRequests(getExternalTrainingRequests());
 
@@ -90,7 +92,13 @@ export default function ExternalTrainingRequests() {
     }
     try {
       const updated = updateExternalTrainingRequest(selected.id, status, note.trim());
-      setSelected(updated);
+      setSelected(null);
+      setDone({
+        status,
+        student: updated.studentName,
+        organization: updated.organizationName,
+        note: updated.adminNote,
+      });
       setError("");
       refresh();
     } catch (err) {
@@ -194,7 +202,7 @@ export default function ExternalTrainingRequests() {
                 <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] outline-none focus:border-[#103B9B]" placeholder="اكتب ملاحظاتك للطالب..."/>
               </div>
               {selected.status === "approved" && (() => {
-                const plan = getCoursePlan(selected.specialization);
+                const plan = getCoursePlan(selected.specialization, registeredCourseOf(selected.studentId));
                 const phase = trainingPhase(selected);
                 const forms = getStudentForms(selected.studentId, plan.codes);
                 const current = forms.filter((f) => f.status !== "returned");
@@ -240,6 +248,30 @@ export default function ExternalTrainingRequests() {
           </section>
         </div>
       )}
+
+      {done && (() => {
+        const info = {
+          under_review: { tone: "bg-[#EAF1FF] text-[#17449D]", Icon: Clock3, title: "تم تحويل الطلب إلى قيد المراجعة", text: "يرى الطالب أن طلبه قيد المراجعة." },
+          needs_changes: { tone: "bg-[#FFF0E5] text-[#B45309]", Icon: Clock3, title: "تمت إعادة الطلب للطالب للتعديل", text: "يظهر للطالب أن طلبه بحاجة إلى تعديل مع ملاحظتك، ويمكنه تعديل البيانات وإعادة إرسال الطلب." },
+          approved: { tone: "bg-[#DCFCE7] text-[#15803D]", Icon: CheckCircle2, title: "تم اعتماد التدريب", text: "يبدأ تدريب الطالب في الموعد الذي حدده، ويرفع استمارة التقييم من صفحة تدريبي." },
+          rejected: { tone: "bg-[#FEE2E2] text-[#B91C1C]", Icon: XCircle, title: "تم رفض الطلب", text: "يظهر للطالب سبب الرفض، ويمكنه اقتراح فرصة أخرى." },
+        }[done.status];
+        const { Icon } = info;
+        return (
+          <div className="fixed inset-0 z-[130] flex items-center justify-center bg-[#07152F]/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setDone(null); }}>
+            <section dir="rtl" role="dialog" aria-modal="true" className="w-full max-w-[440px] rounded-[15px] bg-white p-6 text-center shadow-2xl">
+              <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${info.tone}`}><Icon size={28}/></span>
+              <h2 className="mt-4 text-[18px] font-bold text-[#263449]">{info.title}</h2>
+              <p className="mt-2 text-[13px] leading-7 text-[#64748B]">{done.student} — {done.organization}</p>
+              <p className="mt-1 text-[12px] leading-6 text-[#64748B]">{info.text}</p>
+              {done.note && <p className="mt-3 rounded-[9px] bg-[#F8FAFC] p-3 text-[12px] text-[#334155]">ملاحظتك: {done.note}</p>}
+              <div className="mt-5 flex justify-center">
+                <button type="button" onClick={() => setDone(null)} className="h-[42px] min-w-[120px] rounded-[9px] bg-[#103B9B] px-6 text-[13px] font-semibold text-white hover:bg-[#0A2C78]">تم</button>
+              </div>
+            </section>
+          </div>
+        );
+      })()}
     </AdminPageLayout>
   );
 }
