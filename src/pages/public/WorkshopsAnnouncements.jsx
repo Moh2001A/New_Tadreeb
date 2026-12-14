@@ -110,10 +110,10 @@ export default function WorkshopsAnnouncements() {
       </header>
 
       <section className="relative isolate overflow-hidden bg-[#F2F6FC] md:h-[230px]">
-        <div className="absolute inset-y-0 left-0 w-full bg-cover bg-left bg-no-repeat md:w-[78%]" style={{ backgroundImage: "url(/university.webp)" }} />
+        <div className="absolute inset-y-0 left-0 w-[78%] bg-cover bg-left bg-no-repeat" style={{ backgroundImage: "url(/university.webp)" }} />
         {/* Phones: the photo sits behind the text, so it is washed out to keep the text readable.
             Larger screens: the text has its own clear area on the right and the photo shows on the left. */}
-        <div className="absolute inset-0 bg-[#F8FAFC]/[0.9] md:bg-transparent md:bg-gradient-to-l md:from-[#F8FAFC] md:via-[#F8FAFC] md:via-40% md:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/95 via-35% to-transparent" />
         <div className="relative mx-auto flex h-full max-w-[1290px] items-center px-5">
           <div className="ml-auto mr-0 max-w-[500px] py-7 text-right md:py-5">
             <h1 className="text-3xl text-right font-extrabold tracking-tight text-[#103B9B] sm:text-[36px]">ورش وإعلانات</h1>
