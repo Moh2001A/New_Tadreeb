@@ -11,6 +11,7 @@ import {
   Pencil,
   Pin,
   PinOff,
+  Reply,
   Search,
   Send,
   Trash2,
@@ -26,14 +27,17 @@ import {
   editChatMessage,
   getConversation,
   getMyConversations,
+  isMessagePinned,
   isPinnedBy,
   markConversationRead,
   messagePreview,
   openConversationWith,
+  pinnedMessagesOf,
   restoreChatMessage,
   sendChatMessage,
   subscribeChat,
   togglePinConversation,
+  togglePinMessage,
 } from "../../services/chatStore";
 import { toast } from "../../services/toast";
 
@@ -46,8 +50,20 @@ function timeLabel(value) {
     : date.toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
 }
 
-/** The options menu of one message (edit / copy / delete), opened under the message on its side. */
-function MessageMenu({ mine, editable, deletable, onEdit, onCopy, onDelete, onClose }) {
+/** The options menu of one message, opened under the message on its side. */
+function MessageMenu({
+  mine,
+  canReply,
+  pinned,
+  editable,
+  deletable,
+  onReply,
+  onTogglePin,
+  onEdit,
+  onCopy,
+  onDelete,
+  onClose,
+}) {
   const ref = useRef(null);
   const [upward, setUpward] = useState(false);
   // Open upward when there is no room below (e.g. the last message, just above the composer).
@@ -77,6 +93,14 @@ function MessageMenu({ mine, editable, deletable, onEdit, onCopy, onDelete, onCl
       role="menu"
       className={`absolute z-20 w-40 rounded-lg border border-[#E2E8F0] bg-white p-1 shadow-lg ${upward ? "bottom-full mb-1" : "top-full mt-1"} ${mine ? "right-0" : "left-0"}`}
     >
+      {canReply && (
+        <button type="button" role="menuitem" onClick={onReply} className={`${item} text-[#172033]`}>
+          <Reply size={14} /> رد
+        </button>
+      )}
+      <button type="button" role="menuitem" onClick={onTogglePin} className={`${item} text-[#172033]`}>
+        {pinned ? <PinOff size={14} /> : <Pin size={14} />} {pinned ? "إلغاء التثبيت" : "تثبيت الرسالة"}
+      </button>
       {editable && (
         <button type="button" role="menuitem" onClick={onEdit} className={`${item} text-[#172033]`}>
           <Pencil size={14} /> تعديل
@@ -122,6 +146,9 @@ export default function ChatPanel() {
   const [error, setError] = useState("");
   const [menuFor, setMenuFor] = useState("");
   const [editing, setEditing] = useState(null); // { id, text } of the message being edited
+  const [replyingTo, setReplyingTo] = useState(""); // id of the other side's message being answered
+  const [flashId, setFlashId] = useState(""); // message briefly highlighted after jumping to it
+  const [pinIndex, setPinIndex] = useState(0); // which pinned message the bar shows
   const endRef = useRef(null);
   const composerRef = useRef(null);
 
@@ -157,11 +184,36 @@ export default function ChatPanel() {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [active?.id, active?.messages?.length]);
 
-  // Leaving a conversation cancels an edit in progress.
+  // Leaving a conversation cancels an edit or reply in progress.
   useEffect(() => {
     setEditing(null);
+    setReplyingTo("");
     setMenuFor("");
+    setPinIndex(0);
   }, [active?.id]);
+
+  const pins = active ? pinnedMessagesOf(active) : [];
+  const shownPin = pins.length ? pins[pinIndex % pins.length] : null;
+  const replyTarget = replyingTo ? active?.messages.find((m) => m.id === replyingTo) : null;
+  // The message being answered was deleted meanwhile: drop the reply.
+  useEffect(() => {
+    if (replyingTo && (!replyTarget || replyTarget.deleted)) setReplyingTo("");
+  }, [replyingTo, replyTarget]);
+
+  const authorName = (m) => (m.from === me ? "أنت" : active?.otherInfo.name || "");
+
+  /** Scroll to a message and highlight it for a moment (used by quotes and the pinned bar). */
+  const jumpTo = (id) => {
+    const node = document.getElementById(`msg-${id}`);
+    if (!node) {
+      toast({ title: "الرسالة لم تعد متاحة", tone: "info", duration: 2500 });
+      return;
+    }
+    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    setFlashId(id);
+    setTimeout(() => setFlashId((v) => (v === id ? "" : v)), 1600);
+  };
 
   const shown = conversations.filter((c) => !query.trim() || c.otherInfo.name.includes(query.trim()));
   const contacts = picker
@@ -190,7 +242,10 @@ export default function ChatPanel() {
         editChatMessage(active.id, editing.id, draft, me);
         setEditing(null);
         toast({ title: "تم تعديل الرسالة", tone: "success", duration: 2500 });
-      } else sendChatMessage(active.id, draft, me);
+      } else {
+        sendChatMessage(active.id, draft, me, { replyTo: replyingTo });
+        setReplyingTo("");
+      }
       setDraft("");
       setError("");
     } catch (err) {
@@ -198,8 +253,30 @@ export default function ChatPanel() {
     }
   };
 
+  const startReply = (m) => {
+    setMenuFor("");
+    if (editing) cancelEdit();
+    setReplyingTo(m.id);
+    setError("");
+    requestAnimationFrame(() => composerRef.current?.focus());
+  };
+  const pinMessage = (m) => {
+    setMenuFor("");
+    try {
+      const pinned = togglePinMessage(active.id, m.id, me);
+      if (pinned) setPinIndex(0); // show the newly pinned message in the bar
+      toast({
+        title: pinned ? "تم تثبيت الرسالة للطرفين" : "تم إلغاء تثبيت الرسالة",
+        tone: "success",
+        duration: 2500,
+      });
+    } catch (err) {
+      toast({ title: "تعذّر التثبيت", message: err.message, tone: "error" });
+    }
+  };
   const startEdit = (m) => {
     setMenuFor("");
+    setReplyingTo("");
     setEditing({ id: m.id, text: m.text });
     setDraft(m.text);
     setError("");
@@ -357,15 +434,48 @@ export default function ChatPanel() {
                 {activePinned ? <PinOff size={18} /> : <Pin size={18} />}
               </button>
             </header>
+            {shownPin && (
+              <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F5F8FF] px-4 py-2">
+                <Pin size={14} className="shrink-0 text-[#103B9B]" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    jumpTo(shownPin.id);
+                    if (pins.length > 1) setPinIndex((i) => (i + 1) % pins.length);
+                  }}
+                  title={pins.length > 1 ? "اضغط للانتقال إليها ثم إلى المثبتة التالية" : "اضغط للانتقال إلى الرسالة"}
+                  className="min-w-0 flex-1 text-right"
+                >
+                  <span className="block text-[11px] font-bold text-[#103B9B]">
+                    رسالة مثبتة{pins.length > 1 ? ` (${(pinIndex % pins.length) + 1} من ${pins.length})` : ""}
+                  </span>
+                  <span className="block truncate text-[12px] text-[#334155]">
+                    {authorName(shownPin.message)}: {shownPin.message.text}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pinMessage(shownPin.message)}
+                  aria-label="إلغاء تثبيت الرسالة"
+                  title="إلغاء تثبيت الرسالة"
+                  className="shrink-0 rounded-md p-1.5 text-[#64748B] hover:bg-[#E2E8F0]"
+                >
+                  <PinOff size={15} />
+                </button>
+              </div>
+            )}
             <div data-chat-thread className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-[#F8FAFC] px-4 py-4">
               {active.messages.length ? (
                 active.messages.map((m) => {
                   const mine = m.from === me;
                   const seen = (m.readBy || []).some((p) => p !== me);
                   const beingEdited = editing?.id === m.id;
+                  const highlighted = beingEdited || replyingTo === m.id || flashId === m.id;
+                  const pinned = isMessagePinned(active, m.id);
+                  const quoted = m.replyTo ? active.messages.find((x) => x.id === m.replyTo) : null;
                   if (m.deleted)
                     return (
-                      <div key={m.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
+                      <div key={m.id} id={`msg-${m.id}`} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
                         <div className="flex max-w-[78%] items-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] bg-white/70 px-3.5 py-2 text-[12px] italic text-[#94A3B8]">
                           <Ban size={14} aria-hidden="true" />
                           {mine ? "حذفت هذه الرسالة" : "تم حذف هذه الرسالة"}
@@ -376,15 +486,30 @@ export default function ChatPanel() {
                   return (
                     <div
                       key={m.id}
+                      id={`msg-${m.id}`}
                       className={`group relative flex items-start gap-1 ${mine ? "flex-row justify-start" : "flex-row-reverse justify-start"}`}
                     >
                       <div
-                        className={`max-w-[78%] rounded-xl px-3.5 py-2 text-[13px] leading-6 shadow-sm ${mine ? "rounded-br-[4px] bg-[#103B9B] text-white" : "rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#172033]"} ${beingEdited ? "ring-2 ring-[#F97316] ring-offset-2" : ""}`}
+                        className={`max-w-[78%] rounded-xl px-3.5 py-2 text-[13px] leading-6 shadow-sm ${mine ? "rounded-br-[4px] bg-[#103B9B] text-white" : "rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#172033]"} ${highlighted ? "ring-2 ring-[#F97316] ring-offset-2" : ""} transition-shadow`}
                       >
+                        {m.replyTo && (
+                          <button
+                            type="button"
+                            onClick={() => quoted && !quoted.deleted && jumpTo(quoted.id)}
+                            disabled={!quoted || quoted.deleted}
+                            className={`mb-1.5 block w-full rounded-md border-r-[3px] px-2.5 py-1 text-right text-[12px] leading-5 ${mine ? "border-white/70 bg-white/15 text-white/90" : "border-[#103B9B] bg-[#F1F5F9] text-[#475569]"} enabled:cursor-pointer`}
+                          >
+                            <b className="block text-[11px]">{quoted ? authorName(quoted) : ""}</b>
+                            <span className={`block truncate ${!quoted || quoted.deleted ? "italic" : ""}`}>
+                              {!quoted ? "الرسالة غير متاحة" : messagePreview(quoted)}
+                            </span>
+                          </button>
+                        )}
                         <p className="whitespace-pre-wrap break-words">{m.text}</p>
                         <span
                           className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${mine ? "text-white/70" : "text-[#94A3B8]"}`}
                         >
+                          {pinned && <Pin size={11} aria-label="مثبتة" />}
                           {m.editedAt && <span title={`عُدّلت ${timeLabel(m.editedAt)}`}>مُعدّلة ·</span>}
                           {timeLabel(m.at)}
                           {mine && (seen ? <CheckCheck size={13} /> : <Check size={13} />)}
@@ -404,8 +529,12 @@ export default function ChatPanel() {
                         {menuFor === m.id && (
                           <MessageMenu
                             mine={mine}
+                            canReply={!mine}
+                            pinned={pinned}
                             editable={canEditMessage(m, me)}
                             deletable={canDeleteMessage(m, me)}
+                            onReply={() => startReply(m)}
+                            onTogglePin={() => pinMessage(m)}
                             onEdit={() => startEdit(m)}
                             onCopy={() => copyMessage(m)}
                             onDelete={() => removeMessage(m)}
@@ -423,6 +552,23 @@ export default function ChatPanel() {
               )}
               <div ref={endRef} />
             </div>
+            {replyTarget && (
+              <div className="flex items-center gap-2 border-t border-[#BFDBFE] bg-[#EFF6FF] px-4 py-2 text-[12px]">
+                <Reply size={14} className="shrink-0 text-[#103B9B]" aria-hidden="true" />
+                <button type="button" onClick={() => jumpTo(replyTarget.id)} className="min-w-0 flex-1 text-right">
+                  <b className="text-[#103B9B]">الرد على {authorName(replyTarget)}</b>
+                  <span className="block truncate text-[#334155]">{replyTarget.text}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReplyingTo("")}
+                  aria-label="إلغاء الرد"
+                  className="rounded-md p-1 text-[#103B9B] hover:bg-[#DBEAFE]"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            )}
             {editing && (
               <div className="flex items-center gap-2 border-t border-[#FED7AA] bg-[#FFF7ED] px-4 py-2 text-[12px]">
                 <Pencil size={14} className="shrink-0 text-[#EA580C]" aria-hidden="true" />
@@ -449,8 +595,11 @@ export default function ChatPanel() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) send(e);
                   if (e.key === "Escape" && editing) cancelEdit();
+                  if (e.key === "Escape" && replyingTo) setReplyingTo("");
                 }}
-                placeholder={editing ? "عدّل رسالتك ثم اضغط Enter للحفظ" : "اكتب رسالتك..."}
+                placeholder={
+                  editing ? "عدّل رسالتك ثم اضغط Enter للحفظ" : replyTarget ? "اكتب ردك..." : "اكتب رسالتك..."
+                }
                 className="max-h-32 min-h-[44px] flex-1 resize-none rounded-lg border border-[#E2E8F0] px-3 py-2.5 text-[13px] outline-none focus:border-[#103B9B]"
               />
               <button

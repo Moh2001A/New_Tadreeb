@@ -142,6 +142,8 @@ export const EDIT_WINDOW_MS = 15 * 60 * 1000;
 /** How many conversations one participant may pin to the top of the list. */
 export const MAX_PINNED = 3;
 export const DELETED_TEXT = "تم حذف هذه الرسالة";
+/** Pinned messages are shared by both participants of a conversation, up to this many. */
+export const MAX_PINNED_MESSAGES = 3;
 
 const isUnreadFor = (m, me) => m.from !== me && !m.deleted && !(m.readBy || []).includes(me);
 export const isPinnedBy = (conversation, me) => (conversation.pinnedBy || []).includes(me);
@@ -186,18 +188,24 @@ export function openConversationWith(other, me = currentParticipant()) {
   return id;
 }
 
-export function sendChatMessage(id, text, me = currentParticipant()) {
+/** Send a message. `replyTo` is the id of a message in the same conversation being answered. */
+export function sendChatMessage(id, text, me = currentParticipant(), { replyTo = "" } = {}) {
   const body = String(text || "").trim();
   if (!body) return null;
   const all = readAll();
   const conversation = all.find((c) => c.id === id);
   if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
+  if (replyTo) {
+    const original = conversation.messages.find((m) => m.id === replyTo);
+    if (!original || original.deleted) throw new Error("الرسالة التي ترد عليها لم تعد متاحة.");
+  }
   const message = {
     id: `M-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     from: me,
     text: body,
     at: new Date().toISOString(),
     readBy: [me],
+    ...(replyTo ? { replyTo } : {}),
   };
   conversation.messages.push(message);
   writeAll(all);
@@ -248,7 +256,11 @@ export function deleteChatMessage(conversationId, messageId, me = currentPartici
   const all = readAll();
   const message = findOwnMessage(all, conversationId, messageId, me);
   if (message.deleted) return null;
-  const original = { text: message.text, editedAt: message.editedAt };
+  const conversation = all.find((c) => c.id === conversationId);
+  // A deleted message cannot stay pinned; the pin is kept in `original` so undo restores it too.
+  const pin = (conversation.pinnedMessages || []).find((p) => p.id === messageId) || null;
+  conversation.pinnedMessages = (conversation.pinnedMessages || []).filter((p) => p.id !== messageId);
+  const original = { text: message.text, editedAt: message.editedAt, pin };
   message.deleted = true;
   message.deletedAt = new Date().toISOString();
   message.text = "";
@@ -272,6 +284,9 @@ export function restoreChatMessage(conversationId, messageId, original, me = cur
   delete message.deletedAt;
   message.text = original.text;
   if (original.editedAt) message.editedAt = original.editedAt;
+  const conversation = all.find((c) => c.id === conversationId);
+  if (original.pin && !(conversation.pinnedMessages || []).some((p) => p.id === messageId))
+    conversation.pinnedMessages = [...(conversation.pinnedMessages || []), original.pin];
   writeAll(all);
   syncNotification(
     all.find((c) => c.id === conversationId),
@@ -299,6 +314,37 @@ export function togglePinConversation(conversationId, me = currentParticipant())
 }
 
 const shorten = (text) => (text.length > 90 ? `${text.slice(0, 90)}…` : text);
+
+export const isMessagePinned = (conversation, messageId) =>
+  (conversation?.pinnedMessages || []).some((p) => p.id === messageId);
+
+/** The conversation's pinned messages that still exist, most recently pinned first. */
+export function pinnedMessagesOf(conversation) {
+  return (conversation?.pinnedMessages || [])
+    .map((pin) => ({ ...pin, message: conversation.messages.find((m) => m.id === pin.id) }))
+    .filter((pin) => pin.message && !pin.message.deleted)
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+
+/** Pin or unpin a message for both participants. Returns the new state (true = pinned). */
+export function togglePinMessage(conversationId, messageId, me = currentParticipant()) {
+  const all = readAll();
+  const conversation = all.find((c) => c.id === conversationId);
+  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
+  const message = conversation.messages.find((m) => m.id === messageId);
+  if (!message || message.deleted) throw new Error("الرسالة غير موجودة.");
+  const pins = conversation.pinnedMessages || [];
+  if (pins.some((p) => p.id === messageId)) {
+    conversation.pinnedMessages = pins.filter((p) => p.id !== messageId);
+    writeAll(all);
+    return false;
+  }
+  if (pinnedMessagesOf(conversation).length >= MAX_PINNED_MESSAGES)
+    throw new Error(`يمكن تثبيت ${MAX_PINNED_MESSAGES} رسائل كحد أقصى في المحادثة. ألغِ تثبيت إحداها أولاً.`);
+  conversation.pinnedMessages = [...pins, { id: messageId, by: me, at: new Date().toISOString() }];
+  writeAll(all);
+  return true;
+}
 
 function notifyRecipient(to, from, message, id) {
   const sender = describe(from).name;

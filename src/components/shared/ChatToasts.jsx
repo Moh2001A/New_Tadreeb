@@ -32,7 +32,12 @@ export default function ChatToasts() {
     const check = () => {
       const me = currentParticipant();
       if (!me) return;
-      const viewing = pathname.endsWith("/messages") ? new URLSearchParams(search).get("c") : null;
+      // The conversation open on screen: ?c=<id>, or ?to=<participant> (opened from a "مراسلة" link).
+      const params = new URLSearchParams(search);
+      const to = params.get("to");
+      const viewing = pathname.endsWith("/messages")
+        ? params.get("c") || (to ? [me, to].sort().join("|") : null)
+        : null;
       const announced = new Set(readJson(ANNOUNCED_KEY, [], { session: true, accept: isList }));
       const fresh = [];
       for (const conversation of getMyConversations(me)) {
