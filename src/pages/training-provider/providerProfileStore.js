@@ -96,6 +96,7 @@ export function getProviderProfile() {
         registrationNumber: organization.registrationNumber ?? "",
         ...(organization.established != null ? { established: organization.established } : {}),
         ...(organization.website != null ? { website: organization.website } : {}),
+        ...(organization.logoData ? { logoData: organization.logoData, logoName: organization.logoName || "" } : {}),
         specialties:
           Array.isArray(organization.specializations) && organization.specializations.length
             ? organization.specializations.filter((value) => SPECIALTIES.includes(value))
@@ -147,6 +148,10 @@ export async function saveProviderProfile(patch) {
     bio: next.bio,
     description: next.bio,
     specializations: next.specialties,
+    // Kept on the organization itself so the logo shows wherever the organization does
+    // (the provider's header, the administration's organization page).
+    logoData: next.logoData || "",
+    logoName: next.logoName || "",
   });
   writeJson(profileKey(activeId()), next, { events: [PROFILE_EVENT], required: true });
   return next;

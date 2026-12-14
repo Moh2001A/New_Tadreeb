@@ -706,7 +706,7 @@ export default function TrainingOpportunities() {
                     type="button"
                     key={filter}
                     onClick={() => setActiveType(filter)}
-                    className={`min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
+                    className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
                       activeType === filter
                         ? "border-[#103B9B] bg-[#103B9B] text-white"
                         : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"

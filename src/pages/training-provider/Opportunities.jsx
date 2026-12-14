@@ -458,7 +458,37 @@ function DemoOpportunities() {
         ]}
       />
       <section className={panel + " overflow-hidden"}>
-        <div className="overflow-x-auto">
+        {/* Phones: one compact card per opportunity (title, status, one line of facts, view). */}
+        <ul className="m-0 list-none divide-y divide-slate-100 p-0 md:hidden">
+          {shown.map((o) => (
+            <li key={o.id} className="flex items-center gap-3 px-4 py-3">
+              {o.image && <img src={o.image} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <b className="min-w-0 truncate text-[14px] text-[#172033]">{o.title || "مسودة بدون عنوان"}</b>
+                  <Badge
+                    label={statuses[status(o)]}
+                    tone={status(o) === "published" ? "green" : status(o) === "closed" ? "red" : "gray"}
+                  />
+                </div>
+                <p className="m-0 mt-0.5 truncate text-[12px] text-slate-500">
+                  {[
+                    o.required_hours ? `${o.required_hours} ساعة` : "",
+                    `${o.free_seats ?? o.seats ?? 0} مقاعد`,
+                    o.application_deadline ? `حتى ${formatArabicDate(o.application_deadline, { weekday: false })}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <button className={`${btnSm} shrink-0`} onClick={() => open("detail", o)} aria-label={`عرض ${o.title}`}>
+                <Eye size={14} aria-hidden="true" />
+                عرض
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="rt w-full min-w-[680px] text-right text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>

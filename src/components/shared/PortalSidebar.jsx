@@ -208,6 +208,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
         ? "بوابة الإدارة والإشراف الأكاديمي"
         : "برمجيات وقواعد بيانات";
 
+  // The three portals share one sidebar with the same spacing (the administration's measurements).
   const isStudent = role === "student";
 
   return (
@@ -229,19 +230,15 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
         } lg:order-first lg:sticky lg:top-0 lg:z-auto lg:translate-x-0 lg:transition-none`}
       >
         {/* Brand header */}
-        <div className={`relative flex shrink-0 items-center px-5 ${isStudent ? "h-[80px] pt-1" : "h-[96px]"}`}>
+        <div className="relative flex h-[96px] shrink-0 items-center px-5">
           <img
             src="/logo.svg"
             alt="شعار بوابة التدريب الميداني"
-            className={
-              isStudent ? "h-[52px] w-[52px] shrink-0 object-contain" : "h-[48px] w-[48px] shrink-0 object-contain"
-            }
+            className={"h-[48px] w-[48px] shrink-0 object-contain"}
           />
 
           <div className="mr-[10px] min-w-0 text-right">
-            <h2
-              className={`${isStudent ? "text-[16px]" : "text-[16px]"} m-0 whitespace-nowrap font-bold leading-[20px] tracking-[.3px]`}
-            >
+            <h2 className="m-0 whitespace-nowrap text-[16px] font-bold leading-[20px] tracking-[.3px]">
               بوابة التدريب الميداني
             </h2>
             <p className="m-0 mt-[2px] whitespace-nowrap text-[11px] font-medium leading-[16px] text-white/90">
@@ -261,7 +258,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
 
         {/* Navigation */}
         <div className="sidebar-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <nav aria-label="القائمة الرئيسية" className={`px-[9px] pb-4 ${isStudent ? "pt-[16px]" : "pt-[20px]"}`}>
+          <nav aria-label="القائمة الرئيسية" className="px-[9px] pb-4 pt-[20px]">
             <div className="flex flex-col gap-[4px]">
               {items.map(([label, path, Icon]) => {
                 const active = location.pathname === path || location.pathname.startsWith(`${path}/`);

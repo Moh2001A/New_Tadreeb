@@ -180,7 +180,7 @@ export default function ExternalTrainingRequests() {
                 key={id}
                 type="button"
                 onClick={() => setFilter(id)}
-                className={`h-[35px] rounded-lg border px-4 text-[11px] transition ${filter === id ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#103B9B] bg-white text-[#103B9B] hover:-translate-y-px hover:bg-[#EEF3FF]"}`}
+                className={`tadreeb-filter h-[35px] rounded-lg border px-4 text-[11px] transition ${filter === id ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#103B9B] bg-white text-[#103B9B] hover:-translate-y-px hover:bg-[#EEF3FF]"}`}
               >
                 {label}
               </button>

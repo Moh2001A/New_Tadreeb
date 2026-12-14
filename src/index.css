@@ -483,3 +483,9 @@ main:has(footer) footer {
     transition: none;
   }
 }
+
+/* Filter and tab buttons (status, type, date, read/unread...) are pills, so they read as filters
+   and never get confused with action buttons (add, save), which keep the 8px control radius. */
+.tadreeb-filter {
+  border-radius: 9999px !important;
+}

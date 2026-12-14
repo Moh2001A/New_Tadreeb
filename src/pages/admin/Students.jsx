@@ -82,7 +82,7 @@ export default function Students() {
           <button
             key={key}
             onClick={() => setStatus(key)}
-            className={buttonClass + (status === key ? " !bg-[#103B9B] !text-white" : "")}
+            className={`tadreeb-filter ${buttonClass + (status === key ? " !bg-[#103B9B] !text-white" : "")}`}
           >
             {label} ({key === "all" ? rows.length : rows.filter((r) => r.registration === key).length})
           </button>

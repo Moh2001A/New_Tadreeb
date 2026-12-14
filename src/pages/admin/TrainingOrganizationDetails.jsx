@@ -231,8 +231,16 @@ export default function TrainingOrganizationDetails() {
             <section className="rounded-xl border border-[#E0E7F2] bg-white p-5 sm:p-7">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]">
-                    <Building2 size={23} />
+                  <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg bg-[#EEF4FF] text-[#103B9B]">
+                    {organization.logoData ? (
+                      <img
+                        src={organization.logoData}
+                        alt={`شعار ${organization.name}`}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <Building2 size={23} />
+                    )}
                   </span>
                   <div>
                     <h2 className="m-0 text-[18px] font-bold">{organization.name || "جهة التدريب"}</h2>

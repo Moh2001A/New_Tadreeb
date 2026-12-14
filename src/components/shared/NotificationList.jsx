@@ -48,14 +48,14 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`h-[42px] rounded-lg px-5 text-[12px] font-semibold transition ${filter === "all" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
+            className={`tadreeb-filter h-[42px] rounded-lg px-5 text-[12px] font-semibold transition ${filter === "all" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
           >
             الكل
           </button>
           <button
             type="button"
             onClick={() => setFilter("unread")}
-            className={`inline-flex h-[42px] items-center gap-2 rounded-lg px-5 text-[12px] font-semibold transition ${filter === "unread" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
+            className={`tadreeb-filter inline-flex h-[42px] items-center gap-2 rounded-lg px-5 text-[12px] font-semibold transition ${filter === "unread" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
           >
             غير مقروءة
             {unread > 0 && (

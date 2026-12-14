@@ -270,7 +270,7 @@ export default function Notifications() {
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className={`
+                  className={`tadreeb-filter 
                     flex
                     h-[38px]
                     min-w-[72px]
@@ -294,7 +294,7 @@ export default function Notifications() {
                 <button
                   type="button"
                   onClick={() => setFilter("unread")}
-                  className={`
+                  className={`tadreeb-filter 
                     flex
                     h-[38px]
                     min-w-[115px]

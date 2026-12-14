@@ -27,7 +27,8 @@ export function Page({ title, subtitle, action, children, breadcrumb = title }) 
         <Header />
         <main className="student-page-main min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            {/* The page action (add opportunity, add supervisor...) sits on the breadcrumb line. */}
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <nav
                   aria-label="مسار الصفحة"
@@ -82,7 +83,7 @@ export function Tabs({ items, value, onChange }) {
         <button
           key={key}
           aria-pressed={value === key}
-          className={value === key ? primary : btn}
+          className={`tadreeb-filter ${value === key ? primary : btn}`}
           onClick={() => onChange(key)}
         >
           {label}
@@ -141,7 +142,7 @@ export function Badge({ label, tone = "blue" }) {
   return (
     <span
       className={
-        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] " +
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-[12px] " +
         {
           blue: "bg-blue-50 text-blue-800",
           green: "bg-green-100 text-green-700",

@@ -134,7 +134,7 @@ export default function WorkshopsAnnouncements() {
                   type="button"
                   key={item.id}
                   onClick={() => setType(item.id)}
-                  className={`min-h-[34px] rounded-lg border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-xl xl:text-[13px] ${
+                  className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-xl xl:text-[13px] ${
                     isActive
                       ? "border-[#103B9B] bg-[#103B9B] text-white"
                       : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#103B9B]/40 hover:bg-[#F8FAFC]"
@@ -154,7 +154,7 @@ export default function WorkshopsAnnouncements() {
                   type="button"
                   key={item.id}
                   onClick={() => setPeriod(item.id)}
-                  className={`min-h-[34px] rounded-lg border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-xl xl:text-[13px] ${
+                  className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-xl xl:text-[13px] ${
                     isActive
                       ? "border-[#103B9B] bg-[#103B9B] text-white"
                       : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#103B9B]/40 hover:bg-[#F8FAFC]"
