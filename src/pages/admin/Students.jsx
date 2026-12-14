@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, ChevronLeft, Clock3, Search } from "lucide-react";
+import { Check, Clock3, Search } from "lucide-react";
 import FilterButton from "../../components/shared/FilterButton";
+import MobileRows from "../../components/shared/MobileRows";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { loadStudentRows, stageLabel, stageColor, buttonClass } from "./studentRegistrationView";
 export default function Students() {
@@ -106,35 +107,19 @@ export default function Students() {
         <p className="py-6 text-center text-sm text-slate-500">جارٍ تحميل الطلاب...</p>
       ) : (
         <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
-          {/* Phones: one row per student (name, number, stage, organization) instead of a card per field. */}
-          <ul className="m-0 list-none divide-y divide-[#E0E7F2] p-0 md:hidden">
-            {filtered.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/admin/students/${encodeURIComponent(s.id)}`, { state: { student: s } })}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-right hover:bg-slate-50"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2">
-                      <b className="truncate text-[14px] text-[#172033]">{s.name}</b>
-                      <span
-                        className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] ${stageColor(s)}`}
-                      >
-                        {stageLabel(s)}
-                      </span>
-                    </span>
-                    <span className="mt-0.5 block truncate text-[12px] text-slate-500">
-                      {[s.id, s.major, s.organization && s.organization !== "—" ? s.organization : ""]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                  <ChevronLeft size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <MobileRows
+            rows={filtered.map((s) => ({
+              key: s.id,
+              title: s.name,
+              badge: (
+                <span className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] ${stageColor(s)}`}>
+                  {stageLabel(s)}
+                </span>
+              ),
+              details: [s.id, s.major, s.organization],
+              onClick: () => navigate(`/admin/students/${encodeURIComponent(s.id)}`, { state: { student: s } }),
+            }))}
+          />
           <div className="hidden overflow-x-auto md:block">
             <table className="rt w-full min-w-[640px] text-right text-[13px]">
               <thead className="bg-[#F8FAFC] text-[#64748B]">

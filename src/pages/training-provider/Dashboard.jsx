@@ -10,6 +10,7 @@ import { getProviderNotifications, subscribeProviderNotifications } from "./prov
 import { getCurrentUser } from "../../api/auth";
 import { getActiveProviderOrganization } from "../../services/providerOrganization";
 import { btnSm } from "./ProviderPageUI";
+import MobileRows from "../../components/shared/MobileRows";
 const base = "/training-provider";
 const button =
   "inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] motion-safe:hover:-translate-y-px hover:shadow-sm";
@@ -99,7 +100,30 @@ export default function Dashboard() {
                 </button>
               </div>
               <div className={`${panel} overflow-hidden`}>
-                <div className="overflow-x-auto">
+                <MobileRows
+                  empty="لا توجد طلبات طلاب حالياً."
+                  rows={recent.map((r) => {
+                    const failed = r.stage === "completed" && r.passed === false;
+                    const [label, cls] = failed
+                      ? ["أنهى التدريب — راسب", "bg-red-100 text-red-700"]
+                      : stageChip[r.stage] || stageChip.new;
+                    return {
+                      key: r.id,
+                      title: r.name,
+                      badge: (
+                        <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] ${cls}`}>
+                          {label}
+                        </span>
+                      ),
+                      details: [
+                        r.opportunityTitle || opportunities.find((o) => o.id === r.opportunityId)?.title,
+                        r.date,
+                      ],
+                      onClick: () => navigate(base + "/requests"),
+                    };
+                  })}
+                />
+                <div className="hidden overflow-x-auto md:block">
                   <table className="rt w-full min-w-[620px] text-right text-[13px]">
                     <thead className="bg-[#F0F4F9] text-[#64748B]">
                       <tr>

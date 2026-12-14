@@ -8,6 +8,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Search, Eye, Building2, Clock3, CheckCircle2, XCircle, Trash2, AlertTriangle } from "lucide-react";
+import MobileRows from "../../components/shared/MobileRows";
 
 const PAGE_SIZE = 6;
 const TABS = [
@@ -151,7 +152,28 @@ export default function TrainingOrganizations() {
       </div>
 
       <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
-        <div className="overflow-x-auto">
+        <MobileRows
+          empty="لا توجد جهات تدريب مطابقة."
+          rows={visible.map((item) => {
+            const status = STATUS[item.status] || STATUS.pending;
+            return {
+              key: item.id,
+              title: item.name || "—",
+              badge: (
+                <span className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] ${status.cls}`}>
+                  {status.label}
+                </span>
+              ),
+              details: [
+                Array.isArray(item.specializations)
+                  ? item.specializations.join("، ")
+                  : item.specialization || item.type || item.sector,
+              ],
+              onClick: () => openDetails(item),
+            };
+          })}
+        />
+        <div className="hidden overflow-x-auto md:block">
           <table className="rt w-full min-w-[650px] border-collapse text-right text-[12px]">
             <thead className="bg-[#F8FAFC] text-[#64748B]">
               <tr>

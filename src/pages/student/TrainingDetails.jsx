@@ -323,26 +323,22 @@ export default function TrainingDetails() {
               <div className="order-2 flex min-w-0 flex-col gap-3 lg:order-2">
                 <aside className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
                   <h2 className="m-0 text-[18px] font-bold text-[#172033]">الإشراف</h2>
-                  <div className="mt-5 space-y-4 text-right">
-                    <div>
-                      <p className="m-0 text-[11px] text-[#64748B]">المشرف الميداني (جهة التدريب):</p>
-                      <p
-                        className={`m-0 mt-1 text-[12px] ${selectedOpportunity?.supervisor_name ? "font-bold text-[#103B9B]" : "font-medium text-[#64748B]"}`}
-                      >
-                        {selectedOpportunity?.supervisor_name || "يُحدَّد من جهة التدريب"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="m-0 text-[11px] text-[#64748B]">المشرف الأكاديمي:</p>
-                      <p className="m-0 mt-1 text-[12px] font-medium text-[#64748B]">د. سمير مصطفى خليل</p>
-                    </div>
-                    <div>
-                      <p className="m-0 text-[12px] font-bold text-[#172033]">عدد المقاعد</p>
-                      <p className="m-0 mt-2 text-[12px] text-[#64748B]">
-                        {selectedOpportunity?.free_seats ?? selectedOpportunity?.seats ?? 5} مقاعد متاحة
-                      </p>
-                    </div>
-                  </div>
+                  {/* One label/value style for every line: small grey label, same-size dark value. */}
+                  <dl className="m-0 mt-4 divide-y divide-[#EEF2F7] text-right">
+                    {[
+                      ["المشرف الميداني (جهة التدريب)", selectedOpportunity?.supervisor_name || "يُحدَّد من جهة التدريب"],
+                      ["المشرف الأكاديمي", "د. سمير مصطفى خليل"],
+                      [
+                        "عدد المقاعد",
+                        `${selectedOpportunity?.free_seats ?? selectedOpportunity?.seats ?? 5} مقاعد متاحة`,
+                      ],
+                    ].map(([label, value]) => (
+                      <div key={label} className="py-3 first:pt-0 last:pb-0">
+                        <dt className="text-[12px] text-[#64748B]">{label}</dt>
+                        <dd className="m-0 mt-1 text-[13px] font-semibold text-[#172033]">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </aside>
 
                 <button

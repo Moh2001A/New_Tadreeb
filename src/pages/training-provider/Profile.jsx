@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Page, primary, btn, Modal } from "./ProviderPageUI";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  Camera,
   Image as ImageIcon,
+  Pencil,
   LockKeyhole,
   RefreshCw,
   Send,
@@ -512,6 +514,40 @@ export default function Profile() {
   const [notice, setNotice] = useState("");
   const [renewals, setRenewals] = useState(getRenewalRequests);
   const [logoPreview, setLogoPreview] = useState(null);
+  // The logo is changed straight from the profile header: pick → crop square → saved on the profile.
+  const logoInput = useRef(null);
+  const [logoCrop, setLogoCrop] = useState("");
+  const pickLogo = (file) => {
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setNotice("يُسمح بصور PNG أو JPG أو WebP بحجم لا يتجاوز 5 ميجابايت.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setLogoCrop(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  };
+  const saveLogo = async (data) => {
+    setLogoCrop("");
+    try {
+      setProfile(await saveProviderProfile({ ...profile, logoData: data, logoName: "logo.jpg" }));
+      setNotice("تم تحديث شعار الجهة.");
+    } catch {
+      setNotice("تعذر حفظ الشعار في المتصفح.");
+    }
+  };
+  const statusLabel =
+    organization?.status === "approved"
+      ? "معتمدة"
+      : organization?.status === "rejected"
+        ? "مرفوضة"
+        : "بانتظار الاعتماد";
+  const statusClass =
+    organization?.status === "approved"
+      ? "bg-[#DCFCE7] text-[#15803D]"
+      : organization?.status === "rejected"
+        ? "bg-[#FEE2E2] text-[#DC2626]"
+        : "bg-[#FFF0D9] text-[#B54708]";
   useEffect(() => {
     const reload = () => {
       setProfile(getProviderProfile());
@@ -556,11 +592,55 @@ export default function Profile() {
         title="ملف الجهة"
         subtitle="إدارة بيانات جهة التدريب التي تظهر للطلاب."
         action={
-          <button className={primary} onClick={() => setModal(tab === "data" ? "edit" : "renew")}>
-            {tab === "data" ? "تعديل ملف الجهة" : "تجديد الاعتماد"}
-          </button>
+          tab === "accreditation" && (
+            <button className={primary} onClick={() => setModal("renew")}>
+              تجديد الاعتماد
+            </button>
+          )
         }
       >
+        {/* Identity first: the logo (with its own change button), the name and the accreditation state. */}
+        <section className="mb-5 flex items-center gap-4 rounded-xl border border-[#E0E7F2] bg-white p-4 sm:p-5">
+          <div className="relative shrink-0">
+            <span className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl border border-[#E0E7F2] bg-[#E7EDF8] text-[#103B9B] sm:h-[88px] sm:w-[88px]">
+              {logoPreview || profile.logoData ? (
+                <img src={logoPreview || profile.logoData} alt="شعار الجهة" className="h-full w-full object-contain" />
+              ) : (
+                <Building2 size={32} />
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => logoInput.current?.click()}
+              aria-label="تغيير شعار الجهة"
+              title="تغيير الشعار"
+              className="absolute -bottom-1.5 -left-1.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#103B9B] text-white shadow hover:bg-[#0A2C78]"
+            >
+              <Camera size={15} />
+            </button>
+            <input
+              ref={logoInput}
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                pickLogo(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-[17px] font-bold leading-7 text-[#172033] [overflow-wrap:anywhere] sm:text-[20px]">
+              {profile.name}
+            </h2>
+            <p className="m-0 mt-0.5 truncate text-[12px] text-[#64748B] sm:text-[13px]">
+              {[profile.activity, profile.location].filter(Boolean).join(" · ")}
+            </p>
+            <span className={`mt-2 inline-flex rounded-full px-3 py-0.5 text-[11px] font-semibold ${statusClass}`}>
+              ● {statusLabel}
+            </span>
+          </div>
+        </section>
         <div className="mb-6 flex flex-wrap gap-2">
           {[
             ["data", "بيانات الجهة"],
@@ -578,75 +658,53 @@ export default function Profile() {
           ))}
         </div>
         {tab === "data" ? (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
-            <div className="space-y-6">
-              <Card title="المعلومات الأساسية">
-                <div className="grid grid-cols-1 gap-x-6 gap-y-5 min-[420px]:grid-cols-2">
-                  <Info label="اسم الجهة" value={profile.name} />
-                  <Info label="نوع النشاط" value={profile.activity} />
-                  <Info label="الموقع" value={profile.location} />
-                  <Info label="سنة التأسيس" value={profile.established} />
-                  <Info label="رقم السجل التجاري أو الترخيص" value={profile.registrationNumber} />
-                  <Info label="البريد الإلكتروني" value={profile.email} ltr />
-                  <Info label="رقم الجوال" value={profile.phone} ltr />
-                  <Info label="الموقع الإلكتروني" value={profile.website} ltr />
-                  <Info label="مسؤول التواصل" value={profile.contactName} />
-                  <Info label="جوال مسؤول التواصل" value={profile.contactPhone} ltr />
-                </div>
-              </Card>
-              <Card title="نبذة عن الجهة">
-                <p className="text-[13px] leading-8 [overflow-wrap:anywhere]">{profile.bio}</p>
-              </Card>
-              <Card title="التخصصات المقبولة">
-                <div className="flex flex-wrap gap-2">
-                  {profile.specialties.map((value) => (
-                    <span key={value} className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] text-[#475569]">
-                      {value}
-                    </span>
-                  ))}
-                </div>
-              </Card>
+          <section className="min-w-0 rounded-xl border border-[#E0E7F2] bg-white p-4 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#E0E7F2] pb-3">
+              <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">بيانات الجهة</h2>
+              <button
+                type="button"
+                onClick={() => setModal("edit")}
+                aria-label="تعديل بيانات الجهة"
+                title="تعديل"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#103B9B] text-[#103B9B] hover:bg-[#EEF3FF]"
+              >
+                <Pencil size={16} />
+              </button>
             </div>
-            <div className="space-y-6">
-              <Card title="شعار الجهة">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#103B9B]">
-                    {logoPreview || profile.logoData ? (
-                      <img
-                        src={logoPreview || profile.logoData}
-                        alt="معاينة الشعار المختار"
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <Building2 size={30} />
-                    )}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-6 lg:grid-cols-3">
+              <Info label="اسم الجهة" value={profile.name} />
+              <Info label="نوع النشاط" value={profile.activity} />
+              <Info label="الموقع" value={profile.location} />
+              <Info label="سنة التأسيس" value={profile.established} />
+              <Info label="رقم السجل التجاري أو الترخيص" value={profile.registrationNumber} />
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <Info label="البريد الإلكتروني" value={profile.email} ltr />
+              </div>
+              <Info label="رقم الجوال" value={profile.phone} ltr />
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <Info label="الموقع الإلكتروني" value={profile.website} ltr />
+              </div>
+              <Info label="مسؤول التواصل" value={profile.contactName} />
+              <Info label="جوال مسؤول التواصل" value={profile.contactPhone} ltr />
+              <Info label="الطاقة الاستيعابية" value={`${profile.capacity} متدربًا`} />
+              <Info label="المتدربون الحاليون" value={profile.currentTrainees} />
+              <Info label="المقاعد المتاحة" value={Math.max(0, profile.capacity - profile.currentTrainees)} />
+            </div>
+            <div className="mt-5 border-t border-[#E0E7F2] pt-4">
+              <p className="m-0 text-[12px] text-[#64748B]">نبذة عن الجهة</p>
+              <p className="m-0 mt-1 text-[13px] leading-7 [overflow-wrap:anywhere]">{profile.bio}</p>
+            </div>
+            <div className="mt-4 border-t border-[#E0E7F2] pt-4">
+              <p className="m-0 mb-2 text-[12px] text-[#64748B]">التخصصات المقبولة</p>
+              <div className="flex flex-wrap gap-2">
+                {profile.specialties.map((value) => (
+                  <span key={value} className="rounded-full bg-[#EAF0FC] px-3 py-1 text-[12px] text-[#103B9B]">
+                    {value}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-bold [overflow-wrap:anywhere]">{profile.name}</p>
-                    <span
-                      className={`rounded-full px-3 py-1 text-[11px] ${organization?.status === "approved" ? "bg-[#DCFCE7] text-[#15803D]" : organization?.status === "rejected" ? "bg-[#FEE2E2] text-[#DC2626]" : "bg-[#FFF0D9] text-[#B54708]"}`}
-                    >
-                      ●{" "}
-                      {organization?.status === "approved"
-                        ? "معتمدة"
-                        : organization?.status === "rejected"
-                          ? "مرفوضة"
-                          : "بانتظار الاعتماد"}
-                    </span>
-                  </div>
-                </div>
-              </Card>
-              <Card title="الطاقة الاستيعابية">
-                <div className="grid grid-cols-2 gap-5">
-                  <Info label="الطاقة الاستيعابية" value={`${profile.capacity} متدربًا`} />
-                  <Info label="المتدربون الحاليون" value={profile.currentTrainees} />
-                  <div className="col-span-2">
-                    <Info label="المقاعد المتاحة" value={Math.max(0, profile.capacity - profile.currentTrainees)} />
-                  </div>
-                </div>
-              </Card>
+                ))}
+              </div>
             </div>
-          </div>
+          </section>
         ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
             <div className="space-y-6">
@@ -781,6 +839,16 @@ export default function Profile() {
             </button>
           </div>
         </Modal>
+      )}
+      {logoCrop && (
+        <ImageCropModal
+          src={logoCrop}
+          aspect={1}
+          outputWidth={400}
+          title="اقتصاص شعار الجهة"
+          onCancel={() => setLogoCrop("")}
+          onConfirm={saveLogo}
+        />
       )}
       {modal === "edit" && <EditModal profile={profile} onClose={() => setModal(null)} onSaved={onSaved} />}
       {modal === "renew" && <RenewalModal onClose={() => setModal(null)} onSaved={onRenewed} />}

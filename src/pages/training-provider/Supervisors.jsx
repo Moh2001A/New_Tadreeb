@@ -5,6 +5,7 @@ import { currentTrainees, getSupervisors, subscribeSupervisors, saveSupervisor }
 import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 import { createPortal } from "react-dom";
+import MobileRows from "../../components/shared/MobileRows";
 
 const blank = { name: "", title: "", department: "", email: "", phone: "", status: "active", capacity: 100 };
 
@@ -169,7 +170,19 @@ export default function Supervisors() {
     >
       <SearchBox value={q} onChange={Q} placeholder="ابحث باسم المشرف أو التخصص..." />
       <section className={panel + " mt-5 overflow-hidden"}>
-        <div className="overflow-x-auto">
+        <MobileRows
+          rows={visible.map((s) => ({
+            key: s.id,
+            title: s.name,
+            badge: badge(s),
+            details: [s.title, s.department, `${assigned(s).length} طلاب مسندون`],
+            onClick: () => {
+              I(s.id);
+              M("details");
+            },
+          }))}
+        />
+        <div className="hidden overflow-x-auto md:block">
           <table className="rt w-full min-w-[640px] text-right text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
@@ -389,32 +402,47 @@ export default function Supervisors() {
             يُسند الطالب تلقائياً إلى المشرف الميداني المحدد في فرصة التدريب عند قبول طلبه من الجهة، لذلك لا يلزم إسناد
             يدوي.
           </p>
-          <div className={panel + " overflow-x-auto"}>
-            <table className="rt w-full min-w-[560px] text-right text-sm">
-              <thead className="bg-[#F0F4F9]">
-                <tr>
-                  {["الطالب", "فرصة التدريب", "الحالة"].map((x) => (
-                    <th key={x} className="p-3 font-medium text-slate-500">
-                      {x}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {assigned(selected).map((t) => (
-                  <tr key={t.id} className="border-b">
-                    <td className="p-3">{t.name}</td>
-                    <td>{t.opportunity}</td>
-                    <td>
-                      <Badge
-                        label={t.status === "active" ? "قيد التدريب" : "مقبول"}
-                        tone={t.status === "active" ? "blue" : "green"}
-                      />
-                    </td>
+          <div className={panel + " overflow-hidden"}>
+            <MobileRows
+              rows={assigned(selected).map((t) => ({
+                key: t.id,
+                title: t.name,
+                badge: (
+                  <Badge
+                    label={t.status === "active" ? "قيد التدريب" : "مقبول"}
+                    tone={t.status === "active" ? "blue" : "green"}
+                  />
+                ),
+                details: [t.opportunity],
+              }))}
+            />
+            <div className="hidden overflow-x-auto md:block">
+              <table className="rt w-full min-w-[560px] text-right text-sm">
+                <thead className="bg-[#F0F4F9]">
+                  <tr>
+                    {["الطالب", "فرصة التدريب", "الحالة"].map((x) => (
+                      <th key={x} className="p-3 font-medium text-slate-500">
+                        {x}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {assigned(selected).map((t) => (
+                    <tr key={t.id} className="border-b">
+                      <td className="p-3">{t.name}</td>
+                      <td>{t.opportunity}</td>
+                      <td>
+                        <Badge
+                          label={t.status === "active" ? "قيد التدريب" : "مقبول"}
+                          tone={t.status === "active" ? "blue" : "green"}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!assigned(selected).length && (
               <p className="p-8 text-center text-[13px] text-slate-500">لا يوجد طلاب مسندون لهذا المشرف حالياً.</p>
             )}
