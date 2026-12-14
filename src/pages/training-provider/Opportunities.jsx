@@ -1,12 +1,11 @@
-import LivePage from "./OpportunitiesLive";
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { Plus, SlidersHorizontal, BriefcaseBusiness, Image as ImageIcon, Upload } from "lucide-react";
+import { Plus, SlidersHorizontal, BriefcaseBusiness, Image as ImageIcon } from "lucide-react";
 import { Page, Modal, SearchBox, Tabs, Badge, Info, btn, primary, danger, control, panel } from "./ProviderPageUI";
-import { readDemoDb, writeDemoDb, DEMO_MODE } from "../../api/demoMode";
+import { readDemoDb, writeDemoDb } from "../../api/demoMode";
 import { getActiveProviderOrganizationId, getActiveProviderOrganization } from "../../services/providerOrganization";
 import { getCurrentUser } from "../../api/auth";
-import { specialties } from "./opportunitiesStore";
+
 import { getSupervisorById, getSupervisorsForSpecialty, subscribeSupervisors } from "./supervisorsStore";
 import ArabicDatePicker, { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import FileDropZone from "../../components/shared/FileDropZone";
@@ -130,7 +129,6 @@ function DemoOpportunities() {
   }, [notice]);
   const reload = () => setItems(readDemoDb().opportunities.filter((o) => String(o.provider) === String(id)));
   useEffect(() => {
-    if (!DEMO_MODE) return;
     reload();
     window.addEventListener("tadreeb-demo-data-changed", reload);
     window.addEventListener("storage", reload);
@@ -153,7 +151,6 @@ function DemoOpportunities() {
     M(m);
   };
   useEffect(() => {
-    if (!DEMO_MODE) return;
     if (route.pathname.endsWith("/add")) open("edit");
     else if (params.id) {
       const o = readDemoDb().opportunities.find((x) => String(x.id) === params.id && String(x.provider) === String(id));
@@ -426,13 +423,12 @@ function DemoOpportunities() {
       title="فرص التدريب"
       subtitle="أدر فرص التدريب وتابع حالة النشر والمقاعد المتاحة."
       action={
-        <button className={primary} disabled={!DEMO_MODE} onClick={() => open("edit")}>
+        <button className={primary} onClick={() => open("edit")}>
           <Plus size={17} />
           إضافة فرصة
         </button>
       }
     >
-      {!DEMO_MODE && <p>هذه الواجهة مخصصة للوضع التجريبي المحلي.</p>}
       <div className="flex gap-3">
         <SearchBox value={q} onChange={Q} placeholder="ابحث باسم الفرصة أو التخصص..." />
         <button className={btn} onClick={() => M("filter")}>
@@ -915,5 +911,5 @@ function DemoOpportunities() {
 }
 
 export default function Opportunities() {
-  return DEMO_MODE ? <DemoOpportunities /> : <LivePage />;
+  return <DemoOpportunities />;
 }

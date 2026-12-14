@@ -1,15 +1,7 @@
 import { getCurrentUser } from "./auth";
 import { DEMO_USERS } from "./demoMode";
-import { DEMO_MODE } from "./demoMode";
-import {
-  MOCK_TRAINING_OPPORTUNITIES,
-  getMockOpportunity,
-  getDemoApplication,
-  saveDemoApplication,
-} from "../data/mockTrainingOpportunities";
-// Student data from the backend, shaped like the fields the student pages already use.
-// Field names on the backend: docs/API_MAP.md, section 3.
-import { api, apiDownload, apiList } from "./client";
+// Student data from the demo database, shaped like the fields the student pages use.
+import { api, apiList } from "./client";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
 import { getStudentExternalTrainingRequest } from "../services/externalTrainingRequestsStore";
 import { getWorkshopEvaluation, studentWorkshopProfile, workshopForStudent } from "../services/engineeringWorkshops";
@@ -230,41 +222,37 @@ export function toApplication(a) {
 }
 
 export async function fetchMyApplications() {
-  if (DEMO_MODE) {
-    const rows = await apiList("/applications/");
-    const applications = (rows || []).map((row) =>
-      toApplication({
-        ...row,
-        status_display:
-          row.status_display ||
-          {
-            draft: "مسودة",
-            submitted: "قيد المراجعة",
-            under_review: "قيد المراجعة",
-            accepted: "مقبول من الإدارة",
-            rejected: "مرفوض",
-            in_training: "قيد التدريب",
-            completed: "مكتمل",
-            withdrawn: "تم سحب الطلب",
-          }[row.status] ||
-          "قيد المراجعة",
-      }),
-    );
-    const user = getCurrentUser();
-    const universityId = user?.university_id || user?.username;
-    if (studentWorkshopProfile(universityId)) {
-      const workshop = currentWorkshopApplication(universityId);
-      return workshop ? [workshop] : [];
-    }
-    const external = currentExternalApplication();
-    return external ? [external, ...applications] : applications;
+  const rows = await apiList("/applications/");
+  const applications = (rows || []).map((row) =>
+    toApplication({
+      ...row,
+      status_display:
+        row.status_display ||
+        {
+          draft: "مسودة",
+          submitted: "قيد المراجعة",
+          under_review: "قيد المراجعة",
+          accepted: "مقبول من الإدارة",
+          rejected: "مرفوض",
+          in_training: "قيد التدريب",
+          completed: "مكتمل",
+          withdrawn: "تم سحب الطلب",
+        }[row.status] ||
+        "قيد المراجعة",
+    }),
+  );
+  const user = getCurrentUser();
+  const universityId = user?.university_id || user?.username;
+  if (studentWorkshopProfile(universityId)) {
+    const workshop = currentWorkshopApplication(universityId);
+    return workshop ? [workshop] : [];
   }
-  return (await apiList("/applications/")).map(toApplication);
+  const external = currentExternalApplication();
+  return external ? [external, ...applications] : applications;
 }
 
-/** Withdraw an application. In demo mode, clear only the current student's saved test request. */
+/** Withdraw an application (clears only the current student's saved request). */
 export async function withdrawApplication(applicationId) {
-  if (DEMO_MODE) return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
   return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
 }
 
@@ -311,51 +299,35 @@ function specializationKeyFromName(name) {
 }
 
 async function getCurrentStudentSpecialization() {
-  if (DEMO_MODE) {
-    const user = getCurrentUser();
-    if (!user || user.role !== "student") {
-      throw new Error("انتهت جلسة الطالب التجريبية. سجّل الخروج ثم الدخول مجدداً.");
-    }
-
-    // Resolve the *authenticated student's* university ID, including older demo
-    // sessions that only persisted the internal numeric account ID.
-    const demoAccount = DEMO_USERS.find(
-      (item) =>
-        item.role === "student" &&
-        (String(item.id) === String(user.id) ||
-          String(item.username) === String(user.username) ||
-          String(item.university_id) === String(user.university_id)),
-    );
-    const studentId =
-      user.university_id || user.username || user.student_id || user.studentId || demoAccount?.university_id;
-    if (!studentId) {
-      throw new Error("تعذر تحديد الرقم الجامعي للحساب الحالي.");
-    }
-
-    const record = await getUniversityStudentRecord(studentId);
-    // University registration data takes priority over the older demo login
-    // profile, whose specialization_name used to be identical for all students.
-    const name = String(record?.specialization || "").trim();
-    const key = specializationKeyFromName(name);
-    if (!key) {
-      throw new Error("لا يوجد تخصص جامعي معتمد لهذا الطالب ضمن بيانات التجربة.");
-    }
-    return { name, key };
+  const user = getCurrentUser();
+  if (!user || user.role !== "student") {
+    throw new Error("انتهت جلسة الطالب التجريبية. سجّل الخروج ثم الدخول مجدداً.");
   }
 
-  const profile = await fetchProfile();
-  if (!profile) throw new Error("تعذر جلب تخصص الطالب من الخادم.");
-  const name =
-    profile.specialization_name ||
-    profile.specialty ||
-    (typeof profile.specialization === "string" && Number.isNaN(Number(profile.specialization))
-      ? profile.specialization
-      : "");
-  const id = profile.specialization_id ?? profile.specializationId ?? profile.specialization;
-  if (!name && (id === undefined || id === null || id === "")) {
-    throw new Error("حساب الطالب لا يحتوي على تخصص. يرجى مراجعة بيانات الجامعة.");
+  // Resolve the *authenticated student's* university ID, including older demo
+  // sessions that only persisted the internal numeric account ID.
+  const demoAccount = DEMO_USERS.find(
+    (item) =>
+      item.role === "student" &&
+      (String(item.id) === String(user.id) ||
+        String(item.username) === String(user.username) ||
+        String(item.university_id) === String(user.university_id)),
+  );
+  const studentId =
+    user.university_id || user.username || user.student_id || user.studentId || demoAccount?.university_id;
+  if (!studentId) {
+    throw new Error("تعذر تحديد الرقم الجامعي للحساب الحالي.");
   }
-  return { name, id, key: specializationKeyFromName(name) };
+
+  const record = await getUniversityStudentRecord(studentId);
+  // University registration data takes priority over the older demo login
+  // profile, whose specialization_name used to be identical for all students.
+  const name = String(record?.specialization || "").trim();
+  const key = specializationKeyFromName(name);
+  if (!key) {
+    throw new Error("لا يوجد تخصص جامعي معتمد لهذا الطالب ضمن بيانات التجربة.");
+  }
+  return { name, key };
 }
 
 function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
@@ -386,104 +358,49 @@ function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
   );
 }
 
-function getMockOpportunitiesForSpecialization(studentSpecialization) {
-  return MOCK_TRAINING_OPPORTUNITIES.filter((item) =>
-    opportunityMatchesSpecialization(item, studentSpecialization),
-  ).map(toOpportunity);
-}
-
 /** FR-07: only return opportunities belonging to the current student's specialization. */
 export async function fetchOpportunities() {
   const studentSpecialization = await getCurrentStudentSpecialization();
-  try {
-    const filterValue = studentSpecialization.id ?? studentSpecialization.name;
-    const query = !DEMO_MODE && filterValue ? `?specialization=${encodeURIComponent(filterValue)}` : "";
-    const rows = await apiList(`/opportunities/${query}`);
-    return (rows || [])
-      .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
-      .map(toOpportunity);
-  } catch (error) {
-    if (DEMO_MODE) throw error;
-    return getMockOpportunitiesForSpecialization(studentSpecialization);
-  }
+  const rows = await apiList("/opportunities/");
+  return (rows || [])
+    .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
+    .map(toOpportunity);
 }
 
 export async function fetchOpportunity(id) {
   const studentSpecialization = await getCurrentStudentSpecialization();
-  try {
-    const row = await api(`/opportunities/${id}/`);
-    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization))
-      return toOpportunity(row);
-  } catch (error) {
-    if (DEMO_MODE) throw error;
-  }
-  const mock = getMockOpportunity(id);
-  if (!DEMO_MODE && mock && opportunityMatchesSpecialization(mock, studentSpecialization)) return toOpportunity(mock);
+  const row = await api(`/opportunities/${id}/`);
+  if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization))
+    return toOpportunity(row);
   throw new Error("هذه الفرصة غير متاحة لتخصصك.");
 }
 
 /** FR-06 + one open application at a time: {canApply, reason, application}. */
 export async function fetchApplyEligibility() {
-  if (DEMO_MODE) {
-    const me = getCurrentUser();
-    if (studentWorkshopProfile(me?.university_id || me?.username)) {
-      return {
-        canApply: false,
-        reason: "مساقك هذا الفصل «ورشة هندسية» تقدمها الكلية، ولا يتطلب التقديم على فرص تدريب.",
-        application: null,
-        workshopCourse: true,
-      };
-    }
-    const applications = await fetchMyApplications();
-    const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
-    return open
-      ? {
-          canApply: false,
-          reason: open.isExternal
-            ? `لديك اقتراح تدريب خارجي لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.`
-            : "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.",
-          application: open,
-        }
-      : { canApply: true, reason: "", application: null };
+  const me = getCurrentUser();
+  if (studentWorkshopProfile(me?.university_id || me?.username)) {
+    return {
+      canApply: false,
+      reason: "مساقك هذا الفصل «ورشة هندسية» تقدمها الكلية، ولا يتطلب التقديم على فرص تدريب.",
+      application: null,
+      workshopCourse: true,
+    };
   }
-  try {
-    const [profile, applications] = await Promise.all([fetchProfile(), fetchMyApplications()]);
-    const open = applications.find(
-      (a) => !["rejected", "withdrawn", "draft", "needs_changes"].includes(a.backendStatus),
-    );
-    if (!profile.eligibility?.is_eligible) {
-      return {
+  const applications = await fetchMyApplications();
+  const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
+  return open
+    ? {
         canApply: false,
-        reason: profile.eligibility?.reasons?.join(" ") || "أنت غير مؤهل للتدريب حاليًا.",
-        application: open || null,
-      };
-    }
-    if (open) {
-      return {
-        canApply: false,
-        reason: `لديك طلب تدريب حالته «${open.statusDisplay}»، ولا يمكنك التقديم على فرصة أخرى.`,
+        reason: open.isExternal
+          ? `لديك اقتراح تدريب خارجي لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.`
+          : "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.",
         application: open,
-      };
-    }
-    return { canApply: true, reason: "", application: null };
-  } catch {
-    const demo = getDemoApplication(getCurrentUser());
-    return demo
-      ? { canApply: false, reason: "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.", application: demo }
-      : { canApply: true, reason: "", application: null };
-  }
+      }
+    : { canApply: true, reason: "", application: null };
 }
 
 export function fetchProfile() {
   return api("/students/me/");
-}
-
-export function updateProfile(fields) {
-  const form = new FormData();
-  Object.entries(fields).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) form.append(key, value);
-  });
-  return api("/students/me/", { method: "PATCH", form });
 }
 
 /** Create the draft with up to 3 ranked opportunities, then submit it (FR-08, FR-09). */
@@ -492,46 +409,18 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
   const selectedIds = (opportunityIds || []).slice(0, 3);
   if (!selectedIds.length) throw new Error("اختر فرصة تدريب واحدة على الأقل.");
 
-  if (DEMO_MODE) {
-    const opportunities = await apiList("/opportunities/");
-    const selected = selectedIds.map((id) => opportunities.find((item) => String(item.id) === String(id)));
-    if (selected.some((item) => !item || !opportunityMatchesSpecialization(item, studentSpecialization))) {
-      throw new Error("إحدى الفرص المختارة غير متاحة لتخصصك.");
-    }
-    const existing = (await apiList("/applications/")).find((item) => ["draft", "needs_changes"].includes(item.status));
-    const payload = { opportunity_ids: selectedIds.map(Number) };
-    const application = existing
-      ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: payload })
-      : await api("/applications/", { method: "POST", body: payload });
-    const submitted = submit ? await api(`/applications/${application.id}/submit/`, { method: "POST" }) : application;
-    return submitted;
+  const opportunities = await apiList("/opportunities/");
+  const selected = selectedIds.map((id) => opportunities.find((item) => String(item.id) === String(id)));
+  if (selected.some((item) => !item || !opportunityMatchesSpecialization(item, studentSpecialization))) {
+    throw new Error("إحدى الفرص المختارة غير متاحة لتخصصك.");
   }
-
-  try {
-    const existing = (await apiList("/applications/")).find((a) => ["draft", "needs_changes"].includes(a.status));
-    const application = existing
-      ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: { opportunity_ids: selectedIds } })
-      : await api("/applications/", { method: "POST", body: { opportunity_ids: selectedIds } });
-    return submit ? api(`/applications/${application.id}/submit/`, { method: "POST" }) : application;
-  } catch (error) {
-    const opportunityId = String(selectedIds[0]);
-    const opportunity = getMockOpportunity(opportunityId);
-    if (!opportunity) throw error;
-    const application = {
-      id: `demo-app-${Date.now()}`,
-      backendStatus: "submitted",
-      statusDisplay: "قيد المراجعة",
-      organizationName: opportunity.provider_name,
-      opportunityTitle: opportunity.title,
-      preferences: [
-        { opportunity: opportunityId, provider_name: opportunity.provider_name, opportunity_title: opportunity.title },
-      ],
-      created_at: new Date().toISOString(),
-      demo: true,
-    };
-    saveDemoApplication(application, getCurrentUser());
-    return application;
-  }
+  const existing = (await apiList("/applications/")).find((item) => ["draft", "needs_changes"].includes(item.status));
+  const payload = { opportunity_ids: selectedIds.map(Number) };
+  const application = existing
+    ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: payload })
+    : await api("/applications/", { method: "POST", body: payload });
+  const submitted = submit ? await api(`/applications/${application.id}/submit/`, { method: "POST" }) : application;
+  return submitted;
 }
 
 export function uploadApplicationDocument(applicationId, title, file) {
@@ -587,46 +476,6 @@ export async function fetchCurrentTraining() {
   };
 }
 
-export function toDailyLog(log) {
-  const tasks = String(log.tasks || "")
-    .split(/\r?\n/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-  return {
-    id: String(log.id),
-    applicationId: String(log.application),
-    date: log.date,
-    hours: Number(log.hours) || 0,
-    tasks,
-    title: tasks[0] || log.absence_reason || "يوم تدريب",
-    learning: log.notes || "",
-    challenges: "",
-    isExcused: log.is_excused,
-    absenceReason: log.absence_reason,
-    // BR-05: confirmed by the provider = approved, otherwise waiting for it.
-    status: log.confirmed_at ? "approved" : "pending",
-    confirmedAt: log.confirmed_at,
-    reviewNote: "",
-    createdAt: log.created_at,
-  };
-}
-
-export async function fetchDailyLogs() {
-  return (await apiList("/daily-logs/")).map(toDailyLog).sort((a, b) => b.date.localeCompare(a.date));
-}
-
-/** FR-20: one log per day; a confirmed day can't be changed. */
-export function saveDailyLog({ id, applicationId, date, hours, tasks, notes = "" }) {
-  const body = { date, hours, tasks: (Array.isArray(tasks) ? tasks : [tasks]).filter(Boolean).join("\n"), notes };
-  return id
-    ? api(`/daily-logs/${id}/`, { method: "PATCH", body })
-    : api("/daily-logs/", { method: "POST", body: { ...body, application: Number(applicationId) } });
-}
-
-export function fetchAttendance(applicationId) {
-  return api(`/daily-logs/attendance/${applicationId ? `?application=${applicationId}` : ""}`);
-}
-
 export function toNotification(n) {
   return {
     id: String(n.id),
@@ -650,16 +499,4 @@ export function markNotificationRead(id) {
 
 export function markAllNotificationsRead() {
   return api("/notifications/read-all/", { method: "POST" });
-}
-
-export async function fetchMyCertificate() {
-  return (await apiList("/certificates/"))[0] || null;
-}
-
-export function downloadCertificate(certificate) {
-  return apiDownload(`/certificates/${certificate.id}/pdf/`, `certificate-${certificate.serial_number}.pdf`);
-}
-
-export function downloadPlacementLetter(placementId) {
-  return apiDownload(`/placements/${placementId}/letter/`, "training-letter.pdf");
 }

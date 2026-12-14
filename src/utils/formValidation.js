@@ -38,10 +38,6 @@ export function mobileError(value, { required = true } = {}) {
   return MOBILE_PATTERN.test(phone) ? "" : "يرجى إدخال رقم جوال صحيح.";
 }
 
-export function isValidMobile(value) {
-  return MOBILE_PATTERN.test(sanitizeMobile(value));
-}
-
 /** Returns an Arabic error message, or "" when the email is valid. */
 export function emailError(value, { required = true } = {}) {
   const email = String(value ?? "").trim();
@@ -49,8 +45,4 @@ export function emailError(value, { required = true } = {}) {
   if (/\s/.test(email)) return "البريد الإلكتروني لا يجب أن يحتوي على مسافات.";
   if (!EMAIL_PATTERN.test(email)) return "صيغة البريد الإلكتروني غير صحيحة (مثال: name@company.ps).";
   return "";
-}
-
-export function isValidEmail(value) {
-  return !emailError(value);
 }

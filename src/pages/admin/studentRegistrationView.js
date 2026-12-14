@@ -1,5 +1,4 @@
-import { DEMO_MODE, readDemoDb, DEMO_USERS } from "../../api/demoMode";
-import { getTokens } from "../../api/client";
+import { readDemoDb, DEMO_USERS } from "../../api/demoMode";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { normalizeStudent } from "../../api/studentsApi";
 import { getExternalTrainingRequests } from "../../services/externalTrainingRequestsStore";
@@ -7,53 +6,9 @@ import { evaluationPassed, getStudentForms, localToday } from "../../services/tr
 import { getCoursePlan } from "../student/trainingCoursePlan";
 import { getWorkshopEvaluation, isWorkshopCourse, workshopForStudent } from "../../services/engineeringWorkshops";
 
-// Use the shared demo database in demo mode and the backend otherwise.
-const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
-
-async function liveList(path) {
-  const rows = [];
-  let next = `${API_URL}${path}`;
-  const token = getTokens()?.access;
-
-  while (next) {
-    let response;
-    try {
-      response = await fetch(next, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-    } catch {
-      throw new Error("تعذر الاتصال بالخادم. تحقق من اتصال الـ Backend وحاول مرة أخرى.");
-    }
-
-    const contentType = response.headers.get("Content-Type") || "";
-    const data = contentType.includes("json") ? await response.json() : await response.text();
-
-    if (!response.ok) {
-      const message =
-        typeof data === "string"
-          ? data
-          : data?.detail ||
-            Object.values(data || {})
-              .flat()
-              .find(Boolean);
-      throw new Error(message || `تعذر تحميل البيانات (HTTP ${response.status}).`);
-    }
-
-    if (Array.isArray(data)) return data;
-    rows.push(...(Array.isArray(data?.results) ? data.results : []));
-    next = data?.next || null;
-  }
-
-  return rows;
-}
-
 export async function loadStudentRows() {
-  // Students are mandatory; if the real endpoint fails, show an error instead
-  // of substituting seeded/demo students.
-  const db = DEMO_MODE ? readDemoDb() : null;
-  const rawStudents = db
-    ? db.students.map((s) => ({ ...s, user_id: s.user_id ?? s.user }))
-    : await liveList("/students/");
+  const db = readDemoDb();
+  const rawStudents = db.students.map((s) => ({ ...s, user_id: s.user_id ?? s.user }));
   const students = await Promise.all(
     rawStudents.map(async (raw) => {
       const student = normalizeStudent(raw);
@@ -66,35 +21,21 @@ export async function loadStudentRows() {
         (typeof raw.course === "string" ? raw.course : "") ||
         raw.training_type ||
         "";
-      let courseName = rawCourse;
-      if (DEMO_MODE) {
-        const record = await getUniversityStudentRecord(universityId).catch(() => null);
-        const account = DEMO_USERS.find(
-          (user) => user.role === "student" && String(user.university_id) === universityId,
-        );
-        if (record?.isTrainingCourseRegistered) {
-          courseName = record.registeredCourse || account?.registered_course || rawCourse;
-        } else if (account?.registered_course) {
-          courseName = account.registered_course;
-        } else {
-          courseName = "";
-        }
-      }
+      const record = await getUniversityStudentRecord(universityId).catch(() => null);
+      const account = DEMO_USERS.find((user) => user.role === "student" && String(user.university_id) === universityId);
+      const courseName = record?.isTrainingCourseRegistered
+        ? record.registeredCourse || account?.registered_course || rawCourse
+        : account?.registered_course || "";
       return { ...student, courseName };
     }),
   );
-  const [apps, evals] = await Promise.allSettled([
-    db ? Promise.resolve(db.applications) : liveList("/applications/"),
-    db ? Promise.resolve(db.evaluations || []) : liveList("/evaluations/"),
-  ]);
-  const applications = apps.status === "fulfilled" ? apps.value : [];
-  const evaluations = evals.status === "fulfilled" ? evals.value : [];
-
-  const externalRequests = DEMO_MODE ? getExternalTrainingRequests() : [];
+  const applications = db.applications || [];
+  const evaluations = db.evaluations || [];
+  const externalRequests = getExternalTrainingRequests();
   const today = localToday();
 
   return {
-    warning: apps.status !== "fulfilled" || evals.status !== "fulfilled",
+    warning: false,
     rows: students.map((student) => {
       const application = applications
         .filter(
@@ -222,7 +163,7 @@ export async function loadStudentRows() {
                   )?.required_hours,
               ) || 120,
 
-        course: student.courseName || (!DEMO_MODE && application?.course_name) || "—",
+        course: student.courseName || "—",
       };
     }),
   };

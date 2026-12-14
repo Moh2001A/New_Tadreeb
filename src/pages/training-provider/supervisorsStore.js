@@ -1,4 +1,4 @@
-import { getTrainees } from "./traineesStore.js";
+import { readDemoDb } from "../../api/demoMode";
 import { getCurrentProviderOpportunities } from "./opportunitiesStore.js";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization.js";
 import { canonicalSpecialty, PROVIDER_SPECIALTIES, sameSpecialty } from "../../constants/providerSpecialties.js";
@@ -92,8 +92,36 @@ export function getSupervisorById(id) {
   if (!id) return null;
   return getAllSupervisors().find((s) => String(s.id) === String(id)) || null;
 }
+// Students accepted by this organization. A student is assigned automatically to the
+// field supervisor of the opportunity they were accepted into.
+export function currentTrainees() {
+  const db = readDemoDb();
+  return db.applications.flatMap((a) => {
+    const o = db.opportunities.find(
+      (x) => String(x.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
+    );
+    if (
+      String(o?.provider ?? a.placement?.provider ?? a.provider) !== String(getActiveProviderOrganizationId()) ||
+      !(a.providerDecision === "accepted" || a.status === "in_training") ||
+      a.status === "completed"
+    )
+      return [];
+    const s = db.students.find((x) => String(x.user) === String(a.student));
+    return [
+      {
+        id: a.id,
+        name: a.student_name || s?.full_name || "طالب",
+        opportunity: o?.title || a.placement?.opportunity_title,
+        supervisor: a.supervisor_name || o?.supervisor_name || "",
+        supervisorId: a.fieldSupervisorId || o?.supervisor_id || "",
+        status: a.status === "in_training" ? "active" : "accepted",
+      },
+    ];
+  });
+}
+
 export function superviseesFor(supervisor) {
-  return getTrainees().filter((t) => t.supervisor === supervisor.name);
+  return currentTrainees().filter((t) => t.supervisor === supervisor.name);
 }
 export function vacanciesFor(supervisor) {
   return getCurrentProviderOpportunities().filter((o) => o.supervisor === supervisor.name);
@@ -156,14 +184,4 @@ export function saveSupervisor(data, existingId = null) {
     phone: sanitizeMobile(data.phone),
   };
   return commit(existingId ? allRows.map((s) => (s.id === existingId ? record : s)) : [...allRows, record]);
-}
-export function deleteSupervisor(id) {
-  const allRows = getAllSupervisors(),
-    rows = getSupervisors(),
-    found = rows.find((s) => s.id === id);
-  if (!found) return { ok: false, message: "المشرف غير موجود" };
-  const workload = supervisorWorkload(found);
-  if (workload.trainees.length || workload.opportunities.length)
-    return { ok: false, message: "لا يمكن حذف مشرف لديه متدربون أو فرص مسندة. أعد إسنادها أولًا." };
-  return commit(allRows.filter((s) => s.id !== id));
 }

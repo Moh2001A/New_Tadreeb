@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ChevronLeft, X, Search } from "lucide-react";
+import { X, Search } from "lucide-react";
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";

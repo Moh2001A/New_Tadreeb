@@ -1,7 +1,6 @@
 import { pushRoleNotification } from "../services/roleNotifications";
 import { MOCK_TRAINING_OPPORTUNITIES } from "../data/mockTrainingOpportunities";
-// Enable isolated frontend testing by default. Set VITE_DEMO_MODE=false to use the live API.
-export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
+// The portal runs on this local demo database (localStorage) only.
 
 export const DEMO_USERS = [
   {
@@ -177,7 +176,6 @@ export const DEMO_USERS = [
 ];
 
 const KEY = "tadreeb-demo-db-v1";
-const clone = (value) => JSON.parse(JSON.stringify(value));
 
 const initialData = () => ({
   students: DEMO_USERS.filter((user) => user.role === "student").map((user, index) => ({
@@ -430,10 +428,6 @@ export function writeDemoDb(db) {
     /* storage unavailable */
   }
   window.dispatchEvent(new Event("tadreeb-demo-data-changed"));
-}
-
-export function resetDemoData() {
-  writeDemoDb(initialData());
 }
 
 const normalize = (path) => path.split("?")[0].replace(/^\/+|\/+$/g, "");

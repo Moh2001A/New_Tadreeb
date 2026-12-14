@@ -26,7 +26,6 @@ import {
   X,
   Send,
   ChevronDown,
-  RotateCcw,
   UploadCloud,
   FileText,
 } from "lucide-react";

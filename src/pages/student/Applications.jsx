@@ -10,20 +10,7 @@ import { fetchMyApplications, withdrawApplication } from "../../api/student";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import "./withdrawModalHover.css";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  Clock3,
-  FileText,
-  Info,
-  MapPin,
-  X,
-  AlertTriangle,
-  Hourglass,
-} from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, FileText, Info, X, AlertTriangle, Hourglass } from "lucide-react";
 
 const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
 const REJECTED = ["rejected", "withdrawn"];

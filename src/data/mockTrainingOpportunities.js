@@ -238,17 +238,8 @@ export const MOCK_TRAINING_OPPORTUNITIES = [
   },
 ];
 
-export function getMockOpportunity(id) {
-  return MOCK_TRAINING_OPPORTUNITIES.find((item) => String(item.id) === String(id)) || null;
-}
-
 // Keep each student's demo application separate in the same browser.
 const DEMO_APPLICATION_KEY = "tadreeb-demo-application-v1";
-
-function getStudentStorageKey(user) {
-  const identity = user?.id ?? user?.university_id ?? user?.username;
-  return identity == null || String(identity).trim() === "" ? "anonymous" : String(identity).trim();
-}
 
 // One-time clean slate for the nine demo student accounts.
 // Existing test submissions from earlier shared/local demo sessions are removed.
@@ -266,17 +257,3 @@ function resetInitialDemoApplications() {
   } catch {}
 }
 resetInitialDemoApplications();
-
-export function getDemoApplication(user) {
-  try {
-    const key = `${DEMO_APPLICATION_KEY}:${getStudentStorageKey(user)}`;
-    return JSON.parse(localStorage.getItem(key) || "null");
-  } catch {
-    return null;
-  }
-}
-
-export function saveDemoApplication(application, user) {
-  const key = `${DEMO_APPLICATION_KEY}:${getStudentStorageKey(user)}`;
-  localStorage.setItem(key, JSON.stringify(application));
-}

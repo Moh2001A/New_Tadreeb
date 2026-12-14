@@ -3,27 +3,10 @@ import { useApi } from "../../api/useApi";
 import { applyForTraining, fetchApplyEligibility, fetchOpportunity } from "../../api/student";
 import { getCurrentUser } from "../../api/auth";
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import "./trainingSuccessModal.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  GraduationCap,
-  MapPin,
-  Send,
-  UserRound,
-  Users,
-  Award,
-  XCircle,
-  Info,
-  X,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, MapPin, Send, XCircle, Info, X } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";

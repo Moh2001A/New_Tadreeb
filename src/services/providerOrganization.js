@@ -164,10 +164,6 @@ export function findRegisteredProviderAccount(email) {
   return readProviderAccounts().find((item) => item.email === normalized) || null;
 }
 
-export function findProviderOrganizationByEmail(email) {
-  return findOrganizationByEmail(email);
-}
-
 export function updateActiveProviderOrganization(patch, { resubmit = false } = {}) {
   const current = getActiveProviderOrganization();
   if (!current) throw new Error("لم يتم تحديد جهة التدريب الحالية.");
@@ -203,8 +199,4 @@ export function updateActiveProviderOrganization(patch, { resubmit = false } = {
     return value;
   };
   return updated && typeof updated.then === "function" ? updated.then(notify) : notify(updated);
-}
-
-export function isActiveProviderApproved() {
-  return getActiveProviderOrganization()?.status === "approved";
 }

@@ -1,7 +1,6 @@
 // University course-registration adapter for the frontend demo environment.
 // Nine demo students are registered in the training course; Yazan is a valid
 // student account but is intentionally NOT registered in the course.
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
 const STORAGE_KEY = "tadreeb-university-students-v1";
 export const UNIVERSITY_COURSES = Object.freeze(["تدريب ميداني", "تدريب ميداني 1", "تدريب ميداني 2", "ورشة هندسية"]);
 
@@ -107,18 +106,9 @@ function readRecords() {
   }
 }
 
-function writeRecords(records) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-  window.dispatchEvent(new Event("tadreeb-university-student-updated"));
-}
-
 export async function getUniversityStudentRecord(studentId) {
   const id = String(studentId || "").trim();
   if (!id) throw new Error("الرقم الجامعي غير متوفر للتحقق من تسجيل المساق.");
-  if (!DEMO_MODE) {
-    throw new Error("مصدر بيانات تسجيل المساق الجامعي غير مربوط بعد. فعّل وضع التطوير التجريبي أو اربط خدمة الجامعة.");
-  }
   const records = readRecords();
   const record = records[id] || { studentId: id, fullName: "", isTrainingCourseRegistered: false };
   const rawCourse =
@@ -139,40 +129,4 @@ export async function getUniversityStudentRecord(studentId) {
     registeredCourse: isRegistered && UNIVERSITY_COURSES.includes(registeredCourse) ? registeredCourse : "",
     specialization,
   };
-}
-
-/**
- * Demo helper: each student may have one registered course only.
- * Pass the exact course name returned by the university portal.
- */
-export function setUniversityCourseRegistration(
-  studentId,
-  isRegistered,
-  fullName = "",
-  registeredCourse = "",
-  specialization = "",
-) {
-  if (!DEMO_MODE) throw new Error("تعديل بيانات الجامعة التجريبية متاح في وضع التطوير فقط.");
-  const id = String(studentId || "").trim();
-  if (!id) throw new Error("الرقم الجامعي مطلوب.");
-  const course = String(registeredCourse || "").trim();
-  if (course && !UNIVERSITY_COURSES.includes(course)) {
-    throw new Error("اسم المساق غير موجود في قائمة المساقات المعتمدة.");
-  }
-  const records = readRecords();
-  records[id] = {
-    ...(records[id] || {}),
-    studentId: id,
-    fullName: fullName || records[id]?.fullName || "طالب تجريبي",
-    isTrainingCourseRegistered: Boolean(isRegistered),
-    registeredCourse: isRegistered ? course : "",
-    specialization: specialization || records[id]?.specialization || "",
-  };
-  writeRecords(records);
-  return records[id];
-}
-
-export function resetUniversityStudentRecords() {
-  if (!DEMO_MODE) return;
-  writeRecords(DEFAULT_STUDENTS);
 }

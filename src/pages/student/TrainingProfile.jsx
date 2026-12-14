@@ -30,10 +30,8 @@ import { getCoursePlan } from "./trainingCoursePlan";
 import { evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
 import { pushRoleNotification } from "../../services/roleNotifications";
 import { downloadEvaluationForm, printEvaluationForm } from "../../services/evaluationFormTemplate";
-import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
-import { DEMO_MODE } from "../../api/demoMode";
 import { fetchCurrentTraining, fetchMyApplication, fetchProfile, uploadApplicationDocument } from "../../api/student";
 
 const QUESTIONNAIRE_KEY = "cis-student-training-questionnaire-v1";
@@ -195,8 +193,7 @@ export default function TrainingProfile() {
   const liveState = useApi(fetchCurrentTraining, []);
   const applicationState = useApi(fetchMyApplication, [], null);
   const myApplication = applicationState.data;
-  // Demo data lives in the demo database only; the old local sample store would show a fake training.
-  const training = liveState.data || (DEMO_MODE ? null : getCurrentTraining());
+  const training = liveState.data || null;
   const profile = profileState.data;
   const studentId = String(profile?.university_id || getActiveStudentId() || "student");
   const query = new URLSearchParams(location.search);

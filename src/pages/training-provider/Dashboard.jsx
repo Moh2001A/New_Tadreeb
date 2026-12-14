@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, BriefcaseBusiness, Inbox, FileText, Plus, Mail, Activity, Award } from "lucide-react";
+import { Users, BriefcaseBusiness, Inbox, Plus, Activity, Award } from "lucide-react";
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
 import { getOpportunities, getProviderApplications, getTrainees, subscribeProviderData } from "../../api/provider";
-import { getSupervisors, subscribeSupervisors } from "./supervisorsStore";
+import { subscribeSupervisors } from "./supervisorsStore";
 import { getProviderNotifications, subscribeProviderNotifications } from "./providerNotificationsStore";
 import { getCurrentUser } from "../../api/auth";
 import { getActiveProviderOrganization } from "../../services/providerOrganization";

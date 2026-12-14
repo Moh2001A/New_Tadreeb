@@ -5,24 +5,9 @@ import AdminHeader from "../../components/admin/Header";
 
 import { useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import {
-  Bell,
-  Menu,
-  ChevronLeft,
-  ArrowRight,
-  MapPin,
-  Phone,
-  Mail,
-  CalendarDays,
-  Upload,
-  Save,
-  X,
-  AlertCircle,
-} from "lucide-react";
+import { ChevronLeft, ArrowRight, MapPin, Phone, Mail, CalendarDays, Upload, Save, X, AlertCircle } from "lucide-react";
 
 import Sidebar from "../../components/admin/Sidebar";
-
-const STORAGE_KEY = "cis-training-organizations-v1";
 
 const SPECIALIZATIONS = ACADEMIC_PROGRAMS;
 

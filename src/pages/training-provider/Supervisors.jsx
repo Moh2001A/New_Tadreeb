@@ -1,44 +1,12 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Info as InfoIcon, Plus, X } from "lucide-react";
 import { Page, SearchBox, Badge, Info, btn, primary, control, panel } from "./ProviderPageUI";
-import { getSupervisors, subscribeSupervisors, saveSupervisor } from "./supervisorsStore";
-import { getTrainees, subscribeTrainees } from "./traineesStore";
-import { readDemoDb, DEMO_MODE } from "../../api/demoMode";
-import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
+import { currentTrainees, getSupervisors, subscribeSupervisors, saveSupervisor } from "./supervisorsStore";
 import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 import { createPortal } from "react-dom";
 
 const blank = { name: "", title: "", department: "", email: "", phone: "", status: "active", capacity: 100 };
-
-// Students accepted by this organization. A student is assigned automatically to the
-// field supervisor of the opportunity they were accepted into.
-function students() {
-  if (!DEMO_MODE) return getTrainees().filter((t) => t.status !== "completed");
-  const db = readDemoDb();
-  return db.applications.flatMap((a) => {
-    const o = db.opportunities.find(
-      (x) => String(x.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
-    );
-    if (
-      String(o?.provider ?? a.placement?.provider ?? a.provider) !== String(getActiveProviderOrganizationId()) ||
-      !(a.providerDecision === "accepted" || a.status === "in_training") ||
-      a.status === "completed"
-    )
-      return [];
-    const s = db.students.find((x) => String(x.user) === String(a.student));
-    return [
-      {
-        id: a.id,
-        name: a.student_name || s?.full_name || "طالب",
-        opportunity: o?.title || a.placement?.opportunity_title,
-        supervisor: a.supervisor_name || o?.supervisor_name || "",
-        supervisorId: a.fieldSupervisorId || o?.supervisor_id || "",
-        status: a.status === "in_training" ? "active" : "accepted",
-      },
-    ];
-  });
-}
 
 function Overlay({ title, subtitle, drawer = false, width = "720px", close, children }) {
   useEffect(() => {
@@ -96,7 +64,7 @@ function FieldError({ children }) {
 
 export default function Supervisors() {
   const [rows, R] = useState(getSupervisors),
-    [people, P] = useState(students),
+    [people, P] = useState(currentTrainees),
     [q, Q] = useState(""),
     [mode, M] = useState(""),
     [id, I] = useState(null),
@@ -107,15 +75,13 @@ export default function Supervisors() {
   useEffect(() => {
     const reload = () => {
       R(getSupervisors());
-      P(students());
+      P(currentTrainees());
     };
-    const a = subscribeSupervisors(reload),
-      b = subscribeTrainees(reload);
+    const a = subscribeSupervisors(reload);
     window.addEventListener("tadreeb-demo-data-changed", reload);
     window.addEventListener("storage", reload);
     return () => {
       a();
-      b();
       window.removeEventListener("tadreeb-demo-data-changed", reload);
       window.removeEventListener("storage", reload);
     };

@@ -251,8 +251,3 @@ export function subscribeChat(callback) {
     window.removeEventListener("storage", handler);
   };
 }
-
-/** Link to the messages page that opens the conversation with `other`. */
-export function messagesLink(other) {
-  return `${MESSAGES_PATH[typeOf(currentParticipant())] || "/student/messages"}?to=${encodeURIComponent(other)}`;
-}

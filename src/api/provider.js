@@ -2,7 +2,6 @@
 // provider pages used with their browser stores. Getters read a cache that loads from the
 // API on first use; subscribe() re-renders the page when fresh data arrives.
 import { api, apiList } from "./client";
-import { DEMO_MODE } from "./demoMode";
 import { getActiveProviderOrganizationId } from "../services/providerOrganization";
 import { evaluationPassed, localToday } from "../services/trainingEvaluation";
 
@@ -121,19 +120,15 @@ export async function refreshProviderData() {
     api("/stats/provider/").catch(() => null),
   ])
     .then(([applications, opportunities, logs, stats]) => {
-      const own = DEMO_MODE
-        ? opportunities.filter((o) => String(o.provider) === String(getActiveProviderOrganizationId()))
-        : opportunities;
-      cache.applications = (
-        DEMO_MODE
-          ? applications.filter((a) =>
-              own.some(
-                (o) =>
-                  String(o.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
-              ),
-            )
-          : applications
-      ).map(toRequest);
+      const own = opportunities.filter((o) => String(o.provider) === String(getActiveProviderOrganizationId()));
+      cache.applications = applications
+        .filter((a) =>
+          own.some(
+            (o) =>
+              String(o.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
+          ),
+        )
+        .map(toRequest);
       cache.opportunities = own.map(toOpportunity);
       cache.logs = logs.map(toLog);
       cache.stats = stats;
@@ -154,11 +149,9 @@ function ensureLoaded() {
 export function subscribeProviderData(callback) {
   window.addEventListener(EVENT, callback);
   const update = () => refreshProviderData();
-  if (DEMO_MODE) {
-    window.addEventListener("tadreeb-demo-data-changed", update);
-    window.addEventListener("storage", update);
-    update();
-  } else ensureLoaded();
+  window.addEventListener("tadreeb-demo-data-changed", update);
+  window.addEventListener("storage", update);
+  update();
   return () => {
     window.removeEventListener(EVENT, callback);
     window.removeEventListener("tadreeb-demo-data-changed", update);
@@ -171,28 +164,6 @@ export function subscribeProviderData(callback) {
 export function getProviderApplications() {
   ensureLoaded();
   return cache.applications;
-}
-
-export const subscribeApplications = subscribeProviderData;
-
-/** FR-16: accept = confirm the placement (starts the training). Decline = report an issue to the coordinator. */
-export async function decideApplication(id, decision, details = {}) {
-  try {
-    if (decision === "accepted") {
-      await api(`/applications/${id}/confirm/`, { method: "POST" });
-    } else {
-      const reason = (details.rejectionReason || "").trim();
-      if (reason.length < 10) return { ok: false, message: "يجب كتابة سبب رفض واضح (10 أحرف على الأقل)" };
-      await api("/exception-requests/", {
-        method: "POST",
-        body: { application: Number(id), kind: "issue", reason: `رفض الجهة للطالب: ${reason}` },
-      });
-    }
-    await refreshProviderData();
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, message: error.message };
-  }
 }
 
 // --- opportunities ---
@@ -230,23 +201,6 @@ export function getDailyLogs() {
   return cache.logs;
 }
 
-export const subscribeDailyLogs = subscribeProviderData;
-
-/** "approved" confirms the day (BR-05). There is no "return for edit" on the backend:
- * an unconfirmed day simply stays open, and the student can still edit it. */
-export async function saveDailyLogDecision(id, decision) {
-  if (decision !== "approved") {
-    return { ok: false, message: "يبقى السجل بانتظار التأكيد، ويستطيع الطالب تعديله حتى تؤكده الجهة." };
-  }
-  try {
-    await api(`/provider-daily-logs/${id}/confirm/`, { method: "POST" });
-    await refreshProviderData();
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, message: error.message };
-  }
-}
-
 // --- attendance for one date, built from the daily logs ---
 
 // BR-06 default (TADREEB_REQUIRED_TRAINING_HOURS). A department may set its own number,
@@ -272,60 +226,4 @@ export function getTrainees() {
     });
 }
 
-export const subscribeTrainees = subscribeProviderData;
-
-export function getAttendanceRows(date) {
-  const logs = getDailyLogs();
-  return getTrainees().map((trainee) => {
-    const log = logs.find((item) => item.traineeId === trainee.id && item.date === date);
-    const own = logs.filter((item) => item.traineeId === trainee.id);
-    const confirmed = own.filter((item) => item.status === "approved" && !item.isExcused).length;
-    return {
-      id: trainee.id,
-      name: trainee.name,
-      opportunity: trainee.opportunity,
-      // A day counts as present once the provider confirms the student's log.
-      status: !log ? "unrecorded" : log.isExcused ? "absent" : log.status === "approved" ? "present" : "unrecorded",
-      recorded: Boolean(log && (log.status === "approved" || log.isExcused)),
-      logId: log?.id || "",
-      inTime: "",
-      outTime: "",
-      rate: own.length ? Math.round((confirmed / own.length) * 100) : null,
-      hours: log?.hours ?? 0,
-    };
-  });
-}
-
-/** Present = confirm the student's log for that day. Absent with a reason = an excused day (FR-22). */
-export async function saveAttendanceRow(id, value, date) {
-  const row = getAttendanceRows(date).find((item) => item.id === String(id));
-  try {
-    if (value.status === "absent") {
-      const reason = (value.reason || "").trim();
-      if (!reason) {
-        return {
-          ok: false,
-          message: "اليوم بدون سجل يُحسب غيابًا تلقائيًا. سجّل الغياب هنا فقط إذا كان بعذر، واكتب السبب.",
-        };
-      }
-      await api("/provider-daily-logs/record-absence/", {
-        method: "POST",
-        body: { application: Number(id), date, reason },
-      });
-    } else {
-      if (!row?.logId) return { ok: false, message: "لم يسجّل الطالب هذا اليوم بعد. يُسجَّل الحضور بتأكيد سجله اليومي." };
-      await api(`/provider-daily-logs/${row.logId}/confirm/`, { method: "POST" });
-    }
-    await refreshProviderData();
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, message: error.message };
-  }
-}
-
 // --- dashboard (FR-36) ---
-
-export function getProviderStats() {
-  ensureLoaded();
-  return cache.stats;
-}

@@ -10,7 +10,6 @@ import {
   Info,
   LockKeyhole,
   Printer,
-  Search,
   XCircle,
 } from "lucide-react";
 
@@ -18,12 +17,8 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCurrentUser } from "../../api/auth";
-import { getMyApplications } from "./studentApplicationView";
-import { getCurrentTraining } from "../../services/dailyTrainingLogs";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
-import { getTrainingStudent } from "../admin/trainingMonitoringStore";
 import { useApi } from "../../api/useApi";
-import { DEMO_MODE } from "../../api/demoMode";
 import { fetchCurrentTraining, fetchMyApplications, fetchProfile } from "../../api/student";
 import { getCoursePlan } from "./trainingCoursePlan";
 import {
@@ -39,12 +34,7 @@ const REQUIRED_REPORTS = 3;
 function readStudentState() {
   const user = getCurrentUser();
   const studentId = String(user?.university_id || user?.username || user?.id || getActiveStudentId());
-  const applications = getMyApplications();
-  const application = applications[0] || null;
-  const training = getCurrentTraining(studentId);
-  const monitoring = getTrainingStudent(studentId);
-
-  return { user, studentId, application, training, monitoring };
+  return { user, studentId };
 }
 
 function getApplicationState(application, training) {
@@ -101,14 +91,7 @@ export default function Certificate() {
   const refresh = useCallback(() => setSnapshot(readStudentState()), []);
 
   useEffect(() => {
-    const events = [
-      "cis-provider-trainees-updated",
-      "cis-provider-applications-updated",
-      "admin-reports-updated",
-      "evaluations-updated",
-      "training-monitoring-updated",
-      "tadreeb-demo-data-changed",
-    ];
+    const events = ["tadreeb-demo-data-changed"];
     events.forEach((eventName) => window.addEventListener(eventName, refresh));
     window.addEventListener("storage", refresh);
     return () => {
@@ -121,7 +104,7 @@ export default function Certificate() {
   const liveApplications = useApi(fetchMyApplications, [], null);
   const liveTraining = useApi(fetchCurrentTraining, [], null);
   const profile = useApi(fetchProfile, [], null).data;
-  const { user, studentId, monitoring } = snapshot;
+  const { user, studentId } = snapshot;
   // The live request first (training / accepted / under review), newest first — never an older closed one.
   const rankOf = (row) => {
     const st = String(row.backendStatus || "");
@@ -136,23 +119,18 @@ export default function Certificate() {
   const application =
     [...(liveApplications.data || [])].sort(
       (x, y) => rankOf(x) - rankOf(y) || String(y.submittedAt || "").localeCompare(String(x.submittedAt || "")),
-    )[0] || (DEMO_MODE ? null : snapshot.application);
-  const training = liveTraining.data || (DEMO_MODE ? null : snapshot.training);
+    )[0] || null;
+  const training = liveTraining.data || null;
   const loading = (liveApplications.loading && !liveApplications.data) || (liveTraining.loading && !liveTraining.data);
   const applicationState = loading ? "loading" : getApplicationState(application, training);
 
   const progress = useMemo(() => {
     if (!training) return null;
-    const requiredHours = Number(training.requiredHours || monitoring?.requiredHours) || REQUIRED_HOURS_FALLBACK;
-    const completedHours = Math.max(0, Number(training.completedHours ?? monitoring?.completedHours) || 0);
-    const weeklyReports = Math.max(
-      0,
-      Number(training.weeklyReports ?? training.reportsSubmitted ?? monitoring?.reportsSubmitted ?? 0) || 0,
-    );
-    const requiredReports = Number(training.requiredReports ?? monitoring?.reportsRequired) || REQUIRED_REPORTS;
-    const evaluationCompleted = Boolean(
-      training.evaluation || monitoring?.organizationEvaluationComplete || monitoring?.academicEvaluationApproved,
-    );
+    const requiredHours = Number(training.requiredHours) || REQUIRED_HOURS_FALLBACK;
+    const completedHours = Math.max(0, Number(training.completedHours) || 0);
+    const weeklyReports = Math.max(0, Number(training.weeklyReports ?? training.reportsSubmitted ?? 0) || 0);
+    const requiredReports = Number(training.requiredReports) || REQUIRED_REPORTS;
+    const evaluationCompleted = Boolean(training.evaluation);
     const trainingCompleted = training.status === "completed" || Boolean(training.closedAt);
     const remainingHours = Math.max(0, requiredHours - completedHours);
     const percentage = requiredHours > 0 ? Math.min(100, Math.round((completedHours / requiredHours) * 100)) : 0;
@@ -165,7 +143,7 @@ export default function Certificate() {
         application?.specialization ||
         user?.specialization_name ||
         "—",
-      studentName: user?.full_name || user?.student_name || monitoring?.name || "الطالب",
+      studentName: user?.full_name || user?.student_name || "الطالب",
       completedHours,
       requiredHours,
       weeklyReports,
@@ -174,9 +152,9 @@ export default function Certificate() {
       trainingCompleted,
       remainingHours,
       percentage,
-      completionDate: training.closedAt || monitoring?.completedAt || "",
+      completionDate: training.closedAt || "",
     };
-  }, [training, monitoring, application, user, profile]);
+  }, [training, application, user, profile]);
 
   // The certificate is issued once the academic supervisor has graded the evaluation form
   // (sent by the provider, or uploaded by the student for an external training) and the result is a pass.

@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   Megaphone,
-  GraduationCap,
   Users,
   CheckCircle2,
   XCircle,

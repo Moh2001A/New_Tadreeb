@@ -58,8 +58,6 @@ const TrainingProviderSettings = lazy(() => import("./pages/training-provider/Se
 const TrainingProviderMessages = lazy(() => import("./pages/training-provider/Messages"));
 const TrainingProviderDashboard = lazy(() => import("./pages/training-provider/Dashboard"));
 const TrainingProviderOpportunities = lazy(() => import("./pages/training-provider/Opportunities"));
-const TrainingProviderOpportunityDetails = lazy(() => import("./pages/training-provider/OpportunityDetails"));
-const TrainingProviderOpportunityForm = lazy(() => import("./pages/training-provider/OpportunityForm"));
 const TrainingProviderRequests = lazy(() => import("./pages/training-provider/Requests"));
 const TrainingProviderNotifications = lazy(() => import("./pages/training-provider/Notifications"));
 const TrainingProviderProfile = lazy(() => import("./pages/training-provider/Profile"));
@@ -166,11 +164,11 @@ function App() {
 
             <Route path="/training-provider/opportunities" element={<TrainingProviderOpportunities />} />
 
-            <Route path="/training-provider/opportunities/add" element={<TrainingProviderOpportunityForm />} />
+            <Route path="/training-provider/opportunities/add" element={<TrainingProviderOpportunities />} />
 
-            <Route path="/training-provider/opportunities/:id/edit" element={<TrainingProviderOpportunityForm />} />
+            <Route path="/training-provider/opportunities/:id/edit" element={<TrainingProviderOpportunities />} />
 
-            <Route path="/training-provider/opportunities/:id" element={<TrainingProviderOpportunityDetails />} />
+            <Route path="/training-provider/opportunities/:id" element={<TrainingProviderOpportunities />} />
 
             <Route path="/training-provider/requests" element={<TrainingProviderRequests />} />
 

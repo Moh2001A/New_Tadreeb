@@ -6,23 +6,18 @@ import {
   Building2,
   Check,
   CheckCircle2,
-  ChevronLeft,
   Download,
   FileText,
   Image as ImageIcon,
   LockKeyhole,
-  Pencil,
   RefreshCw,
   Send,
   X,
 } from "lucide-react";
-import Header from "../../components/training-provider/Header";
-import Sidebar from "../../components/training-provider/Sidebar";
-import ProviderFooter from "../../components/training-provider/ProviderFooter";
+
 import {
   DEFAULT_DOCUMENTS,
   DEFAULT_STAGES,
-  DEFAULT_PROFILE,
   SPECIALTIES,
   PROFILE_EVENT,
   getProviderProfile,
@@ -42,7 +37,6 @@ import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 
-const blue = "#103B9B";
 const inputStyle =
   "h-[47px] w-full rounded-lg border border-[#E0E7F2] bg-white px-4 text-[13px] outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
 

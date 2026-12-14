@@ -1,8 +1,7 @@
-import LivePage from "./RequestsLive";
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { Page, Modal, SearchBox, Tabs, Badge, Info, btn, primary, danger, control, panel } from "./ProviderPageUI";
-import { readDemoDb, writeDemoDb, DEMO_MODE } from "../../api/demoMode";
+import { readDemoDb, writeDemoDb } from "../../api/demoMode";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
 import { getSupervisorById, getSupervisorsForSpecialty } from "./supervisorsStore";
 import { useNavigate } from "react-router-dom";
@@ -77,7 +76,6 @@ function DemoRequests() {
     );
   };
   useEffect(() => {
-    if (!DEMO_MODE) return;
     reload();
     window.addEventListener("tadreeb-demo-data-changed", reload);
     window.addEventListener("storage", reload);
@@ -197,7 +195,6 @@ function DemoRequests() {
   const badge = (a) => <Badge label={labels[a.state]} tone={tones[a.state]} />;
   return (
     <Page title="الطلاب" subtitle="تابع طلبات التدريب وحالات الطلاب واتخذ القرارات المناسبة.">
-      {!DEMO_MODE && <p>هذه الواجهة مخصصة للوضع التجريبي المحلي.</p>}
       <SearchBox value={q} onChange={Q} placeholder="ابحث باسم الطالب أو الرقم الجامعي أو رقم الطلب..." />
       <Tabs
         value={tab}
@@ -479,5 +476,5 @@ function DemoRequests() {
 }
 
 export default function Requests() {
-  return DEMO_MODE ? <DemoRequests /> : <LivePage />;
+  return <DemoRequests />;
 }

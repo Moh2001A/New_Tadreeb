@@ -2,7 +2,7 @@ import AcademicFooter from "../shared/AcademicFooter";
 import Header from "./Header";
 
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
+
 import Sidebar from "./Sidebar";
 
 export default function AdminPageLayout({ children, breadcrumb, className = "" }) {

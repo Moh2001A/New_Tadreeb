@@ -8,37 +8,26 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearActiveStudentId } from "../../services/studentTrainingEligibility";
 import { logout as endSession } from "../../api/auth";
-import { fetchNotifications } from "../../api/student";
+
 import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
-import { useApi } from "../../api/useApi";
+
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import {
   LayoutDashboard,
-  Home,
   BriefcaseBusiness,
-  Inbox,
   Users,
-  CalendarCheck,
   Star,
   UserRoundCog,
-  ChartNoAxesColumn,
-  Bell,
   Building2,
   LogOut,
   X,
   ClipboardList,
-  FileText,
   CalendarDays,
-  CircleCheck,
   GraduationCap,
   FileCheck,
-  BadgeCheck,
-  Activity,
-  UserRound,
   Mail,
   ClipboardCheck,
-  Award,
   House,
   Settings,
 } from "lucide-react";

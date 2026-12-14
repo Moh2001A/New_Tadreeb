@@ -2,7 +2,7 @@
 //  - internal: the training provider uploads the form at the end of the training;
 //  - external: the student uploads the form signed and stamped by the outside organization.
 // Used by the "الاستمارات" page and by the sidebar badge.
-import { DEMO_MODE, readDemoDb } from "../api/demoMode";
+import { readDemoDb } from "../api/demoMode";
 import {
   completeExternalTraining,
   getExternalTrainingRequests,
@@ -70,7 +70,6 @@ function externalRows() {
 }
 
 function internalRows() {
-  if (!DEMO_MODE) return [];
   const db = readDemoDb();
   return (db.applications || [])
     .filter(
@@ -129,9 +128,6 @@ export function getEvaluationFormRows() {
     (a, b) => FORM_STATES.indexOf(a.state) - FORM_STATES.indexOf(b.state),
   );
 }
-
-/** Kept for older imports. */
-export const getExternalFormRows = getEvaluationFormRows;
 
 /** Forms uploaded and waiting for the academic supervisor's evaluation. */
 export function pendingFormsCount() {
