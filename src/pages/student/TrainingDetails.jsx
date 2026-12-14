@@ -247,14 +247,14 @@ export default function TrainingDetails() {
                   selectedOpportunity?.imageUrl ||
                   selectedOpportunity?.image_url ||
                   selectedOpportunity?.image ||
-                  "/training-company.png"
+                  "/training-company.webp"
                 }
                 alt={`صورة ${selectedOpportunity?.title || organizationName}`}
                 className="h-[88px] w-[88px] shrink-0 rounded-xl object-cover"
                 onError={(event) => {
                   if (event.currentTarget.dataset.fallbackApplied !== "true") {
                     event.currentTarget.dataset.fallbackApplied = "true";
-                    event.currentTarget.src = "/training-company.png";
+                    event.currentTarget.src = "/training-company.webp";
                   }
                 }}
               />
