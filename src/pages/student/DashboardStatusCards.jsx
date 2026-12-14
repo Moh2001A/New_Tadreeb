@@ -129,7 +129,7 @@ function Chip({ label, tone }) {
   const { text, soft } = TONES[tone] || TONES.neutral;
   return (
     <span
-      className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+      className="shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold"
       style={{ color: text, background: soft }}
     >
       {label}
@@ -138,23 +138,22 @@ function Chip({ label, tone }) {
 }
 
 /** A small card beside the large one; the whole card opens its page. */
-function SideCard({ icon: Icon, tone, title, detail, end, onClick }) {
-  const { text, soft } = TONES[tone];
+// All dashboard icons share the portal blue; colour is kept for the status words and chips only.
+const ICON_STYLE = { background: "#EAF0FC", color: "#103B9B" };
+
+function SideCard({ icon: Icon, title, detail, end, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-right transition hover:border-[#C8D5E7] hover:bg-[#F8FAFF]"
     >
-      <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-        style={{ background: soft, color: text }}
-      >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style={ICON_STYLE}>
         <Icon size={20} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold leading-6 text-[#172033]">{title}</span>
-        <span className="block truncate text-[11px] leading-5 text-[#64748B]">{detail}</span>
+        <span className="block text-[15px] font-semibold leading-6 text-[#172033]">{title}</span>
+        <span className="mt-0.5 block truncate text-[13px] leading-5 text-[#64748B]">{detail}</span>
       </span>
       {end}
       <ChevronLeft size={16} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />
@@ -186,31 +185,28 @@ export default function DashboardStatusCards({ training, application, opportunit
   return (
     <section className="mt-4 grid w-full grid-cols-1 gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-2 xl:mt-[24px]">
       <article className="flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-5 py-6 text-center">
-        <span
-          className="flex h-12 w-12 items-center justify-center rounded-xl"
-          style={{ background: tone.soft, color: tone.text }}
-        >
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={ICON_STYLE}>
           <stage.Icon size={26} aria-hidden="true" />
         </span>
-        <p className="m-0 mt-2 text-[12px] text-[#64748B]">حالة تدريبي</p>
-        <p className="m-0 text-[22px] font-bold leading-8" style={{ color: tone.text }}>
+        <p className="m-0 mt-2 text-[14px] text-[#64748B]">حالة تدريبي</p>
+        <p className="m-0 text-[26px] font-bold leading-10" style={{ color: tone.text }}>
           {stage.label}
         </p>
         {source ? (
           <>
-            <p className="m-0 text-[13px] text-[#475569]">{joinLine(where(source))}</p>
+            <p className="m-0 text-[15px] text-[#475569]">{joinLine(where(source))}</p>
             {source.supervisor && (
-              <p className="m-0 text-[12px] text-[#64748B]">
+              <p className="m-0 text-[14px] text-[#64748B]">
                 {source.isWorkshopCourse ? "المدرب" : "المشرف الميداني"}: {source.supervisor}
               </p>
             )}
           </>
         ) : null}
-        {stage.hint && <p className="m-0 text-[12px] text-[#64748B]">{stage.hint}</p>}
+        {stage.hint && <p className="m-0 text-[14px] text-[#64748B]">{stage.hint}</p>}
         <button
           type="button"
           onClick={() => navigate(actionPath)}
-          className="mt-3 inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78]"
+          className="mt-3 inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[14px] font-semibold text-white transition hover:bg-[#0A2C78]"
         >
           <ActionIcon size={16} aria-hidden="true" /> {actionLabel}
         </button>
@@ -219,7 +215,6 @@ export default function DashboardStatusCards({ training, application, opportunit
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
         <SideCard
           icon={ClipboardList}
-          tone="info"
           title="طلبي"
           detail={
             source
@@ -233,25 +228,28 @@ export default function DashboardStatusCards({ training, application, opportunit
         />
         <SideCard
           icon={Mail}
-          tone="warning"
           title="رسائل غير مقروءة"
           detail={unread ? "من المشرف الأكاديمي وجهة التدريب" : "لا رسائل جديدة"}
-          end={<strong className="text-[22px] font-bold leading-8 text-[#0A2C78]">{unread}</strong>}
+          end={
+            <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">{unread}</strong>
+          }
           onClick={() => navigate("/student/messages")}
         />
         {beforeApplying ? (
           <SideCard
             icon={BriefcaseBusiness}
-            tone="success"
             title="فرص متاحة لتخصصك"
             detail={specialization || "حسب تخصصك"}
-            end={<strong className="text-[22px] font-bold leading-8 text-[#0A2C78]">{opportunitiesCount}</strong>}
+            end={
+              <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">
+                {opportunitiesCount}
+              </strong>
+            }
             onClick={() => navigate("/student/opportunities")}
           />
         ) : (
           <SideCard
             icon={Award}
-            tone="info"
             title="الشهادة"
             detail={certTone === "success" ? "صدرت بعد اعتماد نتيجتك" : "تصدر بعد اعتماد نتيجة التدريب"}
             end={<Chip label={certLabel} tone={certTone} />}

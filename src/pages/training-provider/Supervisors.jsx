@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Info as InfoIcon, Plus, X } from "lucide-react";
-import { Page, SearchBox, Badge, Info, btn, primary, control, panel } from "./ProviderPageUI";
+import { AlertCircle, CheckCircle2, Eye, Info as InfoIcon, Plus, X } from "lucide-react";
+import { Page, SearchBox, Badge, Info, btn, btnSm, primary, control, panel } from "./ProviderPageUI";
 import { currentTrainees, getSupervisors, subscribeSupervisors, saveSupervisor } from "./supervisorsStore";
 import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
@@ -198,12 +198,13 @@ export default function Supervisors() {
                   <td className="p-4">{badge(s)}</td>
                   <td className="p-4">
                     <button
-                      className={btn + " !min-h-[32px] !px-3 !border-slate-200 !text-slate-800"}
+                      className={btnSm}
                       onClick={() => {
                         I(s.id);
                         M("details");
                       }}
                     >
+                      <Eye size={14} aria-hidden="true" />
                       التفاصيل
                     </button>
                   </td>

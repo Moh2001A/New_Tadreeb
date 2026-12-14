@@ -152,7 +152,37 @@ export const canEditMessage = (m, me, now = Date.now()) =>
 export const canDeleteMessage = (m, me) => m.from === me && !m.deleted;
 
 /** One line describing a message in the conversation list and in notifications. */
-export const messagePreview = (m) => (m ? (m.deleted ? DELETED_TEXT : m.text) : "");
+/** Files attached to a message: at most this many, each at most MAX_ATTACHMENT_BYTES. They are kept
+ *  in the browser storage with the message (no server in the demo), which is why they are limited. */
+export const MAX_ATTACHMENTS = 3;
+export const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
+export const ATTACHMENT_ACCEPT =
+  "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,application/pdf,text/plain,application/zip";
+const ALLOWED_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "zip"];
+
+/** Why a picked file cannot be attached, or "" when it can. */
+export function attachmentProblem(file) {
+  const extension = String(file?.name || "")
+    .split(".")
+    .pop()
+    .toLowerCase();
+  if (!String(file?.type || "").startsWith("image/") && !ALLOWED_EXTENSIONS.includes(extension))
+    return `نوع الملف «${file.name}» غير مدعوم. أرفق صورة أو PDF أو Word أو Excel أو PowerPoint أو نصاً أو ملفاً مضغوطاً.`;
+  if (file.size > MAX_ATTACHMENT_BYTES) return `حجم «${file.name}» أكبر من 2 ميغابايت.`;
+  return "";
+}
+
+const attachmentsOf = (m) => (Array.isArray(m?.attachments) ? m.attachments : []);
+
+/** One line describing a message in the conversation list and in notifications. */
+export const messagePreview = (m) => {
+  if (!m) return "";
+  if (m.deleted) return DELETED_TEXT;
+  if (m.text) return m.text;
+  const files = attachmentsOf(m);
+  if (!files.length) return "";
+  return files.length === 1 ? `مرفق: ${files[0].name}` : `${files.length} مرفقات`;
+};
 
 /** The current user's conversations: pinned ones first (most recently pinned first), then newest. */
 export function getMyConversations(me = currentParticipant()) {
@@ -189,9 +219,15 @@ export function openConversationWith(other, me = currentParticipant()) {
 }
 
 /** Send a message. `replyTo` is the id of a message in the same conversation being answered. */
-export function sendChatMessage(id, text, me = currentParticipant(), { replyTo = "" } = {}) {
+export function sendChatMessage(id, text, me = currentParticipant(), { replyTo = "", attachments = [] } = {}) {
   const body = String(text || "").trim();
-  if (!body) return null;
+  const files = (attachments || []).slice(0, MAX_ATTACHMENTS).map(({ name, type, size, dataUrl }) => ({
+    name,
+    type,
+    size,
+    dataUrl,
+  }));
+  if (!body && !files.length) return null;
   const all = readAll();
   const conversation = all.find((c) => c.id === id);
   if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
@@ -206,6 +242,7 @@ export function sendChatMessage(id, text, me = currentParticipant(), { replyTo =
     at: new Date().toISOString(),
     readBy: [me],
     ...(replyTo ? { replyTo } : {}),
+    ...(files.length ? { attachments: files } : {}),
   };
   conversation.messages.push(message);
   writeAll(all);
@@ -231,9 +268,10 @@ function findOwnMessage(all, conversationId, messageId, me) {
 /** Edit one of my messages within EDIT_WINDOW_MS of sending it. */
 export function editChatMessage(conversationId, messageId, text, me = currentParticipant()) {
   const body = String(text || "").trim();
-  if (!body) throw new Error("لا يمكن أن تكون الرسالة فارغة.");
   const all = readAll();
   const message = findOwnMessage(all, conversationId, messageId, me);
+  // A message with files may lose its text; a text-only message may not become empty.
+  if (!body && !attachmentsOf(message).length) throw new Error("لا يمكن أن تكون الرسالة فارغة.");
   if (message.deleted) throw new Error("لا يمكن تعديل رسالة محذوفة.");
   if (!canEditMessage(message, me)) throw new Error("انتهت مدة تعديل هذه الرسالة (15 دقيقة من إرسالها).");
   if (message.text === body) return message;
@@ -260,10 +298,11 @@ export function deleteChatMessage(conversationId, messageId, me = currentPartici
   // A deleted message cannot stay pinned; the pin is kept in `original` so undo restores it too.
   const pin = (conversation.pinnedMessages || []).find((p) => p.id === messageId) || null;
   conversation.pinnedMessages = (conversation.pinnedMessages || []).filter((p) => p.id !== messageId);
-  const original = { text: message.text, editedAt: message.editedAt, pin };
+  const original = { text: message.text, editedAt: message.editedAt, pin, attachments: message.attachments };
   message.deleted = true;
   message.deletedAt = new Date().toISOString();
   message.text = "";
+  delete message.attachments; // deleted for both sides, files included
   delete message.editedAt;
   writeAll(all);
   syncNotification(
@@ -284,6 +323,7 @@ export function restoreChatMessage(conversationId, messageId, original, me = cur
   delete message.deletedAt;
   message.text = original.text;
   if (original.editedAt) message.editedAt = original.editedAt;
+  if (original.attachments) message.attachments = original.attachments;
   const conversation = all.find((c) => c.id === conversationId);
   if (original.pin && !(conversation.pinnedMessages || []).some((p) => p.id === messageId))
     conversation.pinnedMessages = [...(conversation.pinnedMessages || []), original.pin];
@@ -348,7 +388,7 @@ export function togglePinMessage(conversationId, messageId, me = currentParticip
 
 function notifyRecipient(to, from, message, id) {
   const sender = describe(from).name;
-  const preview = shorten(message.text);
+  const preview = shorten(messagePreview(message));
   const target = `${MESSAGES_PATH[typeOf(to)]}?c=${encodeURIComponent(id)}`;
   const title = `رسالة جديدة من ${sender}`;
   // ref = the message id, so editing or deleting the message also updates this notification.

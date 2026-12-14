@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
-import { Users } from "lucide-react";
-import { Page, Modal, SearchBox, Tabs, Badge, Info, btn, primary, danger, control, panel } from "./ProviderPageUI";
+import { Eye, Users } from "lucide-react";
+import {
+  Page,
+  Modal,
+  SearchBox,
+  Tabs,
+  Badge,
+  Info,
+  btn,
+  btnSm,
+  primary,
+  danger,
+  control,
+  panel,
+} from "./ProviderPageUI";
 import { readDemoDb, writeDemoDb } from "../../api/demoMode";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
 import { getSupervisorById, getSupervisorsForSpecialty } from "./supervisorsStore";
@@ -236,12 +249,13 @@ function DemoRequests() {
                   <td className="p-4">{badge(a)}</td>
                   <td className="p-4">
                     <button
-                      className={btn}
+                      className={btnSm}
                       onClick={() => {
                         S(a);
                         M("student");
                       }}
                     >
+                      <Eye size={14} aria-hidden="true" />
                       التفاصيل
                     </button>
                   </td>

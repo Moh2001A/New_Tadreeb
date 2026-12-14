@@ -39,17 +39,13 @@ function RegisteredCard({ students, onOpen }) {
   const underReview = students.filter((row) => row.stage === "pending").length;
   return (
     <article className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0] bg-white p-6 text-right">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-col items-center text-center">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
-          <Users size={24} aria-hidden="true" />
+          <Users size={26} aria-hidden="true" />
         </span>
-        <div>
-          <h2 className="m-0 text-[15px] font-bold text-[#172033]">الطلاب المسجلون في التدريب</h2>
-          <p className="m-0 mt-1 text-[13px] text-[#64748B]">
-            <strong className="text-[34px] font-bold leading-none text-[#0A2C78]">{registered.length}</strong> من أصل{" "}
-            {students.length} طالب
-          </p>
-        </div>
+        <h2 className="m-0 mt-3 text-[17px] font-bold text-[#172033]">الطلاب المسجلون في التدريب</h2>
+        <strong className="mt-1 block text-[48px] font-bold leading-none text-[#0A2C78]">{registered.length}</strong>
+        <p className="m-0 mt-2 text-[14px] text-[#64748B]">من أصل {students.length} طالب</p>
       </div>
 
       <ul className="m-0 list-none space-y-3 p-0" aria-label="توزيع المسجلين حسب مسار التدريب">
@@ -58,13 +54,13 @@ function RegisteredCard({ students, onOpen }) {
           const share = registered.length ? Math.round((value / registered.length) * 100) : 0;
           return (
             <li key={key}>
-              <div className="mb-1 flex items-center justify-between gap-3 text-[13px]">
+              <div className="mb-1 flex items-center justify-between gap-3 text-[14px]">
                 <span className="flex items-center gap-2 font-semibold text-[#334155]">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
                   {label}
                 </span>
                 <span className="text-[#64748B]">
-                  <b className="text-[15px] text-[#0A2C78]">{value}</b>
+                  <b className="text-[16px] text-[#0A2C78]">{value}</b>
                   {registered.length ? ` · ${share}%` : ""}
                 </span>
               </div>
@@ -84,7 +80,7 @@ function RegisteredCard({ students, onOpen }) {
       </ul>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F7] pt-4">
-        <p className="m-0 text-[12px] leading-6 text-[#64748B]">
+        <p className="m-0 text-[13px] leading-6 text-[#64748B]">
           {notRegistered} لم يسجلوا بعد · {underReview} طلبهم قيد المراجعة
         </p>
         <button
@@ -100,20 +96,17 @@ function RegisteredCard({ students, onOpen }) {
 }
 
 /** One of the small cards stacked beside the large one; clickable when it leads to a page. */
-function StatRow({ title, value, detail, icon: Icon, color, onClick }) {
+function StatRow({ title, value, detail, icon: Icon, onClick }) {
   const body = (
     <>
-      <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-        style={{ backgroundColor: `${color}14`, color }}
-      >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#103B9B]">
         <Icon size={20} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold leading-6 text-[#172033]">{title}</span>
-        {detail && <span className="block text-[11px] leading-5 text-[#64748B]">{detail}</span>}
+        <span className="block text-[15px] font-semibold leading-6 text-[#172033]">{title}</span>
+        {detail && <span className="mt-0.5 block text-[13px] leading-5 text-[#64748B]">{detail}</span>}
       </span>
-      <strong className="text-[22px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
+      <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
       {onClick && <ChevronLeft size={16} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />}
     </>
   );
@@ -220,20 +213,18 @@ export default function AdminDashboard() {
       <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RegisteredCard students={students} onOpen={() => navigate("/admin/students")} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          <StatRow title="قيد التدريب الآن" value={count("active")} icon={Activity} color="#103B9B" />
+          <StatRow title="قيد التدريب الآن" value={count("active")} icon={Activity} />
           <StatRow
             title="أنهوا التدريب"
             value={passed + failed}
             detail={`${passed} ناجح · ${failed} راسب`}
             icon={Award}
-            color="#047857"
           />
           <StatRow
             title="طلبات بانتظار قرارك"
             value={awaitingDecision}
             detail="فرص تدريب خارجية اقترحها الطلبة"
             icon={ClipboardList}
-            color="#B54708"
             onClick={() => navigate("/admin/external-training-requests")}
           />
           <StatRow
@@ -241,7 +232,6 @@ export default function AdminDashboard() {
             value={awaitingEvaluation}
             detail="من جهات التدريب ومن الطلبة"
             icon={FileCheck2}
-            color="#7C3AED"
             onClick={() => navigate("/admin/incoming-forms")}
           />
         </div>

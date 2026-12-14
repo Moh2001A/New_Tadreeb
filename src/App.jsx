@@ -3,7 +3,6 @@ import { lazy, Suspense } from "react";
 import AuthGate from "./components/shared/AuthGate";
 import PageLoader from "./components/shared/PageLoader";
 import Toaster from "./components/shared/Toaster";
-import ChatToasts from "./components/shared/ChatToasts";
 
 // Pages are loaded on demand: a visitor downloads only the code of the pages they open.
 // The public landing page stays in the main bundle so the first screen appears immediately.
@@ -194,7 +193,6 @@ function App() {
         </Suspense>
       </AuthGate>
       <Toaster />
-      <ChatToasts />
     </BrowserRouter>
   );
 }

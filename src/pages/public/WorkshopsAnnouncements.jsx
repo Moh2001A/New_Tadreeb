@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
 import { useNavigate } from "react-router-dom";
 import {
@@ -8,7 +8,34 @@ import {
 
 const dateLabel = (value) => new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(`${value}T12:00:00`));
 
+/** True once the element has scrolled into view (then stays true), to start its entrance animation. */
+function useInView(threshold = 0.2) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || shown) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setShown(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shown, threshold]);
+  return [ref, shown];
+}
+
 export default function WorkshopsAnnouncements() {
+  const [stepsRef, stepsShown] = useInView(0.15);
   const navigate = useNavigate();
   const [events, setEvents] = useState(() => getWorkshopEvents({ publishedOnly: true }).filter((event) => event.scope !== "course"));
   useEffect(() => {
@@ -76,20 +103,22 @@ export default function WorkshopsAnnouncements() {
               onClick={() => navigate("/training-provider/register")}
               className="inline-flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[11px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-xs"
             >
-              <span className="whitespace-nowrap">جهات التدريب: سجّل جهتك</span>
+              <span className="whitespace-nowrap">سجّل جهة جديدة</span>
             </button>
           </div>
         </div>
       </header>
 
-      <section className="relative isolate h-[230px] overflow-hidden bg-[#F2F6FC]">
-        <div className="absolute inset-y-0 left-0 w-[78%] bg-cover bg-left bg-no-repeat" style={{ backgroundImage: "url(/university.webp)" }} />
-        <div className="absolute inset-0 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/95 via-35% to-transparent" />
+      <section className="relative isolate overflow-hidden bg-[#F2F6FC] md:h-[230px]">
+        <div className="absolute inset-y-0 left-0 w-full bg-cover bg-left bg-no-repeat md:w-[78%]" style={{ backgroundImage: "url(/university.webp)" }} />
+        {/* Phones: the photo sits behind the text, so it is washed out to keep the text readable.
+            Larger screens: the text has its own clear area on the right and the photo shows on the left. */}
+        <div className="absolute inset-0 bg-[#F8FAFC]/[0.9] md:bg-transparent md:bg-gradient-to-l md:from-[#F8FAFC] md:via-[#F8FAFC] md:via-40% md:to-transparent" />
         <div className="relative mx-auto flex h-full max-w-[1290px] items-center px-5">
-          <div className="ml-auto mr-0 max-w-[470px] py-5 text-right">
+          <div className="ml-auto mr-0 max-w-[500px] py-7 text-right md:py-5">
             <h1 className="text-3xl text-right font-extrabold tracking-tight text-[#103B9B] sm:text-[36px]">ورش وإعلانات</h1>
-            <p className="mt-3 text-right text-sm leading-7 text-[#475569]">تابع أحدث الورش والإعلانات الخاصة بالتدريب الميداني، والإعلانات العامة للعرض فقط ولا تتطلب تسجيلًا أو حسابًا.</p>
-            <span className="mr-0 mt-7 block h-[3px] w-[82px] bg-[#F59E0B]" />
+            <p className="mt-3 text-right text-[15px] font-medium leading-8 text-[#1E293B] sm:text-base">تابع أحدث الورش والإعلانات الخاصة بالتدريب الميداني. الإعلانات العامة للعرض فقط، ولا تتطلب تسجيلًا أو حسابًا.</p>
+            <span className="mr-0 mt-5 block h-[3px] w-[82px] bg-[#F59E0B] md:mt-7" />
           </div>
         </div>
       </section>
@@ -139,7 +168,7 @@ export default function WorkshopsAnnouncements() {
         </div>
 
         {filtered.length ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((event) => <article key={event.id} className="flex min-h-[215px] flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_7px_16px_rgba(15,23,42,0.07)] transition hover:-translate-y-0.5 hover:shadow-lg">
+          {filtered.map((event, index) => <article key={`${type}-${period}-${event.id}`} style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }} className="tadreeb-rise flex min-h-[215px] flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_7px_16px_rgba(15,23,42,0.07)] transition duration-300 ease-out hover:-translate-y-1 hover:border-[#C7D5EE] hover:shadow-[0_16px_32px_rgba(16,59,155,0.12)]">
             <div className="mb-3 flex items-center gap-2">
               <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${event.type === "workshop" ? "bg-cyan-50 text-cyan-700" : "bg-amber-50 text-amber-700"}`}><Star size={12}/>{event.tag}</span>
               <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] text-blue-700">الفئة: {event.audience}</span>
@@ -159,25 +188,25 @@ export default function WorkshopsAnnouncements() {
         </div> : <div className="flex min-h-[300px] items-center justify-center text-center text-sm leading-7 text-[#475569]">لا توجد فعاليات مطابقة لهذه التصفية.<br/>اختر «كل التواريخ» لعرض الفعاليات المتاحة.</div>}
       </main>
 
-      <section className="bg-white py-12">
+      <section ref={stepsRef} className="bg-white py-12">
         <div className="mx-auto max-w-[1290px] px-5">
-          <h2 className="text-2xl font-extrabold text-[#172033]">ما هو التدريب الميداني؟</h2>
-          <p className="mt-4 text-sm leading-7 text-[#8993A2]">تجربة عملية يقضيها طالب الكلية لدى جهة تدريب مناسبة لتخصصه، لتطبيق ما تعلمه ميدانيًا واكتساب خبرة مهنية قبل التخرج.</p>
+          <h2 className={`tadreeb-reveal text-2xl font-extrabold text-[#172033] ${stepsShown ? "is-visible" : ""}`}>ما هو التدريب الميداني؟</h2>
+          <p className={`tadreeb-reveal mt-4 text-sm leading-7 text-[#8993A2] ${stepsShown ? "is-visible" : ""}`} style={{ "--reveal-delay": "80ms" }}>تجربة عملية يقضيها طالب الكلية لدى جهة تدريب مناسبة لتخصصه، لتطبيق ما تعلمه ميدانيًا واكتساب خبرة مهنية قبل التخرج.</p>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["1", "سجّل في مادة التدريب", "التسجيل في مادة التدريب الميداني عبر بوابة الجامعة."],
               ["2", "قدّم على جهة تدريب", "اختر فرصة مناسبة لتخصصك وقدّم طلبك لدى جهة واحدة فقط."],
               ["3", "نفّذ التدريب وتابعه", "تابع حضورك وسجّل تقاريرك أثناء فترة التدريب."],
               ["4", "التقييم والشهادة", "تُقيّم أداءك وتحصل على شهادة إنجاز الساعات."],
-            ].map(([number, title, desc]) => <div key={number} className="rounded-2xl bg-[#F0F2FF] p-5"><div className="mb-4 flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#103B9B] text-sm font-bold text-white">{number}</span><span className="text-xs text-[#103B9B]">الخطوة {number}</span></div><h3 className="font-bold">{title}</h3><p className="mt-2 text-xs leading-6 text-[#8993A2]">{desc}</p></div>)}
+            ].map(([number, title, desc], index) => <div key={number} style={{ "--reveal-delay": `${160 + index * 110}ms` }} className={`tadreeb-reveal group rounded-2xl border border-transparent bg-[#F0F2FF] p-5 hover:-translate-y-1 hover:border-[#D6DEFA] hover:bg-[#E9EDFF] hover:shadow-[0_12px_28px_rgba(16,59,155,0.10)] ${stepsShown ? "is-visible" : ""}`}><div className="mb-4 flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#103B9B] text-sm font-bold text-white transition-transform duration-300 group-hover:scale-110">{number}</span><span className="text-xs text-[#103B9B]">الخطوة {number}</span></div><h3 className="font-bold">{title}</h3><p className="mt-2 text-xs leading-6 text-[#8993A2]">{desc}</p></div>)}
           </div>
         </div>
       </section>
 
-      <footer className="bg-[#103B9B] py-7 text-white">
-        <div className="mx-auto flex max-w-[1290px] flex-wrap items-center justify-between gap-5 px-5 text-xs">
-          <div><b className="block text-sm">بوابة التدريب الميداني</b><span className="mt-2 block text-blue-100">كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span></div>
-          <div className="flex flex-wrap items-center gap-5 text-blue-50"><span className="inline-flex items-center gap-2"><MapPinned size={14}/> غزة - فلسطين</span><span className="inline-flex items-center gap-2"><Phone size={14}/> +970 000 000 000</span><span className="inline-flex items-center gap-2"><Mail size={14}/> training@example.edu</span></div>
+      <footer className="bg-[#103B9B] py-4 text-white">
+        <div className="mx-auto flex max-w-[1290px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 text-xs">
+          <div><b className="block text-[13px]">بوابة التدريب الميداني</b><span className="mt-0.5 block text-[11px] text-blue-100">كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span></div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-blue-50"><span className="inline-flex items-center gap-2"><MapPinned size={14}/> غزة - فلسطين</span><span className="inline-flex items-center gap-2"><Phone size={14}/> +970 000 000 000</span><span className="inline-flex items-center gap-2"><Mail size={14}/> training@example.edu</span></div>
           <span className="text-blue-100">جميع الحقوق محفوظة © 2026</span>
         </div>
       </footer>

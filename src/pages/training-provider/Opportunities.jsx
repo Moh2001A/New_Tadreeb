@@ -1,7 +1,20 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { Plus, SlidersHorizontal, BriefcaseBusiness, Image as ImageIcon } from "lucide-react";
-import { Page, Modal, SearchBox, Tabs, Badge, Info, btn, primary, danger, control, panel } from "./ProviderPageUI";
+import { Plus, SlidersHorizontal, BriefcaseBusiness, Eye, Image as ImageIcon } from "lucide-react";
+import {
+  Page,
+  Modal,
+  SearchBox,
+  Tabs,
+  Badge,
+  Info,
+  btn,
+  btnSm,
+  primary,
+  danger,
+  control,
+  panel,
+} from "./ProviderPageUI";
 import { readDemoDb, writeDemoDb } from "../../api/demoMode";
 import { getActiveProviderOrganizationId, getActiveProviderOrganization } from "../../services/providerOrganization";
 import { getCurrentUser } from "../../api/auth";
@@ -478,7 +491,8 @@ function DemoOpportunities() {
                     />
                   </td>
                   <td className="p-4">
-                    <button className={btn} onClick={() => open("detail", o)}>
+                    <button className={btnSm} onClick={() => open("detail", o)}>
+                      <Eye size={14} aria-hidden="true" />
                       عرض
                     </button>
                   </td>

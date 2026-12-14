@@ -6,7 +6,10 @@ import {
   Check,
   CheckCheck,
   Copy,
+  Download,
+  FileText,
   MessageSquarePlus,
+  Paperclip,
   MoreVertical,
   Pencil,
   Pin,
@@ -20,6 +23,8 @@ import {
 } from "lucide-react";
 import {
   allowedContacts,
+  ATTACHMENT_ACCEPT,
+  attachmentProblem,
   canDeleteMessage,
   canEditMessage,
   currentParticipant,
@@ -31,6 +36,7 @@ import {
   isMessagePinned,
   isPinnedBy,
   markConversationRead,
+  MAX_ATTACHMENTS,
   messagePreview,
   openConversationWith,
   pinnedMessagesOf,
@@ -53,6 +59,7 @@ function timeLabel(value) {
 
 /** The options menu of one message, opened under the message on its side. */
 function MessageMenu({
+  canCopy = true,
   mine,
   canReply,
   pinned,
@@ -107,13 +114,57 @@ function MessageMenu({
           <Pencil size={14} /> تعديل
         </button>
       )}
-      <button type="button" role="menuitem" onClick={onCopy} className={`${item} text-[#172033]`}>
-        <Copy size={14} /> نسخ النص
-      </button>
+      {canCopy && (
+        <button type="button" role="menuitem" onClick={onCopy} className={`${item} text-[#172033]`}>
+          <Copy size={14} /> نسخ النص
+        </button>
+      )}
       {deletable && (
         <button type="button" role="menuitem" onClick={onDelete} className={`${item} text-red-600 hover:bg-red-50`}>
           <Trash2 size={14} /> حذف للطرفين
         </button>
+      )}
+    </div>
+  );
+}
+
+const sizeLabel = (bytes) =>
+  bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} م.ب` : `${Math.max(1, Math.round(bytes / 1024))} ك.ب`;
+
+/** The files of one message: images as thumbnails, other files as a row; both download on click. */
+function Attachments({ files, mine }) {
+  return (
+    <div className="mt-1.5 space-y-1.5">
+      {files.map((file, index) =>
+        String(file.type || "").startsWith("image/") ? (
+          <a
+            key={index}
+            href={file.dataUrl}
+            download={file.name}
+            title={`تنزيل ${file.name}`}
+            className="block overflow-hidden rounded-lg"
+          >
+            <img src={file.dataUrl} alt={file.name} className="max-h-48 w-auto max-w-full rounded-lg object-cover" />
+          </a>
+        ) : (
+          <a
+            key={index}
+            href={file.dataUrl}
+            download={file.name}
+            className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] no-underline transition ${mine ? "bg-white/15 text-white hover:bg-white/25" : "bg-[#F1F5F9] text-[#172033] hover:bg-[#E2E8F0]"}`}
+          >
+            <FileText size={18} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span dir="ltr" className="block truncate text-right font-semibold" title={file.name}>
+                {file.name}
+              </span>
+              <span className={`block text-[11px] ${mine ? "text-white/75" : "text-[#64748B]"}`}>
+                {sizeLabel(file.size)}
+              </span>
+            </span>
+            <Download size={16} className="shrink-0" aria-label="تنزيل" />
+          </a>
+        ),
       )}
     </div>
   );
@@ -147,6 +198,8 @@ export default function ChatPanel() {
   const [error, setError] = useState("");
   const [menuFor, setMenuFor] = useState("");
   const [editing, setEditing] = useState(null); // { id, text } of the message being edited
+  const [files, setFiles] = useState([]); // attachments picked for the next message
+  const fileInputRef = useRef(null);
   const [replyingTo, setReplyingTo] = useState(""); // id of the other side's message being answered
   const [flashId, setFlashId] = useState(""); // message briefly highlighted after jumping to it
   const [pinIndex, setPinIndex] = useState(0); // which pinned message the bar shows
@@ -312,21 +365,49 @@ export default function ChatPanel() {
   };
   const send = (event) => {
     event.preventDefault();
-    if (!active || !draft.trim()) return;
+    if (!active || (!draft.trim() && !(files.length && !editing))) return;
     try {
       if (editing) {
         editChatMessage(active.id, editing.id, draft, me);
         setEditing(null);
         toast({ title: "تم تعديل الرسالة", tone: "success", duration: 2500 });
       } else {
-        sendChatMessage(active.id, draft, me, { replyTo: replyingTo });
+        sendChatMessage(active.id, draft, me, { replyTo: replyingTo, attachments: files });
         setReplyingTo("");
+        setFiles([]);
       }
       setDraft("");
       setError("");
     } catch (err) {
       setError(err.message);
     }
+  };
+
+  // Reads the picked files into the message being written (checked: type, size, how many).
+  const pickFiles = async (list) => {
+    const picked = Array.from(list || []);
+    if (!picked.length) return;
+    const room = MAX_ATTACHMENTS - files.length;
+    const problems = [];
+    if (picked.length > room) problems.push(`يمكن إرفاق ${MAX_ATTACHMENTS} ملفات كحد أقصى في الرسالة الواحدة.`);
+    const accepted = [];
+    for (const file of picked.slice(0, Math.max(0, room))) {
+      const problem = attachmentProblem(file);
+      if (problem) {
+        problems.push(problem);
+        continue;
+      }
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      }).catch(() => "");
+      if (dataUrl) accepted.push({ name: file.name, type: file.type || "", size: file.size, dataUrl });
+      else problems.push(`تعذّرت قراءة «${file.name}».`);
+    }
+    if (accepted.length) setFiles((current) => [...current, ...accepted].slice(0, MAX_ATTACHMENTS));
+    setError(problems.join(" "));
   };
 
   const startReply = (m) => {
@@ -587,7 +668,10 @@ export default function ChatPanel() {
                               </span>
                             </button>
                           )}
-                          <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                          {m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>}
+                          {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                            <Attachments files={m.attachments} mine={mine} />
+                          )}
                           <span
                             className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${mine ? "text-white/70" : "text-[#94A3B8]"}`}
                           >
@@ -618,6 +702,7 @@ export default function ChatPanel() {
                               onReply={() => startReply(m)}
                               onTogglePin={() => pinMessage(m)}
                               onEdit={() => startEdit(m)}
+                              canCopy={Boolean(m.text)}
                               onCopy={() => copyMessage(m)}
                               onDelete={() => removeMessage(m)}
                               onClose={() => setMenuFor("")}
@@ -680,7 +765,59 @@ export default function ChatPanel() {
                 </button>
               </div>
             )}
+            {files.length > 0 && !editing && (
+              <ul className="m-0 flex list-none flex-wrap gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
+                {files.map((file, index) => (
+                  <li
+                    key={`${file.name}-${index}`}
+                    className="flex max-w-[220px] items-center gap-2 rounded-lg border border-[#DCE4F1] bg-white py-1 pl-1 pr-2 text-[12px]"
+                  >
+                    {file.type.startsWith("image/") ? (
+                      <img src={file.dataUrl} alt="" className="h-7 w-7 shrink-0 rounded object-cover" />
+                    ) : (
+                      <FileText size={16} className="shrink-0 text-[#103B9B]" aria-hidden="true" />
+                    )}
+                    <span dir="ltr" className="min-w-0 flex-1 truncate text-right text-[#172033]" title={file.name}>
+                      {file.name}
+                    </span>
+                    <span className="shrink-0 text-[11px] text-[#94A3B8]">{sizeLabel(file.size)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFiles((list) => list.filter((_, i) => i !== index))}
+                      aria-label={`إزالة ${file.name}`}
+                      className="shrink-0 rounded p-0.5 text-[#64748B] hover:bg-slate-100"
+                    >
+                      <X size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <form onSubmit={send} className="flex items-end gap-2 border-t border-[#E2E8F0] p-3">
+              {!editing && (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept={ATTACHMENT_ACCEPT}
+                    className="hidden"
+                    onChange={(e) => {
+                      pickFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    aria-label="إرفاق ملفات"
+                    title={`إرفاق ملفات (حتى ${MAX_ATTACHMENTS} ملفات، 2 ميغابايت لكل ملف)`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] transition hover:border-[#103B9B] hover:text-[#103B9B]"
+                  >
+                    <Paperclip size={18} />
+                  </button>
+                </>
+              )}
               <textarea
                 ref={composerRef}
                 rows={1}
@@ -698,7 +835,7 @@ export default function ChatPanel() {
               />
               <button
                 type="submit"
-                disabled={!draft.trim()}
+                disabled={!draft.trim() && !(files.length && !editing)}
                 aria-label={editing ? "حفظ التعديل" : "إرسال"}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#103B9B] text-white hover:bg-[#0A2C78] disabled:opacity-40"
               >

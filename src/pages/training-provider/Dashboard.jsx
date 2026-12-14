@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, BriefcaseBusiness, Inbox, Plus, Activity, Award } from "lucide-react";
+import { Users, BriefcaseBusiness, Inbox, Plus, Activity, Award, Eye } from "lucide-react";
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
@@ -9,6 +9,7 @@ import { subscribeSupervisors } from "./supervisorsStore";
 import { getProviderNotifications, subscribeProviderNotifications } from "./providerNotificationsStore";
 import { getCurrentUser } from "../../api/auth";
 import { getActiveProviderOrganization } from "../../services/providerOrganization";
+import { btnSm } from "./ProviderPageUI";
 const base = "/training-provider";
 const button =
   "inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] motion-safe:hover:-translate-y-px hover:shadow-sm";
@@ -32,10 +33,10 @@ export default function Dashboard() {
   const drafts = opportunities.filter((x) => x.status === "draft").length;
   // The four student stages, shown stacked beside the large "published opportunities" card.
   const stats = [
-    ["طلبات طلاب جديدة", byStage("new"), Inbox, "#B54708"],
-    ["مقبولون لم يبدأوا", byStage("accepted"), Users, "#0369A1"],
-    ["قيد التدريب", byStage("active"), Activity, "#103B9B"],
-    ["أنهوا التدريب", byStage("completed"), Award, "#047857"],
+    ["طلبات طلاب جديدة", byStage("new"), Inbox],
+    ["مقبولون لم يبدأوا", byStage("accepted"), Users],
+    ["قيد التدريب", byStage("active"), Activity],
+    ["أنهوا التدريب", byStage("completed"), Award],
   ];
   const stageChip = {
     new: ["جديد", "bg-[#E7EDF8] text-[#103B9B]"],
@@ -61,12 +62,12 @@ export default function Dashboard() {
             <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
               <article className={`${panel} flex flex-col items-center justify-center gap-5 p-6 text-center`}>
                 <div className="flex flex-col items-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#ECFDF3]">
-                    <BriefcaseBusiness size={26} className="text-[#15803D]" aria-hidden="true" />
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0FC]">
+                    <BriefcaseBusiness size={26} className="text-[#103B9B]" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-[15px] font-bold text-[#172033]">فرص تدريب منشورة</h2>
+                  <h2 className="mt-4 text-[17px] font-bold text-[#172033]">فرص تدريب منشورة</h2>
                   <strong className="mt-1 block text-[56px] font-bold leading-none text-[#0A2C78]">{published}</strong>
-                  <p className="mt-3 text-[12px] leading-6 text-[#64748B]">
+                  <p className="mt-3 text-[14px] leading-6 text-[#64748B]">
                     {opportunities.length
                       ? `من أصل ${opportunities.length} ${opportunities.length === 1 ? "فرصة" : "فرص"}${drafts ? ` · ${drafts} ${drafts === 1 ? "مسودة" : "مسودات"}` : ""}`
                       : "لم تُضف أي فرصة تدريب بعد."}
@@ -77,16 +78,15 @@ export default function Dashboard() {
                 </button>
               </article>
               <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-1">
-                {stats.map(([label, value, Icon, color]) => (
+                {stats.map(([label, value, Icon]) => (
                   <article key={label} className={`${panel} flex items-center gap-3 px-4 py-3`}>
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                      style={{ backgroundColor: `${color}14` }}
-                    >
-                      <Icon size={19} style={{ color }} aria-hidden="true" />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#103B9B]">
+                      <Icon size={20} aria-hidden="true" />
                     </span>
-                    <span className="min-w-0 flex-1 text-[13px] font-semibold leading-6">{label}</span>
-                    <strong className="text-[22px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
+                    <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6">{label}</span>
+                    <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">
+                      {value}
+                    </strong>
                   </article>
                 ))}
               </div>
@@ -131,7 +131,8 @@ export default function Dashboard() {
                             </span>
                           </td>
                           <td className="px-4 py-3">
-                            <button className={button} onClick={() => navigate(base + "/requests")}>
+                            <button className={btnSm} onClick={() => navigate(base + "/requests")}>
+                              <Eye size={14} aria-hidden="true" />
                               التفاصيل
                             </button>
                           </td>

@@ -209,6 +209,11 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
   }
 }
 
+/* Pages that end with the rights/support footer: keep only a small gap under it. */
+.student-page-main:has(footer) {
+  padding-bottom: 6px !important;
+}
+
 .student-page-breadcrumb {
   display: flex;
   align-items: center;
@@ -432,5 +437,49 @@ main:has(footer) footer {
 @media (prefers-reduced-motion: reduce) {
   .tadreeb-toast {
     animation: none;
+  }
+}
+
+/* Homepage entrance animations: workshop cards rise in one after another; the "what is field
+   training" steps reveal when scrolled into view. Hover lifts use the separate `translate`
+   property, so they do not fight these transforms. */
+@keyframes tadreeb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tadreeb-rise {
+  animation: tadreeb-rise 0.55s cubic-bezier(0.22, 0.7, 0.2, 1) backwards;
+}
+.tadreeb-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.22, 0.7, 0.2, 1),
+    translate 0.3s ease-out,
+    background-color 0.3s ease-out,
+    border-color 0.3s ease-out,
+    box-shadow 0.3s ease-out;
+  /* The stagger delays only the entrance (opacity, transform), never the hover response. */
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0s, 0s, 0s, 0s;
+}
+.tadreeb-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tadreeb-rise {
+    animation: none;
+  }
+  .tadreeb-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

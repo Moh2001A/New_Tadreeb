@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   BadgeCheck,
   Bell,
   Building2,
@@ -117,12 +116,6 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
                     )}
                   </div>
                 </div>
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#64748B] transition group-hover:text-[#103B9B]"
-                  aria-hidden="true"
-                >
-                  <ArrowLeft size={18} strokeWidth={1.7} />
-                </span>
               </article>
             );
           })

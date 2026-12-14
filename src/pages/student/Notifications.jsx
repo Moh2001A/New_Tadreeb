@@ -2,7 +2,7 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { ArrowLeft, Bell, BookOpen, Check, ClipboardCheck, FileText, Megaphone } from "lucide-react";
+import { Bell, BookOpen, Check, ClipboardCheck, FileText, Megaphone } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -656,53 +656,6 @@ function NotificationCard({ notification, onClick }) {
             </div>
           </div>
         </div>
-
-        {/* =================================================
-            OPEN BUTTON
-        ================================================== */}
-
-        <button
-          data-tadreeb-motion="button"
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onClick();
-          }}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="
-            flex
-            h-[38px]
-            w-full
-            shrink-0
-            items-center
-            justify-center
-            gap-2
-            rounded-lg
-            border
-            border-[#E2E8F0]
-            bg-white
-            text-[11px]
-            font-bold
-            text-[#64748B]
-            transition
-
-            hover:border-[#C9D9F8]
-            hover:bg-[#F5F8FF]
-            hover:text-[#103B9B]
-            group-hover:text-[#103B9B]
-
-            md:h-[36px]
-            md:w-[36px]
-            md:rounded-full
-            md:border-0
-            md:bg-transparent
-          "
-        >
-          <span className="md:hidden">فتح الإشعار</span>
-
-          <ArrowLeft size={18} strokeWidth={1.7} />
-        </button>
       </div>
     </article>
   );

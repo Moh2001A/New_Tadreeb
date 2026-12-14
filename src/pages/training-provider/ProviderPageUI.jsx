@@ -8,6 +8,9 @@ import ProviderFooter from "../../components/training-provider/ProviderFooter";
 export const btn =
   "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] hover:shadow-sm motion-safe:hover:-translate-y-px disabled:opacity-50 disabled:pointer-events-none";
 export const primary = btn + " !bg-[#103B9B] !text-white";
+/** Compact action button for table rows (view / details). */
+export const btnSm =
+  "inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#D5DEEE] bg-white px-3 text-[12px] font-semibold text-[#103B9B] transition hover:border-[#103B9B] hover:bg-[#EEF3FF]";
 export const danger = btn + " !border-red-600 !text-red-700";
 export const control =
   "min-h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#103B9B]";

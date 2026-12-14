@@ -5,6 +5,7 @@ import { Bell, Menu, Building2, LogOut, Mail, RotateCcw } from "lucide-react";
 import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
 import { logout as endSession } from "../../api/auth";
 import { resetDemoData } from "../../services/storage";
+import { subscribeNotificationCount, unreadNotificationCount } from "../../services/notificationCount";
 
 export default function PortalHeader({
   role = "student",
@@ -22,6 +23,7 @@ export default function PortalHeader({
   const [panel, setPanel] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(() => getUnreadMessageCount());
+  const [unreadNotifications, setUnreadNotifications] = useState(() => unreadNotificationCount(role));
   const wrap = useRef(null);
 
   useEffect(() => {
@@ -33,6 +35,13 @@ export default function PortalHeader({
       window.removeEventListener(MESSAGES_EVENT, refresh);
       window.removeEventListener("storage", refresh);
     };
+  }, [role]);
+
+  // The bell shows how many notifications are unread; they are read on the notifications page.
+  useEffect(() => {
+    const refresh = () => setUnreadNotifications(unreadNotificationCount(role));
+    refresh();
+    return subscribeNotificationCount(refresh);
   }, [role]);
 
   useEffect(() => {
@@ -122,7 +131,7 @@ export default function PortalHeader({
         <span className="ml-[16px] mr-[15px] h-[32px] w-px shrink-0 bg-[#E2E8F0]" />
         <button
           type="button"
-          aria-label="الإشعارات"
+          aria-label={`الإشعارات${unreadNotifications ? `، ${unreadNotifications} غير مقروءة` : ""}`}
           onClick={() => {
             setPanel("");
             const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student";
@@ -131,6 +140,11 @@ export default function PortalHeader({
           className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#103B9B]"
         >
           <Bell size={20} strokeWidth={1.8} />
+          {unreadNotifications > 0 && (
+            <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white">
+              {unreadNotifications > 99 ? "99+" : unreadNotifications}
+            </span>
+          )}
         </button>
         {role === "student" && (
           <button

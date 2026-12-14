@@ -1,6 +1,7 @@
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import ChatPanel from "../../components/shared/ChatPanel";
+import AcademicFooter from "../../components/shared/AcademicFooter";
 
 // Student messages: conversations with the academic supervisor and with the training providers
 // the student applied to (shared with the other portals through services/chatStore).
@@ -19,6 +20,7 @@ export default function Messages() {
               <p className="mt-1 text-[13px] text-[#64748B]">تواصل مع المشرف الأكاديمي وجهة التدريب.</p>
             </header>
             <ChatPanel />
+            <AcademicFooter audience="student" />
           </div>
         </main>
       </div>
