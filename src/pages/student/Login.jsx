@@ -87,7 +87,7 @@ export default function Login() {
                   setError("");
                 }}
                 placeholder="أدخل رقمك الجامعي"
-                className="h-11 w-full rounded-[7px] border border-[#CBD5E1] bg-white pl-4 pr-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
+                className="h-11 w-full rounded-lg border border-[#CBD5E1] bg-white pl-4 pr-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
               />
               <UserRound size={19} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
             </div>
@@ -109,7 +109,7 @@ export default function Login() {
                   setError("");
                 }}
                 placeholder="كلمة مرور بوابتك الجامعية"
-                className="h-11 w-full rounded-[7px] border border-[#CBD5E1] bg-white px-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
+                className="h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
               />
               <LockKeyhole size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
               <button
@@ -117,7 +117,7 @@ export default function Login() {
                 type="button"
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9]"
+                className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F1F5F9]"
               >
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
@@ -128,7 +128,7 @@ export default function Login() {
             data-tadreeb-motion="button"
             type="submit"
             disabled={submitting}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0A2C78] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "جارٍ التحقق..." : "تسجيل الدخول"}
             <ArrowLeft size={17} />
@@ -163,7 +163,7 @@ export default function Login() {
             aria-modal="true"
             aria-labelledby="not-registered-title"
             aria-describedby="not-registered-description"
-            className="w-full max-w-[560px] rounded-[16px] border border-[#E2E8F0] bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10"
+            className="w-full max-w-[560px] rounded-2xl border border-[#E2E8F0] bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10"
           >
             <div className="mx-auto flex h-[84px] w-[84px] items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309]">
               <LockKeyhole size={39} strokeWidth={1.8} />
@@ -171,7 +171,7 @@ export default function Login() {
 
             <h2
               id="not-registered-title"
-              className="mt-6 text-[23px] font-bold leading-tight text-[#1F2937] sm:text-[26px]"
+              className="mt-6 text-[24px] font-bold leading-tight text-[#1F2937] sm:text-[24px]"
             >
               غير مسجّل في مساق التدريب
             </h2>
@@ -187,7 +187,7 @@ export default function Login() {
               data-tadreeb-motion="button"
               type="button"
               onClick={returnToUniversity}
-              className="mt-6 inline-flex h-12 min-w-[215px] items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] px-7 text-[14px] font-semibold text-white transition hover:bg-[#0B3286] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"
+              className="mt-6 inline-flex h-12 min-w-[215px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[14px] font-semibold text-white transition hover:bg-[#0A2C78] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"
             >
               العودة لبوابة الجامعة
               <ArrowLeft size={17} />

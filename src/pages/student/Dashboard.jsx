@@ -89,7 +89,7 @@ export default function Dashboard() {
         overflow-hidden
         bg-[#F8FAFC]
         font-['Cairo']
-        text-[#1E293B]
+        text-[#172033]
       "
     >
       {/* =====================================================
@@ -117,30 +117,7 @@ export default function Dashboard() {
         {/* =====================================================
             SCROLLABLE CONTENT
         ====================================================== */}
-        <main
-          className="
-            min-h-0
-            flex-1
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            px-4
-            pb-6
-            pt-5
-
-            sm:px-5
-            sm:pt-6
-
-            md:px-6
-            md:pb-7
-            md:pt-7
-
-            xl:px-[40px]
-            xl:pb-[30px]
-            xl:pt-[32px]
-           student-page-main"
-        >
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] student-page-main px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
             {/* =================================================
                 WELCOME BANNER
@@ -151,8 +128,8 @@ export default function Dashboard() {
                 w-full
                 min-h-[118px]
                 items-center
-                rounded-[14px]
-                bg-[#09379A]
+                rounded-xl
+                bg-[#103B9B]
                 px-5
                 py-5
                 text-white
@@ -177,7 +154,7 @@ export default function Dashboard() {
                     leading-[29px]
                     text-white
 
-                    sm:text-[22px]
+                    sm:text-[20px]
                     sm:leading-[30px]
 
                     xl:text-[24px]
@@ -241,7 +218,7 @@ export default function Dashboard() {
                       min-h-[88px]
                       min-w-0
                       items-center
-                      rounded-[12px]
+                      rounded-xl
                       border
                       border-[#E2E8F0]
                       bg-white
@@ -265,11 +242,11 @@ export default function Dashboard() {
                         shrink-0
                         items-center
                         justify-center
-                        rounded-[10px]
+                        rounded-lg
                         border
                         border-[#E2E8F0]/60
                         bg-[#F8FAFC]
-                        text-[#09379A]
+                        text-[#103B9B]
                       "
                     >
                       <Icon size={22} strokeWidth={1.8} />
@@ -306,12 +283,12 @@ export default function Dashboard() {
                         className="
                           m-0
                           mt-[2px]
-                          text-[21px]
+                          text-[20px]
                           font-bold
                           leading-[30px]
-                          text-[#1E293B]
+                          text-[#172033]
 
-                          sm:text-[22px]
+                          sm:text-[20px]
 
                           xl:mt-[3px]
                           xl:text-[24px]
@@ -356,7 +333,7 @@ export default function Dashboard() {
                   w-full
                   min-w-0
                   overflow-hidden
-                  rounded-[14px]
+                  rounded-xl
                   border
                   border-[#E2E8F0]
                   bg-white
@@ -394,9 +371,9 @@ export default function Dashboard() {
                       text-[16px]
                       font-bold
                       leading-[25px]
-                      text-[#1E293B]
+                      text-[#172033]
 
-                      sm:text-[17px]
+                      sm:text-[18px]
 
                       xl:text-[18px]
                       xl:leading-[26px]
@@ -416,14 +393,14 @@ export default function Dashboard() {
                       items-center
                       justify-center
                       gap-[4px]
-                      rounded-[9px]
+                      rounded-lg
                       border
-                      border-[#09379A]
+                      border-[#103B9B]
                       bg-white
                       px-3
                       text-[12px]
                       font-normal
-                      text-[#09379A]
+                      text-[#103B9B]
                       transition
                       hover:bg-[#F8FAFC]
 
@@ -476,9 +453,9 @@ export default function Dashboard() {
                               shrink-0
                               items-center
                               justify-center
-                              rounded-[8px]
+                              rounded-lg
                               bg-[#EEF2F8]
-                              text-[#09379A]
+                              text-[#103B9B]
                             "
                         >
                           <Bell size={17} strokeWidth={1.7} />
@@ -500,7 +477,7 @@ export default function Dashboard() {
                                 text-[12px]
                                 font-semibold
                                 leading-[18px]
-                                text-[#1E293B]
+                                text-[#172033]
 
                                 sm:text-[13px]
                                 sm:leading-[19px]
@@ -517,7 +494,7 @@ export default function Dashboard() {
                                 m-0
                                 mt-[2px]
                                 text-right
-                                text-[10px]
+                                text-[11px]
                                 font-normal
                                 leading-[14px]
                                 text-[#94A3B8]
@@ -565,7 +542,7 @@ export default function Dashboard() {
                         w-[44px]
                         items-center
                         justify-center
-                        rounded-[10px]
+                        rounded-lg
                         bg-[#F8FAFC]
                       "
                     >
@@ -595,7 +572,7 @@ export default function Dashboard() {
                   w-full
                   min-w-0
                   overflow-hidden
-                  rounded-[14px]
+                  rounded-xl
                   border
                   border-[#E2E8F0]
                   bg-white
@@ -633,9 +610,9 @@ export default function Dashboard() {
                       text-[16px]
                       font-bold
                       leading-[25px]
-                      text-[#1E293B]
+                      text-[#172033]
 
-                      sm:text-[17px]
+                      sm:text-[18px]
 
                       xl:text-[18px]
                       xl:leading-[26px]
@@ -655,14 +632,14 @@ export default function Dashboard() {
                       items-center
                       justify-center
                       gap-[4px]
-                      rounded-[9px]
+                      rounded-lg
                       border
-                      border-[#09379A]
+                      border-[#103B9B]
                       bg-white
                       px-3
                       text-[12px]
                       font-normal
-                      text-[#09379A]
+                      text-[#103B9B]
                       transition
                       hover:bg-[#F8FAFC]
 
@@ -699,7 +676,7 @@ export default function Dashboard() {
                             min-h-[86px]
                             w-full
                             items-center
-                            rounded-[10px]
+                            rounded-lg
                             bg-white
                             px-1
                             py-3
@@ -727,9 +704,9 @@ export default function Dashboard() {
                               shrink-0
                               items-center
                               justify-center
-                              rounded-[10px]
+                              rounded-lg
                               border
-                              text-[#09379A]
+                              text-[#103B9B]
 
                               sm:h-[48px]
                               sm:w-[48px]
@@ -754,9 +731,9 @@ export default function Dashboard() {
                                 text-[14px]
                                 font-semibold
                                 leading-[21px]
-                                text-[#1E293B]
+                                text-[#172033]
 
-                                sm:text-[15px]
+                                sm:text-[16px]
                                 sm:leading-[22px]
 
                                 md:truncate
@@ -788,11 +765,11 @@ export default function Dashboard() {
                                   min-h-[23px]
                                   items-center
                                   gap-[5px]
-                                  rounded-[9px]
+                                  rounded-lg
                                   px-2
-                                  text-[10px]
+                                  text-[11px]
                                   leading-[17px]
-                                  text-[#1E293B]
+                                  text-[#172033]
 
                                   sm:h-[24px]
                                   sm:px-[10px]
@@ -822,12 +799,12 @@ export default function Dashboard() {
                                   flex
                                   min-h-[23px]
                                   items-center
-                                  rounded-[9px]
+                                  rounded-lg
                                   border
                                   border-[#E2E8F0]
                                   bg-white
                                   px-2
-                                  text-[10px]
+                                  text-[11px]
                                   leading-[17px]
                                   text-[#64748B]
 

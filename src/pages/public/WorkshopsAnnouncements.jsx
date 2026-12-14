@@ -41,7 +41,7 @@ export default function WorkshopsAnnouncements() {
   const dateFilters = [{ id: "all", label: "كل التواريخ" }, { id: "month", label: "هذا الشهر" }, { id: "week", label: "الأسبوع القادم" }];
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <div dir="rtl" className="min-h-screen bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <header className="sticky top-0 z-30 bg-[#103B9B] text-white shadow-sm">
         <div className="mx-auto flex w-full max-w-[1290px] flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-0 sm:min-h-[62px]">
           <button
@@ -56,7 +56,7 @@ export default function WorkshopsAnnouncements() {
               className="h-11 w-11 shrink-0 object-contain sm:h-[48px] sm:w-[48px]"
             />
             <span className="min-w-0">
-              <b className="m-0 block whitespace-nowrap text-[15px] font-bold leading-[20px] tracking-[.3px]">
+              <b className="m-0 block whitespace-nowrap text-[16px] font-bold leading-[20px] tracking-[.3px]">
                 بوابة التدريب الميداني
               </b>
               <small className="m-0 mt-[2px] block whitespace-nowrap text-[11px] font-medium leading-[16px] text-white/90">
@@ -74,7 +74,7 @@ export default function WorkshopsAnnouncements() {
             </button>
             <button
               onClick={() => navigate("/training-provider/register")}
-              className="inline-flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[10px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-xs"
+              className="inline-flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[11px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-xs"
             >
               <span className="whitespace-nowrap">جهات التدريب: سجّل جهتك</span>
             </button>
@@ -105,10 +105,10 @@ export default function WorkshopsAnnouncements() {
                   type="button"
                   key={item.id}
                   onClick={() => setType(item.id)}
-                  className={`min-h-[34px] rounded-[9px] border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-[11px] xl:text-[13px] ${
+                  className={`min-h-[34px] rounded-lg border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-xl xl:text-[13px] ${
                     isActive
-                      ? "border-[#09379A] bg-[#09379A] text-white"
-                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#09379A]/40 hover:bg-[#F8FAFC]"
+                      ? "border-[#103B9B] bg-[#103B9B] text-white"
+                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#103B9B]/40 hover:bg-[#F8FAFC]"
                   }`}
                 >
                   {item.label}
@@ -125,10 +125,10 @@ export default function WorkshopsAnnouncements() {
                   type="button"
                   key={item.id}
                   onClick={() => setPeriod(item.id)}
-                  className={`min-h-[34px] rounded-[9px] border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-[11px] xl:text-[13px] ${
+                  className={`min-h-[34px] rounded-lg border px-3 text-[12px] font-medium transition-all sm:min-h-[36px] sm:px-4 xl:h-[38px] xl:px-[19px] xl:rounded-xl xl:text-[13px] ${
                     isActive
-                      ? "border-[#09379A] bg-[#09379A] text-white"
-                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#09379A]/40 hover:bg-[#F8FAFC]"
+                      ? "border-[#103B9B] bg-[#103B9B] text-white"
+                      : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#103B9B]/40 hover:bg-[#F8FAFC]"
                   }`}
                 >
                   {item.label}
@@ -141,16 +141,16 @@ export default function WorkshopsAnnouncements() {
         {filtered.length ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((event) => <article key={event.id} className="flex min-h-[215px] flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_7px_16px_rgba(15,23,42,0.07)] transition hover:-translate-y-0.5 hover:shadow-lg">
             <div className="mb-3 flex items-center gap-2">
-              <span className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold ${event.type === "workshop" ? "bg-cyan-50 text-cyan-700" : "bg-amber-50 text-amber-700"}`}><Star size={12}/>{event.tag}</span>
-              <span className="rounded-md bg-blue-50 px-2.5 py-1 text-[11px] text-blue-700">الفئة: {event.audience}</span>
+              <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${event.type === "workshop" ? "bg-cyan-50 text-cyan-700" : "bg-amber-50 text-amber-700"}`}><Star size={12}/>{event.tag}</span>
+              <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] text-blue-700">الفئة: {event.audience}</span>
             </div>
-            <h2 className="mb-4 min-h-[28px] text-[15px] font-bold leading-7 text-[#202B3D]">{event.title}</h2>
+            <h2 className="mb-4 min-h-[28px] text-[16px] font-bold leading-7 text-[#172033]">{event.title}</h2>
             <div className="mb-2 flex items-center gap-2 text-xs text-[#7A8494]"><CalendarDays size={15}/><span>{dateLabel(event.date)} - {event.time}</span></div>
             <div className="mb-4 flex items-center gap-2 text-xs text-[#7A8494]">{event.location.includes("أونلاين") ? <Globe2 size={15}/> : <MapPin size={15}/>}<span>{event.location}</span></div>
             <button
               type="button"
               onClick={() => setSelected(event)}
-              className="mt-auto flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-[#09379A] bg-[#09379A] px-4 text-[13px] font-semibold !text-white transition-all duration-200 hover:-translate-y-px hover:!border-[#072D7D] hover:!bg-[#072D7D] hover:!text-white hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)]"
+              className="mt-auto flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-[#103B9B] px-4 text-[13px] font-semibold !text-white transition-all duration-200 hover:-translate-y-px hover:!border-[#0A2C78] hover:!bg-[#0A2C78] hover:!text-white hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)]"
             >
               <span className="!text-white">عرض التفاصيل</span>
               <ArrowLeft size={15} className="text-white" />
@@ -161,7 +161,7 @@ export default function WorkshopsAnnouncements() {
 
       <section className="bg-white py-12">
         <div className="mx-auto max-w-[1290px] px-5">
-          <h2 className="text-2xl font-extrabold text-[#202B3D]">ما هو التدريب الميداني؟</h2>
+          <h2 className="text-2xl font-extrabold text-[#172033]">ما هو التدريب الميداني؟</h2>
           <p className="mt-4 text-sm leading-7 text-[#8993A2]">تجربة عملية يقضيها طالب الكلية لدى جهة تدريب مناسبة لتخصصه، لتطبيق ما تعلمه ميدانيًا واكتساب خبرة مهنية قبل التخرج.</p>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -184,7 +184,7 @@ export default function WorkshopsAnnouncements() {
 
       {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setSelected(null)}>
         <div dir="rtl" role="dialog" aria-modal="true" aria-labelledby="event-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
-          <div className="mb-5 flex items-start justify-between gap-4"><div><span className="rounded-md bg-blue-50 px-3 py-1 text-xs text-[#103B9B]">{selected.tag}</span><h2 id="event-title" className="mt-3 text-xl font-bold">{selected.title}</h2></div><button onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="إغلاق"><X size={20}/></button></div>
+          <div className="mb-5 flex items-start justify-between gap-4"><div><span className="rounded-lg bg-blue-50 px-3 py-1 text-xs text-[#103B9B]">{selected.tag}</span><h2 id="event-title" className="mt-3 text-xl font-bold">{selected.title}</h2></div><button onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="إغلاق"><X size={20}/></button></div>
           <p className="text-sm leading-8 text-[#64748B]">{selected.description}</p>
           <div className="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm text-[#64748B]"><p className="flex items-center gap-2"><CalendarDays size={17}/>{dateLabel(selected.date)} - {selected.time}</p><p className="flex items-center gap-2"><MapPin size={17}/>{selected.location}</p><p className="flex items-center gap-2"><UserRound size={17}/>الفئة المستهدفة: {selected.audience}</p></div>
           <div className="mt-6 flex justify-end"><button onClick={() => setSelected(null)} className="rounded-xl bg-[#103B9B] px-5 py-2.5 text-sm font-bold text-white">إغلاق</button></div>

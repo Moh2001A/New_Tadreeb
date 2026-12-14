@@ -69,7 +69,7 @@ export default function AdminLogin() {
                 setErrors((p) => ({ ...p, identifier: "", form: "" }));
               }}
               placeholder="أدخل الرقم الوظيفي"
-              className={`h-11 w-full rounded-[7px] border bg-white pr-11 pl-4 text-right text-[13px] outline-none focus:border-[#103B9B] ${errors.identifier ? "border-red-500" : "border-[#CBD5E1]"}`}
+              className={`h-11 w-full rounded-lg border bg-white pr-11 pl-4 text-right text-[13px] outline-none focus:border-[#103B9B] ${errors.identifier ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
             <UserRound size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
           </div>
@@ -91,14 +91,14 @@ export default function AdminLogin() {
                 setErrors((p) => ({ ...p, password: "", form: "" }));
               }}
               placeholder="أدخل كلمة المرور"
-              className={`h-11 w-full rounded-[7px] border bg-white px-11 text-right text-[13px] outline-none focus:border-[#103B9B] ${errors.password ? "border-red-500" : "border-[#CBD5E1]"}`}
+              className={`h-11 w-full rounded-lg border bg-white px-11 text-right text-[13px] outline-none focus:border-[#103B9B] ${errors.password ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
             <LockKeyhole size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
             <button
               type="button"
               aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9]"
+              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F1F5F9]"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -116,7 +116,7 @@ export default function AdminLogin() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] disabled:opacity-60"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0A2C78] disabled:opacity-60"
         >
           {submitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           <ArrowLeft size={17} />

@@ -26,10 +26,10 @@ const blank = {
   image: "",
 };
 const control =
-  "mt-2 h-[44px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-3 text-[13px] outline-none focus:border-[#09379A]";
+  "mt-2 h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white px-3 text-[13px] outline-none focus:border-[#103B9B]";
 function Field({ label, required = false, children }) {
   return (
-    <label className="block min-w-0 text-[13px] font-semibold text-[#1E293B]">
+    <label className="block min-w-0 text-[13px] font-semibold text-[#172033]">
       {label} {required && <span className="text-red-600">*</span>}
       {children}
     </label>
@@ -135,13 +135,13 @@ function LiveOpportunityForm() {
     return (
       <div dir="rtl" className="p-10 font-['Cairo']">
         هذه الفرصة غير موجودة.{" "}
-        <button onClick={() => navigate("/training-provider/opportunities")} className="text-[#09379A]">
+        <button onClick={() => navigate("/training-provider/opportunities")} className="text-[#103B9B]">
           العودة للفرص
         </button>
       </div>
     );
   return (
-    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar
         open={mobile}
         onClose={() => setMobile(false)}
@@ -158,19 +158,19 @@ function LiveOpportunityForm() {
             <ChevronLeft size={14} className="mx-2 inline" />
             {editing ? "تعديل الفرصة" : "إضافة فرصة"}
           </div>
-          <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">
+          <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
             {editing ? "تعديل فرصة تدريب" : "إضافة فرصة تدريب"}
           </h1>
           <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">
             أدخل بيانات الفرصة ثم احفظها كمسودة أو انشرها للطلاب.
           </p>
           {!isApproved && (
-            <div className="mb-5 rounded-[9px] border border-[#F5D7A5] bg-[#FFF8E8] p-4 text-[12px] leading-7 text-[#8A5A12]">
+            <div className="mb-5 rounded-lg border border-[#F5D7A5] bg-[#FFF8E8] p-4 text-[12px] leading-7 text-[#8A5A12]">
               الجهة بانتظار اعتماد الإدارة. يمكنك حفظ الفرصة كمسودة، ولن يُسمح بالنشر قبل الاعتماد.
             </div>
           )}
           <section className="rounded-xl border border-[#E0E7F2] bg-white p-5 sm:p-7">
-            <h2 className="mb-6 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#09379A]">بيانات الفرصة</h2>
+            <h2 className="mb-6 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#103B9B]">بيانات الفرصة</h2>
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Field label="عنوان الفرصة" required>
@@ -258,9 +258,9 @@ function LiveOpportunityForm() {
               </Field>
               <div className="sm:col-span-2">
                 <Field label="صورة الفرصة" required>
-                  <div className="mt-2 flex min-h-[78px] w-full flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3">
+                  <div className="mt-2 flex min-h-[78px] w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-[#E8EEF8] text-[#09379A]">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E8EEF8] text-[#103B9B]">
                         {form.image ? (
                           <img src={form.image} alt="معاينة صورة الفرصة" className="h-full w-full object-cover" />
                         ) : (
@@ -271,12 +271,12 @@ function LiveOpportunityForm() {
                         <span className="block text-[12px] font-semibold text-[#334155]">
                           {form.image ? "تم اختيار صورة الفرصة" : "لم يتم اختيار صورة"}
                         </span>
-                        <span className="mt-1 block text-[10px] text-[#94A3B8]">
+                        <span className="mt-1 block text-[11px] text-[#94A3B8]">
                           حتى 5 ميجابايت، JPG أو PNG أو WebP
                         </span>
                       </span>
                     </div>
-                    <label className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-3 text-[11px] font-semibold text-[#334155] transition hover:border-[#09379A] hover:text-[#09379A]">
+                    <label className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-3 text-[11px] font-semibold text-[#334155] transition hover:border-[#103B9B] hover:text-[#103B9B]">
                       <Upload size={15} />
                       رفع صورة
                       <input
@@ -346,7 +346,7 @@ function LiveOpportunityForm() {
                 onClick={() => submit(true)}
                 disabled={!isApproved}
                 title={!isApproved ? "يجب اعتماد جهة التدريب أولًا" : undefined}
-                className="flex h-11 items-center gap-2 rounded-lg bg-[#09379A] px-5 text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send size={17} />
                 {editing && existing.status === "published" ? "حفظ التعديلات" : "نشر الفرصة"}

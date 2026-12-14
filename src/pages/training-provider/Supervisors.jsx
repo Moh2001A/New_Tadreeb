@@ -52,7 +52,7 @@ function Overlay({ title, subtitle, drawer = false, width = "720px", close, chil
     <div
       dir="rtl"
       className={
-        "fixed inset-y-0 left-0 right-0 md:right-[280px] z-[190] flex bg-[#111c2d]/95 " +
+        "fixed inset-y-0 left-0 right-0 md:right-[280px] z-[190] flex bg-[#172033]/95 " +
         (drawer ? "justify-start" : "items-center justify-center p-4")
       }
       onMouseDown={(e) => {
@@ -66,12 +66,12 @@ function Overlay({ title, subtitle, drawer = false, width = "720px", close, chil
         style={{ maxWidth: width }}
         className={
           "flex w-full flex-col bg-white p-6 shadow-xl motion-safe:transition " +
-          (drawer ? "h-full" : "max-h-[92dvh] rounded-[16px]")
+          (drawer ? "h-full" : "max-h-[92dvh] rounded-2xl")
         }
       >
         <header className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[22px] font-bold text-[#103B9B]">{title}</h2>
+            <h2 className="text-[20px] font-bold text-[#103B9B]">{title}</h2>
             {subtitle && <p className="mt-2 text-[13px] text-slate-500">{subtitle}</p>}
           </div>
           <button aria-label="إغلاق" onClick={close} className="rounded-lg p-2 text-[#103B9B] hover:bg-slate-100">

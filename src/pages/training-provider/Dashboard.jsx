@@ -11,8 +11,8 @@ import { getCurrentUser } from "../../api/auth";
 import { getActiveProviderOrganization } from "../../services/providerOrganization";
 const base = "/training-provider";
 const button =
-  "inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] motion-safe:hover:-translate-y-px hover:shadow-sm";
-const panel = "min-w-0 rounded-[13px] border border-[#E2E8F0] bg-white";
+  "inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] motion-safe:hover:-translate-y-px hover:shadow-sm";
+const panel = "min-w-0 rounded-xl border border-[#E2E8F0] bg-white";
 export default function Dashboard() {
   const navigate = useNavigate();
   const [, refresh] = useState(0);
@@ -43,13 +43,13 @@ export default function Dashboard() {
     rejected: ["مرفوض", "bg-red-100 text-red-700"],
   };
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
         <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main">
           <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
-            <div className="rounded-[12px] bg-[#103B9B] px-5 py-6 text-white sm:px-7">
+            <div className="rounded-xl bg-[#103B9B] px-5 py-6 text-white sm:px-7">
               <h1 className="m-0 text-[24px] font-bold leading-[1.5] sm:text-[28px]">مرحباً بكم، {name}</h1>
               <p className="m-0 mt-[6px] text-[13px] leading-6 text-white/90">
                 إدارة فرص التدريب وطلبات الطلاب والمشرفين من مكان واحد.
@@ -62,13 +62,13 @@ export default function Dashboard() {
                     <Icon size={21} style={{ color }} className="shrink-0" />
                     <span className="text-[12px] font-semibold leading-6">{label}</span>
                   </div>
-                  <strong className="mt-2 block text-[24px] font-bold leading-8 text-[#092B78]">{value}</strong>
+                  <strong className="mt-2 block text-[24px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
                 </article>
               ))}
             </div>
             <section className="mt-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="m-0 text-[16px] font-bold text-[#092B78]">أحدث طلبات الطلاب</h2>
+                <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">أحدث طلبات الطلاب</h2>
                 <button className={button} onClick={() => navigate(base + "/requests")}>
                   عرض جميع الطلبات
                 </button>
@@ -127,7 +127,7 @@ export default function Dashboard() {
             </section>
             <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
               <section className={`${panel} p-5`}>
-                <h2 className="m-0 mb-4 text-[16px] font-bold text-[#092B78]">آخر النشاطات والإشعارات</h2>
+                <h2 className="m-0 mb-4 text-[16px] font-bold text-[#0A2C78]">آخر النشاطات والإشعارات</h2>
                 {notifications.slice(0, 3).map((n) => (
                   <div key={n.id} className="flex items-center gap-3 border-b border-[#E2E8F0] py-3 last:border-0">
                     <span className="h-2 w-2 shrink-0 rounded-full bg-[#103B9B]" />
@@ -143,7 +143,7 @@ export default function Dashboard() {
                 {!notifications.length && <p className="py-4 text-[13px] text-[#64748B]">لا توجد إشعارات جديدة.</p>}
               </section>
               <section className={`${panel} p-5`}>
-                <h2 className="m-0 text-[16px] font-bold text-[#092B78]">إجراءات سريعة</h2>
+                <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">إجراءات سريعة</h2>
                 <p className="my-3 text-[13px] text-[#64748B]">أنشئ فرصة جديدة أو انتقل إلى إدارة الطلاب والمشرفين.</p>
                 <div className="flex flex-wrap gap-2">
                   <button

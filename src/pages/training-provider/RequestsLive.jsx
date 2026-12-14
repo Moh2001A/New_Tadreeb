@@ -43,7 +43,7 @@ const colors = {
   rejected: "bg-[#FEE2E2] text-[#C81E1E]",
 };
 const btn =
-  "inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[13px] text-[#17233B] hover:bg-[#F8FAFC]";
+  "inline-flex h-[44px] items-center justify-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-4 text-[13px] text-[#172033] hover:bg-[#F8FAFC]";
 function Badge({ status }) {
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] ${colors[status]}`}>
@@ -71,7 +71,7 @@ function Overlay({ children, onClose, wide = false }) {
         dir="rtl"
         role="dialog"
         aria-modal="true"
-        className={`max-h-[min(92vh,850px)] w-full overflow-y-auto rounded-[14px] bg-white text-right shadow-2xl ${wide ? "max-w-[520px]" : "max-w-[530px]"}`}
+        className={`max-h-[min(92vh,850px)] w-full overflow-y-auto rounded-xl bg-white text-right shadow-2xl ${wide ? "max-w-[520px]" : "max-w-[530px]"}`}
       >
         {children}
       </div>
@@ -87,7 +87,7 @@ function ModalHeading({ title, desc, Icon, color = "orange" }) {
       >
         <Icon size={26} />
       </span>
-      <h2 className="text-[22px] font-bold text-[#17233B]">{title}</h2>
+      <h2 className="text-[20px] font-bold text-[#172033]">{title}</h2>
       <p className="mt-3 text-[14px] leading-7 text-[#64748B]">{desc}</p>
     </>
   );
@@ -221,7 +221,7 @@ export default function Requests() {
   };
   const unavailable = (name) => setNotice(`صفحة «${name}» لم تُنجز بعد.`);
   return (
-    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar
         open={mobile}
         onClose={() => setMobile(false)}
@@ -238,9 +238,11 @@ export default function Requests() {
                 <span aria-hidden="true" className="text-[#94A3B8]">
                   ›
                 </span>
-                <strong className="font-bold text-[#09379A]">طلبات الطلاب</strong>
+                <strong className="font-bold text-[#103B9B]">طلبات الطلاب</strong>
               </div>
-              <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">طلبات الطلاب</h1>
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+                طلبات الطلاب
+              </h1>
               <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">
                 راجع الطلبات المقدمة على فرص الجهة واتخذ القرار.
               </p>
@@ -290,7 +292,7 @@ export default function Requests() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="ابحث باسم الطالب أو الرقم الجامعي أو رقم الطلب..."
-                className="h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-3 text-[13px] outline-none focus:border-[#09379A]"
+                className="h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-3 text-[13px] outline-none focus:border-[#103B9B]"
               />
             </div>
             <div className="relative">
@@ -305,7 +307,7 @@ export default function Requests() {
                     <button
                       key={v}
                       onClick={() => setFilterOpp(v)}
-                      className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${filterOpp === v ? "font-bold text-[#09379A]" : ""}`}
+                      className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${filterOpp === v ? "font-bold text-[#103B9B]" : ""}`}
                     >
                       {n}
                     </button>
@@ -320,7 +322,7 @@ export default function Requests() {
                           setFilterMajor(v);
                           setMenu("");
                         }}
-                        className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${filterMajor === v ? "font-bold text-[#09379A]" : ""}`}
+                        className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${filterMajor === v ? "font-bold text-[#103B9B]" : ""}`}
                       >
                         {n}
                       </button>
@@ -365,19 +367,19 @@ export default function Requests() {
               <button
                 key={v}
                 onClick={() => setTab(v)}
-                className={`rounded-full border px-4 py-2 text-[12px] ${tab === v ? "border-[#09379A] bg-[#09379A] text-white" : "border-[#E0E7F2] bg-white text-[#64748B]"}`}
+                className={`rounded-full border px-4 py-2 text-[12px] ${tab === v ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#E0E7F2] bg-white text-[#64748B]"}`}
               >
                 {n} {counts[v]}
               </button>
             ))}
           </div>
-          <section className="rounded-[12px] border border-[#E0E7F2] bg-white p-4 sm:p-6">
+          <section className="rounded-xl border border-[#E0E7F2] bg-white p-4 sm:p-6">
             {visible.length === 0 ? (
               <div className="py-16 text-center">
-                <span className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]">
+                <span className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
                   <Inbox size={33} />
                 </span>
-                <h2 className="mt-4 text-[19px] font-bold">
+                <h2 className="mt-4 text-[18px] font-bold">
                   {q || filterOpp !== "all" || filterMajor !== "all" ? "لا توجد نتائج" : "لا توجد طلبات"}
                 </h2>
                 <p className="mt-3 text-[13px] text-[#64748B]">
@@ -409,7 +411,7 @@ export default function Requests() {
                         <tr key={a.id} className="border-b">
                           <td className="border-b border-[#E0E7F2] px-3 py-4">
                             <div className="flex items-center gap-3">
-                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E7EDF8] font-bold text-[#09379A]">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E7EDF8] font-bold text-[#103B9B]">
                                 {a.name[0]}
                               </span>
                               <div>
@@ -440,7 +442,7 @@ export default function Requests() {
                                 <>
                                   <button
                                     onClick={() => open("accept", a)}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-[#09379A] px-3 py-2 text-white"
+                                    className="inline-flex items-center gap-2 rounded-lg bg-[#103B9B] px-3 py-2 text-white"
                                   >
                                     <Check size={16} />
                                     قبول
@@ -478,7 +480,7 @@ export default function Requests() {
                       <button
                         key={i}
                         onClick={() => setPage(i + 1)}
-                        className={`h-9 w-9 rounded-full ${page === i + 1 ? "bg-[#09379A] text-white" : "border border-[#E0E7F2]"}`}
+                        className={`h-9 w-9 rounded-full ${page === i + 1 ? "bg-[#103B9B] text-white" : "border border-[#E0E7F2]"}`}
                       >
                         {i + 1}
                       </button>
@@ -510,7 +512,7 @@ export default function Requests() {
             <div dir="rtl" className="flex h-full w-full max-w-[520px] flex-col bg-white text-right shadow-xl">
               <div className="flex items-start justify-between border-b border-[#E0E7F2] p-6">
                 <div>
-                  <h2 className="text-[21px] font-bold">{selected.name}</h2>
+                  <h2 className="text-[20px] font-bold">{selected.name}</h2>
                   <p className="text-[12px] text-[#64748B]">تفاصيل الطلب {selected.id}</p>
                 </div>
                 <button onClick={close} className={btn} aria-label="إغلاق">
@@ -538,7 +540,7 @@ export default function Requests() {
                   ))}
                 </div>
                 <section>
-                  <h3 className="mb-4 text-[14px] font-bold text-[#09379A]">الفرصة المطلوبة</h3>
+                  <h3 className="mb-4 text-[14px] font-bold text-[#103B9B]">الفرصة المطلوبة</h3>
                   <button
                     onClick={() => navigate(`/training-provider/opportunities/${selected.opportunityId}`)}
                     className="flex w-full items-center justify-between gap-4 rounded-lg border border-[#E0E7F2] p-4"
@@ -551,18 +553,18 @@ export default function Requests() {
                   </button>
                 </section>
                 <section>
-                  <h3 className="mb-3 text-[14px] font-bold text-[#09379A]">سبب رغبة الطالب</h3>
+                  <h3 className="mb-3 text-[14px] font-bold text-[#103B9B]">سبب رغبة الطالب</h3>
                   <p className="text-[13px] leading-7">{selected.reason}</p>
                 </section>
                 {selected.status === "rejected" && (
                   <section>
-                    <h3 className="mb-3 text-[14px] font-bold text-[#09379A]">سبب الرفض المرسل للطالب</h3>
+                    <h3 className="mb-3 text-[14px] font-bold text-[#103B9B]">سبب الرفض المرسل للطالب</h3>
                     <p className="text-[13px] leading-7">{selected.rejectionReason || "غير محدد"}</p>
                   </section>
                 )}
                 {selected.status === "accepted" && (
                   <section>
-                    <h3 className="mb-3 text-[14px] font-bold text-[#09379A]">بيانات القبول</h3>
+                    <h3 className="mb-3 text-[14px] font-bold text-[#103B9B]">بيانات القبول</h3>
                     <p className="text-[13px]">
                       المشرف: {selected.supervisor || "—"} — تاريخ البدء: {selected.startDate || "—"}
                     </p>
@@ -574,7 +576,7 @@ export default function Requests() {
                   <>
                     <button
                       onClick={() => open("accept", selected)}
-                      className="rounded-lg bg-[#09379A] px-5 py-3 text-white"
+                      className="rounded-lg bg-[#103B9B] px-5 py-3 text-white"
                     >
                       ✓ قبول
                     </button>
@@ -664,7 +666,7 @@ export default function Requests() {
             <div className="mt-5 flex gap-3">
               <button
                 onClick={() => decide(dialog)}
-                className={`flex h-11 items-center gap-2 rounded-lg px-5 text-white ${dialog === "accept" ? "bg-[#09379A]" : "bg-[#C81E1E]"}`}
+                className={`flex h-11 items-center gap-2 rounded-lg px-5 text-white ${dialog === "accept" ? "bg-[#103B9B]" : "bg-[#C81E1E]"}`}
               >
                 {dialog === "accept" ? <Check size={17} /> : <X size={17} />}تأكيد{" "}
                 {dialog === "accept" ? "القبول" : "الرفض"}
@@ -706,7 +708,7 @@ export default function Requests() {
             {error && <p className="mt-2 text-[12px] text-red-600">{error}</p>}
             <div className="mt-6 flex gap-3">
               <button
-                className="rounded-lg bg-[#09379A] px-5 py-3 text-white"
+                className="rounded-lg bg-[#103B9B] px-5 py-3 text-white"
                 onClick={() => {
                   if (!selected?.id) {
                     setError("هذا الحقل مطلوب");

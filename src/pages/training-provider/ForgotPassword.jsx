@@ -46,7 +46,7 @@ export default function ForgotPassword() {
       {!sent ? (
         <>
           <header className="mb-7 text-right">
-            <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[31px]">نسيت كلمة المرور؟</h1>
+            <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[32px]">نسيت كلمة المرور؟</h1>
             <p className="mt-2 text-[13px] leading-6 text-[#64748B]">أدخل بريد الجهة وسنرسل لك رابطاً لإعادة التعيين.</p>
           </header>
 
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
                   }}
                   placeholder="name@company.ps"
                   autoComplete="email"
-                  className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-4 text-left text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+                  className={`h-11 w-full rounded-lg border bg-white pl-11 pr-4 text-left text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
                 />
                 <Mail
                   size={19}
@@ -81,14 +81,14 @@ export default function ForgotPassword() {
               type="submit"
               disabled={submitting}
               data-tadreeb-motion="button"
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286] disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
             >
               {submitting ? "جارٍ إرسال الرابط..." : "إرسال الرابط"}
             </button>
             <button
               type="button"
               onClick={() => navigate("/training-provider/login")}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#D7DFEB] bg-white text-[13px] font-semibold text-[#334155] transition hover:border-[#AFC1E2] hover:bg-[#F8FAFC]"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D7DFEB] bg-white text-[13px] font-semibold text-[#334155] transition hover:border-[#AFC1E2] hover:bg-[#F8FAFC]"
             >
               العودة لتسجيل الدخول <ArrowLeft size={16} />
             </button>
@@ -99,7 +99,7 @@ export default function ForgotPassword() {
           <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
             <CheckCircle2 size={37} />
           </div>
-          <h1 className="mt-6 text-[27px] font-bold text-[#172338] sm:text-[31px]">تحقق من بريدك</h1>
+          <h1 className="mt-6 text-[28px] font-bold text-[#172338] sm:text-[32px]">تحقق من بريدك</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
             إذا كان البريد مسجلاً لدينا، فسيتم إرسال رابط إعادة التعيين إليه.
           </p>

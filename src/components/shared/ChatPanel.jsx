@@ -116,7 +116,7 @@ export default function ChatPanel() {
   return (
     <div
       dir="rtl"
-      className="flex h-[calc(100dvh-210px)] min-h-[520px] overflow-hidden rounded-[14px] border border-[#E2E8F0] bg-white"
+      className="flex h-[calc(100dvh-210px)] min-h-[520px] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white"
     >
       {/* Conversation list */}
       <aside
@@ -126,11 +126,11 @@ export default function ChatPanel() {
           <button
             type="button"
             onClick={() => setPicker(true)}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] text-[13px] font-semibold text-white hover:bg-[#0A2C78]"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-semibold text-white hover:bg-[#0A2C78]"
           >
             <MessageSquarePlus size={17} /> محادثة جديدة
           </button>
-          <label className="flex h-10 items-center gap-2 rounded-[9px] border border-[#E2E8F0] px-3">
+          <label className="flex h-10 items-center gap-2 rounded-lg border border-[#E2E8F0] px-3">
             <Search size={15} className="text-[#94A3B8]" />
             <input
               value={query}
@@ -153,14 +153,14 @@ export default function ChatPanel() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <b className="truncate text-[13px] text-[#172033]">{c.otherInfo.name}</b>
-                    <span className="shrink-0 text-[10px] text-[#94A3B8]">{timeLabel(c.last?.at || c.createdAt)}</span>
+                    <span className="shrink-0 text-[11px] text-[#94A3B8]">{timeLabel(c.last?.at || c.createdAt)}</span>
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
                     <span className="truncate text-[11px] text-[#64748B]">
                       {c.last ? `${c.last.from === me ? "أنت: " : ""}${c.last.text}` : c.otherInfo.role}
                     </span>
                     {c.unread > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#F97316] px-1.5 text-[10px] font-bold text-white">
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#F97316] px-1.5 text-[11px] font-bold text-white">
                         {c.unread}
                       </span>
                     )}
@@ -206,11 +206,11 @@ export default function ChatPanel() {
                   return (
                     <div key={m.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
                       <div
-                        className={`max-w-[78%] rounded-[14px] px-3.5 py-2 text-[13px] leading-6 shadow-sm ${mine ? "rounded-br-[4px] bg-[#103B9B] text-white" : "rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#172033]"}`}
+                        className={`max-w-[78%] rounded-xl px-3.5 py-2 text-[13px] leading-6 shadow-sm ${mine ? "rounded-br-[4px] bg-[#103B9B] text-white" : "rounded-bl-[4px] border border-[#E2E8F0] bg-white text-[#172033]"}`}
                       >
                         <p className="whitespace-pre-wrap break-words">{m.text}</p>
                         <span
-                          className={`mt-0.5 flex items-center justify-end gap-1 text-[10px] ${mine ? "text-white/70" : "text-[#94A3B8]"}`}
+                          className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${mine ? "text-white/70" : "text-[#94A3B8]"}`}
                         >
                           {timeLabel(m.at)}
                           {mine && (seen ? <CheckCheck size={13} /> : <Check size={13} />)}
@@ -235,13 +235,13 @@ export default function ChatPanel() {
                   if (e.key === "Enter" && !e.shiftKey) send(e);
                 }}
                 placeholder="اكتب رسالتك..."
-                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-[10px] border border-[#E2E8F0] px-3 py-2.5 text-[13px] outline-none focus:border-[#103B9B]"
+                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-lg border border-[#E2E8F0] px-3 py-2.5 text-[13px] outline-none focus:border-[#103B9B]"
               />
               <button
                 type="submit"
                 disabled={!draft.trim()}
                 aria-label="إرسال"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#103B9B] text-white hover:bg-[#0A2C78] disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#103B9B] text-white hover:bg-[#0A2C78] disabled:opacity-40"
               >
                 <Send size={18} className="-scale-x-100" />
               </button>
@@ -271,7 +271,7 @@ export default function ChatPanel() {
             dir="rtl"
             role="dialog"
             aria-modal="true"
-            className="flex max-h-[80vh] w-full max-w-md flex-col rounded-[15px] bg-white shadow-2xl"
+            className="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
               <h2 className="text-[16px] font-bold text-[#172033]">محادثة جديدة</h2>
@@ -285,7 +285,7 @@ export default function ChatPanel() {
               </button>
             </div>
             <div className="p-4">
-              <label className="flex h-10 items-center gap-2 rounded-[9px] border border-[#E2E8F0] px-3">
+              <label className="flex h-10 items-center gap-2 rounded-lg border border-[#E2E8F0] px-3">
                 <Search size={15} className="text-[#94A3B8]" />
                 <input
                   autoFocus
@@ -303,7 +303,7 @@ export default function ChatPanel() {
                     key={c.id}
                     type="button"
                     onClick={() => startWith(c.id)}
-                    className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-right hover:bg-[#F5F8FF]"
+                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right hover:bg-[#F5F8FF]"
                   >
                     <Avatar info={c} size={38} />
                     <span className="min-w-0">

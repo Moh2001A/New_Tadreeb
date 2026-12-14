@@ -15,7 +15,7 @@ function read() {
 function Card({ title, children }) {
   return (
     <section className={panel + " p-5 space-y-4"}>
-      <h2 className="text-[16px] font-bold text-[#092B78]">{title}</h2>
+      <h2 className="text-[16px] font-bold text-[#0A2C78]">{title}</h2>
       {children}
     </section>
   );

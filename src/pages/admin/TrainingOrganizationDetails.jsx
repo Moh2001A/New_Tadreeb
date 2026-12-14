@@ -191,7 +191,7 @@ export default function TrainingOrganizationDetails() {
   }
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AdminHeader />
@@ -206,13 +206,15 @@ export default function TrainingOrganizationDetails() {
                 جهات التدريب
               </button>
               <ChevronLeft size={15} />
-              <span aria-current="page" className="font-bold text-[#09379A]">
+              <span aria-current="page" className="font-bold text-[#103B9B]">
                 تفاصيل جهة التدريب
               </span>
             </div>
 
             <header className="mb-6">
-              <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">تفاصيل جهة التدريب</h1>
+              <h1 className="m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+                تفاصيل جهة التدريب
+              </h1>
             </header>
 
             {notice && (
@@ -227,21 +229,21 @@ export default function TrainingOrganizationDetails() {
               </div>
             )}
 
-            <section className="rounded-[12px] border border-[#E0E7F2] bg-white p-5 sm:p-7">
+            <section className="rounded-xl border border-[#E0E7F2] bg-white p-5 sm:p-7">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#EEF4FF] text-[#103B9B]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]">
                     <Building2 size={23} />
                   </span>
                   <div>
-                    <h2 className="m-0 text-[19px] font-bold">{organization.name || "جهة التدريب"}</h2>
+                    <h2 className="m-0 text-[18px] font-bold">{organization.name || "جهة التدريب"}</h2>
                     <p className="m-0 mt-1 text-[12px] text-[#64748B]">
                       {valueOrDash(organization.city || organization.location)}
                     </p>
                   </div>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-[7px] px-3 py-1.5 text-[11px] font-semibold ${status.cls}`}
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold ${status.cls}`}
                 >
                   {organization.status === "approved" ? (
                     <Check size={13} />
@@ -261,7 +263,7 @@ export default function TrainingOrganizationDetails() {
                       <Icon size={15} />
                       {label}
                     </div>
-                    <p className="m-0 break-words text-[13px] font-semibold text-[#1E293B]">{value}</p>
+                    <p className="m-0 break-words text-[13px] font-semibold text-[#172033]">{value}</p>
                   </div>
                 ))}
               </div>
@@ -278,19 +280,19 @@ export default function TrainingOrganizationDetails() {
               </div>
 
               <div className="mt-6 border-t border-[#EEF2F7] pt-5">
-                <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold text-[#17233B]">
+                <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold text-[#172033]">
                   <BookOpen size={16} className="text-[#103B9B}" /> وثيقة إثبات نشاط الجهة
                 </h3>
                 {documentLoading ? (
                   <p className="text-[12px] text-[#64748B]">جارٍ تحميل الوثيقة...</p>
                 ) : registrationDocument?.url ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#DCE5F2] bg-[#F8FAFC] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#DCE5F2] bg-[#F8FAFC] p-4">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]">
                         <FileCheck2 size={20} />
                       </span>
                       <div className="min-w-0">
-                        <p className="m-0 break-all text-[12px] font-semibold text-[#1E293B]">
+                        <p className="m-0 break-all text-[12px] font-semibold text-[#172033]">
                           {registrationDocument.name}
                         </p>
                         <p className="m-0 mt-1 text-[11px] text-[#64748B]">
@@ -310,7 +312,7 @@ export default function TrainingOrganizationDetails() {
                       <a
                         href={registrationDocument.url}
                         download={registrationDocument.name}
-                        className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0B3286]"
+                        className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
                       >
                         تحميل
                       </a>
@@ -349,7 +351,7 @@ export default function TrainingOrganizationDetails() {
                       setModal("approve");
                       setError("");
                     }}
-                    className="inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
+                    className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
                   >
                     <Check size={16} /> اعتماد الجهة
                   </button>
@@ -360,7 +362,7 @@ export default function TrainingOrganizationDetails() {
                       setReason("");
                       setError("");
                     }}
-                    className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
+                    className="inline-flex h-[44px] items-center gap-2 rounded-lg border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
                   >
                     <X size={16} /> رفض الجهة
                   </button>
@@ -386,7 +388,7 @@ export default function TrainingOrganizationDetails() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="decision-title"
-            className="w-full max-w-[480px] rounded-[12px] bg-white p-6 shadow-2xl"
+            className="w-full max-w-[480px] rounded-xl bg-white p-6 shadow-2xl"
           >
             {modal === "approve" ? (
               <>
@@ -401,7 +403,7 @@ export default function TrainingOrganizationDetails() {
                   <button
                     disabled={saving}
                     onClick={decide}
-                    className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#07845B] px-5 text-[12px] font-semibold text-white disabled:opacity-60"
+                    className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white disabled:opacity-60"
                   >
                     <Check size={15} />
                     {saving ? "جارٍ الحفظ..." : "تأكيد الاعتماد"}
@@ -409,7 +411,7 @@ export default function TrainingOrganizationDetails() {
                   <button
                     disabled={saving}
                     onClick={() => setModal("")}
-                    className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+                    className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
                   >
                     إلغاء
                   </button>
@@ -430,21 +432,21 @@ export default function TrainingOrganizationDetails() {
                   onChange={(e) => setReason(e.target.value)}
                   rows={4}
                   placeholder="اكتب السبب..."
-                  className={`w-full resize-y rounded-[8px] border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`}
+                  className={`w-full resize-y rounded-lg border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`}
                 />
                 {error && <p className="mb-3 mt-1 text-[11px] text-red-600">{error}</p>}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <button
                     disabled={saving}
                     onClick={decide}
-                    className="h-[42px] rounded-[8px] border border-[#DC2626] px-5 text-[12px] font-semibold text-[#B91C1C] disabled:opacity-60"
+                    className="h-[42px] rounded-lg border border-[#DC2626] px-5 text-[12px] font-semibold text-[#B91C1C] disabled:opacity-60"
                   >
                     {saving ? "جارٍ الحفظ..." : "تأكيد الرفض"}
                   </button>
                   <button
                     disabled={saving}
                     onClick={() => setModal("")}
-                    className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+                    className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
                   >
                     إلغاء
                   </button>

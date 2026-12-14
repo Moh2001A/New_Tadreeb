@@ -99,7 +99,9 @@ export default function TrainingOrganizations() {
   return (
     <AdminPageLayout breadcrumb="جهات التدريب">
       <header className="mb-7">
-        <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">جهات التدريب</h1>
+        <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+          جهات التدريب
+        </h1>
         <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">راجع طلبات انضمام جهات التدريب واتخذ قرار الاعتماد</p>
       </header>
 
@@ -107,7 +109,7 @@ export default function TrainingOrganizations() {
         <div
           role="tablist"
           aria-label="حالات جهات التدريب"
-          className="inline-flex max-w-full flex-wrap rounded-[12px] border border-[#E0E7F2] bg-white p-1"
+          className="inline-flex max-w-full flex-wrap rounded-xl border border-[#E0E7F2] bg-white p-1"
         >
           {TABS.map(({ id, label }) => (
             <button
@@ -144,11 +146,11 @@ export default function TrainingOrganizations() {
             setPage(1);
           }}
           placeholder="ابحث باسم جهة التدريب أو التخصص..."
-          className="h-[44px] w-full max-w-[520px] rounded-[8px] border border-[#E0E7F2] bg-white pr-11 pl-4 text-[12px] outline-none focus:border-[#103B9B]"
+          className="h-[44px] w-full max-w-[520px] rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-4 text-[12px] outline-none focus:border-[#103B9B]"
         />
       </div>
 
-      <section className="overflow-hidden rounded-[12px] border border-[#E0E7F2] bg-white">
+      <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
         <div className="overflow-x-auto">
           <table className="rt w-full min-w-[650px] border-collapse text-right text-[12px]">
             <thead className="bg-[#F8FAFC] text-[#64748B]">
@@ -169,12 +171,12 @@ export default function TrainingOrganizations() {
                   <tr key={item.id} className="border-t border-[#E6EBF5] hover:bg-[#FAFBFE]">
                     <td className="px-5 py-4 font-semibold">{item.name || "—"}</td>
                     <td className="px-5 py-4">
-                      <span className="inline-flex rounded-[7px] bg-[#EEF4FF] px-3 py-1.5 text-[#16438F]">
+                      <span className="inline-flex rounded-lg bg-[#EEF4FF] px-3 py-1.5 text-[#16438F]">
                         {specialization}
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      <span className={`inline-flex items-center gap-1 rounded-[7px] px-3 py-1.5 ${status.cls}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 ${status.cls}`}>
                         {item.status === "approved" ? "✓" : item.status === "rejected" ? "×" : "◷"} {status.label}
                       </span>
                     </td>
@@ -183,7 +185,7 @@ export default function TrainingOrganizations() {
                         <button
                           type="button"
                           onClick={() => openDetails(item)}
-                          className="inline-flex h-[40px] min-w-[64px] items-center justify-center gap-2 rounded-[8px] border border-[#103B9B] bg-white px-4 text-[#103B9B] transition hover:bg-[#EEF4FF]"
+                          className="inline-flex h-[40px] min-w-[64px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[#103B9B] transition hover:bg-[#EEF4FF]"
                         >
                           <Eye size={15} /> عرض
                         </button>
@@ -196,7 +198,7 @@ export default function TrainingOrganizations() {
                             }}
                             aria-label={`إزالة ${item.name}`}
                             title="إزالة الجهة"
-                            className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[8px] border border-[#FECACA] bg-white px-3 text-[#B91C1C] transition hover:-translate-y-px hover:bg-[#FEF2F2] hover:shadow-sm"
+                            className="inline-flex h-[40px] items-center justify-center gap-2 rounded-lg border border-[#FECACA] bg-white px-3 text-[#B91C1C] transition hover:-translate-y-px hover:bg-[#FEF2F2] hover:shadow-sm"
                           >
                             <Trash2 size={15} /> إزالة
                           </button>
@@ -267,12 +269,12 @@ export default function TrainingOrganizations() {
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="delete-organization-title"
-            className="w-full max-w-[440px] rounded-[14px] bg-white p-6 shadow-2xl"
+            className="w-full max-w-[440px] rounded-xl bg-white p-6 shadow-2xl"
           >
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FEF2F2] text-[#B91C1C]">
               <AlertTriangle size={23} />
             </div>
-            <h2 id="delete-organization-title" className="m-0 text-[17px] font-bold text-[#17233B]">
+            <h2 id="delete-organization-title" className="m-0 text-[18px] font-bold text-[#172033]">
               إزالة جهة التدريب
             </h2>
             <p className="mb-5 mt-3 text-[13px] leading-7 text-[#64748B]">
@@ -289,7 +291,7 @@ export default function TrainingOrganizations() {
                 type="button"
                 disabled={deleting}
                 onClick={confirmDelete}
-                className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#B91C1C] px-5 text-[12px] font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-60"
+                className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#B91C1C] px-5 text-[12px] font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-60"
               >
                 <Trash2 size={15} />
                 {deleting ? "جارٍ الإزالة..." : "تأكيد الإزالة"}
@@ -298,7 +300,7 @@ export default function TrainingOrganizations() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155] disabled:opacity-60"
+                className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155] disabled:opacity-60"
               >
                 إلغاء
               </button>

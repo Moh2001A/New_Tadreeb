@@ -211,18 +211,18 @@ function ProposalModal({ onClose }) {
     >
       <section
         dir="rtl"
-        className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-[17px] bg-white shadow-2xl"
+        className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-2xl bg-white shadow-2xl"
       >
         {sentRequest ? (
           <div className="px-6 py-12 text-center sm:px-12">
             <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
               <CheckCircle2 size={40} />
             </div>
-            <h2 className="mt-5 text-[21px] font-bold text-[#263244]">تم إرسال طلب اعتماد فرصة التدريب</h2>
+            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">تم إرسال طلب اعتماد فرصة التدريب</h2>
             <p className="mx-auto mt-3 max-w-[500px] text-[12px] leading-7 text-[#64748B]">
               وصل طلبك إلى الإدارة للمراجعة. لا يعتبر التدريب معتمداً إلا بعد صدور قرار الإدارة.
             </p>
-            <div className="mx-auto mt-5 max-w-[500px] rounded-[10px] bg-[#F8FAFC] p-4 text-right text-[12px]">
+            <div className="mx-auto mt-5 max-w-[500px] rounded-lg bg-[#F8FAFC] p-4 text-right text-[12px]">
               <div className="flex justify-between gap-3 py-2">
                 <span className="text-[#64748B]">رقم الطلب</span>
                 <strong dir="ltr">{sentRequest.id}</strong>
@@ -237,7 +237,7 @@ function ProposalModal({ onClose }) {
               </div>
               <div className="flex justify-between gap-3 py-2">
                 <span className="text-[#64748B]">الحالة</span>
-                <span className="rounded-md bg-[#FFF2C7] px-2 py-1 text-[10px] font-semibold text-[#9A6500]">
+                <span className="rounded-lg bg-[#FFF2C7] px-2 py-1 text-[11px] font-semibold text-[#9A6500]">
                   جديد - بانتظار المراجعة
                 </span>
               </div>
@@ -245,7 +245,7 @@ function ProposalModal({ onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+              className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
             >
               <ArrowLeft size={16} /> العودة إلى فرص التدريب
             </button>
@@ -255,14 +255,14 @@ function ProposalModal({ onClose }) {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
               <FileText size={28} />
             </div>
-            <h2 className="mt-5 text-[20px] font-bold text-[#263244]">لديك طلب تدريب خارجي قائم</h2>
+            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">لديك طلب تدريب خارجي قائم</h2>
             <p className="mt-3 text-[12px] leading-7 text-[#64748B]">
               طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 h-[43px] rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
+              className="mt-6 h-[43px] rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
             >
               إغلاق
             </button>
@@ -275,7 +275,7 @@ function ProposalModal({ onClose }) {
                   {editing ? "تعديل طلب اعتماد الفرصة الخارجية" : "طلب اعتماد فرصة تدريب خارجية"}
                 </h2>
                 {editing?.adminNote && (
-                  <p className="mt-2 rounded-[8px] bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">
+                  <p className="mt-2 rounded-lg bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">
                     ملاحظة المشرف: {editing.adminNote}
                   </p>
                 )}
@@ -294,7 +294,7 @@ function ProposalModal({ onClose }) {
             </header>
 
             <form onSubmit={submit} className="space-y-5 px-5 py-6 sm:px-8">
-              <div className="rounded-[10px] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#475569]">
+              <div className="rounded-lg bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#475569]">
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
                   <span>
                     الطالب: <strong>{studentInfo.studentName || "—"}</strong>
@@ -310,23 +310,23 @@ function ProposalModal({ onClose }) {
 
               <h3 className="text-[14px] font-bold text-[#103B9B]">بيانات جهة التدريب</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-[12px] font-semibold text-[#263244] sm:col-span-2">
+                <label className="block text-[12px] font-semibold text-[#172033] sm:col-span-2">
                   اسم جهة التدريب *
                   <input
                     required
                     value={form.organizationName}
                     onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
                     placeholder="مثال: مستشفى الشفاء"
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   نوع الجهة *
                   <select
                     required
                     value={form.organizationType}
                     onChange={(e) => setForm({ ...form, organizationType: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   >
                     {["مستشفى", "شركة", "مؤسسة", "مركز تدريبي", "مصنع", "جهة حكومية", "أخرى"].map((type) => (
                       <option key={type} value={type}>
@@ -335,36 +335,36 @@ function ProposalModal({ onClose }) {
                     ))}
                   </select>
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   القسم أو مجال التدريب *
                   <input
                     required
                     value={form.department}
                     onChange={(e) => setForm({ ...form, department: e.target.value })}
                     placeholder="مثال: قسم تكنولوجيا المعلومات"
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   موقع الجهة *
                   <input
                     required
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
                     placeholder="المحافظة والمنطقة"
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   مسؤول التواصل (اختياري)
                   <input
                     value={form.contactPerson}
                     onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
                     placeholder="اسم المسؤول"
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   رقم التواصل (اختياري)
                   <input
                     value={form.contactPhone}
@@ -374,10 +374,10 @@ function ProposalModal({ onClose }) {
                     dir="ltr"
                     placeholder={MOBILE_PLACEHOLDER}
                     aria-invalid={Boolean(form.contactPhone && mobileError(form.contactPhone, { required: false }))}
-                    className={`mt-2 h-[44px] w-full rounded-[9px] border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}
+                    className={`mt-2 h-[44px] w-full rounded-lg border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}
                   />
                   <span
-                    className={`mt-1 block text-[10px] font-normal ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "text-red-600" : "text-[#64748B]"}`}
+                    className={`mt-1 block text-[11px] font-normal ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "text-red-600" : "text-[#64748B]"}`}
                   >
                     {form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false })
                       ? mobileError(form.contactPhone, { required: false })
@@ -388,17 +388,17 @@ function ProposalModal({ onClose }) {
 
               <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">بيانات فترة التدريب</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   تاريخ البداية *
                   <input
                     required
                     type="date"
                     value={form.startDate}
                     onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-3 text-[12px] font-normal"
                   />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   تاريخ النهاية *
                   <input
                     required
@@ -406,10 +406,10 @@ function ProposalModal({ onClose }) {
                     min={form.startDate || undefined}
                     value={form.endDate}
                     onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-3 text-[12px] font-normal"
                   />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">
+                <label className="block text-[12px] font-semibold text-[#172033]">
                   الساعات المطلوبة *
                   <input
                     required
@@ -418,13 +418,13 @@ function ProposalModal({ onClose }) {
                     max="1000"
                     value={form.requiredHours}
                     onChange={(e) => setForm({ ...form, requiredHours: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-3 text-[12px] font-normal"
                   />
                 </label>
               </div>
 
               <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#263244]">
+                <label className="mb-2 block text-[12px] font-semibold text-[#172033]">
                   الاستبيان المختوم من جهة التدريب *
                 </label>
                 <label
@@ -438,7 +438,7 @@ function ProposalModal({ onClose }) {
                     setDragging(false);
                     handleFile(e.dataTransfer.files?.[0]);
                   }}
-                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border-2 border-dashed px-4 py-6 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CB1D8] bg-[#F8FAFF] hover:border-[#103B9B] hover:bg-[#F0F4FF]"}`}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CB1D8] bg-[#F8FAFF] hover:border-[#103B9B] hover:bg-[#F0F4FF]"}`}
                 >
                   <UploadCloud size={25} className="text-[#103B9B]" />
                   <span className="text-[12px] font-semibold text-[#103B9B]">
@@ -450,7 +450,7 @@ function ProposalModal({ onClose }) {
                           ? `${editing.questionnaire.name} (المرفق الحالي — اضغط أو اسحب للاستبدال)`
                           : "اسحب الاستبيان المختوم هنا أو اضغط للاختيار"}
                   </span>
-                  <span className="text-[10px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
+                  <span className="text-[11px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
                   <input
                     type="file"
                     accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
@@ -460,14 +460,14 @@ function ProposalModal({ onClose }) {
                 </label>
               </div>
 
-              <label className="block text-[12px] font-semibold text-[#263244]">
+              <label className="block text-[12px] font-semibold text-[#172033]">
                 ملاحظات إضافية (اختياري)
                 <textarea
                   rows={3}
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   placeholder="أي تفاصيل إضافية عن الاتفاق مع جهة التدريب..."
-                  className="mt-2 w-full resize-none rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                  className="mt-2 w-full resize-none rounded-lg border border-[#DCE3EC] p-3 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                 />
               </label>
 
@@ -484,7 +484,7 @@ function ProposalModal({ onClose }) {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send size={15} />{" "}
                   {saving ? "جارٍ الإرسال..." : editing ? "إعادة إرسال الطلب بعد التعديل" : "إرسال طلب الاعتماد"}
@@ -492,7 +492,7 @@ function ProposalModal({ onClose }) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-[44px] rounded-[9px] border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
+                  className="h-[44px] rounded-lg border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
                 >
                   إلغاء
                 </button>
@@ -597,7 +597,7 @@ export default function TrainingOpportunities() {
   };
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
 
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
@@ -605,7 +605,7 @@ export default function TrainingOpportunities() {
           <Header />
         </div>
 
-        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
             <nav
               aria-label="مسار التنقل"
@@ -623,7 +623,7 @@ export default function TrainingOpportunities() {
             </nav>
 
             <header className="mb-5 text-right">
-              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
                 فرص التدريب
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
@@ -632,7 +632,7 @@ export default function TrainingOpportunities() {
             </header>
 
             {currentApplication && (
-              <section className="mb-3 flex flex-col justify-between gap-3 rounded-[11px] border border-[#C8D8FA] bg-[#EAF1FF] p-4 sm:flex-row sm:items-center">
+              <section className="mb-3 flex flex-col justify-between gap-3 rounded-xl border border-[#C8D8FA] bg-[#EAF1FF] p-4 sm:flex-row sm:items-center">
                 <div className="flex items-start gap-3">
                   <Info size={19} className="mt-1 shrink-0 text-[#103B9B]" />
                   <div>
@@ -652,20 +652,20 @@ export default function TrainingOpportunities() {
                 <button
                   type="button"
                   onClick={() => navigate("/student/applications")}
-                  className="h-[38px] shrink-0 rounded-[9px] border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] hover:bg-[#F4F7FF]"
+                  className="h-[38px] shrink-0 rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] hover:bg-[#F4F7FF]"
                 >
                   عرض طلباتي
                 </button>
               </section>
             )}
 
-            <section className="rounded-[13px] border border-[#E1E7EF] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-4">
+            <section className="rounded-xl border border-[#E1E7EF] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center" dir="ltr">
                 <button
                   type="button"
                   onClick={() => setShowFilters((value) => !value)}
                   aria-expanded={showFilters}
-                  className={`order-2 flex h-[36px] shrink-0 items-center justify-center gap-2 rounded-[9px] border px-4 text-[12px] font-semibold transition sm:order-1 sm:h-[38px] ${
+                  className={`order-2 flex h-[36px] shrink-0 items-center justify-center gap-2 rounded-lg border px-4 text-[12px] font-semibold transition sm:order-1 sm:h-[38px] ${
                     showFilters
                       ? "border-[#103B9B] bg-[#EEF3FF] text-[#103B9B]"
                       : "border-[#103B9B] bg-white text-[#103B9B]"
@@ -677,7 +677,7 @@ export default function TrainingOpportunities() {
 
                 <div
                   dir="rtl"
-                  className="order-1 flex h-[36px] min-h-[36px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[38px] sm:min-h-[38px]"
+                  className="order-1 flex h-[36px] min-h-[36px] min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[38px] sm:min-h-[38px]"
                 >
                   <Search size={17} className="shrink-0 text-[#94A3B8]" />
                   <input
@@ -707,7 +707,7 @@ export default function TrainingOpportunities() {
                     type="button"
                     key={filter}
                     onClick={() => setActiveType(filter)}
-                    className={`min-h-[34px] rounded-[9px] border px-3 text-[11px] font-medium transition sm:px-4 ${
+                    className={`min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
                       activeType === filter
                         ? "border-[#103B9B] bg-[#103B9B] text-white"
                         : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
@@ -750,11 +750,11 @@ export default function TrainingOpportunities() {
             </section>
 
             {eligibility?.workshopCourse ? (
-              <section className="mt-4 flex flex-col items-center rounded-[12px] border border-[#C9D7F2] bg-[#F5F8FF] px-6 py-10 text-center">
+              <section className="mt-4 flex flex-col items-center rounded-xl border border-[#C9D7F2] bg-[#F5F8FF] px-6 py-10 text-center">
                 <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#103B9B] text-white">
                   <Building2 size={26} />
                 </span>
-                <h2 className="text-[17px] font-bold text-[#172033]">مساقك هذا الفصل «ورشة هندسية»</h2>
+                <h2 className="text-[18px] font-bold text-[#172033]">مساقك هذا الفصل «ورشة هندسية»</h2>
                 <p className="mt-2 max-w-lg text-[13px] leading-7 text-[#475569]">
                   الورشة الهندسية تنظّمها الكلية لتخصصك، ويُسجَّل فيها طلاب المساق تلقائياً، لذلك لا تحتاج للتقدم على فرص
                   التدريب أو اقتراح فرصة خارجية. تابع ورشتك من صفحة «تدريبي».
@@ -762,7 +762,7 @@ export default function TrainingOpportunities() {
                 <button
                   type="button"
                   onClick={() => navigate("/student/training-profile")}
-                  className="mt-5 inline-flex h-[42px] items-center rounded-[9px] bg-[#103B9B] px-6 text-[13px] font-bold text-white hover:bg-[#0A2F7F]"
+                  className="mt-5 inline-flex h-[42px] items-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white hover:bg-[#0A2C78]"
                 >
                   الذهاب إلى تدريبي
                 </button>
@@ -771,13 +771,13 @@ export default function TrainingOpportunities() {
               <>
                 <div className="mb-3 mt-4 flex items-center justify-between">
                   <p className="text-[11px] text-[#64748B]">
-                    الفرص المتاحة: <strong className="text-[#263244]">{filteredOpportunities.length}</strong>
+                    الفرص المتاحة: <strong className="text-[#172033]">{filteredOpportunities.length}</strong>
                   </p>
                 </div>
 
                 <section className="flex flex-col gap-3 xl:gap-[14px]">
                   {loading ? (
-                    <div className="rounded-[12px] border border-[#E1E7EF] bg-white px-5 py-12 text-center text-[12px] text-[#64748B]">
+                    <div className="rounded-xl border border-[#E1E7EF] bg-white px-5 py-12 text-center text-[12px] text-[#64748B]">
                       جارٍ تحميل فرص التدريب...
                     </div>
                   ) : filteredOpportunities.length > 0 ? (
@@ -789,33 +789,33 @@ export default function TrainingOpportunities() {
                       return (
                         <article
                           key={opportunity.id}
-                          className={`group flex w-full flex-col gap-4 rounded-[12px] border bg-white p-4 transition-all duration-200 hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)] sm:p-5 md:flex-row md:items-center md:justify-between xl:min-h-[118px] xl:px-[18px] xl:py-[17px] ${
+                          className={`group flex w-full flex-col gap-4 rounded-xl border bg-white p-4 transition-all duration-200 hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)] sm:p-5 md:flex-row md:items-center md:justify-between xl:min-h-[118px] xl:px-[18px] xl:py-[17px] ${
                             currentOpportunity ? "border-[#39BFA0]" : "border-[#E1E7EF] hover:border-[#B9C9EA]"
                           }`}
                         >
                           <div className="flex min-w-0 flex-1 items-start sm:items-center">
-                            <div className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[10px] bg-[#F0F4FA] sm:h-[76px] sm:w-[76px]">
+                            <div className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-lg bg-[#F0F4FA] sm:h-[76px] sm:w-[76px]">
                               <OpportunityImage src={opportunity.image} title={opportunity.title} />
                             </div>
 
                             <div className="mr-3 min-w-0 flex-1 text-right sm:mr-4">
                               <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="m-0 text-[14px] font-bold leading-[24px] text-[#202B3C] sm:text-[15px]">
+                                <h2 className="m-0 text-[14px] font-bold leading-[24px] text-[#202B3C] sm:text-[16px]">
                                   {opportunity.title}
                                 </h2>
                                 {currentOpportunity && (
-                                  <span className="rounded-md bg-[#DDF8EC] px-2 py-1 text-[10px] font-semibold text-[#087B58]">
+                                  <span className="rounded-lg bg-[#DDF8EC] px-2 py-1 text-[11px] font-semibold text-[#087B58]">
                                     طلبك القائم
                                   </span>
                                 )}
                                 {opportunity.status === "closed" && (
-                                  <span className="rounded-md bg-[#F1F4F8] px-2 py-1 text-[10px] font-semibold text-[#64748B]">
+                                  <span className="rounded-lg bg-[#F1F4F8] px-2 py-1 text-[11px] font-semibold text-[#64748B]">
                                     مغلقة
                                   </span>
                                 )}
                               </div>
 
-                              <p className="mt-0.5 text-[10px] text-[#64748B]">
+                              <p className="mt-0.5 text-[11px] text-[#64748B]">
                                 <span className="font-semibold text-[#103B9B]">جهة التدريب:</span>{" "}
                                 {opportunity.organization}
                               </p>
@@ -823,16 +823,16 @@ export default function TrainingOpportunities() {
                               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                 <span
                                   style={{ backgroundColor: chipBg, color: chipText }}
-                                  className="flex min-h-[25px] items-center rounded-[7px] px-2.5 text-[10px] font-medium"
+                                  className="flex min-h-[25px] items-center rounded-lg px-2.5 text-[11px] font-medium"
                                 >
                                   {opportunity.category}
                                 </span>
-                                <span className="flex min-h-[25px] items-center rounded-[7px] bg-[#F1F4F8] px-2.5 text-[10px] text-[#64748B]">
+                                <span className="flex min-h-[25px] items-center rounded-lg bg-[#F1F4F8] px-2.5 text-[11px] text-[#64748B]">
                                   {opportunity.mode}
                                 </span>
                               </div>
 
-                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#7B8492] sm:text-[11px]">
+                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#7B8492] sm:text-[11px]">
                                 <span className="flex items-center gap-1">
                                   <MapPin size={13} />
                                   {opportunity.location}
@@ -861,11 +861,11 @@ export default function TrainingOpportunities() {
                                 <button
                                   type="button"
                                   disabled
-                                  className="h-[39px] min-w-[130px] cursor-not-allowed rounded-[9px] bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]"
+                                  className="h-[39px] min-w-[130px] cursor-not-allowed rounded-lg bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]"
                                 >
                                   التقديم غير متاح
                                 </button>
-                                <span className="text-[10px] text-[#9AA3AF]">
+                                <span className="text-[11px] text-[#9AA3AF]">
                                   {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي" : "لديك طلب قائم"}
                                 </span>
                               </>
@@ -873,7 +873,7 @@ export default function TrainingOpportunities() {
                               <button
                                 type="button"
                                 onClick={() => openDetails(opportunity)}
-                                className="flex h-[39px] min-w-[130px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
+                                className="flex h-[39px] min-w-[130px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
                               >
                                 {currentOpportunity ? "عرض طلبي" : "عرض التفاصيل"}
                                 <ArrowLeft size={16} />
@@ -884,11 +884,11 @@ export default function TrainingOpportunities() {
                       );
                     })
                   ) : (
-                    <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-8 text-center">
-                      <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[11px] bg-[#F5F7FB] text-[#103B9B]">
+                    <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-5 py-8 text-center">
+                      <div className="flex h-[48px] w-[48px] items-center justify-center rounded-xl bg-[#F5F7FB] text-[#103B9B]">
                         <Search size={23} />
                       </div>
-                      <h3 className="mt-3 text-[15px] font-bold text-[#1E293B]">
+                      <h3 className="mt-3 text-[16px] font-bold text-[#172033]">
                         {loadError ? "تعذر تحميل فرص التدريب" : "لا توجد فرص تدريب مطابقة"}
                       </h3>
                       <p className="mt-1 text-[12px] leading-6 text-[#64748B]">
@@ -902,7 +902,7 @@ export default function TrainingOpportunities() {
                           setSearchTerm("");
                           setActiveType("الكل");
                         }}
-                        className="mt-4 h-[36px] rounded-[8px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
+                        className="mt-4 h-[36px] rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
                       >
                         إعادة ضبط البحث
                       </button>
@@ -910,7 +910,7 @@ export default function TrainingOpportunities() {
                   )}
                 </section>
 
-                <section className="mt-4 flex flex-col justify-between gap-3 rounded-[12px] bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
+                <section className="mt-4 flex flex-col justify-between gap-3 rounded-xl bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
                   <div className="flex items-center gap-3 text-[#103B9B]">
                     <Building2 size={19} />
                     <div>
@@ -929,9 +929,9 @@ export default function TrainingOpportunities() {
                     type="button"
                     disabled={Boolean(currentApplication)}
                     onClick={() => setShowProposal(true)}
-                    className="flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2F7F] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
+                    className="flex h-[38px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
                   >
-                    <span className="text-[17px] leading-none">+</span>
+                    <span className="text-[18px] leading-none">+</span>
                     {currentApplication ? "الاقتراح غير متاح" : "طلب اعتماد فرصة تدريب خارجية"}
                   </button>
                 </section>

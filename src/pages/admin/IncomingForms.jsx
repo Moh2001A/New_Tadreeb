@@ -135,7 +135,7 @@ export default function IncomingForms() {
       <div dir="rtl" className="space-y-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="m-0 text-[26px] font-bold text-[#17233B]">
+            <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
               {id ? "تقييم استمارة التدريب" : "استمارات التقييم الواردة"}
             </h1>
             <p className="mt-2 text-sm text-slate-500">
@@ -145,13 +145,13 @@ export default function IncomingForms() {
           </div>
           {id ? (
             <button
-              className={`${button} border-slate-200 text-[#17449D]`}
+              className={`${button} border-slate-200 text-[#103B9B]`}
               onClick={() => navigate("/admin/incoming-forms")}
             >
               <ArrowRight size={15} /> العودة للاستمارات
             </button>
           ) : (
-            <button className={`${button} border-slate-200 text-[#17449D]`} onClick={refresh}>
+            <button className={`${button} border-slate-200 text-[#103B9B]`} onClick={refresh}>
               <RefreshCw size={15} /> تحديث
             </button>
           )}
@@ -166,7 +166,7 @@ export default function IncomingForms() {
             <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.1fr]">
               <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-[#17233B]">{row.studentName}</h2>
+                  <h2 className="text-lg font-bold text-[#172033]">{row.studentName}</h2>
                   {(() => {
                     const [label, tone, Icon] = CHIP[row.state];
                     return (
@@ -203,19 +203,19 @@ export default function IncomingForms() {
                         className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${f.status === "returned" ? "border-orange-200 bg-orange-50/50" : "border-slate-200"}`}
                       >
                         <span className="flex flex-wrap items-center gap-2">
-                          <FileText size={15} className="text-[#17449D]" />
+                          <FileText size={15} className="text-[#103B9B]" />
                           {f.code && <b>{f.code}</b>}
                           <span dir="auto" className="break-all">
                             {f.name}
                           </span>
                           <span className="text-slate-400">· {localDate(f.uploadedAt)}</span>
                           {f.status === "returned" && (
-                            <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">
+                            <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-700">
                               أُعيدت للتعديل
                             </span>
                           )}
                           {f.status === "approved" && (
-                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                               معتمدة
                             </span>
                           )}
@@ -226,7 +226,7 @@ export default function IncomingForms() {
                             download={f.name}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#17449D]"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#103B9B]"
                           >
                             <Download size={13} /> عرض الاستمارة
                           </a>
@@ -264,14 +264,14 @@ export default function IncomingForms() {
                 )}
                 {row.kind === "external" ? (
                   <button
-                    className={`${button} mt-5 border-[#17449D] text-[#17449D]`}
+                    className={`${button} mt-5 border-[#103B9B] text-[#103B9B]`}
                     onClick={() => navigate("/admin/external-training-requests")}
                   >
                     <ExternalLink size={14} /> طلب الاعتماد الخارجي
                   </button>
                 ) : (
                   <button
-                    className={`${button} mt-5 border-[#17449D] text-[#17449D]`}
+                    className={`${button} mt-5 border-[#103B9B] text-[#103B9B]`}
                     onClick={() => navigate(`/admin/students/${encodeURIComponent(row.studentId)}`)}
                   >
                     <ExternalLink size={14} /> تفاصيل الطالب
@@ -280,7 +280,7 @@ export default function IncomingForms() {
               </section>
 
               <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-                <h2 className="mb-4 text-lg font-bold text-[#17233B]">التقييم النهائي</h2>
+                <h2 className="mb-4 text-lg font-bold text-[#172033]">التقييم النهائي</h2>
                 {row.completed ? (
                   mode === "edit" ? (
                     <>
@@ -318,7 +318,7 @@ export default function IncomingForms() {
                         {row.evaluation?.note && <p className="mt-1">الملاحظات: {row.evaluation.note}</p>}
                       </div>
                       <button
-                        className={`${button} mt-4 border-[#17449D] text-[#17449D]`}
+                        className={`${button} mt-4 border-[#103B9B] text-[#103B9B]`}
                         onClick={() => {
                           setMode("edit");
                           setDone("");
@@ -442,7 +442,7 @@ export default function IncomingForms() {
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="m-0 text-sm font-bold text-[#263449]">{item.studentName}</h2>
+                            <h2 className="m-0 text-sm font-bold text-[#172033]">{item.studentName}</h2>
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone}`}
                             >
@@ -457,7 +457,7 @@ export default function IncomingForms() {
                           </div>
                           <p className="mt-1.5 text-xs text-slate-500">
                             {item.studentId} · {item.specialization} · {item.plan.codes.join(" / ")} ·{" "}
-                            <span className={item.kind === "internal" ? "text-[#17449D]" : "text-[#B45309]"}>
+                            <span className={item.kind === "internal" ? "text-[#103B9B]" : "text-[#B45309]"}>
                               {item.kind === "internal" ? "ترفعها جهة التدريب" : "تدريب خارجي — يرفعها الطالب"}
                             </span>
                           </p>
@@ -479,7 +479,7 @@ export default function IncomingForms() {
               ) : (
                 <div className="px-5 py-16 text-center">
                   <FileText size={34} className="mx-auto text-slate-400" />
-                  <h2 className="mt-4 text-base font-bold text-[#263449]">
+                  <h2 className="mt-4 text-base font-bold text-[#172033]">
                     {rows.length ? "لا توجد نتائج مطابقة" : "لا توجد استمارات بعد"}
                   </h2>
                   <p className="mt-2 text-xs text-slate-400">تظهر هنا استمارات الطلاب بعد بدء تدريبهم.</p>

@@ -467,7 +467,7 @@ function DemoOpportunities() {
                 <tr key={o.id} className="border-b border-slate-100">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      {o.image && <img src={o.image} alt="" className="h-12 w-16 rounded-md object-cover" />}
+                      {o.image && <img src={o.image} alt="" className="h-12 w-16 rounded-lg object-cover" />}
                       <div>
                         <b>{o.title || "مسودة بدون عنوان"}</b>
                         <p className="m-0 text-[12px] text-slate-500">{o.specialization_name}</p>

@@ -94,16 +94,16 @@ export default function PortalHeader({
           className="flex min-w-0 shrink-0 items-center text-left"
         >
           {role === "provider" ? (
-            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[6px] bg-[#09379A]/10 text-[#09379A]">
+            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-[#103B9B]/10 text-[#103B9B]">
               <Building2 size={22} strokeWidth={1.8} aria-hidden="true" />
             </span>
           ) : (
-            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#09379A]/20 bg-[#09379A]/10 font-['Cairo'] text-[14px] font-semibold text-[#09379A]">
+            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#103B9B]/20 bg-[#103B9B]/10 font-['Cairo'] text-[14px] font-semibold text-[#103B9B]">
               {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}
             </span>
           )}
           <span dir="rtl" className="ml-[16px] mr-0 min-w-0 shrink-0 text-right font-['Cairo']">
-            <span className="block whitespace-nowrap text-[14px] font-semibold leading-[18px] text-[#1E293B]">
+            <span className="block whitespace-nowrap text-[14px] font-semibold leading-[18px] text-[#172033]">
               {name}
             </span>
             <span className="mt-[2px] block max-w-[245px] truncate text-[12px] leading-[14px] text-[#64748B]">
@@ -120,7 +120,7 @@ export default function PortalHeader({
             const prefix = role === "provider" ? "/training-provider" : role === "admin" ? "/admin" : "/student";
             navigate(role === "admin" ? "/admin/notifications" : `${prefix}/notifications`);
           }}
-          className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]"
+          className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#103B9B]"
         >
           <Bell size={20} strokeWidth={1.8} />
         </button>
@@ -132,11 +132,11 @@ export default function PortalHeader({
               setPanel("");
               navigate("/student/messages");
             }}
-            className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]"
+            className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#103B9B]"
           >
             <Mail size={20} strokeWidth={1.8} />
             {unreadMessages > 0 && (
-              <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[10px] font-bold leading-none text-white">
+              <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white">
                 {unreadMessages > 99 ? "99+" : unreadMessages}
               </span>
             )}
@@ -150,11 +150,11 @@ export default function PortalHeader({
               setPanel("");
               navigate(role === "provider" ? "/training-provider/messages" : "/admin/messages");
             }}
-            className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[8px] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#09379A]"
+            className="relative ml-[8px] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#103B9B]"
           >
             <Mail size={20} strokeWidth={1.8} />
             {unreadMessages > 0 && (
-              <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[10px] font-bold leading-none text-white">
+              <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white">
                 {unreadMessages > 99 ? "99+" : unreadMessages}
               </span>
             )}
@@ -163,7 +163,7 @@ export default function PortalHeader({
         {panel === "user" && (
           <div
             dir="rtl"
-            className="absolute left-0 top-[52px] z-50 w-[226px] rounded-[11px] border border-[#E0E7F2] bg-white p-2 text-right shadow-xl"
+            className="absolute left-0 top-[52px] z-50 w-[226px] rounded-xl border border-[#E0E7F2] bg-white p-2 text-right shadow-xl"
           >
             {menuItems.map(([label, Icon]) => (
               <button
@@ -174,7 +174,7 @@ export default function PortalHeader({
                   if (label === "تسجيل الخروج") logout();
                   else goTo(label);
                 }}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[13px] text-[#1E293B] hover:bg-[#F8FAFC]"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[13px] text-[#172033] hover:bg-[#F8FAFC]"
               >
                 <Icon size={17} />
                 {label}
@@ -187,7 +187,7 @@ export default function PortalHeader({
         type="button"
         aria-label="فتح القائمة"
         onClick={() => (onMenu ? onMenu() : window.dispatchEvent(new Event(toggleEvent)))}
-        className="ml-auto hidden h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-[9px] border border-[#E2E8F0] bg-white text-[#09379A] transition hover:border-[#C8D5E7] hover:bg-[#F8FAFC] active:scale-[0.97] max-lg:flex"
+        className="ml-auto hidden h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#103B9B] transition hover:border-[#C8D5E7] hover:bg-[#F8FAFC] active:scale-[0.97] max-lg:flex"
       >
         <Menu size={22} strokeWidth={1.8} />
       </button>

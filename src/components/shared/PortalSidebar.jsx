@@ -251,7 +251,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
 
           <div className="mr-[10px] min-w-0 text-right">
             <h2
-              className={`${isStudent ? "text-[15px]" : "text-[15px]"} m-0 whitespace-nowrap font-bold leading-[20px] tracking-[.3px]`}
+              className={`${isStudent ? "text-[16px]" : "text-[16px]"} m-0 whitespace-nowrap font-bold leading-[20px] tracking-[.3px]`}
             >
               بوابة التدريب الميداني
             </h2>
@@ -264,7 +264,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
             type="button"
             aria-label="إغلاق القائمة"
             onClick={close}
-            className="absolute left-[14px] top-[14px] hidden h-[32px] w-[32px] items-center justify-center rounded-[8px] border border-white/15 bg-white/10 text-white transition hover:bg-white/20 max-lg:flex"
+            className="absolute left-[14px] top-[14px] hidden h-[32px] w-[32px] items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:bg-white/20 max-lg:flex"
           >
             <X size={18} />
           </button>
@@ -292,7 +292,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
                       close();
                     }}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex h-[44px] w-full items-center gap-[12px] rounded-[10px] px-[16px] text-[14px] leading-[20px] transition-all duration-200 ${
+                    className={`relative flex h-[44px] w-full items-center gap-[12px] rounded-lg px-[16px] text-[14px] leading-[20px] transition-all duration-200 ${
                       active
                         ? "bg-white font-bold text-[#103B9B] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
                         : "bg-transparent font-medium text-white/90 hover:bg-white/10 hover:text-white"
@@ -335,7 +335,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
             <button
               type="button"
               onClick={handleLogout}
-              className="flex h-[44px] w-full items-center gap-[12px] rounded-[10px] px-[8px] text-[14px] font-medium leading-[20px] text-white/90 transition hover:bg-white/10 hover:text-white"
+              className="flex h-[44px] w-full items-center gap-[12px] rounded-lg px-[8px] text-[14px] font-medium leading-[20px] text-white/90 transition hover:bg-white/10 hover:text-white"
             >
               <LogOut size={21} strokeWidth={1.8} className="shrink-0" />
               <span>تسجيل الخروج</span>
@@ -343,14 +343,14 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
           </div>
 
           <div className="px-[12px] pb-[16px]">
-            <div className="flex min-h-[68px] w-full flex-col items-center justify-center rounded-[10px] border border-white/10 bg-white/[0.05] px-[10px] py-[10px] text-center">
+            <div className="flex min-h-[68px] w-full flex-col items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] px-[10px] py-[10px] text-center">
               {isStudent ? (
                 <>
                   <p className="m-0 whitespace-nowrap text-[11px] leading-[16px] text-white/75">
                     الفصل الدراسي الثاني 2026 / 2027
                   </p>
                   {studentSpecialization && (
-                    <p className="m-0 mt-[2px] max-w-full whitespace-normal break-words text-[10px] leading-[15px] text-white/75">
+                    <p className="m-0 mt-[2px] max-w-full whitespace-normal break-words text-[11px] leading-[15px] text-white/75">
                       {studentSpecialization}
                     </p>
                   )}

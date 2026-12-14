@@ -74,18 +74,18 @@ function Requirement({ completed, children }) {
 
 function EmptyState({ icon: Icon = FileText, title, description, action, onAction }) {
   return (
-    <section className="flex min-h-[300px] flex-col items-center justify-center rounded-[13px] border border-[#E0E5EC] bg-white px-5 py-12 text-center shadow-sm">
+    <section className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-[#E0E5EC] bg-white px-5 py-12 text-center shadow-sm">
       <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF3FF] text-[#103B9B]">
         <Icon size={27} />
       </span>
-      <h2 className="m-0 text-[18px] font-bold text-[#263244]">{title}</h2>
+      <h2 className="m-0 text-[18px] font-bold text-[#172033]">{title}</h2>
       <p className="mt-3 max-w-[560px] text-[13px] leading-7 text-[#64748B]">{description}</p>
       {action && (
         <button
           data-tadreeb-motion="button"
           type="button"
           onClick={onAction}
-          className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
+          className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
         >
           {action}
         </button>
@@ -243,13 +243,13 @@ export default function Certificate() {
   const issuedDate = localDate(progress?.completionDate || new Date().toISOString()).replaceAll("-", "/");
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="shrink-0">
           <Header />
         </div>
-        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
             <nav
               aria-label="مسار التنقل"
@@ -267,7 +267,7 @@ export default function Certificate() {
             </nav>
 
             <header className="mb-5 text-right">
-              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
                 الشهادة
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
@@ -326,9 +326,9 @@ export default function Certificate() {
             )}
 
             {applicationState === "accepted" && training && !isCertificateReady && !failedTraining && progress && (
-              <section className="rounded-[13px] border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
+              <section className="rounded-xl border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-[18px] font-bold text-[#263244]">شهادة إنجاز التدريب</h2>
+                  <h2 className="text-[18px] font-bold text-[#172033]">شهادة إنجاز التدريب</h2>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 py-1.5 text-[11px] font-semibold text-[#64748B]">
                     <LockKeyhole size={14} /> {training.status === "not_started" ? "لم يبدأ التدريب" : "غير متاحة بعد"}
                   </span>
@@ -342,7 +342,7 @@ export default function Certificate() {
                   ))}
                 </div>
 
-                <div className="mt-6 flex items-start gap-3 rounded-[11px] border border-[#D8DDF5] bg-[#F0F2FF] px-4 py-4 text-[#244A9B]">
+                <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#D8DDF5] bg-[#F0F2FF] px-4 py-4 text-[#244A9B]">
                   <Info size={19} className="mt-0.5 shrink-0" />
                   <p className="text-[12px] leading-6">
                     {training.status === "not_started"
@@ -356,7 +356,7 @@ export default function Certificate() {
                     data-tadreeb-motion="button"
                     type="button"
                     disabled
-                    className="inline-flex h-[44px] cursor-not-allowed items-center gap-2 rounded-[10px] bg-[#8299C7] px-6 text-[13px] font-semibold text-white opacity-90"
+                    className="inline-flex h-[44px] cursor-not-allowed items-center gap-2 rounded-lg bg-[#8299C7] px-6 text-[13px] font-semibold text-white opacity-90"
                   >
                     <Award size={17} /> تحميل الشهادة
                   </button>
@@ -368,7 +368,7 @@ export default function Certificate() {
               <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
                 <section
                   id="certificate-print"
-                  className="relative overflow-hidden rounded-[13px] border-2 border-[#103B9B] bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-10"
+                  className="relative overflow-hidden rounded-xl border-2 border-[#103B9B] bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-10"
                 >
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]">
                     <GraduationCap size={300} />
@@ -387,10 +387,10 @@ export default function Certificate() {
                       <GraduationCap size={40} style={{ display: "none" }} />
                     </div>
                     <p className="mt-5 text-[13px] text-[#64748B]">جامعة الأزهر - كلية الدراسات المتوسطة</p>
-                    <h2 className="mt-6 text-[25px] font-bold leading-relaxed text-[#103B9B] sm:text-[31px]">
+                    <h2 className="mt-6 text-[24px] font-bold leading-relaxed text-[#103B9B] sm:text-[32px]">
                       شهادة إنجاز التدريب الميداني
                     </h2>
-                    <p className="mx-auto mt-5 max-w-[660px] text-[15px] leading-9 text-[#263244] sm:text-[17px]">
+                    <p className="mx-auto mt-5 max-w-[660px] text-[16px] leading-9 text-[#172033] sm:text-[18px]">
                       تشهد{" "}
                       <strong className="text-[#103B9B]">
                         {training?.isWorkshopCourse ? "كلية الدراسات المتوسطة" : progress.organization}
@@ -412,7 +412,7 @@ export default function Certificate() {
                       </div>
                       <div className="text-left">
                         <p>التاريخ</p>
-                        <p className="mt-5 text-[13px] font-semibold text-[#263244]" dir="ltr">
+                        <p className="mt-5 text-[13px] font-semibold text-[#172033]" dir="ltr">
                           {issuedDate}
                         </p>
                       </div>
@@ -420,8 +420,8 @@ export default function Certificate() {
                   </div>
                 </section>
 
-                <aside className="rounded-[13px] border border-[#E0E5EC] bg-white p-5">
-                  <h3 className="text-[17px] font-bold text-[#263244]">حالة الشهادة</h3>
+                <aside className="rounded-xl border border-[#E0E5EC] bg-white p-5">
+                  <h3 className="text-[18px] font-bold text-[#172033]">حالة الشهادة</h3>
                   <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DDF7EA] px-3 py-2 text-[12px] font-semibold text-[#087B50]">
                     <CheckCircle2 size={16} /> جاهزة للتحميل
                   </span>
@@ -433,14 +433,14 @@ export default function Certificate() {
                   <button
                     data-tadreeb-motion="button"
                     onClick={handleDownload}
-                    className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+                    className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
                   >
                     <Download size={17} /> تحميل PDF
                   </button>
                   <button
                     data-tadreeb-motion="button"
                     onClick={handleDownload}
-                    className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
+                    className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
                   >
                     <Printer size={17} /> طباعة
                   </button>

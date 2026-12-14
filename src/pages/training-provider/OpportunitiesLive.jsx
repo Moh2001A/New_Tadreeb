@@ -42,11 +42,11 @@ const tone = {
   closed: "bg-[#FEE2E2] text-[#DC2626]",
 };
 const input =
-  "h-[44px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-3 text-[13px] outline-none focus:border-[#09379A]";
+  "h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white px-3 text-[13px] outline-none focus:border-[#103B9B]";
 function Popup({ children, onClose, className = "" }) {
   return (
     <div
-      className={`absolute top-[calc(100%+8px)] z-30 rounded-[10px] border border-[#E0E7F2] bg-white p-3 text-right shadow-xl ${className}`}
+      className={`absolute top-[calc(100%+8px)] z-30 rounded-lg border border-[#E0E7F2] bg-white p-3 text-right shadow-xl ${className}`}
       dir="rtl"
     >
       <button onClick={onClose} className="sr-only">
@@ -68,25 +68,25 @@ function Modal({ title, description, Icon = LockKeyhole, options, action, onClos
         dir="rtl"
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[530px] rounded-[14px] bg-white p-7 text-right shadow-2xl"
+        className="w-full max-w-[530px] rounded-xl bg-white p-7 text-right shadow-2xl"
       >
         <div
           className={`mb-4 flex h-14 w-14 items-center justify-center rounded-full ${danger ? "bg-red-100 text-red-700" : "bg-[#FFE5DA] text-[#B93813]"}`}
         >
           <Icon size={27} />
         </div>
-        <h2 className="text-[22px] font-bold">{title}</h2>
+        <h2 className="text-[20px] font-bold">{title}</h2>
         <p className="mt-3 text-[14px] leading-8 text-[#64748B]">{description}</p>
         {options}
         <div className="mt-6 flex gap-3">
           <button
             onClick={action}
-            className={`flex h-11 items-center gap-2 rounded-[8px] px-6 font-semibold text-white ${danger ? "bg-[#C81E1E]" : "bg-[#09379A]"}`}
+            className={`flex h-11 items-center gap-2 rounded-lg px-6 font-semibold text-white ${danger ? "bg-[#C81E1E]" : "bg-[#103B9B]"}`}
           >
             <Icon size={17} />
             {danger ? "حذف نهائيًا" : title === "تسجيل الخروج" ? "تسجيل الخروج" : "إغلاق الفرصة"}
           </button>
-          <button onClick={onClose} className="h-11 rounded-[8px] border border-[#E0E7F2] px-5">
+          <button onClick={onClose} className="h-11 rounded-lg border border-[#E0E7F2] px-5">
             إلغاء
           </button>
         </div>
@@ -174,7 +174,7 @@ export default function Opportunities() {
   const unavailable = (name) => setNotice(`صفحة «${name}» لم تُنفذ بعد.`);
 
   return (
-    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar
         open={mobile}
         onClose={() => setMobile(false)}
@@ -191,9 +191,11 @@ export default function Opportunities() {
                 <span aria-hidden="true" className="text-[#94A3B8]">
                   ›
                 </span>{" "}
-                <strong className="font-bold text-[#09379A]">فرص التدريب</strong>
+                <strong className="font-bold text-[#103B9B]">فرص التدريب</strong>
               </div>
-              <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">فرص التدريب</h1>
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+                فرص التدريب
+              </h1>
               <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">
                 أدر الفرص التي تنشرها الجهة وتابع المقاعد والطلبات.
               </p>
@@ -245,7 +247,7 @@ export default function Opportunities() {
               </button>
               <button
                 onClick={() => navigate("/training-provider/opportunities/add")}
-                className="flex h-11 items-center gap-2 rounded-lg bg-[#09379A] px-4 text-[13px] font-bold text-white"
+                className="flex h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[13px] font-bold text-white"
               >
                 <Plus size={17} />
                 إضافة فرصة
@@ -253,7 +255,7 @@ export default function Opportunities() {
             </div>
           </div>
           {!isApproved && (
-            <div className="mt-5 rounded-[10px] border border-[#F5D7A5] bg-[#FFF8E8] p-4 text-[12px] leading-7 text-[#8A5A12]">
+            <div className="mt-5 rounded-lg border border-[#F5D7A5] bg-[#FFF8E8] p-4 text-[12px] leading-7 text-[#8A5A12]">
               جهة التدريب غير معتمدة بعد. يمكنك تجهيز الفرص كمسودات، لكن لن تتمكن من نشرها أو استقبال طلبات الطلاب حتى
               تعتمد الإدارة الجهة.
             </div>
@@ -282,7 +284,7 @@ export default function Opportunities() {
                   {[["all", "الكل"], ...specialties.map((x) => [x, x])].map(([v, label]) => (
                     <button
                       key={v}
-                      className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${specialty === v ? "font-bold text-[#09379A]" : ""}`}
+                      className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${specialty === v ? "font-bold text-[#103B9B]" : ""}`}
                       onClick={() => setSpecialty(v)}
                     >
                       {label}
@@ -301,7 +303,7 @@ export default function Opportunities() {
                         setMode(v);
                         setMenu("");
                       }}
-                      className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${mode === v ? "font-bold text-[#09379A]" : ""}`}
+                      className={`block w-full rounded p-2 text-right text-[12px] hover:bg-[#F8FAFC] ${mode === v ? "font-bold text-[#103B9B]" : ""}`}
                     >
                       {label}
                     </button>
@@ -331,7 +333,7 @@ export default function Opportunities() {
                         setSort(v);
                         setMenu("");
                       }}
-                      className={`block w-full rounded p-2 text-right text-[13px] ${sort === v ? "font-bold text-[#09379A]" : ""}`}
+                      className={`block w-full rounded p-2 text-right text-[13px] ${sort === v ? "font-bold text-[#103B9B]" : ""}`}
                     >
                       {label}
                     </button>
@@ -350,13 +352,13 @@ export default function Opportunities() {
               <button
                 key={v}
                 onClick={() => setTab(v)}
-                className={`rounded-full border px-4 py-2 text-[12px] ${tab === v ? "border-[#09379A] bg-[#09379A] text-white" : "border-[#E0E7F2] bg-white text-[#64748B]"}`}
+                className={`rounded-full border px-4 py-2 text-[12px] ${tab === v ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#E0E7F2] bg-white text-[#64748B]"}`}
               >
                 {name} {counts[v]}
               </button>
             ))}
           </div>
-          <section className="rounded-[12px] border border-[#E0E7F2] bg-white p-4 sm:p-6">
+          <section className="rounded-xl border border-[#E0E7F2] bg-white p-4 sm:p-6">
             {screen === "loading" ? (
               <div className="space-y-4 py-5">
                 {Array.from({ length: 6 }, (_, i) => (
@@ -379,7 +381,7 @@ export default function Opportunities() {
                 </p>
                 <button
                   onClick={() => setScreen("ready")}
-                  className="mx-auto flex items-center gap-2 rounded-lg bg-[#09379A] px-4 py-2 text-white"
+                  className="mx-auto flex items-center gap-2 rounded-lg bg-[#103B9B] px-4 py-2 text-white"
                 >
                   <RefreshCw size={16} />
                   إعادة المحاولة
@@ -387,7 +389,7 @@ export default function Opportunities() {
               </div>
             ) : filtered.length === 0 ? (
               <div className="py-16 text-center">
-                <div className="mx-auto flex h-[70px] w-[70px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]">
+                <div className="mx-auto flex h-[70px] w-[70px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
                   <BriefcaseBusiness size={30} />
                 </div>
                 <h3 className="mt-4 text-lg font-bold">
@@ -402,7 +404,7 @@ export default function Opportunities() {
                       ? (setQuery(""), setTab("all"), setMode("all"), setSpecialty("all"))
                       : navigate("/training-provider/opportunities/add")
                   }
-                  className="mx-auto flex items-center gap-2 rounded-lg bg-[#09379A] px-4 py-2 text-white"
+                  className="mx-auto flex items-center gap-2 rounded-lg bg-[#103B9B] px-4 py-2 text-white"
                 >
                   <Plus size={16} />
                   {items.length ? "مسح التصفية" : "إضافة فرصة"}
@@ -505,7 +507,7 @@ export default function Opportunities() {
                     >
                       السابق
                     </button>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#09379A] text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#103B9B] text-white">
                       {page}
                     </span>
                     <button

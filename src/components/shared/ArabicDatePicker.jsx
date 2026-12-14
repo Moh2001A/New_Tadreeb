@@ -181,7 +181,7 @@ export default function ArabicDatePicker({
           aria-invalid={!!error}
           onClick={() => (open ? close(false) : openPicker())}
           className={[
-            "flex min-h-[44px] w-full items-center gap-2.5 rounded-[8px] border bg-white py-2 pl-9 pr-3 text-right text-[13px] outline-none transition",
+            "flex min-h-[44px] w-full items-center gap-2.5 rounded-lg border bg-white py-2 pl-9 pr-3 text-right text-[13px] outline-none transition",
             "focus-visible:ring-2 focus-visible:ring-[#103B9B]/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70",
             error
               ? "border-red-400"
@@ -191,7 +191,7 @@ export default function ArabicDatePicker({
           ].join(" ")}
         >
           <span
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${selected ? "bg-[#EAF0FC] text-[#103B9B]" : "bg-slate-50 text-[#94A3B8]"}`}
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${selected ? "bg-[#EAF0FC] text-[#103B9B]" : "bg-slate-50 text-[#94A3B8]"}`}
           >
             <CalendarDays size={16} />
           </span>
@@ -227,7 +227,7 @@ export default function ArabicDatePicker({
           >
             <div className="bg-gradient-to-l from-[#103B9B] to-[#1E4FBF] px-4 pb-3 pt-3.5 text-white">
               <p className="m-0 text-[11px] text-white/70">{selected ? "التاريخ المحدد" : "لم يُحدد تاريخ بعد"}</p>
-              <p className="m-0 mt-0.5 text-[15px] font-bold">{selected ? formatArabicDate(value) : placeholder}</p>
+              <p className="m-0 mt-0.5 text-[16px] font-bold">{selected ? formatArabicDate(value) : placeholder}</p>
             </div>
 
             <div className="flex items-center justify-between px-3 pt-3">
@@ -242,7 +242,7 @@ export default function ArabicDatePicker({
               <button
                 type="button"
                 onClick={() => setView(view === "days" ? "months" : "days")}
-                className="rounded-lg px-3 py-1 text-[14px] font-bold text-[#092B78] transition hover:bg-[#EAF0FC]"
+                className="rounded-lg px-3 py-1 text-[14px] font-bold text-[#0A2C78] transition hover:bg-[#EAF0FC]"
               >
                 {view === "days" ? `${ARABIC_MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}` : cursor.getFullYear()}
               </button>
@@ -263,7 +263,7 @@ export default function ArabicDatePicker({
                     <span
                       key={day}
                       role="columnheader"
-                      className={`py-1 text-center text-[10px] font-bold ${day === "جمعة" ? "text-[#C2410C]" : "text-[#64748B]"}`}
+                      className={`py-1 text-center text-[11px] font-bold ${day === "جمعة" ? "text-[#C2410C]" : "text-[#64748B]"}`}
                     >
                       {day}
                     </span>
@@ -296,7 +296,7 @@ export default function ArabicDatePicker({
                             : blocked
                               ? "cursor-not-allowed text-[#CBD5E1] line-through decoration-[#E2E8F0]"
                               : inMonth
-                                ? "font-semibold text-[#1E293B] hover:bg-[#EAF0FC] hover:text-[#103B9B]"
+                                ? "font-semibold text-[#172033] hover:bg-[#EAF0FC] hover:text-[#103B9B]"
                                 : "text-[#B6C0CE] hover:bg-slate-50",
                           isToday && !isSelected ? "ring-1 ring-inset ring-[#103B9B]/50 text-[#103B9B]" : "",
                         ].join(" ")}

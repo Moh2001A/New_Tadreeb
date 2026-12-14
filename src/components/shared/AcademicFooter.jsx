@@ -51,7 +51,7 @@ export default function AcademicFooter({ audience = "student", compact = false }
             role="dialog"
             aria-modal="true"
             aria-labelledby="academic-footer-dialog-title"
-            className="relative max-h-[calc(100dvh-32px)] w-full max-w-[520px] overflow-y-auto rounded-[14px] bg-white p-7 text-right font-['Cairo'] text-[#17233B] shadow-2xl sm:p-9"
+            className="relative max-h-[calc(100dvh-32px)] w-full max-w-[520px] overflow-y-auto rounded-xl bg-white p-7 text-right font-['Cairo'] text-[#172033] shadow-2xl sm:p-9"
           >
             <button
               type="button"
@@ -61,13 +61,13 @@ export default function AcademicFooter({ audience = "student", compact = false }
             >
               <X size={18} />
             </button>
-            <span className="mb-5 flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]">
+            <span className="mb-5 flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
               {active === "guide" ? <BookOpen size={27} strokeWidth={1.8} /> : <Headset size={27} strokeWidth={1.8} />}
             </span>
 
             {active === "guide" ? (
               <>
-                <h2 id="academic-footer-dialog-title" className="text-[22px] font-bold">
+                <h2 id="academic-footer-dialog-title" className="text-[20px] font-bold">
                   {guide.title}
                 </h2>
                 <p className="mt-3 text-[14px] leading-8 text-[#64748B]">{guide.description}</p>
@@ -77,14 +77,14 @@ export default function AcademicFooter({ audience = "student", compact = false }
                     type="button"
                     disabled
                     title="ملف الدليل الرسمي غير مرفق بعد"
-                    className="flex h-[44px] cursor-not-allowed items-center gap-2 rounded-[8px] bg-[#09379A] px-5 text-[13px] font-semibold text-white opacity-60"
+                    className="flex h-[44px] cursor-not-allowed items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white opacity-60"
                   >
                     <Download size={17} /> تحميل الدليل (PDF)
                   </button>
                   <button
                     type="button"
                     onClick={() => setActive(null)}
-                    className="h-[44px] rounded-[8px] border border-[#E0E7F2] px-5 text-[13px]"
+                    className="h-[44px] rounded-lg border border-[#E0E7F2] px-5 text-[13px]"
                   >
                     إغلاق
                   </button>
@@ -93,7 +93,7 @@ export default function AcademicFooter({ audience = "student", compact = false }
               </>
             ) : (
               <>
-                <h2 id="academic-footer-dialog-title" className="text-[22px] font-bold">
+                <h2 id="academic-footer-dialog-title" className="text-[20px] font-bold">
                   الدعم الفني والأكاديمي
                 </h2>
                 <p className="mt-3 text-[14px] leading-8 text-[#64748B]">
@@ -121,7 +121,7 @@ export default function AcademicFooter({ audience = "student", compact = false }
                   <button
                     type="button"
                     onClick={() => setActive(null)}
-                    className="h-[44px] rounded-[8px] border border-[#E0E7F2] px-5 text-[13px]"
+                    className="h-[44px] rounded-lg border border-[#E0E7F2] px-5 text-[13px]"
                   >
                     إغلاق
                   </button>
@@ -149,7 +149,7 @@ export default function AcademicFooter({ audience = "student", compact = false }
         <span>جميع الحقوق محفوظة © {new Date().getFullYear()} كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span>
 
         {!compact && (
-          <div className="flex flex-wrap items-center gap-3 text-[#09379A]">
+          <div className="flex flex-wrap items-center gap-3 text-[#103B9B]">
             <button type="button" onClick={() => setActive("guide")} className="hover:underline">
               {guide.title}
             </button>

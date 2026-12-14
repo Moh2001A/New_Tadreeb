@@ -26,23 +26,23 @@ export default function AdminResetPassword() {
           <div className="mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white">
             <Check size={30} />
           </div>
-          <h1 className="text-[27px] font-bold text-[#121F36]">تمت المحاكاة بنجاح</h1>
+          <h1 className="text-[28px] font-bold text-[#121F36]">تمت المحاكاة بنجاح</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
             تم اختبار واجهة تغيير كلمة المرور، دون تعديل بيانات الحساب فعلياً.
           </p>
           <Link
             to="/admin/login"
-            className="mt-6 flex h-12 w-full items-center justify-center rounded-[8px] bg-[#09379A] text-[14px] font-bold text-white"
+            className="mt-6 flex h-12 w-full items-center justify-center rounded-lg bg-[#103B9B] text-[14px] font-bold text-white"
           >
             تسجيل الدخول
           </Link>
         </div>
       ) : (
         <>
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
             <LockKeyhole size={26} />
           </div>
-          <h1 className="text-[29px] font-bold text-[#121F36]">تعيين كلمة مرور جديدة</h1>
+          <h1 className="text-[28px] font-bold text-[#121F36]">تعيين كلمة مرور جديدة</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
             أدخل كلمة المرور الجديدة وأكّدها. هذه واجهة تجريبية لحين ربط خدمة الاستعادة.
           </p>
@@ -63,7 +63,7 @@ export default function AdminResetPassword() {
                     dir="ltr"
                     value={form[key]}
                     onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                    className={`h-12 w-full rounded-[8px] border px-11 text-right text-[13px] outline-none focus:border-[#09379A] ${errors[key] ? "border-red-500" : "border-[#E0E7F2]"}`}
+                    className={`h-12 w-full rounded-lg border px-11 text-right text-[13px] outline-none focus:border-[#103B9B] ${errors[key] ? "border-red-500" : "border-[#E0E7F2]"}`}
                   />
                   <LockKeyhole size={17} className="absolute right-4 top-3.5 text-[#64748B]" />
                   <button
@@ -80,7 +80,7 @@ export default function AdminResetPassword() {
             ))}
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#09379A] text-[14px] font-bold text-white"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white"
             >
               <CheckCircle2 size={17} />
               تغيير كلمة المرور
@@ -89,7 +89,7 @@ export default function AdminResetPassword() {
         </>
       )}
       {!success && (
-        <Link to="/admin/login" className="mt-5 block text-center text-[12px] font-bold text-[#09379A] hover:underline">
+        <Link to="/admin/login" className="mt-5 block text-center text-[12px] font-bold text-[#103B9B] hover:underline">
           العودة لتسجيل الدخول
         </Link>
       )}

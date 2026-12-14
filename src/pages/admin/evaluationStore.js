@@ -20,7 +20,7 @@ export const STATUS_CONFIG = {
   },
   approved: {
     label: "معتمد",
-    className: "bg-[#E8EEF9] text-[#09379A]",
+    className: "bg-[#E8EEF9] text-[#103B9B]",
   },
   not_started: {
     label: "لم يبدأ",

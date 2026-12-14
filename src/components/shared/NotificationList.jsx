@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 const VISUALS = {
-  request: [Inbox, "bg-[#EEF4FF] text-[#09379A]", "طلب تدريب"],
+  request: [Inbox, "bg-[#EEF4FF] text-[#103B9B]", "طلب تدريب"],
   form: [FileText, "bg-[#E8EEF9] text-[#103B9B]", "استمارة"],
   evaluation: [Star, "bg-[#FFF0D9] text-[#B54708]", "تقييم"],
   training: [CalendarCheck, "bg-[#ECFEFF] text-[#0891B2]", "تدريب"],
@@ -49,18 +49,18 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`h-[42px] rounded-[9px] px-5 text-[12px] font-semibold transition ${filter === "all" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
+            className={`h-[42px] rounded-lg px-5 text-[12px] font-semibold transition ${filter === "all" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
           >
             الكل
           </button>
           <button
             type="button"
             onClick={() => setFilter("unread")}
-            className={`inline-flex h-[42px] items-center gap-2 rounded-[9px] px-5 text-[12px] font-semibold transition ${filter === "unread" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
+            className={`inline-flex h-[42px] items-center gap-2 rounded-lg px-5 text-[12px] font-semibold transition ${filter === "unread" ? "bg-[#103B9B] text-white" : "border border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
           >
             غير مقروءة
             {unread > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F97316] px-1.5 text-[10px] text-white">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F97316] px-1.5 text-[11px] text-white">
                 {unread}
               </span>
             )}
@@ -94,9 +94,9 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
                   }
                 }}
                 aria-label={`فتح ${item.title}`}
-                className={`group flex cursor-pointer items-center gap-4 rounded-[14px] border bg-white p-4 transition-all duration-200 hover:border-[#B9CCF2] hover:bg-[#F5F8FF] hover:shadow-[0_6px_18px_rgba(9,55,154,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09379A]/40 sm:p-5 ${item.read ? "border-[#E2E8F0]" : "border-[#D5E1F2] shadow-[0_2px_7px_rgba(15,23,42,0.04)]"}`}
+                className={`group flex cursor-pointer items-center gap-4 rounded-xl border bg-white p-4 transition-all duration-200 hover:border-[#B9CCF2] hover:bg-[#F5F8FF] hover:shadow-[0_6px_18px_rgba(9,55,154,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#103B9B]/40 sm:p-5 ${item.read ? "border-[#E2E8F0]" : "border-[#D5E1F2] shadow-[0_2px_7px_rgba(15,23,42,0.04)]"}`}
               >
-                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] ${iconStyle}`}>
+                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${iconStyle}`}>
                   <Icon size={22} />
                 </span>
                 <div className="min-w-0 flex-1 text-right">
@@ -106,7 +106,7 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
                   </div>
                   {item.message && <p className="mb-0 mt-1 text-[12px] leading-6 text-[#64748B]">{item.message}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#94A3B8]">
-                    <span className="rounded-md bg-[#EEF3FF] px-2 py-0.5 font-semibold text-[#103B9B]">
+                    <span className="rounded-lg bg-[#EEF3FF] px-2 py-0.5 font-semibold text-[#103B9B]">
                       {item.label || label}
                     </span>
                     {item.createdAt && (
@@ -118,7 +118,7 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
                   </div>
                 </div>
                 <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#64748B] transition group-hover:text-[#09379A]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#64748B] transition group-hover:text-[#103B9B]"
                   aria-hidden="true"
                 >
                   <ArrowLeft size={18} strokeWidth={1.7} />
@@ -127,11 +127,11 @@ export default function NotificationList({ items, onOpen, onMarkAllRead }) {
             );
           })
         ) : (
-          <div className="rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-14 text-center">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-14 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
               <Bell size={22} />
             </span>
-            <h2 className="mb-1 mt-4 text-[15px] font-bold text-[#263449]">لا توجد إشعارات</h2>
+            <h2 className="mb-1 mt-4 text-[16px] font-bold text-[#172033]">لا توجد إشعارات</h2>
             <p className="m-0 text-[12px] text-[#94A3B8]">
               {filter === "unread" ? "جميع الإشعارات مقروءة." : "ستظهر هنا التحديثات والطلبات الجديدة عند ورودها."}
             </p>

@@ -18,7 +18,7 @@ function Row({ label, value }) {
   return (
     <div>
       <dt className="mb-1 text-[12px] text-slate-500">{label}</dt>
-      <dd className="text-[13px] font-semibold text-[#17233B] [overflow-wrap:anywhere]">{value || "—"}</dd>
+      <dd className="text-[13px] font-semibold text-[#172033] [overflow-wrap:anywhere]">{value || "—"}</dd>
     </div>
   );
 }
@@ -65,13 +65,15 @@ export default function StudentDetails() {
     <AdminPageLayout>
       <nav className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
         <button onClick={() => navigate("/admin/dashboard")}>لوحة التحكم</button>‹
-        <button onClick={() => navigate("/admin/students")} className="hover:text-[#09379A]">
+        <button onClick={() => navigate("/admin/students")} className="hover:text-[#103B9B]">
           الطلاب
         </button>
-        ‹<span className="font-bold text-[#09379A]">{s?.name || "تفاصيل الطالب"}</span>
+        ‹<span className="font-bold text-[#103B9B]">{s?.name || "تفاصيل الطالب"}</span>
       </nav>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[27px] font-bold">تفاصيل الطالب</h1>
+        <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+          تفاصيل الطالب
+        </h1>
         {s && (
           <div className="flex flex-wrap gap-2">
             <button
@@ -100,7 +102,7 @@ export default function StudentDetails() {
         <>
           <section className={card + " mb-6 flex flex-wrap items-center justify-between gap-4"}>
             <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[#09379A]">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[#103B9B]">
                 {s.name
                   ?.split(" ")
                   .slice(0, 2)
@@ -114,7 +116,7 @@ export default function StudentDetails() {
                 </p>
               </div>
             </div>
-            <span className={`rounded-md px-3 py-1.5 text-sm font-semibold ${stageColor(s)}`}>{stageLabel(s)}</span>
+            <span className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${stageColor(s)}`}>{stageLabel(s)}</span>
           </section>
 
           {s.stage !== "none" && (
@@ -127,10 +129,10 @@ export default function StudentDetails() {
                   return (
                     <li key={key} className="min-w-0">
                       <div
-                        className={`h-1.5 rounded-full ${failed ? "bg-rose-500" : done ? "bg-[#09379A]" : current ? "bg-[#7C9BE0]" : "bg-[#E2E8F0]"}`}
+                        className={`h-1.5 rounded-full ${failed ? "bg-rose-500" : done ? "bg-[#103B9B]" : current ? "bg-[#7C9BE0]" : "bg-[#E2E8F0]"}`}
                       />
                       <p
-                        className={`mt-2 truncate text-[12px] font-semibold ${failed ? "text-rose-600" : done || current ? "text-[#09379A]" : "text-slate-400"}`}
+                        className={`mt-2 truncate text-[12px] font-semibold ${failed ? "text-rose-600" : done || current ? "text-[#103B9B]" : "text-slate-400"}`}
                       >
                         {label}
                       </p>
@@ -143,7 +145,7 @@ export default function StudentDetails() {
 
           <div className="grid items-start gap-5 md:grid-cols-2">
             <section className={card}>
-              <h2 className="mb-4 text-[17px] font-bold">بيانات التدريب</h2>
+              <h2 className="mb-4 text-[18px] font-bold">بيانات التدريب</h2>
               {s.stage === "none" ? (
                 <p className="text-sm text-slate-500">
                   {/ورشة هندسية/.test(s.course)
@@ -182,7 +184,7 @@ export default function StudentDetails() {
             </section>
 
             <section className={card}>
-              <h2 className="mb-4 text-[17px] font-bold">التقييم النهائي</h2>
+              <h2 className="mb-4 text-[18px] font-bold">التقييم النهائي</h2>
               {s.stage === "none" || s.stage === "pending" ? (
                 <p className="text-sm text-slate-500">يظهر التقييم بعد قبول الطالب وبدء تدريبه.</p>
               ) : !ev && s.source === "workshop" ? (
@@ -269,7 +271,7 @@ export default function StudentDetails() {
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E0E7F2] px-3 py-2 text-xs"
                     >
                       <span className="flex flex-wrap items-center gap-2">
-                        <FileText size={14} className="text-[#09379A]" />
+                        <FileText size={14} className="text-[#103B9B]" />
                         {f.code && <b>{f.code}</b>}
                         <span dir="auto" className="break-all">
                           {f.name}
@@ -282,7 +284,7 @@ export default function StudentDetails() {
                           download={f.name}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-semibold text-[#09379A] hover:underline"
+                          className="font-semibold text-[#103B9B] hover:underline"
                         >
                           عرض الاستمارة
                         </a>
@@ -293,7 +295,7 @@ export default function StudentDetails() {
               )}
               {s.stage === "completed" && (
                 <p
-                  className={`mt-4 flex items-center gap-2 rounded-lg p-3 text-xs font-semibold ${s.passed === false ? "bg-slate-50 text-slate-600" : "bg-[#EAF0FC] text-[#09379A]"}`}
+                  className={`mt-4 flex items-center gap-2 rounded-lg p-3 text-xs font-semibold ${s.passed === false ? "bg-slate-50 text-slate-600" : "bg-[#EAF0FC] text-[#103B9B]"}`}
                 >
                   <Award size={15} />
                   {s.passed === false

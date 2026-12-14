@@ -7,7 +7,7 @@ export default function AdminMessages() {
     <AdminPageLayout breadcrumb="الرسائل">
       <div dir="rtl" className="space-y-4">
         <header>
-          <h1 className="m-0 text-[25px] font-bold text-[#17233B] sm:text-[28px]">الرسائل</h1>
+          <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">الرسائل</h1>
           <p className="mt-1 text-[13px] text-[#64748B]">تواصل مع الطلبة وجهات التدريب.</p>
         </header>
         <ChatPanel />

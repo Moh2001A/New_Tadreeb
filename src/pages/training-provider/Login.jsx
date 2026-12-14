@@ -70,7 +70,7 @@ export default function Login() {
               placeholder="name@company.ps"
               autoComplete="username"
               aria-invalid={Boolean(errors.email)}
-              className={`h-11 w-full rounded-[7px] border bg-white pr-11 pl-4 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.email ? "border-red-500" : "border-[#CBD5E1]"}`}
+              className={`h-11 w-full rounded-lg border bg-white pr-11 pl-4 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.email ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
             <Mail
               size={19}
@@ -95,7 +95,7 @@ export default function Login() {
               placeholder="أدخل كلمة المرور"
               autoComplete="current-password"
               aria-invalid={Boolean(errors.password)}
-              className={`h-11 w-full rounded-[7px] border bg-white px-11 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.password ? "border-red-500" : "border-[#CBD5E1]"}`}
+              className={`h-11 w-full rounded-lg border bg-white px-11 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.password ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
             <LockKeyhole
               size={18}
@@ -105,7 +105,7 @@ export default function Login() {
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]"
+              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -146,7 +146,7 @@ export default function Login() {
           type="submit"
           disabled={submitting}
           data-tadreeb-motion="button"
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0A2C78] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           <ArrowLeft size={17} />

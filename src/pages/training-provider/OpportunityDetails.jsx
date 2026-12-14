@@ -21,7 +21,7 @@ const tone = {
 function Panel({ title, children }) {
   return (
     <section className="rounded-xl border border-[#E0E7F2] bg-white p-5">
-      <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[15px] font-bold text-[#09379A]">{title}</h2>
+      <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#103B9B]">{title}</h2>
       {children}
     </section>
   );
@@ -41,7 +41,7 @@ function LiveOpportunityDetails() {
   const unavailable = (name) => setNotice(`صفحة «${name}» لم تُنفذ بعد.`);
   const status = record?.status;
   return (
-    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#17233B]">
+    <div dir="rtl" className="flex h-dvh overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar
         open={mobile}
         onClose={() => setMobile(false)}
@@ -65,7 +65,7 @@ function LiveOpportunityDetails() {
           {!record ? (
             <div className="rounded-xl bg-white p-10">
               الفرصة غير موجودة.{" "}
-              <button className="text-[#09379A]" onClick={() => navigate("/training-provider/opportunities")}>
+              <button className="text-[#103B9B]" onClick={() => navigate("/training-provider/opportunities")}>
                 العودة
               </button>
             </div>
@@ -73,7 +73,7 @@ function LiveOpportunityDetails() {
             <>
               <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">
+                  <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
                     {record.title}{" "}
                     <span
                       className={`rounded-full px-3 py-1 align-middle text-[11px] ${status === "published" ? "bg-green-100 text-green-700" : status === "draft" ? "bg-slate-100 text-slate-600" : "bg-red-100 text-red-600"}`}
@@ -142,7 +142,7 @@ function LiveOpportunityDetails() {
                             key={x.id}
                             className="flex items-center gap-3 border-b border-[#E0E7F2] py-3 last:border-0"
                           >
-                            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E7EDF8] text-[#09379A]">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E7EDF8] text-[#103B9B]">
                               <UserRound size={18} />
                             </span>
                             <div className="min-w-0 flex-1">
@@ -197,7 +197,7 @@ function LiveOpportunityDetails() {
                     </div>
                     <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#E7EDF8]">
                       <div
-                        className="h-full bg-[#09379A]"
+                        className="h-full bg-[#103B9B]"
                         style={{
                           width: `${Math.min(100, (100 * (record.applicants?.filter((x) => x.status === "accepted").length || 0)) / Math.max(1, record.capacity))}%`,
                         }}
@@ -215,14 +215,14 @@ function LiveOpportunityDetails() {
                             key={x.id}
                             className="flex items-center gap-3 border-b border-[#E0E7F2] py-3 last:border-0"
                           >
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
                               {x.name[0]}
                             </span>
                             <div className="flex-1">
                               <p className="text-[12px] font-bold">{x.name}</p>
-                              <p className="text-[10px] text-[#64748B]">{x.studentId}</p>
+                              <p className="text-[11px] text-[#64748B]">{x.studentId}</p>
                             </div>
-                            <span className="rounded-full bg-sky-100 px-3 py-1 text-[10px] text-sky-700">
+                            <span className="rounded-full bg-sky-100 px-3 py-1 text-[11px] text-sky-700">
                               قيد التدريب
                             </span>
                           </div>
@@ -260,7 +260,7 @@ function LiveOpportunityDetails() {
                     setOpportunityStatus(id, "closed");
                     setConfirm(false);
                   }}
-                  className="rounded-lg bg-[#09379A] px-5 py-3 text-white"
+                  className="rounded-lg bg-[#103B9B] px-5 py-3 text-white"
                 >
                   إغلاق الفرصة
                 </button>

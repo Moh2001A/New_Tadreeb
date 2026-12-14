@@ -102,7 +102,7 @@ export default function Notifications() {
         overflow-hidden
         bg-[#F8FAFC]
         font-['Cairo']
-        text-[#1E293B]
+        text-[#172033]
       "
     >
       {/* =====================================================
@@ -138,28 +138,7 @@ export default function Notifications() {
             SCROLLABLE CONTENT
         ====================================================== */}
 
-        <main
-          className="
-            min-h-0
-            flex-1
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            px-4
-            pb-8
-            pt-5
-
-            sm:px-5
-            sm:pt-6
-
-            md:px-6
-
-            xl:px-[40px]
-            xl:pb-[40px]
-            xl:pt-[14px]
-           student-page-main"
-        >
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] student-page-main px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div
             className="
               mx-auto
@@ -198,7 +177,7 @@ export default function Notifications() {
                   text-[#64748B]
                   transition
 
-                  hover:text-[#09379A]
+                  hover:text-[#103B9B]
                 "
               >
                 الرئيسية
@@ -209,7 +188,7 @@ export default function Notifications() {
               <span
                 className="
                   font-bold
-                  text-[#09379A]
+                  text-[#103B9B]
                 "
               >
                 الإشعارات
@@ -234,20 +213,7 @@ export default function Notifications() {
               "
             >
               <div>
-                <h1
-                  className="
-                    m-0
-                    text-[26px]
-                    font-bold
-                    leading-[40px]
-                    text-[#09379A]
-
-                    sm:text-[28px]
-
-                    xl:text-[30px]
-                    xl:leading-[42px]
-                  "
-                >
+                <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
                   الإشعارات
                 </h1>
 
@@ -311,7 +277,7 @@ export default function Notifications() {
                     flex-1
                     items-center
                     justify-center
-                    rounded-[9px]
+                    rounded-lg
                     border
                     border-[#103B9B]
                     px-[18px]
@@ -336,7 +302,7 @@ export default function Notifications() {
                     items-center
                     justify-center
                     gap-[7px]
-                    rounded-[9px]
+                    rounded-lg
                     border
                     border-[#103B9B]
                     px-[14px]
@@ -393,7 +359,7 @@ export default function Notifications() {
                     unreadCount > 0
                       ? `
                         cursor-pointer
-                        text-[#09379A]
+                        text-[#103B9B]
 
                         hover:underline
                       `
@@ -452,7 +418,7 @@ function NotificationCard({ notification, onClick }) {
   const config = {
     application: {
       icon: ClipboardCheck,
-      iconBox: "bg-[#EEF4FF] text-[#09379A]",
+      iconBox: "bg-[#EEF4FF] text-[#103B9B]",
     },
 
     training: {
@@ -492,7 +458,7 @@ function NotificationCard({ notification, onClick }) {
         w-full
         cursor-pointer
         overflow-hidden
-        rounded-[14px]
+        rounded-xl
         border
         transition-all
         duration-200
@@ -501,7 +467,7 @@ function NotificationCard({ notification, onClick }) {
         hover:shadow-[0_6px_18px_rgba(9,55,154,0.10)]
         focus-visible:outline-none
         focus-visible:ring-2
-        focus-visible:ring-[#09379A]/40
+        focus-visible:ring-[#103B9B]/40
 
         ${
           notification.unread
@@ -563,7 +529,7 @@ function NotificationCard({ notification, onClick }) {
               shrink-0
               items-center
               justify-center
-              rounded-[10px]
+              rounded-lg
 
               sm:h-[48px]
               sm:w-[48px]
@@ -608,9 +574,9 @@ function NotificationCard({ notification, onClick }) {
                   text-[14px]
                   font-bold
                   leading-[22px]
-                  text-[#1E293B]
+                  text-[#172033]
 
-                  sm:text-[15px]
+                  sm:text-[16px]
                 "
               >
                 {notification.title}
@@ -652,14 +618,14 @@ function NotificationCard({ notification, onClick }) {
                   flex
                   min-h-[24px]
                   items-center
-                  rounded-[6px]
+                  rounded-lg
                   bg-[#EEF4FF]
                   px-[9px]
                   text-[9px]
                   font-bold
                   text-[#2563EB]
 
-                  sm:text-[10px]
+                  sm:text-[11px]
                 "
               >
                 {notification.category}
@@ -682,7 +648,7 @@ function NotificationCard({ notification, onClick }) {
                   text-[9px]
                   text-[#94A3B8]
 
-                  sm:text-[10px]
+                  sm:text-[11px]
                 "
               >
                 {notification.time}
@@ -712,7 +678,7 @@ function NotificationCard({ notification, onClick }) {
             items-center
             justify-center
             gap-2
-            rounded-[8px]
+            rounded-lg
             border
             border-[#E2E8F0]
             bg-white
@@ -723,8 +689,8 @@ function NotificationCard({ notification, onClick }) {
 
             hover:border-[#C9D9F8]
             hover:bg-[#F5F8FF]
-            hover:text-[#09379A]
-            group-hover:text-[#09379A]
+            hover:text-[#103B9B]
+            group-hover:text-[#103B9B]
 
             md:h-[36px]
             md:w-[36px]
@@ -755,7 +721,7 @@ function EmptyNotifications() {
         flex-col
         items-center
         justify-center
-        rounded-[14px]
+        rounded-xl
         border
         border-[#DDE5EF]
         bg-white
@@ -773,7 +739,7 @@ function EmptyNotifications() {
           justify-center
           rounded-full
           bg-[#EEF4FF]
-          text-[#09379A]
+          text-[#103B9B]
         "
       >
         <Bell size={25} strokeWidth={1.7} />
@@ -785,7 +751,7 @@ function EmptyNotifications() {
           mt-[14px]
           text-[16px]
           font-bold
-          text-[#1E293B]
+          text-[#172033]
         "
       >
         لا توجد إشعارات

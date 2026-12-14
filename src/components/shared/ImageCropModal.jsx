@@ -129,7 +129,7 @@ export default function ImageCropModal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex max-h-[94dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-[16px] bg-white font-['Cairo'] shadow-2xl"
+        className="flex max-h-[94dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl bg-white font-['Cairo'] shadow-2xl"
       >
         <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div className="flex items-center gap-3">
@@ -137,7 +137,7 @@ export default function ImageCropModal({
               <Crop size={19} />
             </span>
             <div>
-              <h2 className="m-0 text-[16px] font-bold text-[#092B78]">{title}</h2>
+              <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">{title}</h2>
               <p className="m-0 mt-0.5 text-[11px] text-[#64748B]">
                 الأبعاد النهائية:{" "}
                 <span dir="ltr" className="font-bold text-[#334155]">
@@ -263,7 +263,7 @@ export default function ImageCropModal({
             type="button"
             disabled={!natural || failed}
             onClick={confirm}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] hover:shadow-md disabled:opacity-50"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] hover:shadow-md disabled:opacity-50"
           >
             <Crop size={16} />
             اعتماد الاقتصاص
@@ -271,7 +271,7 @@ export default function ImageCropModal({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-11 items-center justify-center rounded-[8px] border border-[#E0E7F2] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-[#E0E7F2] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
           >
             إلغاء
           </button>

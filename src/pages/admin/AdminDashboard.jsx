@@ -27,13 +27,13 @@ function requestState(item) {
 
 function SummaryCard({ title, value, icon: Icon }) {
   return (
-    <article className="flex min-h-[114px] w-full items-center justify-between gap-4 rounded-[13px] border border-[#E2E8F0] bg-white px-5 py-5 text-right">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[11px] bg-[#EAF0FC] text-[#103B9B]">
+    <article className="flex min-h-[114px] w-full items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white px-5 py-5 text-right">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
         <Icon size={22} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] leading-6 text-[#64748B]">{title}</span>
-        <strong className="mt-1 block text-[21px] font-bold leading-7 text-[#172338]">{value}</strong>
+        <strong className="mt-1 block text-[20px] font-bold leading-7 text-[#172338]">{value}</strong>
       </span>
     </article>
   );
@@ -41,7 +41,7 @@ function SummaryCard({ title, value, icon: Icon }) {
 
 function Panel({ title, action, children }) {
   return (
-    <section className="min-w-0 rounded-[13px] border border-[#E2E8F0] bg-white p-5">
+    <section className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="m-0 text-[16px] font-bold text-[#243247]">{title}</h2>
         {action}
@@ -56,7 +56,7 @@ function ViewAll({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-[42px] items-center gap-1 rounded-[8px] border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
+      className="inline-flex h-[42px] items-center gap-1 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
     >
       عرض الكل <ChevronLeft size={15} />
     </button>
@@ -120,7 +120,7 @@ export default function AdminDashboard() {
 
   return (
     <AdminPageLayout className="space-y-0">
-      <header className="flex min-h-[136px] w-full flex-col justify-center rounded-[12px] bg-[#103B9B] px-5 py-6 text-right text-white sm:px-8">
+      <header className="flex min-h-[136px] w-full flex-col justify-center rounded-xl bg-[#103B9B] px-5 py-6 text-right text-white sm:px-8">
         <h1 className="m-0 text-[24px] font-bold leading-[1.5] sm:text-[28px]">مرحباً، {name}</h1>
         <p className="m-0 mt-[8px] text-[13px] font-normal leading-6 text-white/90 sm:text-[14px]">
           نظرة عامة على تسجيل الطلبة واعتماد جهات التدريب ومتابعة الاستمارات الواردة.
@@ -154,11 +154,11 @@ export default function AdminDashboard() {
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F7] pb-3 last:border-0 last:pb-0"
                 >
-                  <span className="rounded-[8px] bg-[#FFF0D9] px-3 py-1.5 text-[11px] font-semibold text-[#B54708]">
+                  <span className="rounded-lg bg-[#FFF0D9] px-3 py-1.5 text-[11px] font-semibold text-[#B54708]">
                     بانتظار الاعتماد
                   </span>
                   <span className="min-w-0 flex-1 text-right">
-                    <strong className="block text-[13px] font-bold text-[#263449]">{item.name}</strong>
+                    <strong className="block text-[13px] font-bold text-[#172033]">{item.name}</strong>
                     <span className="mt-1 block text-[11px] text-[#64748B]">
                       {item.type || item.sector || "جهة تدريب"}
                     </span>
@@ -182,11 +182,11 @@ export default function AdminDashboard() {
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F7] pb-3 last:border-0 last:pb-0"
                 >
-                  <span className={`rounded-[8px] px-3 py-1.5 text-[11px] font-semibold ${requestState(item)[1]}`}>
+                  <span className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${requestState(item)[1]}`}>
                     {requestState(item)[0]}
                   </span>
                   <span className="min-w-0 flex-1 text-right">
-                    <strong className="block text-[13px] font-bold text-[#263449]">{item.studentName || "طالب"}</strong>
+                    <strong className="block text-[13px] font-bold text-[#172033]">{item.studentName || "طالب"}</strong>
                     <span className="mt-1 block text-[12px] text-[#64748B]">
                       {item.organizationName || item.organization || "طلب تدريب"}
                     </span>

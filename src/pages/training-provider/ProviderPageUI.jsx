@@ -6,18 +6,18 @@ import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
 export const btn =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#103B9B] bg-white px-4 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] hover:shadow-sm motion-safe:hover:-translate-y-px disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] hover:shadow-sm motion-safe:hover:-translate-y-px disabled:opacity-50 disabled:pointer-events-none";
 export const primary = btn + " !bg-[#103B9B] !text-white";
 export const danger = btn + " !border-red-600 !text-red-700";
 export const control =
-  "min-h-[44px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#103B9B]";
-export const panel = "rounded-[12px] border border-[#E2E8F0] bg-white";
+  "min-h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#103B9B]";
+export const panel = "rounded-xl border border-[#E2E8F0] bg-white";
 export function Page({ title, subtitle, action, children, breadcrumb = title }) {
   return (
     <div
       dir="rtl"
       style={{ fontFamily: '"Cairo", Arial, sans-serif' }}
-      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]"
+      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]"
     >
       <Sidebar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -31,7 +31,7 @@ export function Page({ title, subtitle, action, children, breadcrumb = title }) 
                   className="mb-[10px] flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] text-[#64748B] sm:text-[12px] xl:text-[13px]"
                 >
                   <Link
-                    className="font-medium text-[#64748B] transition-colors hover:text-[#09379A]"
+                    className="font-medium text-[#64748B] transition-colors hover:text-[#103B9B]"
                     to="/training-provider/dashboard"
                   >
                     لوحة التحكم
@@ -39,9 +39,11 @@ export function Page({ title, subtitle, action, children, breadcrumb = title }) 
                   <span aria-hidden="true" className="text-[#94A3B8]">
                     ›
                   </span>
-                  <span className="font-bold text-[#09379A]">{breadcrumb}</span>
+                  <span className="font-bold text-[#103B9B]">{breadcrumb}</span>
                 </nav>
-                <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">{title}</h1>
+                <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+                  {title}
+                </h1>
                 <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">{subtitle}</p>
               </div>
               {action}
@@ -113,11 +115,11 @@ export function Modal({ title, onClose, children, wide = false, drawer = false }
           "flex w-full flex-col bg-white shadow-2xl " +
           (drawer
             ? "h-full max-w-[560px] md:mr-[280px]"
-            : "max-h-[90dvh] rounded-[14px] " + (wide ? "max-w-[850px]" : "max-w-[500px]"))
+            : "max-h-[90dvh] rounded-xl " + (wide ? "max-w-[850px]" : "max-w-[500px]"))
         }
       >
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 p-5">
-          <h2 className="m-0 text-[18px] font-bold text-[#092B78]">{title}</h2>
+          <h2 className="m-0 text-[18px] font-bold text-[#0A2C78]">{title}</h2>
           <button
             aria-label="إغلاق"
             onClick={onClose}

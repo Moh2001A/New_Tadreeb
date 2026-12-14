@@ -239,7 +239,7 @@ export const colors = {
   none: "bg-[#F1F5F9] text-[#64748B]",
   pending: "bg-[#FEF3C7] text-[#A16207]",
   accepted: "bg-[#E0F2FE] text-[#0369A1]",
-  active: "bg-[#EAF0FC] text-[#09379A]",
+  active: "bg-[#EAF0FC] text-[#103B9B]",
   completed: "bg-[#D1FAE5] text-[#047857]",
   failed: "bg-[#FEE2E2] text-[#B91C1C]",
 };
@@ -261,4 +261,4 @@ export function evaluationText(evaluation) {
   return passed ? "ناجح" : passed === false ? "راسب" : "تم التقييم";
 }
 export const buttonClass =
-  "inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#09379A] bg-white px-4 text-[13px] text-[#09379A] transition hover:-translate-y-px hover:bg-[#EFF4FF] hover:shadow-sm motion-reduce:transform-none";
+  "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#103B9B] bg-white px-4 text-[13px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EFF4FF] hover:shadow-sm motion-reduce:transform-none";

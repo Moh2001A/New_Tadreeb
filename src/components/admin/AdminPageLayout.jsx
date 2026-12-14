@@ -9,7 +9,7 @@ export default function AdminPageLayout({ children, breadcrumb, className = "" }
   const navigate = useNavigate();
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -24,18 +24,18 @@ export default function AdminPageLayout({ children, breadcrumb, className = "" }
                   className="tadreeb-admin-breadcrumb mb-[10px] flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] text-[#64748B] sm:text-[12px] xl:text-[13px]"
                 >
                   {breadcrumb === "لوحة التحكم" ? (
-                    <span className="font-bold text-[#09379A]">لوحة التحكم</span>
+                    <span className="font-bold text-[#103B9B]">لوحة التحكم</span>
                   ) : (
                     <>
                       <button
                         type="button"
                         onClick={() => navigate("/admin/dashboard")}
-                        className="font-medium text-[#64748B] transition-colors hover:text-[#09379A]"
+                        className="font-medium text-[#64748B] transition-colors hover:text-[#103B9B]"
                       >
                         لوحة التحكم
                       </button>
                       <span className="text-[#94A3B8]">›</span>
-                      <span className="font-bold text-[#09379A]">{breadcrumb}</span>
+                      <span className="font-bold text-[#103B9B]">{breadcrumb}</span>
                     </>
                   )}
                 </nav>
@@ -56,7 +56,7 @@ export default function AdminPageLayout({ children, breadcrumb, className = "" }
 
 export function DashboardPanel({ title, action, children }) {
   return (
-    <section className="min-w-0 rounded-[12px] border border-[#E0E7F2] bg-white p-4 sm:p-5">
+    <section className="min-w-0 rounded-xl border border-[#E0E7F2] bg-white p-4 sm:p-5">
       <div className="mb-2 flex items-center justify-between gap-3 border-b border-[#E6EBF5] pb-4">
         <h2 className="m-0 text-[16px] font-bold text-[#062569]">{title}</h2>
         {action}
@@ -68,7 +68,7 @@ export function DashboardPanel({ title, action, children }) {
 
 export function DashboardStat({ label, value, unit, icon: Icon, color = "blue", onClick }) {
   const colors = {
-    blue: "bg-[#E6EBF5] text-[#09379A]",
+    blue: "bg-[#E6EBF5] text-[#103B9B]",
     green: "bg-[#DCFCE7] text-[#15803D]",
     orange: "bg-[#FFE5D9] text-[#B54708]",
     cyan: "bg-[#DDF6FF] text-[#08759B]",
@@ -80,26 +80,26 @@ export function DashboardStat({ label, value, unit, icon: Icon, color = "blue", 
     <Component
       {...(onClick ? { type: "button", onClick } : {})}
       dir="rtl"
-      className={`w-full rounded-[12px] border border-[#E0E7F2] bg-white p-5 text-right ${
-        onClick ? "transition hover:border-[#09379A] hover:shadow-sm" : ""
+      className={`w-full rounded-xl border border-[#E0E7F2] bg-white p-5 text-right ${
+        onClick ? "transition hover:border-[#103B9B] hover:shadow-sm" : ""
       }`}
     >
       {/* ICON RIGHT / LABEL LEFT */}
       <div className="flex w-full items-center justify-between gap-3">
         <span
-          className={`order-1 flex h-[43px] w-[43px] shrink-0 items-center justify-center rounded-[9px] ${
+          className={`order-1 flex h-[43px] w-[43px] shrink-0 items-center justify-center rounded-lg ${
             colors[color] || colors.blue
           }`}
         >
           <Icon size={21} />
         </span>
 
-        <span className="order-2 min-w-0 text-left text-[12px] font-medium text-[#111C2D]">{label}</span>
+        <span className="order-2 min-w-0 text-left text-[12px] font-medium text-[#172033]">{label}</span>
       </div>
 
       {/* VALUE RIGHT / UNIT NEXT TO VALUE */}
       <div className="mt-5 flex w-full items-baseline justify-start gap-2 text-right">
-        <strong className="text-[30px] font-bold leading-none text-[#062569] sm:text-[35px]">{value}</strong>
+        <strong className="text-[28px] font-bold leading-none text-[#062569] sm:text-[36px]">{value}</strong>
 
         {unit && <span className="text-[11px] text-[#64748B]">{unit}</span>}
       </div>
@@ -112,7 +112,7 @@ export function ExportButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-[43px] items-center justify-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-5 text-[12px] font-semibold transition hover:border-[#09379A] hover:text-[#09379A]"
+      className="inline-flex h-[43px] items-center justify-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-5 text-[12px] font-semibold transition hover:border-[#103B9B] hover:text-[#103B9B]"
     >
       <span>تصدير</span>
       <svg

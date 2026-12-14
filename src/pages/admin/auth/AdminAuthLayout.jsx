@@ -10,12 +10,12 @@ const features = [
 
 export default function AdminAuthLayout({ children }) {
   return (
-    <div dir="ltr" className="fixed inset-0 z-0 w-full overflow-hidden bg-white font-['Cairo'] text-[#1E293B]">
+    <div dir="ltr" className="fixed inset-0 z-0 w-full overflow-hidden bg-white font-['Cairo'] text-[#172033]">
       <div className="grid h-full min-h-0 w-full grid-cols-1 overflow-hidden lg:grid-cols-2">
         {/* القسم الأزرق */}
         <section
           dir="rtl"
-          className="relative hidden h-full min-h-0 overflow-hidden bg-[#09379A] text-white lg:flex lg:flex-col"
+          className="relative hidden h-full min-h-0 overflow-hidden bg-[#103B9B] text-white lg:flex lg:flex-col"
         >
           {/* الشعار والعنوان */}
           <div className="flex min-h-0 flex-1 items-center justify-center px-8 pb-10">
@@ -24,7 +24,7 @@ export default function AdminAuthLayout({ children }) {
 
               <h2 className="mt-[18px] text-[28px] font-bold xl:text-[32px]">بوابة التدريب الميداني</h2>
 
-              <p className="mt-[5px] text-[17px] font-medium xl:text-[20px]">كلية الدراسات المتوسطة - الأزهر</p>
+              <p className="mt-[5px] text-[18px] font-medium xl:text-[20px]">كلية الدراسات المتوسطة - الأزهر</p>
 
               <p className="mt-[7px] text-[14px] text-white/90 xl:text-[16px]">«معاً نحو مستقبل مهني أفضل»</p>
             </div>
@@ -40,7 +40,7 @@ export default function AdminAuthLayout({ children }) {
                       <Icon size={24} />
                     </div>
 
-                    <span className="text-[10px] font-medium leading-4 text-white/95 xl:text-[12px]">{text}</span>
+                    <span className="text-[11px] font-medium leading-4 text-white/95 xl:text-[12px]">{text}</span>
                   </div>
                 ))}
               </div>
@@ -58,7 +58,7 @@ export default function AdminAuthLayout({ children }) {
               className="h-[100px] w-[100px] object-contain"
             />
 
-            <h2 className="mt-2 text-[21px] font-bold text-[#09379A]">بوابة التدريب الميداني</h2>
+            <h2 className="mt-2 text-[20px] font-bold text-[#103B9B]">بوابة التدريب الميداني</h2>
 
             <p className="mt-1 text-[13px] text-[#64748B]">كلية الدراسات المتوسطة - الأزهر</p>
           </div>

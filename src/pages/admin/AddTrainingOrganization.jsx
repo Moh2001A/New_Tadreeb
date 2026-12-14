@@ -53,7 +53,7 @@ export default function AddTrainingOrganization() {
     }
   };
   return (
-    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         <AdminHeader />
@@ -68,26 +68,28 @@ export default function AddTrainingOrganization() {
                 جهات التدريب
               </button>
               <ChevronLeft size={15} />
-              <span className="font-bold text-[#111C2D]">إضافة جهة تدريب</span>
+              <span className="font-bold text-[#172033]">إضافة جهة تدريب</span>
             </nav>
             <div className="mb-6 flex items-center justify-between gap-3">
               <div>
-                <h1 className="text-[25px] font-bold">إضافة جهة تدريب</h1>
+                <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+                  إضافة جهة تدريب
+                </h1>
                 <p className="mt-1 text-[12px] text-[#64748B]">تسجيل جهة جديدة لعرضها ضمن طلبات الاعتماد</p>
               </div>
               <button
                 type="button"
                 onClick={() => navigate("/admin/training-organizations")}
-                className="flex items-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-4 py-3 text-[12px]"
+                className="flex items-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-4 py-3 text-[12px]"
               >
                 <ArrowRight size={16} />
                 العودة
               </button>
             </div>
-            <form onSubmit={submit} className="rounded-[12px] border border-[#E0E7F2] bg-white p-5 sm:p-6">
-              <div className="mb-5 flex items-center gap-3 border-b border-[#E6EBF5] pb-4 text-[#09379A]">
+            <form onSubmit={submit} className="rounded-xl border border-[#E0E7F2] bg-white p-5 sm:p-6">
+              <div className="mb-5 flex items-center gap-3 border-b border-[#E6EBF5] pb-4 text-[#103B9B]">
                 <Building2 size={22} />
-                <h2 className="text-[17px] font-bold">بيانات جهة التدريب</h2>
+                <h2 className="text-[18px] font-bold">بيانات جهة التدريب</h2>
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {FIELDS.map((field) => (
@@ -103,7 +105,7 @@ export default function AddTrainingOrganization() {
                       min={field.type === "number" ? 0 : undefined}
                       value={form[field.key]}
                       onChange={(e) => setForm((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                      className="h-[47px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[12px] outline-none focus:border-[#09379A]"
+                      className="h-[47px] w-full rounded-lg border border-[#E0E7F2] bg-white px-4 text-[12px] outline-none focus:border-[#103B9B]"
                     />
                   </div>
                 ))}
@@ -117,7 +119,7 @@ export default function AddTrainingOrganization() {
                 <button
                   disabled={saving}
                   type="submit"
-                  className="flex h-[44px] items-center gap-2 rounded-[8px] bg-[#09379A] px-5 text-[12px] font-bold text-white disabled:opacity-50"
+                  className="flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[12px] font-bold text-white disabled:opacity-50"
                 >
                   <Save size={17} />
                   حفظ الجهة

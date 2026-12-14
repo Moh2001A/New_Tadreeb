@@ -71,7 +71,7 @@ export default function ResetPassword() {
         w-full
         bg-[#F8FAFC]
         font-['Cairo']
-        text-[#1E293B]
+        text-[#172033]
       "
     >
       <div
@@ -94,7 +94,7 @@ export default function ResetPassword() {
           dir="rtl"
           className="
             hidden
-            bg-[#09379A]
+            bg-[#103B9B]
             text-white
 
             lg:grid
@@ -158,7 +158,7 @@ export default function ResetPassword() {
                   mb-0
                   mt-[5px]
                   whitespace-nowrap
-                  text-[17px]
+                  text-[18px]
                   font-medium
                   leading-[1.7]
                   text-white/95
@@ -262,10 +262,10 @@ export default function ResetPassword() {
               className="
                 m-0
                 mt-[10px]
-                text-[21px]
+                text-[20px]
                 font-bold
                 leading-[30px]
-                text-[#09379A]
+                text-[#103B9B]
 
                 sm:text-[24px]
               "
@@ -281,7 +281,7 @@ export default function ResetPassword() {
                 font-medium
                 text-[#64748B]
 
-                sm:text-[15px]
+                sm:text-[16px]
               "
             >
               كلية الدراسات المتوسطة - الأزهر
@@ -332,13 +332,13 @@ export default function ResetPassword() {
                   <h1
                     className="
                       m-0
-                      text-[26px]
+                      text-[24px]
                       font-semibold
                       leading-[38px]
                       text-black
 
-                      sm:text-[29px]
-                      lg:text-[30px]
+                      sm:text-[28px]
+                      lg:text-[28px]
                       xl:text-[32px]
                     "
                   >
@@ -354,7 +354,7 @@ export default function ResetPassword() {
                       leading-[26px]
                       text-[#A1A1A1]
 
-                      lg:text-[15px]
+                      lg:text-[16px]
                       xl:text-[16px]
                     "
                   >
@@ -375,7 +375,7 @@ export default function ResetPassword() {
                       font-bold
                       text-black
 
-                      sm:text-[15px]
+                      sm:text-[16px]
                       xl:text-[16px]
                     "
                   >
@@ -395,10 +395,10 @@ export default function ResetPassword() {
                         h-[48px]
                         w-full
 
-                        rounded-[6px]
+                        rounded-lg
 
                         border
-                        border-[#09379A]
+                        border-[#103B9B]
 
                         bg-white
 
@@ -407,7 +407,7 @@ export default function ResetPassword() {
                         text-right
                         text-[14px]
                         font-normal
-                        text-[#1E293B]
+                        text-[#172033]
 
                         outline-none
 
@@ -415,7 +415,7 @@ export default function ResetPassword() {
                         duration-200
 
                         focus:ring-[3px]
-                        focus:ring-[#09379A]/10
+                        focus:ring-[#103B9B]/10
                       "
                     />
 
@@ -454,7 +454,7 @@ export default function ResetPassword() {
                         items-center
                         justify-center
 
-                        rounded-[7px]
+                        rounded-lg
 
                         border-0
 
@@ -465,7 +465,7 @@ export default function ResetPassword() {
                         text-[#64748B]
 
                         hover:bg-[#F1F5F9]
-                        hover:text-[#09379A]
+                        hover:text-[#103B9B]
                       "
                     >
                       {showPassword ? <EyeOff size={20} strokeWidth={1.8} /> : <Eye size={20} strokeWidth={1.8} />}
@@ -486,7 +486,7 @@ export default function ResetPassword() {
                       font-bold
                       text-black
 
-                      sm:text-[15px]
+                      sm:text-[16px]
                       xl:text-[16px]
                     "
                   >
@@ -506,7 +506,7 @@ export default function ResetPassword() {
                         h-[48px]
                         w-full
 
-                        rounded-[6px]
+                        rounded-lg
 
                         border
                         border-[#E2E8F0]
@@ -518,16 +518,16 @@ export default function ResetPassword() {
                         text-right
                         text-[14px]
 
-                        text-[#1E293B]
+                        text-[#172033]
 
                         outline-none
 
                         transition-all
                         duration-200
 
-                        focus:border-[#09379A]
+                        focus:border-[#103B9B]
                         focus:ring-[3px]
-                        focus:ring-[#09379A]/10
+                        focus:ring-[#103B9B]/10
                       "
                     />
 
@@ -568,7 +568,7 @@ export default function ResetPassword() {
                         items-center
                         justify-center
 
-                        rounded-[7px]
+                        rounded-lg
 
                         border-0
 
@@ -579,7 +579,7 @@ export default function ResetPassword() {
                         text-[#64748B]
 
                         hover:bg-[#F1F5F9]
-                        hover:text-[#09379A]
+                        hover:text-[#103B9B]
                       "
                     >
                       {showConfirmPassword ? (
@@ -607,7 +607,7 @@ export default function ResetPassword() {
                       m-0
                       mt-[12px]
 
-                      rounded-[7px]
+                      rounded-lg
 
                       bg-[#FEF2F2]
 
@@ -642,11 +642,11 @@ export default function ResetPassword() {
                     justify-center
                     gap-[8px]
 
-                    rounded-[10px]
+                    rounded-lg
 
                     border-0
 
-                    bg-[#09379A]
+                    bg-[#103B9B]
 
                     text-[14px]
                     font-bold
@@ -704,7 +704,7 @@ export default function ResetPassword() {
                     m-0
                     mt-5
 
-                    text-[27px]
+                    text-[28px]
                     font-semibold
                     text-black
                   "
@@ -741,9 +741,9 @@ export default function ResetPassword() {
                     justify-center
                     gap-[8px]
 
-                    rounded-[10px]
+                    rounded-lg
 
-                    bg-[#09379A]
+                    bg-[#103B9B]
 
                     text-[14px]
                     font-bold
@@ -841,7 +841,7 @@ function Feature({ icon, text }) {
           items-center
           justify-center
 
-          rounded-[12px]
+          rounded-xl
 
           bg-white/10
 
@@ -855,7 +855,7 @@ function Feature({ icon, text }) {
         className="
           m-0
 
-          text-[10px]
+          text-[11px]
           font-medium
           leading-[15px]
 

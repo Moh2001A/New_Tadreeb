@@ -1,14 +1,40 @@
 @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
+/* Design tokens: the one source for the portal's colours, type scale and corners.
+   Use them in new code, e.g. bg-primary hover:bg-primary-dark text-ink text-muted
+   text-title rounded-card. Existing pages use the same values written as numbers. */
+@theme {
+  --font-sans: "Cairo", Arial, sans-serif;
+
+  --color-primary: #103b9b;
+  --color-primary-dark: #0a2c78;
+  --color-primary-soft: #eef3ff;
+  --color-ink: #172033;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-surface: #f8fafc;
+
+  --text-badge: 11px;
+  --text-label: 12px;
+  --text-body-sm: 13px;
+  --text-body: 14px;
+  --text-heading: 18px;
+  --text-title: 28px;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+}
+
 :root {
-  --brand-blue-900: #09379a;
+  --brand-blue-900: #103b9b;
 
   --accent-orange-500: #ff6b35;
   --accent-orange-300: #ff9a60;
   --accent-orange-100: #ffe5d9;
 
-  --neutral-800: #1e293b;
+  --neutral-800: #172033;
   --neutral-600: #475569;
   --neutral-50: #f8fafc;
 
@@ -109,8 +135,8 @@ button[data-tadreeb-motion="button"]:not(:disabled):not([aria-disabled="true"]) 
 
   /* Primary blue actions — use the shared brand shadow. */
   button[data-tadreeb-motion="button"][class*="bg-[#103B9B]"]:not(:disabled):hover,
-  button[data-tadreeb-motion="button"][class*="bg-[#09379A]"]:not(:disabled):hover {
-    background-color: #09379a;
+  button[data-tadreeb-motion="button"][class*="bg-[#103B9B]"]:not(:disabled):hover {
+    background-color: #103b9b;
     box-shadow: 0 6px 16px rgba(9, 55, 154, 0.28);
   }
 
@@ -123,7 +149,7 @@ button[data-tadreeb-motion="button"]:not(:disabled):not([aria-disabled="true"]) 
 
   /* Secondary outlined actions keep the soft brand tint. */
   button[data-tadreeb-motion="button"][class*="border-[#103B9B]"]:not(:disabled):hover,
-  button[data-tadreeb-motion="button"][class*="border-[#09379A]"]:not(:disabled):hover {
+  button[data-tadreeb-motion="button"][class*="border-[#103B9B]"]:not(:disabled):hover {
     background-color: var(--color-brand-faint, #f0f4ff);
   }
 }

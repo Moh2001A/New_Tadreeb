@@ -39,7 +39,7 @@ function Detail({ label, value }) {
   return (
     <div className="min-w-0 text-right">
       <p className="mb-1 text-[11px] text-[#94A3B8]">{label}</p>
-      <p className="m-0 break-words text-[14px] font-bold text-[#263449]">{value || "—"}</p>
+      <p className="m-0 break-words text-[14px] font-bold text-[#172033]">{value || "—"}</p>
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Progress({ status }) {
       {steps.map((step, index) => (
         <div
           key={step.label}
-          className={`relative flex flex-1 flex-col items-center ${index < 2 ? "after:absolute after:right-1/2 after:top-[15px] after:h-[2px] after:w-full after:bg-[#17449D]" : ""}`}
+          className={`relative flex flex-1 flex-col items-center ${index < 2 ? "after:absolute after:right-1/2 after:top-[15px] after:h-[2px] after:w-full after:bg-[#103B9B]" : ""}`}
         >
           <span
             className={`relative z-[1] flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 text-[12px] font-bold ${
@@ -69,7 +69,7 @@ function Progress({ status }) {
                 : step.state === "rejected"
                   ? "border-[#B91C1C] bg-[#B91C1C] text-white"
                   : step.state === "done"
-                    ? "border-[#17449D] bg-[#17449D] text-white"
+                    ? "border-[#103B9B] bg-[#103B9B] text-white"
                     : "border-[#CBD5E1] bg-white text-[#64748B]"
             }`}
           >
@@ -160,11 +160,11 @@ export default function Applications() {
   };
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-5 sm:px-6 lg:px-8 xl:px-[40px] student-page-main">
+        <main className="min-h-0 flex-1 overflow-y-auto student-page-main px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
             <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8] student-page-breadcrumb tadreeb-page-breadcrumb">
               <button
@@ -178,7 +178,7 @@ export default function Applications() {
               <span className="font-semibold text-[#64748B]">طلبي</span>
             </nav>
             <header className="mb-6 text-right">
-              <h1 className="m-0 text-[28px] font-bold leading-tight text-[#17233B]">طلبي</h1>
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">طلبي</h1>
               <p className="mt-2 text-[14px] text-[#94A3B8]">تابع حالة طلب التدريب الحالي.</p>
             </header>
 
@@ -211,7 +211,7 @@ export default function Applications() {
                     <button
                       data-tadreeb-motion="button"
                       onClick={() => navigate("/student/training-profile")}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#09379A]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#103B9B]"
                     >
                       الانتقال إلى تدريبي
                     </button>
@@ -248,11 +248,11 @@ export default function Applications() {
               </section>
             ) : !application ? (
               <>
-                <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-12 text-center">
-                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#17449D]">
+                <section className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-5 py-12 text-center">
+                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#103B9B]">
                     <FileText size={24} />
                   </span>
-                  <h2 className="m-0 text-[20px] font-bold text-[#1E293B]">لم تقدّمي طلب تدريب بعد</h2>
+                  <h2 className="m-0 text-[20px] font-bold text-[#172033]">لم تقدّمي طلب تدريب بعد</h2>
                   <p className="mt-4 text-[14px] text-[#94A3B8]">
                     ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا.
                   </p>
@@ -261,14 +261,14 @@ export default function Applications() {
                       data-tadreeb-motion="button"
                       type="button"
                       onClick={() => navigate("/student/opportunities")}
-                      className="inline-flex h-[44px] items-center justify-center rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
+                      className="inline-flex h-[44px] items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
                     >
                       استكشاف فرص التدريب
                     </button>
                   </div>
                 </section>
                 <section className="mt-5 rounded-xl bg-[#EAF0FF] p-5 text-right">
-                  <h3 className="mb-2 text-sm font-bold text-[#17449D]">طلب واحد في كل مرة</h3>
+                  <h3 className="mb-2 text-sm font-bold text-[#103B9B]">طلب واحد في كل مرة</h3>
                   <p className="m-0 text-[13px] leading-7 text-[#52627B]">
                     يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. استكشفي الفرص المتاحة واختاري الفرصة الأنسب
                     لتخصصك.
@@ -276,9 +276,9 @@ export default function Applications() {
                 </section>
               </>
             ) : (
-              <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6">
+              <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="m-0 text-[18px] font-bold text-[#202B3D]">
+                  <h2 className="m-0 text-[18px] font-bold text-[#172033]">
                     {application.opportunityTitle || application.organizationName || "طلب التدريب"}
                   </h2>
                   <span
@@ -298,7 +298,7 @@ export default function Applications() {
                 <Progress status={status} />
 
                 {pending && (
-                  <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#17449D]">
+                  <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#103B9B]">
                     <Info className="mt-0.5 shrink-0" size={19} />
                     <p className="m-0 text-[13px] leading-6">
                       تتم مراجعة طلبك من جهة التدريب، وسيصلك إشعار فور صدور القرار.
@@ -325,7 +325,7 @@ export default function Applications() {
                         <p className="m-0">سبب الرفض: {reason || "لم يتم توضيح سبب الرفض."}</p>
                       </div>
                     </div>
-                    <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#17449D]">
+                    <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#103B9B]">
                       <Info className="mt-0.5 shrink-0" size={19} />
                       <p className="m-0 text-[13px] leading-6">يمكنك الآن التقديم على جهة تدريب أخرى.</p>
                     </div>
@@ -346,7 +346,7 @@ export default function Applications() {
                     <button
                       data-tadreeb-motion="button"
                       onClick={() => navigate("/student/training-profile")}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-md motion-reduce:transform-none"
                     >
                       الانتقال إلى تدريبي <ArrowLeft size={16} />
                     </button>
@@ -355,7 +355,7 @@ export default function Applications() {
                     <button
                       data-tadreeb-motion="button"
                       onClick={() => navigate("/student/opportunities")}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-md motion-reduce:transform-none"
                     >
                       استعراض فرص أخرى <ArrowLeft size={16} />
                     </button>
@@ -381,7 +381,7 @@ export default function Applications() {
                         state: { opportunityId: application.opportunityId },
                       })
                     }
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#17449D] bg-white px-5 py-3 text-sm font-semibold text-[#17449D] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17449D] motion-reduce:transform-none"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-5 py-3 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none"
                   >
                     عرض تفاصيل الفرصة
                   </button>
@@ -413,7 +413,7 @@ export default function Applications() {
                   <AlertTriangle size={23} />
                 </div>
                 <div className="min-w-0 flex-1 text-right">
-                  <h2 id="withdraw-title" className="text-lg font-bold text-[#17233B]">
+                  <h2 id="withdraw-title" className="text-lg font-bold text-[#172033]">
                     سحب الطلب؟
                   </h2>
                   <p className="mt-2 text-sm leading-7 text-[#64748B]">
@@ -456,7 +456,7 @@ export default function Applications() {
                 type="button"
                 disabled={withdrawing}
                 onClick={() => setShowWithdrawModal(false)}
-                className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#17449D] bg-white px-5 text-sm font-semibold text-[#17449D] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17449D] disabled:opacity-60 motion-reduce:transform-none"
+                className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] disabled:opacity-60 motion-reduce:transform-none"
               >
                 إلغاء
               </button>

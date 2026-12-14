@@ -55,7 +55,7 @@ const initialForm = {
 };
 
 const control =
-  "h-11 w-full rounded-[8px] border border-[#D7DFEB] bg-white px-3.5 text-[13px] text-[#172338] outline-none transition placeholder:text-[#9AA6B7] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
+  "h-11 w-full rounded-lg border border-[#D7DFEB] bg-white px-3.5 text-[13px] text-[#172338] outline-none transition placeholder:text-[#9AA6B7] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -198,7 +198,7 @@ export default function Register() {
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
             <CheckCircle2 size={30} />
           </div>
-          <h1 className="mt-5 text-[25px] font-bold text-[#172338]">تم إرسال طلب التسجيل بنجاح</h1>
+          <h1 className="mt-5 text-[24px] font-bold text-[#172338]">تم إرسال طلب التسجيل بنجاح</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
             وصل طلب انضمام <strong className="text-[#172338]">{createdOrganization.name}</strong> إلى إدارة التدريب
             الميداني، وسيبقى الحساب بانتظار مراجعة البيانات واعتماد الجهة.
@@ -227,7 +227,7 @@ export default function Register() {
             type="button"
             onClick={() => navigate("/training-provider/login", { replace: true })}
             data-tadreeb-motion="button"
-            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-bold text-white transition hover:bg-[#0B3286]"
+            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
           >
             العودة إلى تسجيل الدخول <ArrowLeft size={16} />
           </button>
@@ -241,7 +241,7 @@ export default function Register() {
       {/* Title and progress stay pinned while only the form scrolls beneath them. */}
       <div className="sticky -top-6 z-20 -mx-2 -mt-6 mb-1 bg-white px-2 pt-8 lg:-top-8 lg:-mt-8 lg:pt-10 shadow-[0_10px_12px_-12px_rgba(15,23,42,0.25)]">
         <header className="mb-4 text-right">
-          <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">
+          <h1 className="m-0 text-[24px] font-bold sm:text-[28px]">
             {accountStep ? "إنشاء حساب الدخول" : "تسجيل جهة تدريب جديدة"}
           </h1>
           <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">
@@ -486,7 +486,7 @@ export default function Register() {
           type="submit"
           disabled={submitting}
           data-tadreeb-motion="button"
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[#0B3286] disabled:opacity-60"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition motion-safe:hover:-translate-y-px hover:shadow-md hover:bg-[#0A2C78] disabled:opacity-60"
         >
           {submitting ? "جارٍ إرسال الطلب..." : "إرسال طلب التسجيل"}
           <ArrowLeft size={17} />
@@ -534,7 +534,7 @@ function StepProgress({ steps, done, active, accountStep }) {
                 />
               </div>
               <p
-                className={`m-0 mt-1.5 truncate text-[10px] font-semibold transition-colors sm:text-[11px] ${isDone ? "text-[#103B9B]" : isActive ? "text-[#4466B5]" : "text-[#94A3B8]"}`}
+                className={`m-0 mt-1.5 truncate text-[11px] font-semibold transition-colors sm:text-[11px] ${isDone ? "text-[#103B9B]" : isActive ? "text-[#4466B5]" : "text-[#94A3B8]"}`}
               >
                 {isDone ? "✓ " : `${index + 1}. `}
                 {step.label}
@@ -623,7 +623,7 @@ function Field({ label, required, error, hint, name, className = "", children })
       {error ? (
         <ErrorText>{error}</ErrorText>
       ) : hint ? (
-        <p className="mt-1.5 text-[10px] leading-5 text-[#64748B]">{hint}</p>
+        <p className="mt-1.5 text-[11px] leading-5 text-[#64748B]">{hint}</p>
       ) : null}
     </div>
   );
@@ -635,7 +635,7 @@ function fieldClass(error) {
 
 function ErrorText({ children }) {
   return (
-    <p className="mt-1.5 flex items-center gap-1 text-[10px] leading-5 text-red-600">
+    <p className="mt-1.5 flex items-center gap-1 text-[11px] leading-5 text-red-600">
       <AlertCircle size={12} />
       {children}
     </p>
@@ -659,7 +659,7 @@ function PasswordInput({ value, onChange, visible, toggle, placeholder, error })
         type="button"
         onClick={toggle}
         aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-        className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]"
+        className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
       >
         {visible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>

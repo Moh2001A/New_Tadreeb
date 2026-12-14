@@ -81,7 +81,7 @@ export default function AdminNotifications() {
     <AdminPageLayout breadcrumb="الإشعارات">
       <div dir="rtl" className="space-y-5">
         <header>
-          <h1 className="m-0 text-[25px] font-bold text-[#17233B] sm:text-[28px]">الإشعارات</h1>
+          <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">الإشعارات</h1>
           <p className="mt-1 text-[12px] leading-6 text-[#64748B] sm:text-[13px]">
             آخر المستجدات التي تحتاج إلى متابعتك
           </p>

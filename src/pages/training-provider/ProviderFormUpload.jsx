@@ -3,7 +3,7 @@ import { AlertCircle, Download, FileText, Printer, Send, UploadCloud, X } from "
 import { HIRING_OPTIONS, downloadEvaluationForm, printEvaluationForm } from "../../services/evaluationFormTemplate";
 
 const field =
-  "min-h-[44px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#103B9B]";
+  "min-h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#103B9B]";
 
 /**
  * The provider downloads the official evaluation form, fills/signs/stamps it at the end of the
@@ -62,7 +62,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
 
   return (
     <div className="space-y-4 text-right text-[13px]">
-      <p className="rounded-[10px] bg-[#F5F8FF] p-3 text-[12px] leading-6 text-[#334155]">
+      <p className="rounded-lg bg-[#F5F8FF] p-3 text-[12px] leading-6 text-[#334155]">
         في نهاية التدريب: حمّل «استمارة تقييم الطالب المتدرب»، عبّئ البنود العشرين، وقّعها واختمها، ثم ارفعها هنا. يراجعها
         المشرف الأكاديمي في الكلية ويعتمد نتيجة الطالب.
       </p>
@@ -70,7 +70,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
         <button
           type="button"
           onClick={() => downloadEvaluationForm(formOptions)}
-          className="inline-flex h-10 items-center gap-2 rounded-[8px] bg-[#103B9B] px-4 text-[12px] font-bold text-white hover:bg-[#0A2C78]"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white hover:bg-[#0A2C78]"
         >
           <Download size={15} />
           تحميل الاستمارة
@@ -78,7 +78,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
         <button
           type="button"
           onClick={() => printEvaluationForm(formOptions)}
-          className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
         >
           <Printer size={15} />
           طباعة الاستمارة
@@ -105,10 +105,10 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
           setDragging(false);
           choose(e.dataTransfer.files?.[0]);
         }}
-        className={`flex min-h-[130px] cursor-pointer flex-col items-center justify-center rounded-[11px] border-2 border-dashed p-5 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#CBD5E1] hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}
+        className={`flex min-h-[130px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#CBD5E1] hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}
       >
         <UploadCloud size={26} className="text-[#103B9B]" />
-        <b className="mt-2 text-[13px] text-[#263449]">
+        <b className="mt-2 text-[13px] text-[#172033]">
           {dragging ? "أفلت الملف هنا" : "اسحب الاستمارة الموقّعة والمختومة هنا أو اضغط للاختيار"}
         </b>
         <span className="mt-1 text-[11px] text-[#94A3B8]">PDF · حتى 10 MB</span>
@@ -149,7 +149,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
               type="button"
               aria-pressed={hiring === key}
               onClick={() => setHiring(hiring === key ? "" : key)}
-              className={`h-9 rounded-[8px] border px-4 text-[12px] font-semibold transition ${hiring === key ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#DCE3EC] bg-white text-[#475569] hover:bg-slate-50"}`}
+              className={`h-9 rounded-lg border px-4 text-[12px] font-semibold transition ${hiring === key ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#DCE3EC] bg-white text-[#475569] hover:bg-slate-50"}`}
             >
               {label}
             </button>
@@ -177,7 +177,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
           type="button"
           disabled={busy}
           onClick={submit}
-          className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
         >
           <Send size={16} />
           إرسال الاستمارة للإدارة
@@ -185,7 +185,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex h-11 items-center rounded-[8px] border border-[#DCE3EC] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
+          className="inline-flex h-11 items-center rounded-lg border border-[#DCE3EC] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
         >
           إلغاء
         </button>

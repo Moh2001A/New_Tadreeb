@@ -33,7 +33,7 @@ export default function ResetPassword() {
     <AuthLayout>
       <div>
         <header className="mb-7 text-right">
-          <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[31px]">كلمة مرور جديدة</h1>
+          <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[32px]">كلمة مرور جديدة</h1>
           <p className="mt-2 text-[13px] leading-6 text-[#64748B]">اختر كلمة مرور قوية لا تقل عن 8 أحرف.</p>
         </header>
 
@@ -76,7 +76,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             data-tadreeb-motion="button"
-            className="h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]"
+            className="h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0A2C78]"
           >
             حفظ كلمة المرور
           </button>
@@ -107,7 +107,7 @@ export default function ResetPassword() {
               </div>
               <h2
                 id="provider-password-success-title"
-                className="mt-6 text-[25px] font-bold text-[#172338] sm:text-[28px]"
+                className="mt-6 text-[24px] font-bold text-[#172338] sm:text-[28px]"
               >
                 تم تغيير كلمة المرور
               </h2>
@@ -118,7 +118,7 @@ export default function ResetPassword() {
                 type="button"
                 onClick={() => navigate("/training-provider/login", { replace: true })}
                 data-tadreeb-motion="button"
-                className="mt-6 h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]"
+                className="mt-6 h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0A2C78]"
               >
                 تسجيل الدخول
               </button>
@@ -145,7 +145,7 @@ function PasswordField({ label, value, onChange, visible, toggle, error, placeho
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           autoComplete="new-password"
-          className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+          className={`h-11 w-full rounded-lg border bg-white pl-11 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
         />
         <LockKeyhole
           size={18}
@@ -155,7 +155,7 @@ function PasswordField({ label, value, onChange, visible, toggle, error, placeho
           type="button"
           onClick={toggle}
           aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]"
+          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>

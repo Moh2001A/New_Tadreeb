@@ -41,9 +41,9 @@ export default function UnifiedAuthLayout({
               className="h-[clamp(76px,20dvh,140px)] w-[clamp(76px,20dvh,140px)] shrink-0 object-contain"
             />
 
-            <h2 className="mt-5 text-[30px] font-bold xl:text-[34px]">بوابة التدريب الميداني</h2>
+            <h2 className="mt-5 text-[28px] font-bold xl:text-[32px]">بوابة التدريب الميداني</h2>
 
-            <p className="mt-2 text-[17px] font-medium xl:text-[19px]">كلية الدراسات المتوسطة - الأزهر</p>
+            <p className="mt-2 text-[18px] font-medium xl:text-[18px]">كلية الدراسات المتوسطة - الأزهر</p>
 
             <p className="mt-3 text-[14px] text-white/85">"معاً نحو مستقبل مهني أفضل"</p>
           </div>
@@ -56,7 +56,7 @@ export default function UnifiedAuthLayout({
                     <Icon size={21} strokeWidth={1.8} />
                   </span>
 
-                  <span className="text-[10px] leading-5 text-white/95 xl:text-[11px]">{text}</span>
+                  <span className="text-[11px] leading-5 text-white/95 xl:text-[11px]">{text}</span>
                 </div>
               ))}
             </div>
@@ -109,7 +109,7 @@ export default function UnifiedAuthLayout({
               {mode === "login" && (
                 <>
                   <header className="mb-5 min-h-[82px] text-right">
-                    <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[30px]">
+                    <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[28px]">
                       مرحباً بك مجدداً
                     </h1>
 
@@ -119,7 +119,7 @@ export default function UnifiedAuthLayout({
                   {/* FIXED ROLE NAVIGATION */}
                   <nav
                     aria-label="اختيار بوابة الدخول"
-                    className="mb-5 grid h-[50px] grid-cols-3 gap-1 rounded-[9px] bg-[#F0F3F9] p-1"
+                    className="mb-5 grid h-[50px] grid-cols-3 gap-1 rounded-lg bg-[#F0F3F9] p-1"
                   >
                     {portals.map((portal) => (
                       <Link
@@ -128,7 +128,7 @@ export default function UnifiedAuthLayout({
                         aria-current={activeRole === portal.id ? "page" : undefined}
                         className={`
                       flex h-[42px] items-center justify-center
-                      rounded-[7px] px-2
+                      rounded-lg px-2
                       text-[12px] font-semibold
                       transition sm:text-[13px]
                       ${
@@ -150,7 +150,7 @@ export default function UnifiedAuthLayout({
             </div>
           </div>
 
-          <div className="shrink-0 px-4 pb-3 text-center text-[10px] leading-5 text-[#94A3B8] sm:text-[11px]">
+          <div className="shrink-0 px-4 pb-3 text-center text-[11px] leading-5 text-[#94A3B8] sm:text-[11px]">
             <AcademicFooter audience="provider" compact />
           </div>
         </section>

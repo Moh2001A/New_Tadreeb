@@ -42,14 +42,14 @@ import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 
-const blue = "#09379A";
+const blue = "#103B9B";
 const inputStyle =
-  "h-[47px] w-full rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[13px] outline-none focus:border-[#09379A] focus:ring-2 focus:ring-[#09379A]/10";
+  "h-[47px] w-full rounded-lg border border-[#E0E7F2] bg-white px-4 text-[13px] outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
 
 function Card({ title, children, className = "" }) {
   return (
-    <section className={`min-w-0 rounded-[12px] border border-[#E0E7F2] bg-white p-4 sm:p-6 ${className}`}>
-      <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#092B78]">{title}</h2>
+    <section className={`min-w-0 rounded-xl border border-[#E0E7F2] bg-white p-4 sm:p-6 ${className}`}>
+      <h2 className="mb-4 border-b border-[#E0E7F2] pb-4 text-[16px] font-bold text-[#0A2C78]">{title}</h2>
       {children}
     </section>
   );
@@ -61,7 +61,7 @@ function Info({ label, value, ltr = false }) {
       <p className="text-[12px] text-[#64748B]">{label}</p>
       <p
         dir={ltr && value ? "ltr" : undefined}
-        className={`mt-1 text-[13px] font-semibold text-[#17233B] [overflow-wrap:anywhere] ${ltr ? "text-right" : ""}`}
+        className={`mt-1 text-[13px] font-semibold text-[#172033] [overflow-wrap:anywhere] ${ltr ? "text-right" : ""}`}
       >
         {value || "—"}
       </p>
@@ -123,7 +123,7 @@ function Dialog({ children, onClose, width = "max-w-[720px]" }) {
         role="dialog"
         aria-modal="true"
         dir="rtl"
-        className={`${width} max-h-[94dvh] w-full overflow-y-auto rounded-[14px] bg-white p-6 text-right shadow-2xl sm:p-8`}
+        className={`${width} max-h-[94dvh] w-full overflow-y-auto rounded-xl bg-white p-6 text-right shadow-2xl sm:p-8`}
       >
         {children}
       </div>
@@ -136,7 +136,7 @@ function ActionModalFooter({ onClose, onSubmit, action, icon: Icon = Check, dang
       <button
         type="button"
         onClick={onSubmit}
-        className={`flex h-[44px] items-center gap-2 rounded-lg px-5 text-[13px] font-semibold text-white ${danger ? "bg-[#C91C1C]" : "bg-[#09379A]"}`}
+        className={`flex h-[44px] items-center gap-2 rounded-lg px-5 text-[13px] font-semibold text-white ${danger ? "bg-[#C91C1C]" : "bg-[#103B9B]"}`}
       >
         <Icon size={17} />
         {action}
@@ -236,7 +236,7 @@ function EditModal({ profile, onClose, onSaved }) {
   };
   return (
     <Modal title="تعديل ملف الجهة" wide onClose={onClose}>
-      <span className="mb-4 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#09379A]">
+      <span className="mb-4 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
         <Building2 size={24} />
       </span>
 
@@ -616,7 +616,7 @@ export default function Profile() {
             <div className="space-y-6">
               <Card title="شعار الجهة">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#09379A]">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E7EDF8] text-[#103B9B]">
                     {logoPreview || profile.logoData ? (
                       <img
                         src={logoPreview || profile.logoData}
@@ -666,7 +666,7 @@ export default function Profile() {
                     <CheckCircle2 size={27} />
                   </span>
                   <div>
-                    <h3 className="text-[15px] font-bold">
+                    <h3 className="text-[16px] font-bold">
                       {organization?.status === "approved"
                         ? "الجهة معتمدة للتدريب الميداني"
                         : organization?.status === "rejected"
@@ -685,7 +685,7 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={resubmit}
-                    className="mt-4 flex h-10 items-center gap-2 rounded-lg bg-[#09379A] px-4 text-[12px] font-semibold text-white"
+                    className="mt-4 flex h-10 items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white"
                   >
                     <Send size={15} />
                     إعادة تقديم طلب الاعتماد
@@ -729,7 +729,7 @@ export default function Profile() {
                     {DEFAULT_DOCUMENTS.map((doc) => (
                       <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                         <div className="flex items-center gap-3">
-                          <span className="rounded-lg bg-[#E7EDF8] p-3 text-[#09379A]">
+                          <span className="rounded-lg bg-[#E7EDF8] p-3 text-[#103B9B]">
                             <FileText size={21} />
                           </span>
                           <div>
@@ -796,7 +796,7 @@ export default function Profile() {
       {notice && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-[120] max-w-[440px] rounded-lg bg-[#17233B] px-4 py-3 text-[12px] text-white shadow-xl"
+          className="fixed bottom-5 left-5 z-[120] max-w-[440px] rounded-lg bg-[#172033] px-4 py-3 text-[12px] text-white shadow-xl"
         >
           {notice}
           <button onClick={() => setNotice("")} aria-label="إغلاق التنبيه" className="mr-4 text-white">

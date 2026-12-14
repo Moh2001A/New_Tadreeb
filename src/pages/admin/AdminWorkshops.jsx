@@ -122,7 +122,7 @@ function WorkshopStudents({ workshop, onClose }) {
                       {phase !== "upcoming" && editing !== st.universityId && (
                         <button
                           onClick={() => setEditing(st.universityId)}
-                          className="h-9 rounded-lg border border-[#09379A] px-3 text-xs font-semibold text-[#09379A] hover:bg-[#EEF3FF]"
+                          className="h-9 rounded-lg border border-[#103B9B] px-3 text-xs font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
                         >
                           {ev ? "تعديل النتيجة" : "تقييم الطالب"}
                         </button>
@@ -247,7 +247,9 @@ export default function AdminWorkshops() {
     <AdminPageLayout breadcrumb="الورشات" className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="m-0 text-[25px] font-bold text-[#111C2D] sm:text-[28px]">الورشات والإعلانات</h1>
+          <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+            الورشات والإعلانات
+          </h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
             الورشات العامة والإعلانات تظهر في الصفحة الرئيسية. الورشات الهندسية خاصة بطلاب مساق «ورشة هندسية» في تخصصها،
             ويقيّمهم المشرف الأكاديمي من هنا.
@@ -255,7 +257,7 @@ export default function AdminWorkshops() {
         </div>
         <button
           onClick={openNew}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#09379A] px-5 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-[#072D7D]"
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78]"
         >
           <Plus size={17} /> إضافة ورشة / إعلان
         </button>
@@ -273,8 +275,8 @@ export default function AdminWorkshops() {
           >
             <span className="text-sm text-[#64748B]">{label}</span>
             <div className="flex items-center gap-3">
-              <strong className="text-2xl text-[#09379A]">{value}</strong>
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#09379A]">
+              <strong className="text-2xl text-[#103B9B]">{value}</strong>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#103B9B]">
                 <Icon size={19} />
               </span>
             </div>
@@ -289,7 +291,7 @@ export default function AdminWorkshops() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث باسم الورشة أو الإعلان..."
-            className="h-11 w-full rounded-lg border border-[#E0E7F2] bg-white pr-10 pl-3 text-sm outline-none focus:border-[#09379A]"
+            className="h-11 w-full rounded-lg border border-[#E0E7F2] bg-white pr-10 pl-3 text-sm outline-none focus:border-[#103B9B]"
           />
         </div>
         <select
@@ -322,7 +324,7 @@ export default function AdminWorkshops() {
               <div className="min-w-0">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${item.scope === "course" ? "bg-[#EAF0FC] text-[#09379A]" : item.type === "workshop" ? "bg-cyan-50 text-cyan-700" : "bg-amber-50 text-amber-700"}`}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${item.scope === "course" ? "bg-[#EAF0FC] text-[#103B9B]" : item.type === "workshop" ? "bg-cyan-50 text-cyan-700" : "bg-amber-50 text-amber-700"}`}
                   >
                     {item.scope === "course"
                       ? `ورشة هندسية · ${workshopSpecialtyLabel(item.specialty)}`
@@ -331,17 +333,17 @@ export default function AdminWorkshops() {
                         : "إعلان"}
                   </span>
                   {item.scope === "course" && (
-                    <span className="rounded-md bg-slate-50 px-2.5 py-1 text-[11px] text-slate-500">
+                    <span className="rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] text-slate-500">
                       لا تظهر في الصفحة العامة
                     </span>
                   )}
                   <span
-                    className={`rounded-md px-2.5 py-1 text-[11px] ${item.status === "published" ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-600"}`}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] ${item.status === "published" ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-600"}`}
                   >
                     {item.status === "published" ? "منشورة" : "مسودة"}
                   </span>
                 </div>
-                <h2 className="m-0 text-[15px] font-bold text-[#172033]">{item.title}</h2>
+                <h2 className="m-0 text-[16px] font-bold text-[#172033]">{item.title}</h2>
                 <p className="mt-1 line-clamp-2 text-xs leading-6 text-[#64748B]">{item.description}</p>
                 <p className="mt-1 text-[11px] text-[#94A3B8]">
                   {item.date}
@@ -356,7 +358,7 @@ export default function AdminWorkshops() {
                 {item.scope === "course" && (
                   <button
                     onClick={() => setStudentsOf(item)}
-                    className="flex h-9 items-center gap-1.5 rounded-lg bg-[#09379A] px-3 text-xs font-semibold text-white hover:bg-[#072D7D]"
+                    className="flex h-9 items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-xs font-semibold text-white hover:bg-[#0A2C78]"
                   >
                     <Users size={15} /> الطلاب والتقييم
                   </button>
@@ -366,7 +368,7 @@ export default function AdminWorkshops() {
                     saveWorkshopEvent({ ...item, status: item.status === "published" ? "draft" : "published" })
                   }
                   title={item.status === "published" ? "تحويل إلى مسودة" : "نشر"}
-                  className="flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4F1] px-3 text-xs text-[#09379A] hover:bg-[#F4F7FC]"
+                  className="flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4F1] px-3 text-xs text-[#103B9B] hover:bg-[#F4F7FC]"
                 >
                   {item.status === "published" ? (
                     <>
@@ -510,7 +512,7 @@ export default function AdminWorkshops() {
                 <input
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                  className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-[#09379A]"
+                  className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-[#103B9B]"
                   placeholder="عنوان الورشة أو الإعلان"
                 />
               </label>
@@ -520,7 +522,7 @@ export default function AdminWorkshops() {
                   rows={4}
                   value={draft.description}
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                  className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-[#09379A]"
+                  className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-[#103B9B]"
                   placeholder="اكتب تفاصيل الورشة أو الإعلان"
                 />
               </label>
@@ -573,7 +575,7 @@ export default function AdminWorkshops() {
               </button>
               <button
                 onClick={() => save(true)}
-                className="h-10 rounded-lg bg-[#09379A] px-5 text-sm font-semibold text-white hover:bg-[#072D7D]"
+                className="h-10 rounded-lg bg-[#103B9B] px-5 text-sm font-semibold text-white hover:bg-[#0A2C78]"
               >
                 نشر الآن
               </button>

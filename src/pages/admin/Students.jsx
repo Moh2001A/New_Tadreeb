@@ -45,7 +45,7 @@ export default function Students() {
   );
   return (
     <AdminPageLayout breadcrumb="الطلاب">
-      <h1 className="m-0 text-[27px] font-bold">الطلاب</h1>
+      <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">الطلاب</h1>
       <p className="mt-1 text-[14px] text-[#64748B]">
         تابع مرحلة كل طالب: التقديم، القبول، التدريب، والنتيجة النهائية.
       </p>
@@ -64,7 +64,7 @@ export default function Students() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث باسم الطالب أو رقمه..."
-            className="h-12 w-full rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-4 text-sm outline-none focus:border-[#09379A]"
+            className="h-12 w-full rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-4 text-sm outline-none focus:border-[#103B9B]"
           />
         </div>
         <button className={buttonClass} onClick={() => setShow(!show)}>
@@ -82,7 +82,7 @@ export default function Students() {
           <button
             key={key}
             onClick={() => setStatus(key)}
-            className={buttonClass + (status === key ? " !bg-[#09379A] !text-white" : "")}
+            className={buttonClass + (status === key ? " !bg-[#103B9B] !text-white" : "")}
           >
             {label} ({key === "all" ? rows.length : rows.filter((r) => r.registration === key).length})
           </button>
@@ -124,7 +124,7 @@ export default function Students() {
                   </td>
                   {[s.major, s.course].map((v, i) => (
                     <td key={i} className="px-4 py-4">
-                      <span className="rounded-md bg-[#EAF0FC] px-2 py-1 text-[#09379A]">{v}</span>
+                      <span className="rounded-lg bg-[#EAF0FC] px-2 py-1 text-[#103B9B]">{v}</span>
                     </td>
                   ))}
                   <td className="px-4 py-4">
@@ -133,7 +133,7 @@ export default function Students() {
                   </td>
                   <td className="px-4 py-4">
                     <span
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 ${stageColor(s)}`}
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 ${stageColor(s)}`}
                     >
                       {s.registration === "completed" && s.passed !== false ? (
                         <Check size={13} />

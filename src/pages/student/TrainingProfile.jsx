@@ -97,7 +97,7 @@ function InfoField({ label, value }) {
   return (
     <div className="min-w-0">
       <p className="mb-2 text-[11px] text-[#7A8494]">{label}</p>
-      <p className="break-words text-[13px] font-semibold leading-6 text-[#202B3D]">{value || "—"}</p>
+      <p className="break-words text-[13px] font-semibold leading-6 text-[#172033]">{value || "—"}</p>
     </div>
   );
 }
@@ -495,11 +495,11 @@ export default function TrainingProfile() {
   const backToTraining = () => navigate("/student/training-profile?tab=questionnaire");
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
+        <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
             <nav
               aria-label="مسار التنقل"
@@ -531,7 +531,7 @@ export default function TrainingProfile() {
             </nav>
 
             <header className="mb-5 text-right">
-              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
                 {isReportDetail ? "تفاصيل التقرير" : "تدريبي"}
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
@@ -546,13 +546,13 @@ export default function TrainingProfile() {
             </header>
 
             {isReportDetail ? (
-              <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+              <section className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
                 {!currentReport ? (
                   <p className="text-sm text-[#64748B]">التقرير غير موجود.</p>
                 ) : (
                   <>
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="text-[19px] font-bold text-[#202B3D]">{currentReport.title}</h2>
+                      <h2 className="text-[18px] font-bold text-[#172033]">{currentReport.title}</h2>
                       <StatusPill status={currentReport.status} />
                     </div>
                     <div className="grid gap-5 sm:grid-cols-3">
@@ -563,10 +563,10 @@ export default function TrainingProfile() {
                       <InfoField label="الساعات المنجزة" value={`${currentReport.hours} ساعة`} />
                       <InfoField label="تاريخ التسليم" value={formatDate(currentReport.submitted)} />
                     </div>
-                    <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المهام والمهارات المكتسبة</h3>
+                    <h3 className="mt-8 text-[14px] font-bold text-[#172033]">المهام والمهارات المكتسبة</h3>
                     <p className="mt-4 text-[13px] leading-8 text-[#64748B]">{currentReport.tasks}</p>
-                    <h3 className="mt-8 text-[14px] font-bold text-[#202B3D]">المرفقات</h3>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E8EDF4] bg-[#F8FAFC] p-4">
+                    <h3 className="mt-8 text-[14px] font-bold text-[#172033]">المرفقات</h3>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E8EDF4] bg-[#F8FAFC] p-4">
                       <span className="text-[12px] text-[#103B9B]">
                         <span dir="auto">{currentReport.file || "لا يوجد مرفق"}</span>{" "}
                         <span className="text-[#94A3B8]">· {currentReport.size || "—"} · pdf</span>
@@ -574,14 +574,14 @@ export default function TrainingProfile() {
                       <button
                         type="button"
                         onClick={() => downloadReport(currentReport)}
-                        className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
+                        className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
                       >
                         <Download size={15} />
                         تحميل المرفق
                       </button>
                     </div>
                     {currentReport.review && (
-                      <div className="mt-6 rounded-[9px] bg-[#D5F8E8] p-5 text-[#087B56]">
+                      <div className="mt-6 rounded-lg bg-[#D5F8E8] p-5 text-[#087B56]">
                         <h3 className="text-[13px] font-bold">مراجعة المشرف</h3>
                         <p className="mt-2 text-[12px] leading-7">{currentReport.review}</p>
                       </div>
@@ -590,7 +590,7 @@ export default function TrainingProfile() {
                       <button
                         type="button"
                         onClick={backToTraining}
-                        className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[9px] border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
+                        className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
                       >
                         العودة إلى التقارير
                       </button>
@@ -600,22 +600,22 @@ export default function TrainingProfile() {
               </section>
             ) : !training && (applicationState.loading || liveState.loading) ? (
               <section
-                className="min-h-[360px] animate-pulse rounded-[12px] border border-[#E1E6ED] bg-white"
+                className="min-h-[360px] animate-pulse rounded-xl border border-[#E1E6ED] bg-white"
                 aria-busy="true"
               />
             ) : !training && isWorkshopCourse ? (
-              <section className="flex min-h-[380px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
+              <section className="flex min-h-[380px] flex-col items-center justify-center rounded-xl border border-[#E1E6ED] bg-white p-8 text-center">
                 <div className="mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
                   <ClipboardList size={32} strokeWidth={1.8} />
                 </div>
-                <h2 className="text-[20px] font-bold text-[#202B3D]">مساقك هذا الفصل: ورشة هندسية</h2>
+                <h2 className="text-[20px] font-bold text-[#172033]">مساقك هذا الفصل: ورشة هندسية</h2>
                 <p className="mt-3 max-w-lg text-[13px] leading-7 text-[#8993A2]">
                   تنظّم الكلية الورشة الهندسية لتخصصك، ويُسجَّل فيها طلاب المساق تلقائياً. لا تحتاج للتقدم على فرص تدريب أو
                   رفع استمارة؛ ستظهر هنا تفاصيل ورشتك فور نشرها، ويقيّمك المشرف الأكاديمي في نهايتها.
                 </p>
               </section>
             ) : !training ? (
-              <section className="flex min-h-[380px] flex-col items-center justify-center rounded-[12px] border border-[#E1E6ED] bg-white p-8 text-center">
+              <section className="flex min-h-[380px] flex-col items-center justify-center rounded-xl border border-[#E1E6ED] bg-white p-8 text-center">
                 <div
                   className={`mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full ${requestStage === "closed" ? "bg-rose-50 text-rose-600" : "bg-[#EEF3FF] text-[#103B9B]"}`}
                 >
@@ -627,7 +627,7 @@ export default function TrainingProfile() {
                     <BriefcaseBusiness size={32} strokeWidth={1.8} />
                   )}
                 </div>
-                <h2 className="text-[20px] font-bold text-[#202B3D]">
+                <h2 className="text-[20px] font-bold text-[#172033]">
                   {requestStage === "review"
                     ? "طلبك قيد المراجعة"
                     : requestStage === "closed"
@@ -650,12 +650,12 @@ export default function TrainingProfile() {
                       ["2", "قدّم طلبك", "وأرفق المستندات"],
                       ["3", "تابع تدريبك", "بعد قبول الجهة"],
                     ].map(([n, title, hint]) => (
-                      <li key={n} className="flex items-center gap-3 rounded-[10px] bg-[#F8FAFC] p-3">
+                      <li key={n} className="flex items-center gap-3 rounded-lg bg-[#F8FAFC] p-3">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#103B9B] text-[12px] font-bold text-white">
                           {n}
                         </span>
                         <span>
-                          <b className="block text-[12px] text-[#202B3D]">{title}</b>
+                          <b className="block text-[12px] text-[#172033]">{title}</b>
                           <span className="text-[11px] text-[#7A8494]">{hint}</span>
                         </span>
                       </li>
@@ -668,7 +668,7 @@ export default function TrainingProfile() {
                       data-tadreeb-motion="button"
                       type="button"
                       onClick={() => navigate("/student/opportunities")}
-                      className="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+                      className="inline-flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
                     >
                       <Search size={16} />
                       {requestStage === "draft" ? "إكمال التقديم على فرصة" : "التقدم لفرصة تدريب"}
@@ -679,7 +679,7 @@ export default function TrainingProfile() {
                       data-tadreeb-motion="button"
                       type="button"
                       onClick={() => navigate("/student/applications")}
-                      className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-[10px] border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF]"
+                      className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-lg border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF]"
                     >
                       عرض حالة طلبي
                     </button>
@@ -688,13 +688,13 @@ export default function TrainingProfile() {
               </section>
             ) : notStarted ? (
               <div className="space-y-5">
-                <section className="flex flex-wrap items-center justify-between gap-5 rounded-[12px] border border-[#C9D7F2] bg-gradient-to-l from-[#EEF3FF] to-white p-5 sm:p-6">
+                <section className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-[#C9D7F2] bg-gradient-to-l from-[#EEF3FF] to-white p-5 sm:p-6">
                   <div className="flex min-w-0 items-start gap-4">
                     <span className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#103B9B] text-white">
                       <CheckCircle2 size={27} />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="text-[19px] font-bold text-[#172033]">
+                      <h2 className="text-[18px] font-bold text-[#172033]">
                         {training.isWorkshopCourse
                           ? "أنت مسجل في الورشة الهندسية — لم تبدأ بعد"
                           : training.isExternal
@@ -711,16 +711,16 @@ export default function TrainingProfile() {
                     </div>
                   </div>
                   {daysLabel && (
-                    <div className="rounded-[12px] border border-[#C9D7F2] bg-white px-6 py-3 text-center shadow-sm">
+                    <div className="rounded-xl border border-[#C9D7F2] bg-white px-6 py-3 text-center shadow-sm">
                       <p className="text-[11px] text-[#7A8494]">موعد البدء</p>
-                      <p className="text-[22px] font-bold leading-9 text-[#103B9B]">{daysLabel}</p>
+                      <p className="text-[20px] font-bold leading-9 text-[#103B9B]">{daysLabel}</p>
                       <p className="text-[11px] text-[#64748B]">{formatDate(training.startDate)}</p>
                     </div>
                   )}
                 </section>
 
-                <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                  <h3 className="mb-4 text-[15px] font-bold text-[#263244]">
+                <section className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                  <h3 className="mb-4 text-[16px] font-bold text-[#172033]">
                     {training.isWorkshopCourse ? "بيانات الورشة" : "بيانات تدريبك"}
                   </h3>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -748,13 +748,13 @@ export default function TrainingProfile() {
                           : "تُحدَّد لاحقاً",
                       ],
                     ].map(([Icon, label, value]) => (
-                      <div key={label} className="flex min-w-0 items-start gap-3 rounded-[10px] bg-[#F8FAFC] p-3">
+                      <div key={label} className="flex min-w-0 items-start gap-3 rounded-lg bg-[#F8FAFC] p-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF3FF] text-[#103B9B]">
                           <Icon size={17} />
                         </span>
                         <div className="min-w-0">
                           <p className="text-[11px] text-[#7A8494]">{label}</p>
-                          <p className="mt-0.5 break-words text-[13px] font-bold text-[#202B3D]">{value}</p>
+                          <p className="mt-0.5 break-words text-[13px] font-bold text-[#172033]">{value}</p>
                         </div>
                       </div>
                     ))}
@@ -762,8 +762,8 @@ export default function TrainingProfile() {
                 </section>
 
                 <div className={`grid grid-cols-1 gap-5 ${training.isExternal ? "lg:grid-cols-[1.3fr_1fr]" : ""}`}>
-                  <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                    <h3 className="mb-4 text-[15px] font-bold text-[#263244]">استعد ليومك الأول</h3>
+                  <section className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                    <h3 className="mb-4 text-[16px] font-bold text-[#172033]">استعد ليومك الأول</h3>
                     <ol className="space-y-3">
                       {(training.isWorkshopCourse
                         ? [
@@ -798,7 +798,7 @@ export default function TrainingProfile() {
                       <button
                         type="button"
                         onClick={() => navigate(contactLink())}
-                        className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                        className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
                       >
                         <Mail size={15} />
                         {contactLabel}
@@ -806,8 +806,8 @@ export default function TrainingProfile() {
                     )}
                   </section>
                   {training.isExternal && (
-                    <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                      <h3 className="text-[15px] font-bold text-[#263244]">استمارة التقييم</h3>
+                    <section className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                      <h3 className="text-[16px] font-bold text-[#172033]">استمارة التقييم</h3>
                       <p className="mt-1 text-[12px] leading-6 text-[#7A8494]">
                         يمكنك تحميلها وطباعتها من الآن، ويُفتح رفعها بعد بدء التدريب.
                       </p>
@@ -815,14 +815,14 @@ export default function TrainingProfile() {
                         {plan.codes.map((code) => (
                           <div
                             key={code}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[#F8FAFC] px-3 py-2"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2"
                           >
-                            <span className="text-[13px] font-bold text-[#263244]">{code}</span>
+                            <span className="text-[13px] font-bold text-[#172033]">{code}</span>
                             <span className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={() => downloadForm(code)}
-                                className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-[#103B9B] px-3 text-[11px] font-bold text-white hover:bg-[#0B3286]"
+                                className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-[11px] font-bold text-white hover:bg-[#0A2C78]"
                               >
                                 <Download size={14} />
                                 تحميل
@@ -830,7 +830,7 @@ export default function TrainingProfile() {
                               <button
                                 type="button"
                                 onClick={() => printForm(code)}
-                                className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-[#103B9B] bg-white px-3 text-[11px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
+                                className="inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-[#103B9B] bg-white px-3 text-[11px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
                               >
                                 <Printer size={14} />
                                 طباعة
@@ -842,7 +842,7 @@ export default function TrainingProfile() {
                       <button
                         type="button"
                         onClick={() => navigate(contactLink())}
-                        className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                        className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
                       >
                         <Mail size={15} />
                         {contactLabel}
@@ -854,11 +854,11 @@ export default function TrainingProfile() {
             ) : (
               <>
                 {finished && passed !== false && (
-                  <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[11px] border border-[#9BE5C2] bg-[#D5F8E8] px-5 py-4 text-[#087B56]">
+                  <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#9BE5C2] bg-[#D5F8E8] px-5 py-4 text-[#087B56]">
                     <div className="flex min-w-0 items-start gap-3">
                       <Award size={23} className="mt-1 shrink-0" />
                       <div>
-                        <h2 className="text-[15px] font-bold">اكتمل تدريبك بنجاح</h2>
+                        <h2 className="text-[16px] font-bold">اكتمل تدريبك بنجاح</h2>
                         <p className="mt-1 text-[12px] leading-6">
                           {isWorkshopCourse
                             ? "قيّمك المشرف الأكاديمي في الورشة الهندسية"
@@ -872,7 +872,7 @@ export default function TrainingProfile() {
                     <button
                       type="button"
                       onClick={() => navigate("/student/certificate")}
-                      className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]"
+                      className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)]"
                     >
                       عرض الشهادة
                       <ArrowRight size={15} className="rotate-180" />
@@ -880,10 +880,10 @@ export default function TrainingProfile() {
                   </section>
                 )}
                 {finished && passed === false && (
-                  <section className="mb-5 flex items-start gap-3 rounded-[11px] border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
+                  <section className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
                     <XCircle size={23} className="mt-1 shrink-0" />
                     <div>
-                      <h2 className="text-[15px] font-bold">انتهى تدريبك — لم تجتز التقييم</h2>
+                      <h2 className="text-[16px] font-bold">انتهى تدريبك — لم تجتز التقييم</h2>
                       <p className="mt-1 text-[12px] leading-6">
                         لم تصدر شهادة إنجاز التدريب. راجع ملاحظات{" "}
                         {evaluation?.by === "admin" ? "المشرف الأكاديمي" : "جهة التدريب"} أدناه، وتواصل مع إدارة التدريب
@@ -893,7 +893,7 @@ export default function TrainingProfile() {
                   </section>
                 )}
 
-                <section className="mb-5 rounded-[12px] border border-[#E1E6ED] bg-white px-5 py-5 sm:px-6">
+                <section className="mb-5 rounded-xl border border-[#E1E6ED] bg-white px-5 py-5 sm:px-6">
                   <div className="grid items-center gap-5 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_.8fr_1.2fr_auto_auto]">
                     <InfoField
                       label={isWorkshopCourse ? "الورشة" : "الجهة"}
@@ -921,7 +921,7 @@ export default function TrainingProfile() {
                     <button
                       type="button"
                       onClick={() => navigate(contactLink())}
-                      className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
+                      className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
                     >
                       <Mail size={15} />
                       {contactLabel}
@@ -935,7 +935,7 @@ export default function TrainingProfile() {
                   return (
                     <>
                       {tabs.length > 1 ? (
-                        <div className="mb-5 flex w-fit max-w-full gap-1 rounded-[11px] border border-[#E1E6ED] bg-white p-1">
+                        <div className="mb-5 flex w-fit max-w-full gap-1 rounded-xl border border-[#E1E6ED] bg-white p-1">
                           {tabs.map(([key, label]) => (
                             <button
                               key={key}
@@ -948,20 +948,20 @@ export default function TrainingProfile() {
                           ))}
                         </div>
                       ) : (
-                        <h2 className="mb-4 text-[16px] font-bold text-[#263244]">
+                        <h2 className="mb-4 text-[16px] font-bold text-[#172033]">
                           {finished ? "النتيجة النهائية" : `التقييم — ${evaluatorName}`}
                         </h2>
                       )}
 
                       {currentTab === "questionnaire" && !isWorkshop && (
                         <section>
-                          <h2 className="text-[16px] font-bold text-[#263244]">استمارة التقييم الورقية</h2>
+                          <h2 className="text-[16px] font-bold text-[#172033]">استمارة التقييم الورقية</h2>
                           <p className="mt-2 text-[12px] leading-6 text-[#7A8494]">
                             حمّل الاستمارة واطبعها، سلّمها للشركة لتعبئتها وتوقيعها وختمها، ثم ارفع النسخة الموقّعة
                             للمراجعة.
                           </p>
                           {plan.stages ? (
-                            <p className="mt-3 rounded-[9px] bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#103B9B]">
+                            <p className="mt-3 rounded-lg bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#103B9B]">
                               <Info size={14} className="ml-1 inline" />
                               مادتك على مرحلتين ({plan.codes.join(" و ")})، ولكل مرحلة استمارة مستقلة. ارفع كل استمارة
                               من تبويب «التقييم».
@@ -971,7 +971,7 @@ export default function TrainingProfile() {
                               <button
                                 type="button"
                                 onClick={() => downloadForm(plan.codes[0])}
-                                className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"
+                                className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
                               >
                                 <Download size={15} />
                                 تحميل الاستمارة
@@ -991,12 +991,12 @@ export default function TrainingProfile() {
                               <label
                                 htmlFor="training-questionnaire-file"
                                 {...dropProps}
-                                className={`mt-4 flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-[11px] border-2 border-dashed px-5 py-8 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CA8B8] bg-transparent hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}
+                                className={`mt-4 flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-8 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CA8B8] bg-transparent hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}
                               >
-                                <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-[12px] bg-[#EEF3FF] text-[#103B9B]">
+                                <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-xl bg-[#EEF3FF] text-[#103B9B]">
                                   <UploadCloud size={27} />
                                 </span>
-                                <strong className="text-[13px] font-bold text-[#263244]">
+                                <strong className="text-[13px] font-bold text-[#172033]">
                                   {dragging
                                     ? "أفلت الملف هنا"
                                     : selectedFile
@@ -1031,20 +1031,20 @@ export default function TrainingProfile() {
                                   type="button"
                                   disabled={uploading || !selectedFile}
                                   onClick={handleUpload}
-                                  className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <UploadCloud size={15} />
                                   {uploading ? "جارٍ الرفع..." : "رفع الاستمارة الموقّعة"}
                                 </button>
                               </div>
                               {questionnaire && (
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-3">
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E1E6ED] bg-white px-5 py-3">
                                   <div className="flex min-w-0 items-center gap-3">
-                                    <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF3FF] text-[#103B9B]">
+                                    <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg bg-[#EEF3FF] text-[#103B9B]">
                                       <FileText size={22} />
                                     </span>
                                     <div className="min-w-0">
-                                      <p className="break-all text-[12px] font-bold text-[#263244]">
+                                      <p className="break-all text-[12px] font-bold text-[#172033]">
                                         <span dir="auto">{questionnaire.name}</span>{" "}
                                         <span
                                           className={`font-semibold ${questionnaire.status === "approved" ? "text-[#087B56]" : questionnaire.status === "returned" ? "text-rose-600" : "text-[#B7791F]"}`}
@@ -1062,7 +1062,7 @@ export default function TrainingProfile() {
                                           سبب الإعادة: {questionnaire.returnNote}. ارفع نسخة صحيحة بدلاً منها.
                                         </p>
                                       )}
-                                      <p className="mt-1 text-[10px] text-[#8993A2]">
+                                      <p className="mt-1 text-[11px] text-[#8993A2]">
                                         {formatSize(questionnaire.size) || questionnaire.sizeLabel}
                                       </p>
                                     </div>
@@ -1104,12 +1104,9 @@ export default function TrainingProfile() {
                             {plan.stages.map(({ code, label }) => {
                               const result = stageResult(code);
                               return (
-                                <article
-                                  key={code}
-                                  className="rounded-[12px] border border-[#E1E6ED] bg-white p-5 sm:p-6"
-                                >
+                                <article key={code} className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
                                   <div className="flex flex-wrap items-center gap-3">
-                                    <h3 className="text-[16px] font-bold text-[#263244]">{code}</h3>
+                                    <h3 className="text-[16px] font-bold text-[#172033]">{code}</h3>
                                     <span
                                       className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${result.tone}`}
                                     >
@@ -1121,7 +1118,7 @@ export default function TrainingProfile() {
                                     {label} · ساعة معتمدة · {result.note}
                                   </p>
                                   {isExternal && (
-                                    <p className="mt-3 break-all text-[12px] text-[#263244]">
+                                    <p className="mt-3 break-all text-[12px] text-[#172033]">
                                       الاستمارة المرفوعة: <span dir="auto">{stageForms[code]?.name || "—"}</span>
                                     </p>
                                   )}
@@ -1130,7 +1127,7 @@ export default function TrainingProfile() {
                                       <button
                                         type="button"
                                         onClick={() => downloadForm(code)}
-                                        className="inline-flex h-[40px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"
+                                        className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
                                       >
                                         <Download size={15} />
                                         تحميل
@@ -1138,7 +1135,7 @@ export default function TrainingProfile() {
                                       <button
                                         type="button"
                                         onClick={() => printForm(code)}
-                                        className="inline-flex h-[40px] items-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                                        className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"
                                       >
                                         <Printer size={15} />
                                         طباعة
@@ -1149,7 +1146,7 @@ export default function TrainingProfile() {
                                           setStageTarget(code);
                                           requestAnimationFrame(() => stageInput.current?.click());
                                         }}
-                                        className="inline-flex h-[40px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0B3286]"
+                                        className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
                                       >
                                         <UploadCloud size={15} />
                                         {stageForms[code] ? "استبدال الاستمارة" : "رفع الاستمارة"}
@@ -1171,7 +1168,7 @@ export default function TrainingProfile() {
                             </p>
                           )}
                           {!finished && (
-                            <div className="mt-5 flex items-start gap-2 rounded-[9px] bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]">
+                            <div className="mt-5 flex items-start gap-2 rounded-lg bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]">
                               <Info size={15} className="mt-1.5 shrink-0" />
                               {isExternal
                                 ? "عبّئ الاستمارة لدى الشركة ثم ارفعها بعد توقيعها وختمها. يعتمد المشرف الأكاديمي نتيجة كل مرحلة على حدة."
@@ -1179,7 +1176,7 @@ export default function TrainingProfile() {
                             </div>
                           )}
                           {evaluation?.note && (
-                            <p className="mt-4 rounded-[9px] bg-[#F8FAFC] px-4 py-3 text-[12px] leading-7 text-[#475569]">
+                            <p className="mt-4 rounded-lg bg-[#F8FAFC] px-4 py-3 text-[12px] leading-7 text-[#475569]">
                               ملاحظات {evaluation.by === "admin" ? "المشرف الأكاديمي" : "جهة التدريب"}:{" "}
                               {evaluation.note}
                             </p>
@@ -1202,10 +1199,10 @@ export default function TrainingProfile() {
                                   : "علامة من 100 يعتمدها المشرف الأكاديمي من استمارة جهة التدريب."}
                           </p>
                           {!evaluation ? (
-                            <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white px-5 py-10 text-center">
+                            <div className="max-w-[530px] rounded-xl border border-[#E1E6ED] bg-white px-5 py-10 text-center">
                               <Clock3 size={27} className="mx-auto text-[#94A3B8]" />
                               <h3
-                                className={`mt-3 text-[14px] font-bold ${questionnaire?.status === "returned" ? "text-rose-600" : "text-[#263244]"}`}
+                                className={`mt-3 text-[14px] font-bold ${questionnaire?.status === "returned" ? "text-rose-600" : "text-[#172033]"}`}
                               >
                                 {isWorkshopCourse
                                   ? "بانتظار تقييم المشرف الأكاديمي"
@@ -1232,16 +1229,16 @@ export default function TrainingProfile() {
                                 <button
                                   type="button"
                                   onClick={() => setTab("questionnaire")}
-                                  className="mt-4 inline-flex h-[40px] items-center rounded-[9px] border border-[#103B9B] px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
+                                  className="mt-4 inline-flex h-[40px] items-center rounded-lg border border-[#103B9B] px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
                                 >
                                   الذهاب لرفع الاستمارة
                                 </button>
                               )}
                             </div>
                           ) : evaluationKind === "pass" ? (
-                            <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-6">
+                            <div className="max-w-[530px] rounded-xl border border-[#E1E6ED] bg-white p-6">
                               <div className="flex flex-wrap items-center gap-3">
-                                <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
+                                <h3 className="text-[16px] font-bold text-[#172033]">{courseName}</h3>
                                 <span
                                   className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}
                                 >
@@ -1267,14 +1264,14 @@ export default function TrainingProfile() {
                               )}
                             </div>
                           ) : (
-                            <div className="max-w-[530px] rounded-[11px] border border-[#E1E6ED] bg-white p-5 sm:p-6">
+                            <div className="max-w-[530px] rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
                               <div className="flex flex-wrap items-baseline gap-2">
-                                <h3 className="text-[16px] font-bold text-[#263244]">{courseName}</h3>
+                                <h3 className="text-[16px] font-bold text-[#172033]">{courseName}</h3>
                                 {evaluationScore !== null && (
                                   <p className="text-[12px] text-[#7A8494]">
                                     <span className="mx-1">100 /</span>
                                     <strong
-                                      className={`text-[27px] ${passed === false ? "text-rose-600" : "text-[#103B9B]"}`}
+                                      className={`text-[28px] ${passed === false ? "text-rose-600" : "text-[#103B9B]"}`}
                                     >
                                       {evaluationScore}
                                     </strong>

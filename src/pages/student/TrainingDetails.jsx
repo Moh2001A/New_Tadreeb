@@ -82,9 +82,9 @@ export default function TrainingDetails() {
       disabled: false,
       icon: Send,
       className: `
-        bg-[#09379A]
+        bg-[#103B9B]
         text-white
-        border-[#09379A]
+        border-[#103B9B]
         shadow-[0_3px_7px_rgba(9,55,154,0.20)]
         hover:bg-[#072E81]
       `,
@@ -215,13 +215,13 @@ export default function TrainingDetails() {
   const studentEmail = currentUser.email || "—";
 
   return (
-    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
         <div className="relative shrink-0">
           <Header />
         </div>
-        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 pt-5 sm:px-5 md:px-6 xl:px-[40px] xl:pt-[14px] student-page-main">
+        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden student-page-main px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
             <nav
               aria-label="مسار التنقل"
@@ -231,7 +231,7 @@ export default function TrainingDetails() {
                 data-tadreeb-motion="button"
                 type="button"
                 onClick={() => navigate("/student/dashboard")}
-                className="bg-transparent p-0 hover:text-[#09379A]"
+                className="bg-transparent p-0 hover:text-[#103B9B]"
               >
                 الرئيسية
               </button>
@@ -240,7 +240,7 @@ export default function TrainingDetails() {
                 data-tadreeb-motion="button"
                 type="button"
                 onClick={() => navigate("/student/opportunities")}
-                className="bg-transparent p-0 hover:text-[#09379A]"
+                className="bg-transparent p-0 hover:text-[#103B9B]"
               >
                 فرص التدريب
               </button>
@@ -249,7 +249,7 @@ export default function TrainingDetails() {
             </nav>
 
             <div className="mb-5 flex flex-col gap-1 text-right">
-              <h1 className="m-0 text-[23px] font-bold leading-[36px] text-[#1E293B] sm:text-[25px]">
+              <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
                 تفاصيل فرصة التدريب
               </h1>
               <p className="m-0 text-[12px] leading-6 text-[#64748B] sm:text-[13px]">
@@ -258,7 +258,7 @@ export default function TrainingDetails() {
             </div>
 
             {/* Opportunity summary */}
-            <section className="mb-3 flex flex-col gap-4 rounded-[14px] border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:p-5 xl:min-h-[150px] xl:px-6">
+            <section className="mb-3 flex flex-col gap-4 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:p-5 xl:min-h-[150px] xl:px-6">
               <img
                 src={
                   selectedOpportunity?.imageUrl ||
@@ -267,7 +267,7 @@ export default function TrainingDetails() {
                   "/training-company.png"
                 }
                 alt={`صورة ${selectedOpportunity?.title || organizationName}`}
-                className="h-[88px] w-[88px] shrink-0 rounded-[12px] object-cover"
+                className="h-[88px] w-[88px] shrink-0 rounded-xl object-cover"
                 onError={(event) => {
                   if (event.currentTarget.dataset.fallbackApplied !== "true") {
                     event.currentTarget.dataset.fallbackApplied = "true";
@@ -276,22 +276,20 @@ export default function TrainingDetails() {
                 }}
               />
               <div className="min-w-0 flex-1 text-right">
-                <h2 className="m-0 text-[18px] font-bold leading-8 text-[#1E293B] sm:text-[20px]">
+                <h2 className="m-0 text-[18px] font-bold leading-8 text-[#172033] sm:text-[20px]">
                   {selectedOpportunity?.title || "فرصة التدريب"}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-[8px] bg-[#E8EEFF] px-3 py-1.5 text-[11px] font-medium text-[#31569C]">
+                  <span className="rounded-lg bg-[#E8EEFF] px-3 py-1.5 text-[11px] font-medium text-[#31569C]">
                     {selectedOpportunity?.specialty ||
                       selectedOpportunity?.specialization_name ||
                       selectedOpportunity?.specialization ||
                       "التخصص غير محدد"}
                   </span>
-                  <span className="rounded-[8px] bg-[#F1F5F9] px-3 py-1.5 text-[11px] text-[#64748B]">
+                  <span className="rounded-lg bg-[#F1F5F9] px-3 py-1.5 text-[11px] text-[#64748B]">
                     {selectedOpportunity?.mode || "حضوري"}
                   </span>
-                  <span className="rounded-[8px] bg-[#DCFCE7] px-3 py-1.5 text-[11px] text-[#16844C]">
-                    ✓ جهة معتمدة
-                  </span>
+                  <span className="rounded-lg bg-[#DCFCE7] px-3 py-1.5 text-[11px] text-[#16844C]">✓ جهة معتمدة</span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#64748B]">
                   <span className="inline-flex items-center gap-1.5">
@@ -315,7 +313,7 @@ export default function TrainingDetails() {
             </section>
 
             {isClosed && (
-              <div className="mb-3 flex items-start gap-3 rounded-[12px] border border-[#F4D98B] bg-[#FFF4C7] px-4 py-3 text-right">
+              <div className="mb-3 flex items-start gap-3 rounded-xl border border-[#F4D98B] bg-[#FFF4C7] px-4 py-3 text-right">
                 <Info size={19} className="mt-0.5 shrink-0 text-[#A66A13]" />
                 <div>
                   <h2 className="m-0 text-[13px] font-bold text-[#8A5710]">هذه الفرصة مغلقة</h2>
@@ -327,8 +325,8 @@ export default function TrainingDetails() {
             <section className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_356px]">
               {/* College supervision / left card */}
               <div className="order-2 flex min-w-0 flex-col gap-3 lg:order-2">
-                <aside className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6">
-                  <h2 className="m-0 text-[17px] font-bold text-[#1E293B]">الإشراف</h2>
+                <aside className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+                  <h2 className="m-0 text-[18px] font-bold text-[#172033]">الإشراف</h2>
                   <div className="mt-5 space-y-4 text-right">
                     <div>
                       <p className="m-0 text-[11px] text-[#64748B]">المشرف الميداني (جهة التدريب):</p>
@@ -343,13 +341,13 @@ export default function TrainingDetails() {
                       <p className="m-0 mt-1 text-[12px] font-medium text-[#64748B]">د. سمير مصطفى خليل</p>
                     </div>
                     <div>
-                      <p className="m-0 text-[12px] font-bold text-[#1E293B]">عدد المقاعد</p>
+                      <p className="m-0 text-[12px] font-bold text-[#172033]">عدد المقاعد</p>
                       <p className="m-0 mt-2 text-[12px] text-[#64748B]">
                         {selectedOpportunity?.free_seats ?? selectedOpportunity?.seats ?? 5} مقاعد متاحة
                       </p>
                     </div>
                     <div>
-                      <p className="m-0 text-[12px] font-bold text-[#1E293B]">متطلبات القبول</p>
+                      <p className="m-0 text-[12px] font-bold text-[#172033]">متطلبات القبول</p>
                       <ul className="m-0 mt-2 list-disc space-y-1.5 pr-4 text-[11px] leading-5 text-[#64748B]">
                         {requirements.map((item, index) => (
                           <li key={`${index}-${item}`}>{item}</li>
@@ -365,14 +363,14 @@ export default function TrainingDetails() {
                   type="button"
                   onClick={handleApply}
                   disabled={currentApplicationState.disabled}
-                  className={`flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] border px-4 text-[13px] font-semibold transition ${currentApplicationState.className}`}
+                  className={`flex h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-semibold transition ${currentApplicationState.className}`}
                 >
                   <ApplicationIcon size={17} />
                   {currentApplicationState.text}
                 </button>
 
                 {!trainingEligibility.canApply && !alreadyApplied && !isClosed && (
-                  <div className="rounded-[10px] border border-[#F4D98B] bg-[#FFF4C7] px-3 py-2.5 text-right text-[11px] leading-5 text-[#92400E]">
+                  <div className="rounded-lg border border-[#F4D98B] bg-[#FFF4C7] px-3 py-2.5 text-right text-[11px] leading-5 text-[#92400E]">
                     لديك طلب قائم لدى جهة تدريب أخرى، ولا يمكنك التقديم على فرصة إضافية حاليًا.
                     <button
                       data-tadreeb-motion="button"
@@ -385,7 +383,7 @@ export default function TrainingDetails() {
                   </div>
                 )}
                 {alreadyApplied && (
-                  <div className="rounded-[10px] border border-[#BBE8C9] bg-[#ECFDF3] px-3 py-2.5 text-right text-[11px] leading-5 text-[#16844C]">
+                  <div className="rounded-lg border border-[#BBE8C9] bg-[#ECFDF3] px-3 py-2.5 text-right text-[11px] leading-5 text-[#16844C]">
                     سبق لك التقديم على هذه الفرصة. يمكنك متابعة حالة الطلب من صفحة طلباتي.
                     <button
                       data-tadreeb-motion="button"
@@ -401,15 +399,15 @@ export default function TrainingDetails() {
                   data-tadreeb-motion="button"
                   type="button"
                   onClick={() => navigate("/student/opportunities")}
-                  className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[11px] border border-[#09379A] bg-white text-[13px] font-semibold text-[#09379A] transition hover:bg-[#F1F5FF]"
+                  className="flex h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F1F5FF]"
                 >
                   <ArrowRight size={17} /> العودة إلى القائمة
                 </button>
               </div>
 
               {/* Opportunity information / right card */}
-              <section className="order-1 min-w-0 rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 lg:order-1 xl:px-7 xl:py-6">
-                <h2 className="m-0 text-[17px] font-bold text-[#1E293B]">نبذة عن الجهة</h2>
+              <section className="order-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 lg:order-1 xl:px-7 xl:py-6">
+                <h2 className="m-0 text-[18px] font-bold text-[#172033]">نبذة عن الجهة</h2>
                 <p className="m-0 mt-4 text-[12px] leading-[2.1] text-[#64748B]">
                   {selectedOpportunity?.organization_description ||
                     selectedOpportunity?.description ||
@@ -417,9 +415,9 @@ export default function TrainingDetails() {
                 </p>
 
                 <div className="mt-5">
-                  <h3 className="m-0 text-[15px] font-bold text-[#1E293B]">التخصصات المطلوبة</h3>
+                  <h3 className="m-0 text-[16px] font-bold text-[#172033]">التخصصات المطلوبة</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="rounded-[9px] bg-[#E8EEFF] px-3 py-2 text-[11px] text-[#31569C]">
+                    <span className="rounded-lg bg-[#E8EEFF] px-3 py-2 text-[11px] text-[#31569C]">
                       {selectedOpportunity?.specialty ||
                         selectedOpportunity?.specialization_name ||
                         selectedOpportunity?.specialization ||
@@ -429,12 +427,12 @@ export default function TrainingDetails() {
                 </div>
 
                 <div className="mt-5">
-                  <h3 className="m-0 text-[15px] font-bold text-[#1E293B]">المهارات المطلوبة</h3>
+                  <h3 className="m-0 text-[16px] font-bold text-[#172033]">المهارات المطلوبة</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {skills.map((skill, index) => (
                       <span
                         key={`${index}-${skill}`}
-                        className="rounded-[9px] bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]"
+                        className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]"
                       >
                         {skill}
                       </span>
@@ -443,16 +441,16 @@ export default function TrainingDetails() {
                 </div>
 
                 <div className="mt-5">
-                  <h3 className="m-0 text-[15px] font-bold text-[#1E293B]">نظام التدريب</h3>
+                  <h3 className="m-0 text-[16px] font-bold text-[#172033]">نظام التدريب</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-[9px] bg-[#E2F7FA] px-3 py-2 text-[11px] text-[#287E8C]">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E2F7FA] px-3 py-2 text-[11px] text-[#287E8C]">
                       <Clock3 size={13} />
                       {selectedOpportunity?.schedule_label || "فترة صباحية"}
                     </span>
-                    <span className="rounded-[9px] bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]">
+                    <span className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]">
                       {selectedOpportunity?.mode || "حضوري"}
                     </span>
-                    <span className="rounded-[9px] bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]">
+                    <span className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]">
                       {selectedOpportunity?.working_hours || "8:00 ص - 12:00 م"}
                     </span>
                   </div>
@@ -496,7 +494,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
     >
       <section
         dir="rtl"
-        className="relative max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-[18px] bg-white p-5 shadow-2xl sm:p-8 lg:p-10"
+        className="relative max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-8 lg:p-10"
       >
         <button
           data-tadreeb-motion="button"
@@ -507,18 +505,18 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
         >
           <X size={18} />
         </button>
-        <h2 className="m-0 text-[22px] font-bold text-[#202B3C] sm:text-[25px]">تأكيد التقديم</h2>
+        <h2 className="m-0 text-[20px] font-bold text-[#202B3C] sm:text-[24px]">تأكيد التقديم</h2>
         <p className="mt-2 text-[12px] leading-6 text-[#7A8493]">
           بياناتك مرتبطة ببوابة الجامعة، ولا حاجة لتعبئة أو رفع أي مستندات في هذه الخطوة.
         </p>
-        <div className="mt-5 flex items-center gap-2 rounded-[10px] bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#244A9B]">
+        <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#244A9B]">
           <Info size={17} className="shrink-0" />
           يمكنك التقديم على جهة تدريب واحدة فقط.
         </div>
-        <section className="mt-5 rounded-[15px] border border-[#E1E6ED] p-5 sm:p-7">
+        <section className="mt-5 rounded-2xl border border-[#E1E6ED] p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="m-0 text-[17px] font-bold text-[#202B3C] sm:text-[20px]">{opportunity?.title}</h3>
-            <span className="rounded-full bg-[#DDF8EC] px-3 py-1.5 text-[10px] font-semibold text-[#087B58]">
+            <h3 className="m-0 text-[18px] font-bold text-[#202B3C] sm:text-[20px]">{opportunity?.title}</h3>
+            <span className="rounded-full bg-[#DDF8EC] px-3 py-1.5 text-[11px] font-semibold text-[#087B58]">
               بيانات موثقة من بوابة الجامعة
             </span>
           </div>
@@ -542,7 +540,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
             type="button"
             disabled={submitting}
             onClick={onConfirm}
-            className="inline-flex h-[46px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60"
+            className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60"
           >
             <Send size={16} />
             {submitting ? "جارٍ إرسال الطلب..." : "تقديم الطلب"}
@@ -552,7 +550,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
             type="button"
             disabled={submitting}
             onClick={onClose}
-            className="h-[46px] rounded-[9px] border border-[#103B9B] px-7 text-[13px] text-[#103B9B]"
+            className="h-[46px] rounded-lg border border-[#103B9B] px-7 text-[13px] text-[#103B9B]"
           >
             إلغاء
           </button>
@@ -566,7 +564,7 @@ function ConfirmField({ label, value }) {
   return (
     <div className="min-w-0">
       <p className="m-0 text-[11px] text-[#94A3B8]">{label}</p>
-      <p className="m-0 mt-2 break-words text-[14px] font-bold text-[#263244]">{value || "—"}</p>
+      <p className="m-0 mt-2 break-words text-[14px] font-bold text-[#172033]">{value || "—"}</p>
     </div>
   );
 }
@@ -579,13 +577,13 @@ function ApplicationSuccessModal({ opportunity, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="application-success-title"
-        className="w-full max-w-[600px] overflow-hidden rounded-[17px] border border-[#E2E8F0] bg-white text-center shadow-2xl"
+        className="w-full max-w-[600px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-center shadow-2xl"
       >
         <div className="px-6 pb-6 pt-8 sm:px-10 sm:pt-10">
           <div className="tadreeb-success-badge mx-auto flex h-[82px] w-[82px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
             <CheckCircle2 size={43} aria-hidden="true" />
           </div>
-          <h2 id="application-success-title" className="mt-6 text-[23px] font-bold text-[#263244]">
+          <h2 id="application-success-title" className="mt-6 text-[24px] font-bold text-[#172033]">
             تم إرسال طلبك
           </h2>
           <p className="mx-auto mt-3 max-w-[450px] text-[12px] leading-7 text-[#64748B]">
@@ -597,7 +595,7 @@ function ApplicationSuccessModal({ opportunity, onClose }) {
             data-tadreeb-motion="button"
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-bold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#09379A] hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none motion-reduce:transition-none"
+            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none motion-reduce:transition-none"
           >
             متابعة حالة الطلب
           </button>

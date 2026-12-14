@@ -68,7 +68,7 @@ function saveOrganizationLocally(organization) {
 }
 
 const inputClass =
-  "h-[47px] w-full min-w-0 rounded-[8px] border border-[#E0E7F2] bg-white px-4 text-[12px] text-[#111C2D] outline-none transition focus:border-[#09379A] focus:ring-2 focus:ring-[#09379A]/10";
+  "h-[47px] w-full min-w-0 rounded-lg border border-[#E0E7F2] bg-white px-4 text-[12px] text-[#172033] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
 
 export default function EditTrainingOrganization() {
   const navigate = useNavigate();
@@ -250,14 +250,14 @@ export default function EditTrainingOrganization() {
         <Sidebar />
 
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
-          <h1 className="text-[22px] font-bold text-[#09379A]">جهة التدريب غير موجودة</h1>
+          <h1 className="text-[20px] font-bold text-[#103B9B]">جهة التدريب غير موجودة</h1>
 
           <p className="text-[12px] text-[#64748B]">لم يتم العثور على بيانات الجهة المطلوبة.</p>
 
           <button
             type="button"
             onClick={() => navigate("/admin/training-organizations")}
-            className="rounded-lg bg-[#09379A] px-5 py-3 text-white"
+            className="rounded-lg bg-[#103B9B] px-5 py-3 text-white"
           >
             العودة إلى جهات التدريب
           </button>
@@ -267,7 +267,7 @@ export default function EditTrainingOrganization() {
   }
 
   return (
-    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
+    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
       <Sidebar />
 
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
@@ -277,7 +277,7 @@ export default function EditTrainingOrganization() {
           <div className="mx-auto max-w-[1450px]">
             {/* BREADCRUMB */}
             <div className="mb-7 flex flex-wrap items-center gap-2 text-[12px] text-[#64748B]">
-              <button type="button" onClick={() => navigate("/admin/dashboard")} className="hover:text-[#09379A]">
+              <button type="button" onClick={() => navigate("/admin/dashboard")} className="hover:text-[#103B9B]">
                 الرئيسية
               </button>
 
@@ -286,26 +286,28 @@ export default function EditTrainingOrganization() {
               <button
                 type="button"
                 onClick={() => navigate("/admin/training-organizations")}
-                className="hover:text-[#09379A]"
+                className="hover:text-[#103B9B]"
               >
                 جهات التدريب
               </button>
 
               <ChevronLeft size={15} />
 
-              <button type="button" onClick={goBack} className="hover:text-[#09379A]">
+              <button type="button" onClick={goBack} className="hover:text-[#103B9B]">
                 تفاصيل الجهة
               </button>
 
               <ChevronLeft size={15} />
 
-              <span className="font-semibold text-[#111C2D]">تعديل جهة التدريب</span>
+              <span className="font-semibold text-[#172033]">تعديل جهة التدريب</span>
             </div>
 
             {/* PAGE TITLE */}
             <section className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h1 className="m-0 text-[27px] font-bold sm:text-[30px]">تعديل جهة التدريب</h1>
+                <h1 className="m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
+                  تعديل جهة التدريب
+                </h1>
 
                 <p className="m-0 mt-1 text-[13px] text-[#64748B]">تحديث بيانات {originalOrganization.name}</p>
               </div>
@@ -313,7 +315,7 @@ export default function EditTrainingOrganization() {
               <button
                 type="button"
                 onClick={goBack}
-                className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#E0E7F2] bg-white px-5 text-[12px] font-semibold transition hover:border-[#09379A] hover:text-[#09379A]"
+                className="inline-flex h-[44px] items-center gap-2 rounded-lg border border-[#E0E7F2] bg-white px-5 text-[12px] font-semibold transition hover:border-[#103B9B] hover:text-[#103B9B]"
               >
                 <ArrowRight size={17} />
                 رجوع
@@ -321,7 +323,7 @@ export default function EditTrainingOrganization() {
             </section>
 
             {/* EDIT FORM */}
-            <form onSubmit={handleSave} className="rounded-[12px] border border-[#E0E7F2] bg-white p-5 sm:p-6">
+            <form onSubmit={handleSave} className="rounded-xl border border-[#E0E7F2] bg-white p-5 sm:p-6">
               <h2 className="m-0 border-b border-[#E6EBF5] pb-4 text-[18px] font-bold text-[#062569]">بيانات الجهة</h2>
 
               <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
@@ -407,7 +409,7 @@ export default function EditTrainingOrganization() {
                         type="button"
                         aria-pressed={selected}
                         onClick={() => toggleSpecialization(specialization)}
-                        className={`rounded-full px-3 py-[7px] text-[10px] font-medium transition ${
+                        className={`rounded-full px-3 py-[7px] text-[11px] font-medium transition ${
                           selected ? "bg-[#DCE7FF] text-[#2563EB]" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E8EEF5]"
                         }`}
                       >
@@ -419,30 +421,30 @@ export default function EditTrainingOrganization() {
               </div>
 
               {/* AGREEMENT UPLOAD */}
-              <div className="mt-6 rounded-[10px] border border-dashed border-[#D7E1F0] px-5 py-5">
+              <div className="mt-6 rounded-lg border border-dashed border-[#D7E1F0] px-5 py-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-[44px] w-[44px] items-center justify-center rounded-[8px] bg-[#E7EEFC] text-[#09379A]">
+                    <div className="flex h-[44px] w-[44px] items-center justify-center rounded-lg bg-[#E7EEFC] text-[#103B9B]">
                       <Upload size={19} />
                     </div>
 
                     <div>
                       <p className="m-0 text-[12px] font-bold">رفع اتفاقية التعاون</p>
-                      <p className="m-0 mt-1 text-[10px] text-[#64748B]">PDF حتى 5MB</p>
+                      <p className="m-0 mt-1 text-[11px] text-[#64748B]">PDF حتى 5MB</p>
 
                       {agreementFile ? (
-                        <p className="m-0 mt-1 max-w-[280px] truncate text-[10px] font-semibold text-[#09379A]">
+                        <p className="m-0 mt-1 max-w-[280px] truncate text-[11px] font-semibold text-[#103B9B]">
                           {agreementFile.name}
                         </p>
                       ) : originalOrganization.agreementFileName ? (
-                        <p className="m-0 mt-1 text-[10px] text-[#64748B]">
+                        <p className="m-0 mt-1 text-[11px] text-[#64748B]">
                           الملف المسجل: {originalOrganization.agreementFileName}
                         </p>
                       ) : null}
                     </div>
                   </div>
 
-                  <label className="inline-flex h-[44px] cursor-pointer items-center justify-center rounded-[8px] border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:border-[#09379A] hover:text-[#09379A]">
+                  <label className="inline-flex h-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:border-[#103B9B] hover:text-[#103B9B]">
                     اختيار ملف
                     <input type="file" accept=".pdf,application/pdf" onChange={handleFileChange} className="hidden" />
                   </label>
@@ -459,7 +461,7 @@ export default function EditTrainingOrganization() {
                   </button>
                 )}
 
-                <p className="mb-0 mt-3 text-[10px] leading-5 text-[#64748B]">
+                <p className="mb-0 mt-3 text-[11px] leading-5 text-[#64748B]">
                   في النسخة التجريبية يُحفظ اسم الملف فقط. رفع الاتفاقية فعليًا يحتاج ربط خدمة تخزين الملفات.
                 </p>
               </div>
@@ -468,7 +470,7 @@ export default function EditTrainingOrganization() {
               {error && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-center gap-2 rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12px] text-[#DC2626]"
+                  className="mt-5 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12px] text-[#DC2626]"
                 >
                   <AlertCircle size={17} />
                   {error}
@@ -480,7 +482,7 @@ export default function EditTrainingOrganization() {
                 <button
                   type="button"
                   onClick={goBack}
-                  className="h-[44px] rounded-[8px] border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:bg-[#F8FAFC]"
+                  className="h-[44px] rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:bg-[#F8FAFC]"
                 >
                   إلغاء
                 </button>
@@ -488,7 +490,7 @@ export default function EditTrainingOrganization() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#09379A] px-5 text-[11px] font-bold text-white transition hover:bg-[#072F86] disabled:opacity-60"
+                  className="inline-flex h-[44px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[11px] font-bold text-white transition hover:bg-[#072F86] disabled:opacity-60"
                 >
                   <Save size={16} />
                   {saving ? "جاري الحفظ..." : "حفظ التغييرات"}
