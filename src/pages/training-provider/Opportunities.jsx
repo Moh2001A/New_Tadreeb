@@ -25,6 +25,7 @@ import FileDropZone from "../../components/shared/FileDropZone";
 import FilterButton from "../../components/shared/FilterButton";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
+import { getProviderProfile } from "./providerProfileStore";
 import { STORAGE_FULL_MESSAGE, isRecord, readJson, removeKey, writeJson } from "../../services/storage";
 
 const NOTICE_KEY = "tadreeb-opp-notice";
@@ -109,6 +110,15 @@ function DemoOpportunities() {
     [, setSupervisorsVersion] = useState(0);
   useEffect(() => subscribeSupervisors(() => setSupervisorsVersion((v) => v + 1)), []);
   const supervisorChoices = getSupervisorsForSpecialty(form.specialization_name);
+  // Only the specialties this organization accepts (chosen in its profile). An opportunity saved
+  // earlier under another specialty keeps it as an option so editing it does not silently change it.
+  const profileSpecialties = (getProviderProfile().specialties || [])
+    .map(canonicalSpecialty)
+    .filter((x) => OPPORTUNITY_SPECIALTIES.includes(x));
+  const specialtyChoices =
+    form.specialization_name && !profileSpecialties.includes(form.specialization_name)
+      ? [...profileSpecialties, form.specialization_name]
+      : profileSpecialties;
   const pickImage = (file) => {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       E("الصيغ المقبولة JPG وPNG وWebP.");
@@ -203,7 +213,7 @@ function DemoOpportunities() {
     const errors = {};
     const text = (k) => String(form[k] ?? "").trim();
     if (!text("title")) errors.title = "أدخل عنوان الفرصة.";
-    if (!OPPORTUNITY_SPECIALTIES.includes(form.specialization_name)) errors.specialization_name = "اختر التخصص.";
+    if (!specialtyChoices.includes(form.specialization_name)) errors.specialization_name = "اختر التخصص.";
     else if (!supervisorChoices.some((x) => String(x.id) === String(form.supervisor_id)))
       errors.supervisor_id = supervisorChoices.length
         ? "اختر المشرف الميداني للفرصة."
@@ -643,16 +653,13 @@ function DemoOpportunities() {
                           <option value="">
                             {k === "mode" ? "اختر نمط التدريب" : k === "period" ? "اختر الفترة" : "اختر التخصص"}
                           </option>
-                          {(k === "mode"
-                            ? TRAINING_MODES
-                            : k === "period"
-                              ? TRAINING_PERIODS
-                              : OPPORTUNITY_SPECIALTIES
-                          ).map((x) => (
-                            <option key={x} value={x}>
-                              {x}
-                            </option>
-                          ))}
+                          {(k === "mode" ? TRAINING_MODES : k === "period" ? TRAINING_PERIODS : specialtyChoices).map(
+                            (x) => (
+                              <option key={x} value={x}>
+                                {x}
+                              </option>
+                            ),
+                          )}
                         </select>
                       ) : (
                         <input

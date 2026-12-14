@@ -68,30 +68,31 @@ export default function UnifiedAuthLayout({
           dir="rtl"
           className={`relative flex min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden ${mode === "register" ? "h-full min-h-0 overflow-hidden" : "min-h-dvh"}`}
         >
-          {mode === "login" && (
-            <Link
-              to="/"
-              aria-label="العودة إلى الصفحة الرئيسية"
-              title="العودة إلى الصفحة الرئيسية"
-              className="group absolute right-5 top-2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0E7F2] bg-white text-[#103B9B] transition-all hover:border-[#B9C9E8] hover:bg-[#F0F3F9] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:right-8 lg:right-10 lg:top-4 xl:right-16"
-            >
-              <ArrowRight
-                size={21}
-                strokeWidth={2}
-                aria-hidden="true"
-                className="transition-transform motion-safe:group-hover:translate-x-0.5"
-              />
-            </Link>
-          )}
           <div
             dir="ltr"
-            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "pt-6 lg:pt-8" : "pt-8 sm:pt-10 lg:pt-[12vh]"}`}
+            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "pt-6 lg:pt-8" : "pt-5 sm:pt-6 lg:pt-[7vh]"}`}
             style={{
               scrollbarGutter: "stable both-edges",
               ...(mode === "register" ? { touchAction: "pan-y", WebkitOverflowScrolling: "touch" } : {}),
             }}
           >
             <div dir="rtl" className={`mx-auto w-full ${mode === "register" ? "max-w-[560px]" : "max-w-[480px]"}`}>
+              {/* Back to the home page: inside the form column so it lines up with the title and fields. */}
+              {mode === "login" && (
+                <Link
+                  to="/"
+                  aria-label="العودة إلى الصفحة الرئيسية"
+                  title="العودة إلى الصفحة الرئيسية"
+                  className="group mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0E7F2] bg-white text-[#103B9B] transition-all hover:border-[#B9C9E8] hover:bg-[#F0F3F9] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B]"
+                >
+                  <ArrowRight
+                    size={21}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    className="transition-transform motion-safe:group-hover:translate-x-0.5"
+                  />
+                </Link>
+              )}
               {/* MOBILE LOGO */}
               <div className="mb-6 flex flex-col items-center text-center lg:hidden">
                 <img
