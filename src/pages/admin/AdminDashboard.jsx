@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, ChevronLeft, ClipboardList, Activity, Award } from "lucide-react";
+import { Users, ChevronLeft, ClipboardList, Activity, Award, FileCheck2 } from "lucide-react";
 import { getCurrentUser } from "../../api/auth";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
@@ -25,17 +25,105 @@ function requestState(item) {
   return ["بانتظار قرارك", "bg-[#FFF0D9] text-[#B54708]"];
 }
 
-function SummaryCard({ title, value, icon: Icon }) {
+// The three routes into training, in the order shown on the registered-students card.
+const SOURCES = [
+  ["internal", "عبر جهات التدريب", "#103B9B"],
+  ["external", "فرص خارجية مقترحة", "#F97316"],
+  ["workshop", "ورشة هندسية", "#0F9F6E"],
+];
+
+/** The large card: students registered in training, split by the route they came through. */
+function RegisteredCard({ students, onOpen }) {
+  const registered = students.filter((row) => ["accepted", "active", "completed"].includes(row.stage));
+  const notRegistered = students.filter((row) => row.stage === "none").length;
+  const underReview = students.filter((row) => row.stage === "pending").length;
   return (
-    <article className="flex min-h-[114px] w-full items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white px-5 py-5 text-right">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
-        <Icon size={22} />
+    <article className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0] bg-white p-6 text-right">
+      <div className="flex items-start gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
+          <Users size={24} aria-hidden="true" />
+        </span>
+        <div>
+          <h2 className="m-0 text-[15px] font-bold text-[#172033]">الطلاب المسجلون في التدريب</h2>
+          <p className="m-0 mt-1 text-[13px] text-[#64748B]">
+            <strong className="text-[34px] font-bold leading-none text-[#0A2C78]">{registered.length}</strong> من أصل{" "}
+            {students.length} طالب
+          </p>
+        </div>
+      </div>
+
+      <ul className="m-0 list-none space-y-3 p-0" aria-label="توزيع المسجلين حسب مسار التدريب">
+        {SOURCES.map(([key, label, color]) => {
+          const value = registered.filter((row) => row.source === key).length;
+          const share = registered.length ? Math.round((value / registered.length) * 100) : 0;
+          return (
+            <li key={key}>
+              <div className="mb-1 flex items-center justify-between gap-3 text-[13px]">
+                <span className="flex items-center gap-2 font-semibold text-[#334155]">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+                  {label}
+                </span>
+                <span className="text-[#64748B]">
+                  <b className="text-[15px] text-[#0A2C78]">{value}</b>
+                  {registered.length ? ` · ${share}%` : ""}
+                </span>
+              </div>
+              <div
+                className="h-2 overflow-hidden rounded-full bg-[#EEF2F7]"
+                role="progressbar"
+                aria-label={label}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={share}
+              >
+                <div className="h-full rounded-full" style={{ width: `${share}%`, backgroundColor: color }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F7] pt-4">
+        <p className="m-0 text-[12px] leading-6 text-[#64748B]">
+          {notRegistered} لم يسجلوا بعد · {underReview} طلبهم قيد المراجعة
+        </p>
+        <button
+          type="button"
+          onClick={onOpen}
+          className="inline-flex h-[38px] items-center gap-1 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
+        >
+          عرض الطلاب <ChevronLeft size={15} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/** One of the small cards stacked beside the large one; clickable when it leads to a page. */
+function StatRow({ title, value, detail, icon: Icon, color, onClick }) {
+  const body = (
+    <>
+      <span
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+        style={{ backgroundColor: `${color}14`, color }}
+      >
+        <Icon size={20} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] leading-6 text-[#64748B]">{title}</span>
-        <strong className="mt-1 block text-[20px] font-bold leading-7 text-[#172338]">{value}</strong>
+        <span className="block text-[13px] font-semibold leading-6 text-[#172033]">{title}</span>
+        {detail && <span className="block text-[11px] leading-5 text-[#64748B]">{detail}</span>}
       </span>
-    </article>
+      <strong className="text-[22px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
+      {onClick && <ChevronLeft size={16} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />}
+    </>
+  );
+  const cls = "flex w-full items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-right";
+  return onClick ? (
+    <button type="button" onClick={onClick} className={`${cls} transition hover:border-[#C8D5E7] hover:bg-[#F8FAFF]`}>
+      {body}
+    </button>
+  ) : (
+    <article className={cls}>{body}</article>
   );
 }
 
@@ -113,7 +201,8 @@ export default function AdminDashboard() {
     .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")))
     .slice(0, 4);
   const count = (stage) => students.filter((row) => row.stage === stage).length;
-  const registered = students.filter((row) => ["accepted", "active", "completed"].includes(row.stage)).length;
+  const passed = students.filter((row) => row.stage === "completed" && row.passed !== false).length;
+  const failed = students.filter((row) => row.stage === "completed" && row.passed === false).length;
   const awaitingDecision = requests.filter((item) => ["pending", "under_review"].includes(item.status)).length;
   // Evaluation forms (from providers or external students) waiting for the academic supervisor.
   const awaitingEvaluation = pendingFormsCount();
@@ -127,19 +216,35 @@ export default function AdminDashboard() {
         </p>
       </header>
 
-      <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard title="طلاب مسجلون في جهات" value={`${registered} من ${students.length}`} icon={Users} />
-        <SummaryCard title="قيد التدريب الآن" value={count("active")} icon={Activity} />
-        <SummaryCard
-          title="أنهوا التدريب"
-          value={`${students.filter((row) => row.stage === "completed" && row.passed !== false).length} ناجح · ${students.filter((row) => row.stage === "completed" && row.passed === false).length} راسب`}
-          icon={Award}
-        />
-        <SummaryCard
-          title="بانتظار قرارك"
-          value={`${awaitingDecision} طلب · ${awaitingEvaluation} تقييم`}
-          icon={ClipboardList}
-        />
+      {/* Right (first in RTL): registered students by route. Left: four cards stacked. */}
+      <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <RegisteredCard students={students} onOpen={() => navigate("/admin/students")} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <StatRow title="قيد التدريب الآن" value={count("active")} icon={Activity} color="#103B9B" />
+          <StatRow
+            title="أنهوا التدريب"
+            value={passed + failed}
+            detail={`${passed} ناجح · ${failed} راسب`}
+            icon={Award}
+            color="#047857"
+          />
+          <StatRow
+            title="طلبات بانتظار قرارك"
+            value={awaitingDecision}
+            detail="فرص تدريب خارجية اقترحها الطلبة"
+            icon={ClipboardList}
+            color="#B54708"
+            onClick={() => navigate("/admin/external-training-requests")}
+          />
+          <StatRow
+            title="استمارات بانتظار التقييم"
+            value={awaitingEvaluation}
+            detail="من جهات التدريب ومن الطلبة"
+            icon={FileCheck2}
+            color="#7C3AED"
+            onClick={() => navigate("/admin/incoming-forms")}
+          />
+        </div>
       </section>
 
       <section className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
