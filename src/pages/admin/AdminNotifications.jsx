@@ -9,16 +9,12 @@ import {
   markRoleNotificationRead,
   subscribeRoleNotifications,
 } from "../../services/roleNotifications";
+import { isList, readJson, writeJson } from "../../services/storage";
 
 const READ_KEY = "tadreeb-admin-notifications-read-v1";
 
 function readIds() {
-  try {
-    const value = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
-    return new Set(Array.isArray(value) ? value : []);
-  } catch {
-    return new Set();
-  }
+  return new Set(readJson(READ_KEY, [], { accept: isList }));
 }
 
 export default function AdminNotifications() {
@@ -63,7 +59,7 @@ export default function AdminNotifications() {
   const remember = (ids) => {
     const next = new Set([...read, ...ids]);
     setRead(next);
-    localStorage.setItem(READ_KEY, JSON.stringify([...next]));
+    writeJson(READ_KEY, [...next]);
   };
 
   const open = (item) => {

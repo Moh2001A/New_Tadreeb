@@ -29,18 +29,23 @@ function notify(db, studentUserId, title, message, target_path = "/student/train
   ];
 }
 
+// Applies `change` to one application and saves. Notifications to the admin/provider queued with
+// notifyRole are sent only after the save succeeded, so nobody is told about a change that was lost.
+// A failed save (e.g. an uploaded form too large for the browser storage) throws a clear message.
 function update(applicationId, change) {
   const db = readDemoDb();
   const a = db.applications.find((item) => String(item.id) === String(applicationId));
   if (!a) throw new Error("طلب التدريب غير موجود.");
-  const result = change(a, db);
-  writeDemoDb(db);
+  const queued = [];
+  const result = change(a, db, (notification) => queued.push(notification));
+  writeDemoDb(db, { required: true });
+  queued.forEach(pushRoleNotification);
   return result ?? a;
 }
 
 /** The provider sends the filled, signed and stamped form to the administration. */
 export function submitProviderForm(applicationId, form) {
-  return update(applicationId, (a) => {
+  return update(applicationId, (a, db, notifyRole) => {
     if (["completed", "certified"].includes(a.status)) throw new Error("انتهى تدريب هذا الطالب.");
     const resent = a.provider_form?.status === "returned";
     a.provider_form = {
@@ -50,7 +55,7 @@ export function submitProviderForm(applicationId, form) {
       returnNote: "",
       returnedAt: "",
     };
-    pushRoleNotification({
+    notifyRole({
       audience: "admin",
       kind: "form",
       title: resent ? "أعادت جهة تدريب رفع استمارة" : "استمارة تقييم جديدة من جهة تدريب",
@@ -63,7 +68,7 @@ export function submitProviderForm(applicationId, form) {
 /** The academic supervisor sends the form back to the provider (unclear, unsigned, missing stamp…). */
 export function returnProviderForm(applicationId, note) {
   if (!String(note || "").trim()) throw new Error("اكتب سبب إعادة الاستمارة.");
-  return update(applicationId, (a) => {
+  return update(applicationId, (a, db, notifyRole) => {
     if (!a.provider_form) throw new Error("لم تُرفع استمارة لهذا الطالب.");
     a.provider_form = {
       ...a.provider_form,
@@ -71,7 +76,7 @@ export function returnProviderForm(applicationId, note) {
       returnNote: note.trim(),
       returnedAt: new Date().toISOString(),
     };
-    pushRoleNotification({
+    notifyRole({
       audience: "provider",
       organizationId: a.placement?.provider,
       kind: "form",
@@ -84,7 +89,7 @@ export function returnProviderForm(applicationId, note) {
 
 /** Grading the form ends the training; the student's pages and certificate follow. */
 export function completeInternalTraining(applicationId, evaluation) {
-  return update(applicationId, (a, db) => {
+  return update(applicationId, (a, db, notifyRole) => {
     if (a.status === "completed") throw new Error("تم تقييم هذا التدريب وإنهاؤه مسبقاً.");
     if (!a.provider_form || a.provider_form.status === "returned")
       throw new Error("بانتظار استمارة التقييم من جهة التدريب.");
@@ -97,7 +102,7 @@ export function completeInternalTraining(applicationId, evaluation) {
     a.completed_hours = Number(o?.required_hours || a.placement?.required_hours) || 120;
     a.provider_form = { ...a.provider_form, status: "approved" };
     const passed = evaluationPassed(evaluation);
-    pushRoleNotification({
+    notifyRole({
       audience: "provider",
       organizationId: o?.provider ?? a.placement?.provider,
       kind: "evaluation",

@@ -3,17 +3,12 @@ import PortalHeader from "../shared/PortalHeader";
 import { useNavigate } from "react-router-dom";
 import { clearActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getCurrentUser } from "../../api/auth";
+import { readText } from "../../services/storage";
 
 const PHOTO_KEY = "tadreeb-student-profile-photo-v1";
 const PHOTO_EVENT = "student-profile-photo-updated";
 
-function getStoredPhoto(userKey) {
-  try {
-    return localStorage.getItem(`${PHOTO_KEY}:${userKey}`) || "";
-  } catch {
-    return "";
-  }
-}
+const getStoredPhoto = (userKey) => readText(`${PHOTO_KEY}:${userKey}`) || "";
 
 export default function Header() {
   const navigate = useNavigate();

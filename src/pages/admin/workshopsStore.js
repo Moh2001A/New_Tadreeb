@@ -1,3 +1,4 @@
+import { isList, readJson, readText, writeJson, writeText } from "../../services/storage";
 const STORAGE_KEY = "tadreeb_workshops_announcements_v1";
 export const WORKSHOPS_EVENT = "tadreeb-workshops-updated";
 
@@ -99,26 +100,17 @@ const SEED_COURSE_WORKSHOP = {
 const SEED_COURSE_FLAG = "tadreeb-seed-course-workshop-v1";
 
 function readStored() {
-  let events;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    events = Array.isArray(parsed) ? parsed : [...SEED_EVENTS];
-  } catch {
-    events = [...SEED_EVENTS];
-  }
+  let events = readJson(STORAGE_KEY, null, { accept: isList }) || [...SEED_EVENTS];
   // Add the running workshop once to existing browsers too; if the admin deletes it, it stays deleted.
-  try {
-    if (localStorage.getItem(SEED_COURSE_FLAG) !== "done") {
-      if (!events.some((event) => event.id === SEED_COURSE_WORKSHOP.id)) events = [SEED_COURSE_WORKSHOP, ...events];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-      localStorage.setItem(SEED_COURSE_FLAG, "done");
-    }
-  } catch {
-    /* storage unavailable */
+  if (readText(SEED_COURSE_FLAG) !== "done") {
+    if (!events.some((event) => event.id === SEED_COURSE_WORKSHOP.id)) events = [SEED_COURSE_WORKSHOP, ...events];
+    if (writeJson(STORAGE_KEY, events)) writeText(SEED_COURSE_FLAG, "done");
   }
   return events;
 }
+
+// Throws a clear message if the browser storage is full, so the page can stop and show it.
+const writeEvents = (events) => writeJson(STORAGE_KEY, events, { events: [WORKSHOPS_EVENT], required: true });
 
 export function getWorkshopEvents({ publishedOnly = false } = {}) {
   const events = readStored();
@@ -130,13 +122,10 @@ export function saveWorkshopEvent(event) {
   const next = event.id
     ? events.map((item) => (item.id === event.id ? { ...item, ...event } : item))
     : [{ ...event, id: `workshop-${Date.now()}` }, ...events];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  window.dispatchEvent(new CustomEvent(WORKSHOPS_EVENT));
+  writeEvents(next);
   return next;
 }
 
 export function deleteWorkshopEvent(id) {
-  const next = readStored().filter((event) => event.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  window.dispatchEvent(new CustomEvent(WORKSHOPS_EVENT));
+  writeEvents(readStored().filter((event) => event.id !== id));
 }

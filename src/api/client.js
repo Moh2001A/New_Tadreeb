@@ -2,24 +2,15 @@
 // every request is answered by the demo router in demoMode.js, kept in localStorage.
 
 import { demoRequest } from "./demoMode";
+import { isRecord, readJson, removeKey, writeJson } from "../services/storage";
 
 const TOKENS_KEY = "tadreeb-auth-v1";
 
-export function getTokens() {
-  try {
-    return JSON.parse(localStorage.getItem(TOKENS_KEY) || "null");
-  } catch {
-    return null;
-  }
-}
+export const getTokens = () => readJson(TOKENS_KEY, null, { accept: isRecord });
 
 export function setTokens(tokens) {
-  try {
-    if (tokens) localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens));
-    else localStorage.removeItem(TOKENS_KEY);
-  } catch {
-    // Storage blocked: the user stays logged in until the page reloads.
-  }
+  if (tokens) writeJson(TOKENS_KEY, tokens);
+  else removeKey(TOKENS_KEY);
 }
 
 /** api("/applications/", {method: "POST", body: {...}}) → the demo answer. */

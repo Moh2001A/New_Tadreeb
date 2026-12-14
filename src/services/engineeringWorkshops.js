@@ -5,6 +5,7 @@
 import { DEMO_USERS, readDemoDb } from "../api/demoMode";
 import { getWorkshopEvents } from "../pages/admin/workshopsStore";
 import { notifyStudent } from "./trainingEvaluation";
+import { isRecord, readJson, writeJson } from "./storage";
 
 export const WORKSHOP_SPECIALTIES = [
   { key: "hydraulics", label: "الهيدروليك والنيوماتيك", test: /هيدروليك|نيوماتي/ },
@@ -69,13 +70,7 @@ export function getWorkshopStudents(workshop) {
   return workshopStudentRecords().filter((s) => workshopSpecialtyKey(s.specialty) === workshop?.specialty);
 }
 
-function readEvaluations() {
-  try {
-    return JSON.parse(localStorage.getItem(EVALUATIONS_KEY) || "{}") || {};
-  } catch {
-    return {};
-  }
-}
+const readEvaluations = () => readJson(EVALUATIONS_KEY, {}, { accept: isRecord });
 
 export function getWorkshopEvaluation(workshopId, universityId) {
   return readEvaluations()[`${workshopId}:${universityId}`] || null;
@@ -88,9 +83,10 @@ export function saveWorkshopEvaluation(workshop, student, evaluation) {
   const previous = all[key];
   const now = new Date().toISOString();
   all[key] = { ...evaluation, by: "admin", at: previous?.at || now, ...(previous ? { editedAt: now } : {}) };
-  localStorage.setItem(EVALUATIONS_KEY, JSON.stringify(all));
-  window.dispatchEvent(new Event(WORKSHOP_EVALUATIONS_EVENT));
-  window.dispatchEvent(new Event("tadreeb-demo-data-changed"));
+  writeJson(EVALUATIONS_KEY, all, {
+    events: [WORKSHOP_EVALUATIONS_EVENT, "tadreeb-demo-data-changed"],
+    required: true,
+  });
   const score =
     evaluation.score != null ? `${evaluation.score} من 100` : evaluation.result === "pass" ? "ناجح" : "راسب";
   const passed = evaluation.score != null ? Number(evaluation.score) >= 60 : evaluation.result === "pass";

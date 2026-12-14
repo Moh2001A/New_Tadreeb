@@ -3,6 +3,7 @@ import { getCurrentProviderOpportunities } from "./opportunitiesStore.js";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization.js";
 import { canonicalSpecialty, PROVIDER_SPECIALTIES, sameSpecialty } from "../../constants/providerSpecialties.js";
 import { emailError, mobileError, sanitizeMobile } from "../../utils/formValidation.js";
+import { STORAGE_FULL_MESSAGE, isList, readJson, writeJson } from "../../services/storage";
 
 const KEY = "cis-provider-supervisors-v1";
 const EVENT = "cis-provider-supervisors-updated";
@@ -45,15 +46,7 @@ const hasWindow = () => typeof window !== "undefined";
 // Older records may spell a specialty differently; always expose the canonical name.
 const normalizeRow = (row) => ({ ...row, department: canonicalSpecialty(row.department) });
 function readAllSupervisors() {
-  if (!hasWindow()) return initialSupervisors.map((x) => ({ ...x }));
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw === null) return initialSupervisors.map((x) => ({ ...x }));
-    const rows = JSON.parse(raw);
-    return Array.isArray(rows) ? rows : initialSupervisors.map((x) => ({ ...x }));
-  } catch {
-    return initialSupervisors.map((x) => ({ ...x }));
-  }
+  return readJson(KEY, null, { accept: isList }) || initialSupervisors.map((x) => ({ ...x }));
 }
 function getAllSupervisors() {
   return readAllSupervisors().map(normalizeRow);
@@ -63,13 +56,7 @@ export function getSupervisors() {
   return getAllSupervisors().filter((row) => String(row.organizationId ?? "1") === active);
 }
 function commit(rows) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(rows));
-    window.dispatchEvent(new Event(EVENT));
-    return { ok: true };
-  } catch {
-    return { ok: false, message: "تعذر حفظ البيانات في المتصفح" };
-  }
+  return writeJson(KEY, rows, { events: [EVENT] }) ? { ok: true } : { ok: false, message: STORAGE_FULL_MESSAGE };
 }
 export function subscribeSupervisors(fn) {
   if (!hasWindow()) return () => {};

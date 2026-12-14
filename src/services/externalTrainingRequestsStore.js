@@ -1,5 +1,6 @@
 import { evaluationPassed, markStudentFormsApproved, notifyStudent, returnStudentForms } from "./trainingEvaluation";
 import { pushRoleNotification } from "./roleNotifications";
+import { isList, readJson, writeJson } from "./storage";
 
 const STORAGE_KEY = "tadreeb-external-training-approval-requests-v1";
 
@@ -9,23 +10,12 @@ function resultLabel(evaluation) {
 }
 const UPDATED_EVENT = "tadreeb-external-training-requests-updated";
 
-function readAll() {
-  if (typeof window === "undefined") return [];
-  try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
+const readAll = () => readJson(STORAGE_KEY, [], { accept: isList });
 
-function writeAll(items) {
-  if (typeof window === "undefined") throw new Error("التخزين غير متاح.");
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  window.dispatchEvent(new Event(UPDATED_EVENT));
-  // Student pages reload their data on this event (see useApi).
-  window.dispatchEvent(new Event("tadreeb-demo-data-changed"));
-}
+// Throws a clear message when the browser storage is full (e.g. a large questionnaire file).
+// Student pages reload their data on tadreeb-demo-data-changed (see useApi).
+const writeAll = (items) =>
+  writeJson(STORAGE_KEY, items, { events: [UPDATED_EVENT, "tadreeb-demo-data-changed"], required: true });
 
 export function getExternalTrainingRequests() {
   return readAll();

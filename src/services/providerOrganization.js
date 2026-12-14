@@ -6,6 +6,7 @@ import {
   getOrganizations,
   saveOrganization,
 } from "../pages/admin/trainingOrganizationsStore.js";
+import { isList, readJson, readText, removeKey, writeJson, writeText } from "./storage";
 
 export const ACTIVE_PROVIDER_ORGANIZATION_KEY = "cis-active-provider-organization-v1";
 export const PROVIDER_ORGANIZATION_EVENT = "cis-provider-organization-updated";
@@ -75,40 +76,24 @@ export async function getProviderRegistrationDocument(documentId) {
 
 const browser = () => typeof window !== "undefined";
 
-function readProviderAccounts() {
-  if (!browser()) return [];
-  try {
-    const parsed = JSON.parse(localStorage.getItem(PROVIDER_ACCOUNTS_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeProviderAccounts(accounts) {
-  if (!browser()) return;
-  try {
-    localStorage.setItem(PROVIDER_ACCOUNTS_KEY, JSON.stringify(accounts));
-  } catch {
-    /* demo storage unavailable */
-  }
-}
+const readProviderAccounts = () => readJson(PROVIDER_ACCOUNTS_KEY, [], { accept: isList });
+const writeProviderAccounts = (accounts) => writeJson(PROVIDER_ACCOUNTS_KEY, accounts, { required: true });
 
 export function setActiveProviderOrganization(id) {
   if (!browser()) return;
-  sessionStorage.setItem(ACTIVE_PROVIDER_ORGANIZATION_KEY, String(id));
+  writeText(ACTIVE_PROVIDER_ORGANIZATION_KEY, String(id), { session: true });
   window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));
 }
 
 export function clearActiveProviderOrganization() {
   if (!browser()) return;
-  sessionStorage.removeItem(ACTIVE_PROVIDER_ORGANIZATION_KEY);
+  removeKey(ACTIVE_PROVIDER_ORGANIZATION_KEY, { session: true });
   window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));
 }
 
 export function getActiveProviderOrganizationId() {
   if (!browser()) return "1";
-  const stored = sessionStorage.getItem(ACTIVE_PROVIDER_ORGANIZATION_KEY);
+  const stored = readText(ACTIVE_PROVIDER_ORGANIZATION_KEY, { session: true });
   if (stored && getOrganization(stored)) return String(stored);
   const legacy = getOrganizations().find((item) => item.name === "شركة القدس للاتصالات");
   return String(legacy?.id ?? "1");

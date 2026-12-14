@@ -3,15 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Page, Modal, btn, primary, control, panel } from "./ProviderPageUI";
 import { getProviderProfile } from "./providerProfileStore";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
+import { isRecord, readJson, writeJson } from "../../services/storage";
 const defaults = { newRequests: true, messages: true, email: false };
 const key = () => `cis-provider-settings-v1:${getActiveProviderOrganizationId()}`;
-function read() {
-  try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(key()) || "{}") };
-  } catch {
-    return defaults;
-  }
-}
+const read = () => ({ ...defaults, ...readJson(key(), {}, { accept: isRecord }) });
 function Card({ title, children }) {
   return (
     <section className={panel + " p-5 space-y-4"}>
@@ -53,13 +48,12 @@ export default function Settings() {
     setPw({ current: "", next: "", confirm: "" });
   };
   const save = () => {
-    try {
-      localStorage.setItem(key(), JSON.stringify(draft));
-      setPrefs(draft);
-      setModal("saved");
-    } catch {
+    if (!writeJson(key(), draft)) {
       setError("تعذر حفظ التفضيلات");
+      return;
     }
+    setPrefs(draft);
+    setModal("saved");
   };
   const submit = (e) => {
     e.preventDefault();

@@ -1,25 +1,12 @@
 // Notifications for the administration and the training providers (the student portal keeps its own
 // notifications in the demo database). Every system event that concerns them is pushed here.
+import { isList, readJson, writeJson } from "./storage";
 const KEY = "tadreeb-role-notifications-v1";
 export const ROLE_NOTIFICATIONS_EVENT = "tadreeb-role-notifications-updated";
 
-function readAll() {
-  try {
-    const value = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(items) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(items.slice(0, 300)));
-  } catch {
-    /* storage full */
-  }
-  window.dispatchEvent(new Event(ROLE_NOTIFICATIONS_EVENT));
-}
+const readAll = () => readJson(KEY, [], { accept: isList });
+// Notifications are best effort: a full storage must never block the action that raised them.
+const writeAll = (items) => writeJson(KEY, items.slice(0, 300), { events: [ROLE_NOTIFICATIONS_EVENT] });
 
 /**
  * audience: "admin" | "provider". For a provider, organizationId picks the organization.

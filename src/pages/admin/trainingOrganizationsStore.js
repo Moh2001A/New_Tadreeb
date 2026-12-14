@@ -1,5 +1,6 @@
 // Shared training-organization registry, kept in localStorage so provider
 // self-registration and the administration approval screen work together.
+import { isList, readJson, readText, removeKey, writeJson } from "../../services/storage";
 
 export const ORGANIZATIONS_EVENT = "admin-organizations-updated";
 const DEMO_ORGANIZATIONS_KEY = "tadreeb-demo-organizations-v1";
@@ -35,15 +36,8 @@ const demoSeed = () => [
 
 function readDemoOrganizations() {
   if (typeof window === "undefined") return cachedProviders;
-  try {
-    const stored = localStorage.getItem(DEMO_ORGANIZATIONS_KEY);
-    if (stored !== null) {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    /* use the demo seed */
-  }
+  const stored = readJson(DEMO_ORGANIZATIONS_KEY, null, { accept: isList });
+  if (stored) return stored;
   const seeded = demoSeed();
   writeDemoOrganizations(seeded);
   return seeded;
@@ -51,12 +45,7 @@ function readDemoOrganizations() {
 
 function writeDemoOrganizations(rows) {
   if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(DEMO_ORGANIZATIONS_KEY, JSON.stringify(rows));
-  } catch {
-    /* storage unavailable */
-  }
-  window.dispatchEvent(new Event(ORGANIZATIONS_EVENT));
+  writeJson(DEMO_ORGANIZATIONS_KEY, rows, { events: [ORGANIZATIONS_EVENT] });
 }
 
 function mapProvider(p) {
@@ -193,30 +182,21 @@ export function deleteOrganization(id) {
   writeDemoOrganizations(cachedProviders);
   // Remove the associated demo login so a deleted organization cannot keep signing in.
   if (typeof window !== "undefined" && existing) {
-    try {
-      const accountKey = "tadreeb-provider-accounts-v1";
-      const accounts = JSON.parse(localStorage.getItem(accountKey) || "[]");
-      const email = String(existing.email || existing.contact_email || "")
-        .trim()
-        .toLowerCase();
-      localStorage.setItem(
-        accountKey,
-        JSON.stringify(
-          accounts.filter(
-            (account) =>
-              String(account.organizationId) !== String(id) &&
-              (!email ||
-                String(account.email || "")
-                  .trim()
-                  .toLowerCase() !== email),
-          ),
-        ),
-      );
-      const activeKey = "cis-active-provider-organization-v1";
-      if (sessionStorage.getItem(activeKey) === String(id)) sessionStorage.removeItem(activeKey);
-    } catch {
-      /* keep organization removal successful if an optional demo account key is unavailable */
-    }
+    const accountKey = "tadreeb-provider-accounts-v1";
+    const email = String(existing.email || existing.contact_email || "")
+      .trim()
+      .toLowerCase();
+    const accounts = readJson(accountKey, [], { accept: isList }).filter(
+      (account) =>
+        String(account.organizationId) !== String(id) &&
+        (!email ||
+          String(account.email || "")
+            .trim()
+            .toLowerCase() !== email),
+    );
+    writeJson(accountKey, accounts);
+    const activeKey = "cis-active-provider-organization-v1";
+    if (readText(activeKey, { session: true }) === String(id)) removeKey(activeKey, { session: true });
   }
   return true;
 }

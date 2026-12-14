@@ -3,11 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { HOME_BY_ROLE, login, logout } from "../../api/auth";
 import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
+import { readText, removeKey, writeText } from "../../services/storage";
+
+const REMEMBERED_EMAIL_KEY = "tadreeb-provider-remembered-email";
 
 export default function Login() {
   const navigate = useNavigate();
   const [form, setForm] = useState(() => ({
-    email: typeof window !== "undefined" ? localStorage.getItem("tadreeb-provider-remembered-email") || "" : "",
+    email: readText(REMEMBERED_EMAIL_KEY) || "",
     password: "",
   }));
   const [showPassword, setShowPassword] = useState(false);
@@ -33,8 +36,8 @@ export default function Login() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
-    if (remember) localStorage.setItem("tadreeb-provider-remembered-email", email);
-    else localStorage.removeItem("tadreeb-provider-remembered-email");
+    if (remember) writeText(REMEMBERED_EMAIL_KEY, email);
+    else removeKey(REMEMBERED_EMAIL_KEY);
 
     setSubmitting(true);
     try {

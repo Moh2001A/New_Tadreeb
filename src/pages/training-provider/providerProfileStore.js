@@ -2,6 +2,7 @@ import {
   getActiveProviderOrganization,
   updateActiveProviderOrganization,
 } from "../../services/providerOrganization.js";
+import { isList, isRecord, readJson, writeJson } from "../../services/storage";
 // بيانات توضيحية لواجهة جهة التدريب فقط؛ ليست بيانات اعتماد رسمية.
 export const PROFILE_KEY = "cis-provider-profile-v1";
 export const RENEWAL_KEY = "cis-provider-renewals-v1";
@@ -27,8 +28,13 @@ const providerDefaults = (organization) =>
         bio: "",
         specialties: [],
       };
-function readLegacyForDefaultOrganization(key) {
-  return activeId() === "1" ? localStorage.getItem(key) : null;
+// The organization's own key first; organization 1 may still have data under the older shared key.
+function readScoped(scopedKey, legacyKey, fallback, accept) {
+  return (
+    readJson(scopedKey, null, { accept }) ??
+    (activeId() === "1" ? readJson(legacyKey, null, { accept }) : null) ??
+    fallback
+  );
 }
 
 export const SPECIALTIES = [
@@ -102,35 +108,24 @@ export function getProviderProfile() {
       ...organizationProfile,
       specialties: [...(organizationProfile.specialties || defaults.specialties)],
     };
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(profileKey(activeId())) || readLegacyForDefaultOrganization(PROFILE_KEY) || "null",
-    );
-    const localProfile = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-    return {
-      ...defaults,
-      ...localProfile,
-      ...organizationProfile,
-      specialties:
-        Array.isArray(organizationProfile.specialties) && organizationProfile.specialties.length
-          ? organizationProfile.specialties.filter((x) => SPECIALTIES.includes(x))
-          : Array.isArray(localProfile.specialties)
-            ? localProfile.specialties.filter((x) => SPECIALTIES.includes(x))
-            : [...defaults.specialties],
-      capacity:
-        Number.isFinite(Number(organizationProfile.capacity ?? localProfile.capacity)) &&
-        Number(organizationProfile.capacity ?? localProfile.capacity) > 0
-          ? Number(organizationProfile.capacity ?? localProfile.capacity)
-          : defaults.capacity,
-      currentTrainees: Number(organization?.currentTrainees ?? 0),
-    };
-  } catch {
-    return {
-      ...defaults,
-      ...organizationProfile,
-      specialties: [...(organizationProfile.specialties || defaults.specialties)],
-    };
-  }
+  const localProfile = readScoped(profileKey(activeId()), PROFILE_KEY, {}, isRecord);
+  return {
+    ...defaults,
+    ...localProfile,
+    ...organizationProfile,
+    specialties:
+      Array.isArray(organizationProfile.specialties) && organizationProfile.specialties.length
+        ? organizationProfile.specialties.filter((x) => SPECIALTIES.includes(x))
+        : Array.isArray(localProfile.specialties)
+          ? localProfile.specialties.filter((x) => SPECIALTIES.includes(x))
+          : [...defaults.specialties],
+    capacity:
+      Number.isFinite(Number(organizationProfile.capacity ?? localProfile.capacity)) &&
+      Number(organizationProfile.capacity ?? localProfile.capacity) > 0
+        ? Number(organizationProfile.capacity ?? localProfile.capacity)
+        : defaults.capacity,
+    currentTrainees: Number(organization?.currentTrainees ?? 0),
+  };
 }
 export async function saveProviderProfile(patch) {
   const next = { ...getProviderProfile(), ...patch };
@@ -153,8 +148,7 @@ export async function saveProviderProfile(patch) {
     description: next.bio,
     specializations: next.specialties,
   });
-  localStorage.setItem(profileKey(activeId()), JSON.stringify(next));
-  window.dispatchEvent(new Event(PROFILE_EVENT));
+  writeJson(profileKey(activeId()), next, { events: [PROFILE_EVENT], required: true });
   return next;
 }
 export function resubmitProviderAccreditation() {
@@ -166,14 +160,7 @@ export function resubmitProviderAccreditation() {
 }
 export function getRenewalRequests() {
   if (!canStore()) return [];
-  try {
-    const result = JSON.parse(
-      localStorage.getItem(renewalKey(activeId())) || readLegacyForDefaultOrganization(RENEWAL_KEY) || "[]",
-    );
-    return Array.isArray(result) ? result : [];
-  } catch {
-    return [];
-  }
+  return readScoped(renewalKey(activeId()), RENEWAL_KEY, [], isList);
 }
 export function saveRenewalRequest({ documentName, notes }) {
   if (!canStore()) throw Error("storage-unavailable");
@@ -185,7 +172,6 @@ export function saveRenewalRequest({ documentName, notes }) {
     status: "local-draft",
     createdAt: new Date().toISOString(),
   };
-  localStorage.setItem(renewalKey(activeId()), JSON.stringify([request, ...getRenewalRequests()]));
-  window.dispatchEvent(new Event(PROFILE_EVENT));
+  writeJson(renewalKey(activeId()), [request, ...getRenewalRequests()], { events: [PROFILE_EVENT], required: true });
   return request;
 }

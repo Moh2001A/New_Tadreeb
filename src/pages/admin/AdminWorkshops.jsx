@@ -49,6 +49,7 @@ const EMPTY = {
 function WorkshopStudents({ workshop, onClose }) {
   const [, setTick] = useState(0);
   const [editing, setEditing] = useState("");
+  const [saveError, setSaveError] = useState("");
   useEffect(() => {
     const refresh = () => setTick((v) => v + 1);
     window.addEventListener(WORKSHOP_EVALUATIONS_EVENT, refresh);
@@ -141,12 +142,25 @@ function WorkshopStudents({ workshop, onClose }) {
                         plan={plan}
                         submitLabel={ev ? "حفظ النتيجة المعدّلة" : "اعتماد النتيجة وإنهاء الورشة"}
                         onSubmit={(evaluation) => {
-                          saveWorkshopEvaluation(workshop, st, evaluation);
-                          setEditing("");
-                          setTick((v) => v + 1);
+                          try {
+                            saveWorkshopEvaluation(workshop, st, evaluation);
+                            setSaveError("");
+                            setEditing("");
+                            setTick((v) => v + 1);
+                          } catch (err) {
+                            setSaveError(err.message);
+                          }
                         }}
-                        onCancel={() => setEditing("")}
+                        onCancel={() => {
+                          setSaveError("");
+                          setEditing("");
+                        }}
                       />
+                      {saveError && (
+                        <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-xs leading-6 text-red-700">
+                          {saveError}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -220,11 +234,16 @@ export default function AdminWorkshops() {
     const next = { ...draft, scope: draft.type === "workshop" ? draft.scope : "public" };
     if (next.scope === "course") next.audience = `طلبة ورشة هندسية — ${workshopSpecialtyLabel(next.specialty)}`;
     const wasPublished = items.some((item) => item.id === next.id && item.status === "published");
-    saveWorkshopEvent({
-      ...next,
-      tag: next.type === "workshop" ? (next.scope === "course" ? "ورشة هندسية" : "ورشة") : "إعلان",
-      status: publish ? "published" : "draft",
-    });
+    try {
+      saveWorkshopEvent({
+        ...next,
+        tag: next.type === "workshop" ? (next.scope === "course" ? "ورشة هندسية" : "ورشة") : "إعلان",
+        status: publish ? "published" : "draft",
+      });
+    } catch (err) {
+      window.alert(err.message);
+      return; // nothing was saved: keep the editor open and notify no one
+    }
     if (publish && next.scope === "course" && !wasPublished) {
       getWorkshopStudents(next).forEach((st) =>
         notifyStudent(st.universityId, {
@@ -238,7 +257,11 @@ export default function AdminWorkshops() {
   };
   const remove = (id) => {
     if (!window.confirm("هل تريد حذف هذا الإعلان؟")) return;
-    deleteWorkshopEvent(id);
+    try {
+      deleteWorkshopEvent(id);
+    } catch (err) {
+      window.alert(err.message);
+    }
     refresh();
   };
 
@@ -363,9 +386,13 @@ export default function AdminWorkshops() {
                   </button>
                 )}
                 <button
-                  onClick={() =>
-                    saveWorkshopEvent({ ...item, status: item.status === "published" ? "draft" : "published" })
-                  }
+                  onClick={() => {
+                    try {
+                      saveWorkshopEvent({ ...item, status: item.status === "published" ? "draft" : "published" });
+                    } catch (err) {
+                      window.alert(err.message);
+                    }
+                  }}
                   title={item.status === "published" ? "تحويل إلى مسودة" : "نشر"}
                   className="flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4F1] px-3 text-xs text-[#103B9B] hover:bg-[#F4F7FC]"
                 >

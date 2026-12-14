@@ -33,6 +33,7 @@ import { downloadEvaluationForm, printEvaluationForm } from "../../services/eval
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
 import { fetchCurrentTraining, fetchMyApplication, fetchProfile, uploadApplicationDocument } from "../../api/student";
+import { readJson, writeJson } from "../../services/storage";
 
 const QUESTIONNAIRE_KEY = "cis-student-training-questionnaire-v1";
 const REPORTS_KEY = "cis-student-training-reports-v1";
@@ -60,15 +61,6 @@ const statusLabel = {
   revision: "مطلوب تعديل",
 };
 
-function readJson(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "null");
-    return value ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 function getQuestionnaire(studentId) {
   const all = readJson(QUESTIONNAIRE_KEY, {});
   return all[String(studentId)] || null;
@@ -78,12 +70,7 @@ function saveQuestionnaire(studentId, value) {
   const all = readJson(QUESTIONNAIRE_KEY, {});
   if (value) all[String(studentId)] = value;
   else delete all[String(studentId)];
-  try {
-    localStorage.setItem(QUESTIONNAIRE_KEY, JSON.stringify(all));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeJson(QUESTIONNAIRE_KEY, all);
 }
 
 function getReports(studentId) {

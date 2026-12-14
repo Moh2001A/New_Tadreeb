@@ -1,4 +1,5 @@
 import { DEMO_USERS, readDemoDb, writeDemoDb } from "../api/demoMode";
+import { isRecord, readJson, writeJson } from "./storage";
 
 // Shared rules for the final training evaluation.
 // Internal training (a provider's opportunity): the training provider evaluates the student.
@@ -60,14 +61,8 @@ export function evaluatorLabel(evaluation) {
 }
 
 // ---- the paper forms the student uploads (kept in the student's browser in demo mode) ----
-function readForms() {
-  try {
-    const value = JSON.parse(localStorage.getItem(FORMS_KEY) || "{}");
-    return value && typeof value === "object" ? value : {};
-  } catch {
-    return {};
-  }
-}
+const readForms = () => readJson(FORMS_KEY, {}, { accept: isRecord });
+const writeForms = (all) => writeJson(FORMS_KEY, all, { events: [FORMS_EVENT], required: true });
 
 /** The forms one student uploaded: [{ code, name, size, dataUrl, status, uploadedAt }]. */
 export function getStudentForms(studentId, codes = []) {
@@ -92,12 +87,7 @@ export function returnStudentForms(studentId, note) {
     if (key === id || key.startsWith(`${id}:`))
       all[key] = { ...all[key], status: "returned", returnNote: note, returnedAt: at };
   });
-  try {
-    localStorage.setItem(FORMS_KEY, JSON.stringify(all));
-  } catch {
-    /* storage full */
-  }
-  window.dispatchEvent(new Event(FORMS_EVENT));
+  writeForms(all);
 }
 
 /** Adds a notification for one student (identified by university ID) in the demo database. */
@@ -132,10 +122,5 @@ export function markStudentFormsApproved(studentId) {
   Object.keys(all).forEach((key) => {
     if (key === id || key.startsWith(`${id}:`)) all[key] = { ...all[key], status: "approved" };
   });
-  try {
-    localStorage.setItem(FORMS_KEY, JSON.stringify(all));
-  } catch {
-    /* storage full */
-  }
-  window.dispatchEvent(new Event(FORMS_EVENT));
+  writeForms(all);
 }

@@ -1,6 +1,7 @@
 // University course-registration adapter for the frontend demo environment.
 // Nine demo students are registered in the training course; Yazan is a valid
 // student account but is intentionally NOT registered in the course.
+import { isRecord, readJson, writeJson } from "./storage";
 const STORAGE_KEY = "tadreeb-university-students-v1";
 export const UNIVERSITY_COURSES = Object.freeze(["تدريب ميداني", "تدريب ميداني 1", "تدريب ميداني 2", "ورشة هندسية"]);
 
@@ -85,25 +86,12 @@ const DEFAULT_STUDENTS = {
 };
 
 function readRecords() {
-  if (typeof window === "undefined") return DEFAULT_STUDENTS;
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (!saved) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STUDENTS));
-      return DEFAULT_STUDENTS;
-    }
-    const parsed = JSON.parse(saved);
-    if (!parsed || typeof parsed !== "object") return DEFAULT_STUDENTS;
-    // Defaults take precedence so the intended demo course-registration states
-    // remain consistent even if an older local snapshot contains stale values.
-    const merged = { ...parsed, ...DEFAULT_STUDENTS };
-    if (JSON.stringify(merged) !== JSON.stringify(parsed)) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-    }
-    return merged;
-  } catch {
-    return DEFAULT_STUDENTS;
-  }
+  const saved = readJson(STORAGE_KEY, null, { accept: isRecord });
+  // Defaults take precedence so the intended demo course-registration states
+  // remain consistent even if an older local snapshot contains stale values.
+  const merged = { ...(saved || {}), ...DEFAULT_STUDENTS };
+  if (!saved || JSON.stringify(merged) !== JSON.stringify(saved)) writeJson(STORAGE_KEY, merged);
+  return merged;
 }
 
 export async function getUniversityStudentRecord(studentId) {

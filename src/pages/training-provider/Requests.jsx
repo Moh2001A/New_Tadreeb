@@ -10,6 +10,7 @@ import { submitProviderForm } from "../../services/internalTrainingForms";
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import { getCoursePlan } from "../student/trainingCoursePlan";
 import { evaluationPassed, localDate, localToday } from "../../services/trainingEvaluation";
+import { STORAGE_FULL_MESSAGE } from "../../services/storage";
 // "Request more information" was removed, so a pending request is simply "new" until the
 // provider accepts or rejects it. Older records marked "review" are treated as new.
 const labels = { new: "جديد", accepted: "مقبول", rejected: "مرفوض", active: "قيد التدريب", completed: "أنهى التدريب" };
@@ -148,7 +149,10 @@ function DemoRequests() {
       a.status = "rejected";
       a.status_reason = value.trim();
     }
-    writeDemoDb(db);
+    if (!writeDemoDb(db)) {
+      E(STORAGE_FULL_MESSAGE);
+      return;
+    }
     N(
       modal === "accept"
         ? a.supervisor_name

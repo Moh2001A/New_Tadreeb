@@ -11,6 +11,9 @@ import ArabicDatePicker, { formatArabicDate } from "../../components/shared/Arab
 import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
+import { STORAGE_FULL_MESSAGE, isRecord, readJson, removeKey, writeJson } from "../../services/storage";
+
+const NOTICE_KEY = "tadreeb-opp-notice";
 const statuses = { published: "منشورة", draft: "مسودة", closed: "مغلقة" };
 const OPPORTUNITY_SPECIALTIES = PROVIDER_SPECIALTIES;
 // Opportunity images are cropped to a square so they fit the student cards and the details pages.
@@ -69,12 +72,8 @@ function DemoOpportunities() {
     [form, F] = useState(blank),
     [error, E] = useState(""),
     [notice, setNotice] = useState(() => {
-      try {
-        const saved = JSON.parse(sessionStorage.getItem("tadreeb-opp-notice") || "null");
-        return saved && Date.now() - saved.at < 4000 ? saved.text : "";
-      } catch {
-        return "";
-      }
+      const saved = readJson(NOTICE_KEY, null, { session: true, accept: isRecord });
+      return saved && Date.now() - saved.at < 4000 ? saved.text : "";
     }),
     [cropSrc, setCropSrc] = useState(""),
     [dateImpact, setDateImpact] = useState(null),
@@ -110,15 +109,11 @@ function DemoOpportunities() {
   // Closing a modal opened from /opportunities/:id navigates back to the list and remounts this page, so the message is carried over.
   const N = (text) => {
     setNotice(text);
-    try {
-      if (text) sessionStorage.setItem("tadreeb-opp-notice", JSON.stringify({ text, at: Date.now() }));
-    } catch {}
+    if (text) writeJson(NOTICE_KEY, { text, at: Date.now() }, { session: true });
   };
   useEffect(() => {
     const t = setTimeout(() => {
-      try {
-        sessionStorage.removeItem("tadreeb-opp-notice");
-      } catch {}
+      removeKey(NOTICE_KEY, { session: true });
     }, 300);
     return () => clearTimeout(t);
   }, []);
@@ -250,7 +245,10 @@ function DemoOpportunities() {
       o.training_started_at = now.toISOString();
       if (!o.start_date || String(o.start_date) > today) o.start_date = today;
     }
-    writeDemoDb(db);
+    if (!writeDemoDb(db)) {
+      E(STORAGE_FULL_MESSAGE);
+      return;
+    }
     close();
     N(`بدأ التدريب لـ ${students.length} ${students.length === 1 ? "طالب" : "طلاب"} في «${form.title}»`);
   };
@@ -336,10 +334,7 @@ function DemoOpportunities() {
       });
     }
     db.opportunities = old ? db.opportunities.map((x) => (x === old ? n : x)) : [n, ...db.opportunities];
-    try {
-      localStorage.setItem("tadreeb-demo-db-v1", JSON.stringify(db));
-      writeDemoDb(db);
-    } catch {
+    if (!writeDemoDb(db)) {
       E("تعذر حفظ الفرصة. مساحة التخزين ممتلئة؛ جرّب صورة أصغر أو أزل الصورة.");
       return;
     }
@@ -367,7 +362,10 @@ function DemoOpportunities() {
     db.opportunities = db.opportunities.filter(
       (x) => !(String(x.id) === String(form.id) && String(x.provider) === String(id)),
     );
-    writeDemoDb(db);
+    if (!writeDemoDb(db)) {
+      E(STORAGE_FULL_MESSAGE);
+      return;
+    }
     close();
     N("تم حذف الفرصة");
   };

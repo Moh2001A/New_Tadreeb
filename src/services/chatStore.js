@@ -9,6 +9,7 @@ import { getActiveProviderOrganizationId } from "./providerOrganization";
 import { getOrganization, getOrganizations } from "../pages/admin/trainingOrganizationsStore";
 import { pushRoleNotification } from "./roleNotifications";
 import { notifyStudent } from "./trainingEvaluation";
+import { isList, readJson, writeJson } from "./storage";
 
 const KEY = "tadreeb-chat-v1";
 export const CHAT_EVENT = "tadreeb-chat-updated";
@@ -21,23 +22,8 @@ const MESSAGES_PATH = {
   admin: "/admin/messages",
 };
 
-function readAll() {
-  try {
-    const value = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(items) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    /* storage full */
-  }
-  window.dispatchEvent(new Event(CHAT_EVENT));
-}
+const readAll = () => readJson(KEY, [], { accept: isList });
+const writeAll = (items) => writeJson(KEY, items, { events: [CHAT_EVENT], required: true });
 
 export const typeOf = (participantId) => String(participantId || "").split(":")[0];
 const idOf = (participantId) =>

@@ -1,5 +1,6 @@
 import { pushRoleNotification } from "../services/roleNotifications";
 import { MOCK_TRAINING_OPPORTUNITIES } from "../data/mockTrainingOpportunities";
+import { isList, isRecord, readJson, readText, writeJson, writeText } from "../services/storage";
 // The portal runs on this local demo database (localStorage) only.
 
 export const DEMO_USERS = [
@@ -225,9 +226,8 @@ const initialData = () => ({
 
 export function readDemoDb() {
   try {
-    const stored = localStorage.getItem(KEY);
-    if (stored) {
-      const db = JSON.parse(stored);
+    const db = readJson(KEY, null, { accept: isRecord });
+    if (db) {
       let changed = false;
       // Ensure all current demo accounts exist in older browser snapshots.
       const demoStudents = DEMO_USERS.filter((user) => user.role === "student");
@@ -288,7 +288,7 @@ export function readDemoDb() {
       if (!Array.isArray(db.applications)) db.applications = [];
       // Start the nine registered demo students with no pre-existing applications.
       const emptyDemoApplicationsKey = "tadreeb-nine-students-empty-applications-v2";
-      if (localStorage.getItem(emptyDemoApplicationsKey) !== "done") {
+      if (readText(emptyDemoApplicationsKey) !== "done") {
         const demoUserIds = new Set(["101", "102", "103", "104", "105", "106", "107", "108", "109"]);
         const demoUniversityIds = new Set([
           "202600101",
@@ -309,7 +309,7 @@ export function readDemoDb() {
           );
           changed = true;
         }
-        localStorage.setItem(emptyDemoApplicationsKey, "done");
+        writeText(emptyDemoApplicationsKey, "done");
       }
       // Keep only notifications that have a real destination in the student portal.
       // Also overwrite stale destinations saved by older demo builds while preserving read state.
@@ -421,13 +421,12 @@ export function readDemoDb() {
   return fresh;
 }
 
-export function writeDemoDb(db) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(db));
-  } catch {
-    /* storage unavailable */
-  }
-  window.dispatchEvent(new Event("tadreeb-demo-data-changed"));
+/**
+ * Save the demo database. Returns false when the browser storage is full; with required: true it
+ * throws a clear message instead (for saves that carry files, where the user must be told).
+ */
+export function writeDemoDb(db, { required = false } = {}) {
+  return writeJson(KEY, db, { events: ["tadreeb-demo-data-changed"], required });
 }
 
 const normalize = (path) => path.split("?")[0].replace(/^\/+|\/+$/g, "");
@@ -445,16 +444,12 @@ const tableFor = (path) => {
   return null;
 };
 
+const ACTIVE_ORG_KEY = "cis-active-provider-organization-v1";
+
 export function demoRequest(path, { method = "GET", body, form } = {}) {
   const clean = normalize(path);
   const db = readDemoDb();
-  const currentUser = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("tadreeb-user-v1") || "null");
-    } catch {
-      return null;
-    }
-  })();
+  const currentUser = readJson("tadreeb-user-v1", null, { accept: isRecord });
   const activeRole = currentUser?.role;
 
   if (clean === "stats" || clean === "stats/provider") {
@@ -524,8 +519,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
         ["open", "published", "active", "approved"].includes(String(o.status || "").toLowerCase()),
       );
     if (activeRole === "provider") {
-      const organizationId =
-        currentUser?.organization_id || sessionStorage.getItem("cis-active-provider-organization-v1") || "1";
+      const organizationId = currentUser?.organization_id || readText(ACTIVE_ORG_KEY, { session: true }) || "1";
       return db.opportunities.filter((o) => String(o.provider || o.organization_id || "") === String(organizationId));
     }
     return db.opportunities;
@@ -661,17 +655,10 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
 
     // New opportunities belong to the currently authenticated provider.
     if (clean === "opportunities" && activeRole === "provider") {
-      const organizationId =
-        currentUser?.organization_id || sessionStorage.getItem("cis-active-provider-organization-v1") || "1";
-      const organization = (() => {
-        try {
-          return JSON.parse(localStorage.getItem("tadreeb-demo-organizations-v1") || "[]").find(
-            (item) => String(item.id) === String(organizationId),
-          );
-        } catch {
-          return null;
-        }
-      })();
+      const organizationId = currentUser?.organization_id || readText(ACTIVE_ORG_KEY, { session: true }) || "1";
+      const organization = readJson("tadreeb-demo-organizations-v1", [], { accept: isList }).find(
+        (item) => String(item.id) === String(organizationId),
+      );
       const specializationNames = {
         1: "البرمجيات وقواعد البيانات",
         2: "التصميم والمونتاج",

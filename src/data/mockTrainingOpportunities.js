@@ -1,4 +1,5 @@
 // Temporary frontend sample opportunities. Remove this fallback when provider data is available.
+import { readText, removeKey, writeText } from "../services/storage";
 export const MOCK_TRAINING_OPPORTUNITIES = [
   {
     id: "1",
@@ -245,15 +246,11 @@ const DEMO_APPLICATION_KEY = "tadreeb-demo-application-v1";
 // Existing test submissions from earlier shared/local demo sessions are removed.
 const DEMO_APPLICATIONS_RESET_KEY = "tadreeb-demo-applications-reset-v2";
 function resetInitialDemoApplications() {
-  try {
-    if (localStorage.getItem(DEMO_APPLICATIONS_RESET_KEY) === "done") return;
-    const demoIds = ["101", "102", "103", "104", "105", "106", "107", "108", "109"];
-    for (const id of demoIds) {
-      localStorage.removeItem(`${DEMO_APPLICATION_KEY}:${id}`);
-    }
-    // Remove the old shared key used before applications were scoped per student.
-    localStorage.removeItem(DEMO_APPLICATION_KEY);
-    localStorage.setItem(DEMO_APPLICATIONS_RESET_KEY, "done");
-  } catch {}
+  if (readText(DEMO_APPLICATIONS_RESET_KEY) === "done") return;
+  const demoIds = ["101", "102", "103", "104", "105", "106", "107", "108", "109"];
+  for (const id of demoIds) removeKey(`${DEMO_APPLICATION_KEY}:${id}`);
+  // Remove the old shared key used before applications were scoped per student.
+  removeKey(DEMO_APPLICATION_KEY);
+  writeText(DEMO_APPLICATIONS_RESET_KEY, "done");
 }
 resetInitialDemoApplications();

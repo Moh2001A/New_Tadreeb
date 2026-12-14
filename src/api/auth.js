@@ -6,6 +6,7 @@ import {
   findRegisteredProviderAccount,
   setActiveProviderOrganization,
 } from "../services/providerOrganization";
+import { isRecord, readJson, removeKey, writeJson } from "../services/storage";
 
 const USER_KEY = "tadreeb-user-v1";
 
@@ -18,11 +19,7 @@ export const HOME_BY_ROLE = {
 };
 
 export function getCurrentUser() {
-  try {
-    return getTokens()?.demo ? JSON.parse(localStorage.getItem(USER_KEY) || "null") : null;
-  } catch {
-    return null;
-  }
+  return getTokens()?.demo ? readJson(USER_KEY, null, { accept: isRecord }) : null;
 }
 
 /** FR-01: log in with the university ID / username or the email. */
@@ -38,11 +35,7 @@ export async function login(username, password) {
   if (demoAccount) {
     const { password: _password, ...user } = demoAccount;
     setTokens({ demo: true, access: `demo-${user.role}-${user.id}` });
-    try {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
-    } catch {
-      /* storage unavailable */
-    }
+    writeJson(USER_KEY, user);
     if (user.role === "provider") setActiveProviderOrganization("1");
     return user;
   }
@@ -73,11 +66,7 @@ export async function login(username, password) {
     is_active: true,
   };
   setTokens({ demo: true, access: `demo-provider-${organization.id}` });
-  try {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-  } catch {
-    /* storage unavailable */
-  }
+  writeJson(USER_KEY, user);
   setActiveProviderOrganization(organization.id);
   return user;
 }
@@ -85,12 +74,8 @@ export async function login(username, password) {
 export function logout() {
   setTokens(null);
   clearActiveProviderOrganization();
-  try {
-    localStorage.removeItem(USER_KEY);
-    sessionStorage.removeItem(USER_KEY);
-  } catch {
-    /* Nothing to clear. */
-  }
+  removeKey(USER_KEY);
+  removeKey(USER_KEY, { session: true });
 }
 
 export function requestPasswordReset(email) {
