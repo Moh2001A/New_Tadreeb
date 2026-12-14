@@ -3,20 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { getCurrentUser } from "../../api/auth";
-import { fetchCurrentTraining, fetchMyApplications, fetchNotifications, fetchOpportunities } from "../../api/student";
+import { fetchCurrentTraining, fetchMyApplication, fetchNotifications, fetchOpportunities } from "../../api/student";
+import DashboardStatusCards from "./DashboardStatusCards";
 
-import {
-  Clock3,
-  BriefcaseBusiness,
-  ClipboardList,
-  Compass,
-  ChevronLeft,
-  Code2,
-  BarChart3,
-  Network,
-  Bell,
-  BellOff,
-} from "lucide-react";
+import { ChevronLeft, Code2, BarChart3, Network, Bell, BellOff } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -31,37 +21,12 @@ export default function Dashboard() {
 
   // All values below come from the backend.
   const training = useApi(fetchCurrentTraining, []).data;
-  const myApplications = useApi(fetchMyApplications, [], []).data;
+  const myApplication = useApi(fetchMyApplication, []).data;
   // A student who isn't eligible gets 403 for opportunities: show none.
   const availableOpportunities = (useApi(fetchOpportunities, [], []).data || []).filter((o) =>
     ["published", "open"].includes(o.status),
   );
   const recentNotifications = useApi(fetchNotifications, [], []).data || [];
-  const statistics = [
-    // Hours are not tracked any more; the training is complete once its evaluation form is graded.
-    {
-      title: "حالة تدريبي",
-      value: !training
-        ? "لا يوجد"
-        : training.status === "completed"
-          ? "مكتمل"
-          : training.status === "active"
-            ? "جارٍ"
-            : "لم يبدأ",
-      icon: Clock3,
-    },
-    {
-      title: "تدريبي الحالي",
-      value: training && ["active", "not_started"].includes(training.status) ? 1 : 0,
-      icon: BriefcaseBusiness,
-    },
-    {
-      title: "طلباتي الحالية",
-      value: (myApplications || []).filter((a) => !["rejected", "withdrawn", "draft"].includes(a.backendStatus)).length,
-      icon: ClipboardList,
-    },
-    { title: "فرص تدريب متاحة", value: availableOpportunities.length, icon: Compass },
-  ];
   // fetchOpportunities already returns only the opportunities of the student's specialization.
   const opportunities = availableOpportunities.slice(0, 3).map((o, index) => ({
     id: o.id,
@@ -185,123 +150,12 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* =================================================
-                STATISTICS
-            ================================================== */}
-            <section
-              className="
-                mt-4
-                grid
-                w-full
-                grid-cols-1
-                gap-3
-
-                min-[420px]:grid-cols-2
-
-                sm:mt-5
-                sm:gap-4
-
-                lg:grid-cols-4
-
-                xl:mt-[24px]
-                xl:gap-[24px]
-              "
-            >
-              {statistics.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <article
-                    key={item.title}
-                    className="
-                      flex
-                      min-h-[88px]
-                      min-w-0
-                      items-center
-                      rounded-xl
-                      border
-                      border-[#E2E8F0]
-                      bg-white
-                      px-4
-                      py-4
-                      shadow-[0_1px_1.5px_rgba(0,0,0,0.03)]
-
-                      sm:min-h-[92px]
-                      sm:px-[18px]
-
-                      xl:h-[93px]
-                      xl:px-[21px]
-                      xl:py-0
-                    "
-                  >
-                    <div
-                      className="
-                        flex
-                        h-[40px]
-                        w-[40px]
-                        shrink-0
-                        items-center
-                        justify-center
-                        rounded-lg
-                        border
-                        border-[#E2E8F0]/60
-                        bg-[#F8FAFC]
-                        text-[#103B9B]
-                      "
-                    >
-                      <Icon size={22} strokeWidth={1.8} />
-                    </div>
-
-                    <div
-                      className="
-                        mr-3
-                        min-w-0
-                        flex-1
-                        text-right
-
-                        xl:mr-[16px]
-                      "
-                    >
-                      <p
-                        className="
-                          m-0
-                          text-[12px]
-                          font-medium
-                          leading-[18px]
-                          text-[#64748B]
-
-                          sm:text-[13px]
-
-                          xl:text-[14px]
-                          xl:whitespace-nowrap
-                        "
-                      >
-                        {item.title}
-                      </p>
-
-                      <p
-                        className="
-                          m-0
-                          mt-[2px]
-                          text-[20px]
-                          font-bold
-                          leading-[30px]
-                          text-[#172033]
-
-                          sm:text-[20px]
-
-                          xl:mt-[3px]
-                          xl:text-[24px]
-                          xl:leading-[32px]
-                        "
-                      >
-                        {item.value}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </section>
+            <DashboardStatusCards
+              training={training}
+              application={myApplication}
+              opportunitiesCount={availableOpportunities.length}
+              specialization={user?.specialization_name}
+            />
 
             {/* =================================================
                 LOWER CARDS
