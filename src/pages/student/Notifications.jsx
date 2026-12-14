@@ -20,8 +20,8 @@ import { fetchNotifications, markAllNotificationsRead, markNotificationRead } fr
 // Notification kind → its label and the page it opens.
 const KIND_VIEW = {
   application: ["طلب ميداني", "/student/applications"],
-  training: ["التدريب", "/student/daily-training-log"],
-  report: ["التقارير", "/student/reports"],
+  training: ["التدريب", "/student/training-profile"],
+  report: ["التقييم", "/student/training-profile"],
   announcement: ["إعلانات عامة", "/workshops-announcements"],
 };
 

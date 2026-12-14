@@ -576,13 +576,6 @@ export default function TrainingProfile() {
                         <h2 className="mb-4 text-[16px] font-bold text-[#263244]">{finished ? "النتيجة النهائية" : `التقييم — ${evaluatorName}`}</h2>
                       )}
 
-                    {currentTab === "questionnaire" && isWorkshop && (
-                      <section className="rounded-[12px] border border-[#E1E6ED] bg-white p-5">
-                        <h2 className="mb-4 text-[15px] font-bold">التقارير</h2>
-                        {reports.map(report => <button key={report.id} type="button" onClick={() => navigate(`/student/training-profile?report=${encodeURIComponent(report.id)}`)} className="mb-3 flex w-full items-center justify-between gap-3 rounded-lg border border-[#E1E6ED] p-4 text-right transition hover:bg-[#F0F4FF]"><span>{report.title}</span><StatusPill status={report.status}/></button>)}
-                        <button type="button" onClick={() => navigate("/student/reports")} className="mt-2 text-sm font-semibold text-[#103B9B]">إدارة التقارير</button>
-                      </section>
-                    )}
                     {currentTab === "questionnaire" && !isWorkshop && (
                       <section>
                         <h2 className="text-[16px] font-bold text-[#263244]">استمارة التقييم الورقية</h2>

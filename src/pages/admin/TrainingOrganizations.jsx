@@ -114,7 +114,7 @@ export default function TrainingOrganizations() {
 
             <section className="overflow-hidden rounded-[12px] border border-[#E0E7F2] bg-white">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[650px] border-collapse text-right text-[12px]">
+                <table className="rt w-full min-w-[650px] border-collapse text-right text-[12px]">
                   <thead className="bg-[#F8FAFC] text-[#64748B]">
                     <tr>
                       <th className="px-5 py-4 font-semibold">الجهة</th>

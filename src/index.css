@@ -324,3 +324,20 @@ main:has(footer) footer {
 .tadreeb-admin-page-main h1 + p {
   margin-top: 6px !important;
 }
+
+/* Responsive tables: on phones every row of a table marked "rt" becomes a card, and each cell
+   shows its column name (data-label, filled in by utils/responsiveTables.js). */
+@media (max-width: 767px) {
+  table.rt { min-width: 0 !important; border-collapse: separate; border-spacing: 0; }
+  table.rt thead { display: none; }
+  table.rt, table.rt tbody, table.rt tr, table.rt td { display: block; width: 100%; }
+  table.rt tbody { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+  table.rt tr { border: 1px solid #E2E8F0 !important; border-radius: 12px; background: #fff; padding: 6px 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+  table.rt td { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid #F1F5F9 !important; text-align: right; white-space: normal !important; }
+  table.rt td:last-child { border-bottom: 0 !important; }
+  table.rt td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: 11px; font-weight: 600; color: #64748B; }
+  table.rt td[data-label] > * { text-align: left; }
+  table.rt td:not([data-label]) { justify-content: flex-start; flex-wrap: wrap; }
+  table.rt td:not([data-label]) > button, table.rt td:not([data-label]) > a { flex: 1 1 auto; }
+  table.rt td[colspan] { display: block; }
+}

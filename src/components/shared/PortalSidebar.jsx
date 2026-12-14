@@ -75,13 +75,9 @@ const providerImplemented = new Set([
   "/training-provider/dashboard",
   "/training-provider/opportunities",
   "/training-provider/requests",
-  "/training-provider/trainees",
   "/training-provider/notifications",
-  "/training-provider/evaluations",
   "/training-provider/profile",
   "/training-provider/supervisors",
-  "/training-provider/attendance",
-  "/training-provider/statistics",
 ]);
 
 export default function PortalSidebar({
@@ -282,13 +278,7 @@ export default function PortalSidebar({
               {items.map(([label, path, Icon]) => {
                 const active =
                   location.pathname === path ||
-                  (role === "provider" && path.endsWith("/requests") && location.pathname.startsWith("/training-provider/trainees")) ||
-                  location.pathname.startsWith(`${path}/`) ||
-                  (role === "admin" &&
-                    path === "/admin/training-organizations" &&
-                    location.pathname.startsWith(
-                      "/admin/approvals/training-providers"
-                    ));
+                  location.pathname.startsWith(`${path}/`);
 
                 const disabled =
                   role === "provider" && !providerImplemented.has(path);
