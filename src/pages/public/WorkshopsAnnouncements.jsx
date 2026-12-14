@@ -203,11 +203,19 @@ export default function WorkshopsAnnouncements() {
         </div>
       </section>
 
-      <footer className="bg-[#103B9B] py-4 text-white">
-        <div className="mx-auto flex max-w-[1290px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 text-xs">
-          <div><b className="block text-[13px]">بوابة التدريب الميداني</b><span className="mt-0.5 block text-[11px] text-blue-100">كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span></div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-blue-50"><span className="inline-flex items-center gap-2"><MapPinned size={14}/> غزة - فلسطين</span><span className="inline-flex items-center gap-2"><Phone size={14}/> +970 000 000 000</span><span className="inline-flex items-center gap-2"><Mail size={14}/> training@example.edu</span></div>
-          <span className="text-blue-100">جميع الحقوق محفوظة © 2026</span>
+      {/* Phones: everything centred and stacked (name, contacts, copyright under a divider). Desktop: one row. */}
+      <footer className="bg-[#103B9B] py-5 text-white md:py-4">
+        <div className="mx-auto flex max-w-[1290px] flex-col items-center gap-3 px-5 text-center text-xs md:flex-row md:justify-between md:gap-5 md:text-right">
+          <div>
+            <b className="block text-[13px]">بوابة التدريب الميداني</b>
+            <span className="mt-0.5 block text-[11px] text-blue-100">كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-blue-50">
+            <span className="inline-flex items-center gap-1.5"><MapPinned size={14} aria-hidden="true" /> غزة - فلسطين</span>
+            <span className="inline-flex items-center gap-1.5"><Phone size={14} aria-hidden="true" /><span dir="ltr">+970 000 000 000</span></span>
+            <span className="inline-flex items-center gap-1.5"><Mail size={14} aria-hidden="true" /><span dir="ltr">training@example.edu</span></span>
+          </div>
+          <span className="w-full border-t border-white/15 pt-3 text-[11px] text-blue-100 md:w-auto md:border-0 md:pt-0 md:text-xs">جميع الحقوق محفوظة © 2026</span>
         </div>
       </footer>
 
