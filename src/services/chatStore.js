@@ -7,8 +7,8 @@ import { getCurrentUser } from "../api/auth";
 import { readDemoDb } from "../api/demoMode";
 import { getActiveProviderOrganizationId } from "./providerOrganization";
 import { getOrganization, getOrganizations } from "../pages/admin/trainingOrganizationsStore";
-import { pushRoleNotification } from "./roleNotifications";
-import { notifyStudent } from "./trainingEvaluation";
+import { pushRoleNotification, updateRoleNotificationsByRef } from "./roleNotifications";
+import { notifyStudent, updateStudentNotificationsByRef } from "./trainingEvaluation";
 import { isList, readJson, writeJson } from "./storage";
 
 const KEY = "tadreeb-chat-v1";
@@ -16,7 +16,7 @@ export const CHAT_EVENT = "tadreeb-chat-updated";
 export const ADMIN_ID = "admin";
 
 const ROLE_LABEL = { student: "طالب", provider: "جهة التدريب", admin: "المشرف الأكاديمي" };
-const MESSAGES_PATH = {
+export const MESSAGES_PATH = {
   student: "/student/messages",
   provider: "/training-provider/messages",
   admin: "/admin/messages",
@@ -137,17 +137,37 @@ export function canMessage(me, other) {
 
 const conversationId = (a, b) => [a, b].sort().join("|");
 
-/** The current user's conversations, newest first. */
+/** A sender may edit a message for this long after sending it. Deleting has no time limit. */
+export const EDIT_WINDOW_MS = 15 * 60 * 1000;
+/** How many conversations one participant may pin to the top of the list. */
+export const MAX_PINNED = 3;
+export const DELETED_TEXT = "تم حذف هذه الرسالة";
+
+const isUnreadFor = (m, me) => m.from !== me && !m.deleted && !(m.readBy || []).includes(me);
+export const isPinnedBy = (conversation, me) => (conversation.pinnedBy || []).includes(me);
+export const canEditMessage = (m, me, now = Date.now()) =>
+  m.from === me && !m.deleted && now - new Date(m.at).getTime() <= EDIT_WINDOW_MS;
+export const canDeleteMessage = (m, me) => m.from === me && !m.deleted;
+
+/** One line describing a message in the conversation list and in notifications. */
+export const messagePreview = (m) => (m ? (m.deleted ? DELETED_TEXT : m.text) : "");
+
+/** The current user's conversations: pinned ones first (most recently pinned first), then newest. */
 export function getMyConversations(me = currentParticipant()) {
+  const lastActivity = (c) => String(c.last?.at || c.createdAt);
   return readAll()
     .filter((c) => c.participants.includes(me))
     .map((c) => {
       const other = c.participants.find((p) => p !== me);
       const last = c.messages[c.messages.length - 1];
-      const unread = c.messages.filter((m) => m.from !== me && !(m.readBy || []).includes(me)).length;
-      return { ...c, other, otherInfo: describe(other), last, unread };
+      const unread = c.messages.filter((m) => isUnreadFor(m, me)).length;
+      return { ...c, other, otherInfo: describe(other), last, unread, pinned: isPinnedBy(c, me) };
     })
-    .sort((a, b) => String(b.last?.at || b.createdAt).localeCompare(String(a.last?.at || a.createdAt)));
+    .sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      if (a.pinned) return String(b.pinnedAt?.[me] || "").localeCompare(String(a.pinnedAt?.[me] || ""));
+      return lastActivity(b).localeCompare(lastActivity(a));
+    });
 }
 
 export function getConversation(id) {
@@ -184,18 +204,110 @@ export function sendChatMessage(id, text, me = currentParticipant()) {
   notifyRecipient(
     conversation.participants.find((p) => p !== me),
     me,
-    body,
+    message,
     id,
   );
   return message;
 }
 
-function notifyRecipient(to, from, body, id) {
+// Finds one of my messages for an edit/delete, checking that it exists and is mine.
+function findOwnMessage(all, conversationId, messageId, me) {
+  const conversation = all.find((c) => c.id === conversationId);
+  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
+  const message = conversation.messages.find((m) => m.id === messageId);
+  if (!message) throw new Error("الرسالة غير موجودة.");
+  if (message.from !== me) throw new Error("يمكنك تعديل أو حذف رسائلك فقط.");
+  return message;
+}
+
+/** Edit one of my messages within EDIT_WINDOW_MS of sending it. */
+export function editChatMessage(conversationId, messageId, text, me = currentParticipant()) {
+  const body = String(text || "").trim();
+  if (!body) throw new Error("لا يمكن أن تكون الرسالة فارغة.");
+  const all = readAll();
+  const message = findOwnMessage(all, conversationId, messageId, me);
+  if (message.deleted) throw new Error("لا يمكن تعديل رسالة محذوفة.");
+  if (!canEditMessage(message, me)) throw new Error("انتهت مدة تعديل هذه الرسالة (15 دقيقة من إرسالها).");
+  if (message.text === body) return message;
+  message.text = body;
+  message.editedAt = new Date().toISOString();
+  writeAll(all);
+  syncNotification(
+    all.find((c) => c.id === conversationId),
+    me,
+    message,
+  );
+  return message;
+}
+
+/**
+ * Delete one of my messages for both sides: it stays in place as "تم حذف هذه الرسالة".
+ * Returns the original text so the sender can undo right away (restoreChatMessage).
+ */
+export function deleteChatMessage(conversationId, messageId, me = currentParticipant()) {
+  const all = readAll();
+  const message = findOwnMessage(all, conversationId, messageId, me);
+  if (message.deleted) return null;
+  const original = { text: message.text, editedAt: message.editedAt };
+  message.deleted = true;
+  message.deletedAt = new Date().toISOString();
+  message.text = "";
+  delete message.editedAt;
+  writeAll(all);
+  syncNotification(
+    all.find((c) => c.id === conversationId),
+    me,
+    message,
+  );
+  return original;
+}
+
+/** Undo a delete with the text deleteChatMessage returned. */
+export function restoreChatMessage(conversationId, messageId, original, me = currentParticipant()) {
+  if (!original) return;
+  const all = readAll();
+  const message = findOwnMessage(all, conversationId, messageId, me);
+  if (!message.deleted) return;
+  message.deleted = false;
+  delete message.deletedAt;
+  message.text = original.text;
+  if (original.editedAt) message.editedAt = original.editedAt;
+  writeAll(all);
+  syncNotification(
+    all.find((c) => c.id === conversationId),
+    me,
+    message,
+  );
+}
+
+/** Pin or unpin a conversation for me only (the other side keeps its own order). Returns the new state. */
+export function togglePinConversation(conversationId, me = currentParticipant()) {
+  const all = readAll();
+  const conversation = all.find((c) => c.id === conversationId);
+  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
+  const pinned = isPinnedBy(conversation, me);
+  if (!pinned && all.filter((c) => isPinnedBy(c, me)).length >= MAX_PINNED)
+    throw new Error(`يمكنك تثبيت ${MAX_PINNED} محادثات كحد أقصى. ألغِ تثبيت إحداها أولاً.`);
+  conversation.pinnedBy = pinned
+    ? (conversation.pinnedBy || []).filter((p) => p !== me)
+    : [...(conversation.pinnedBy || []), me];
+  conversation.pinnedAt = { ...(conversation.pinnedAt || {}) };
+  if (pinned) delete conversation.pinnedAt[me];
+  else conversation.pinnedAt[me] = new Date().toISOString();
+  writeAll(all);
+  return !pinned;
+}
+
+const shorten = (text) => (text.length > 90 ? `${text.slice(0, 90)}…` : text);
+
+function notifyRecipient(to, from, message, id) {
   const sender = describe(from).name;
-  const preview = body.length > 90 ? `${body.slice(0, 90)}…` : body;
+  const preview = shorten(message.text);
   const target = `${MESSAGES_PATH[typeOf(to)]}?c=${encodeURIComponent(id)}`;
   const title = `رسالة جديدة من ${sender}`;
-  if (typeOf(to) === "student") notifyStudent(idOf(to), { title, message: preview, target_path: target });
+  // ref = the message id, so editing or deleting the message also updates this notification.
+  if (typeOf(to) === "student")
+    notifyStudent(idOf(to), { title, message: preview, target_path: target, ref: message.id });
   else
     pushRoleNotification({
       audience: typeOf(to),
@@ -204,7 +316,21 @@ function notifyRecipient(to, from, body, id) {
       title,
       message: preview,
       target,
+      ref: message.id,
     });
+}
+
+// Keeps the recipient's notification in step with the message: a deleted message must not stay
+// readable in the other side's notifications list. Best effort: the message change already saved.
+function syncNotification(conversation, me, message) {
+  try {
+    const to = conversation.participants.find((p) => p !== me);
+    const text = shorten(messagePreview(message));
+    if (typeOf(to) === "student") updateStudentNotificationsByRef(message.id, text);
+    else updateRoleNotificationsByRef(message.id, text);
+  } catch {
+    /* the notification keeps its old text */
+  }
 }
 
 export function markConversationRead(id, me = currentParticipant()) {
@@ -213,7 +339,7 @@ export function markConversationRead(id, me = currentParticipant()) {
   if (!conversation) return;
   let changed = false;
   conversation.messages.forEach((m) => {
-    if (m.from !== me && !(m.readBy || []).includes(me)) {
+    if (isUnreadFor(m, me)) {
       m.readBy = [...(m.readBy || []), me];
       changed = true;
     }

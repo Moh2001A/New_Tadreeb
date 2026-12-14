@@ -12,7 +12,16 @@ const writeAll = (items) => writeJson(KEY, items.slice(0, 300), { events: [ROLE_
  * audience: "admin" | "provider". For a provider, organizationId picks the organization.
  * kind: request | form | evaluation | training | approval | message (used for the icon).
  */
-export function pushRoleNotification({ audience, organizationId = "", title, message, kind = "request", target = "" }) {
+// `ref` links a notification to what it is about (e.g. a chat message id) so it can be updated later.
+export function pushRoleNotification({
+  audience,
+  organizationId = "",
+  title,
+  message,
+  kind = "request",
+  target = "",
+  ref = "",
+}) {
   if (!audience || !title) return;
   const item = {
     id: `RN-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -24,9 +33,17 @@ export function pushRoleNotification({ audience, organizationId = "", title, mes
     target,
     read: false,
     createdAt: new Date().toISOString(),
+    ...(ref ? { ref } : {}),
   };
   writeAll([item, ...readAll()]);
   return item;
+}
+
+/** Replace the text of the notifications created with this `ref`. */
+export function updateRoleNotificationsByRef(ref, message) {
+  const all = readAll();
+  if (!all.some((item) => item.ref === ref && item.message !== message)) return;
+  writeAll(all.map((item) => (item.ref === ref ? { ...item, message } : item)));
 }
 
 export function getRoleNotifications(audience, organizationId = "") {

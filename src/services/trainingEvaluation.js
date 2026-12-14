@@ -91,7 +91,8 @@ export function returnStudentForms(studentId, note) {
 }
 
 /** Adds a notification for one student (identified by university ID) in the demo database. */
-export function notifyStudent(universityId, { title, message, target_path = "/student/training-profile" }) {
+// `ref` links a notification to what it is about (e.g. a chat message id) so it can be updated later.
+export function notifyStudent(universityId, { title, message, target_path = "/student/training-profile", ref }) {
   try {
     const db = readDemoDb();
     const user = DEMO_USERS.find((item) => String(item.university_id) === String(universityId));
@@ -107,6 +108,7 @@ export function notifyStudent(universityId, { title, message, target_path = "/st
         target_path,
         is_read: false,
         created_at: new Date().toISOString(),
+        ...(ref ? { ref } : {}),
       },
       ...(db.notifications || []),
     ];
@@ -114,6 +116,19 @@ export function notifyStudent(universityId, { title, message, target_path = "/st
   } catch {
     /* notifications are best effort */
   }
+}
+
+/** Replace the text of the student notifications created with this `ref`. */
+export function updateStudentNotificationsByRef(ref, message) {
+  const db = readDemoDb();
+  let changed = false;
+  (db.notifications || []).forEach((item) => {
+    if (item.ref === ref && item.message !== message) {
+      item.message = message;
+      changed = true;
+    }
+  });
+  if (changed) writeDemoDb(db);
 }
 
 export function markStudentFormsApproved(studentId) {
