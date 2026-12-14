@@ -65,11 +65,7 @@ export default function Header() {
         clearActiveStudentId();
         navigate("/student/login");
       }}
-      onUnavailable={(name) =>
-        window.dispatchEvent(
-          new CustomEvent("portal-unavailable", { detail: name })
-        )
-      }
+      onUnavailable={(name) => window.dispatchEvent(new CustomEvent("portal-unavailable", { detail: name }))}
     />
   );
 }

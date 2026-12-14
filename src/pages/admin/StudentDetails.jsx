@@ -1,45 +1,310 @@
-import {useEffect,useState} from "react";
-import {useLocation,useNavigate,useParams} from "react-router-dom";
-import {Award,CalendarDays,CheckCircle2,Clock3,ExternalLink,FileText,XCircle} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Award, CalendarDays, CheckCircle2, Clock3, ExternalLink, FileText, XCircle } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import {loadStudentRows,stageLabel,stageColor,evaluationText,buttonClass} from "./studentRegistrationView";
-import {localDate} from "../../services/trainingEvaluation";
-import {EXTERNAL_TRAINING_REQUESTS_EVENT} from "../../services/externalTrainingRequestsStore";
+import { loadStudentRows, stageLabel, stageColor, evaluationText, buttonClass } from "./studentRegistrationView";
+import { localDate } from "../../services/trainingEvaluation";
+import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 
-const STEPS=[["pending","التقديم"],["accepted","القبول"],["active","التدريب"],["completed","النتيجة"]];
-const ORDER={none:0,pending:1,accepted:2,active:3,completed:4};
+const STEPS = [
+  ["pending", "التقديم"],
+  ["accepted", "القبول"],
+  ["active", "التدريب"],
+  ["completed", "النتيجة"],
+];
+const ORDER = { none: 0, pending: 1, accepted: 2, active: 3, completed: 4 };
 
-function Row({label,value}){return <div><dt className="mb-1 text-[12px] text-slate-500">{label}</dt><dd className="text-[13px] font-semibold text-[#17233B] [overflow-wrap:anywhere]">{value||"—"}</dd></div>}
+function Row({ label, value }) {
+  return (
+    <div>
+      <dt className="mb-1 text-[12px] text-slate-500">{label}</dt>
+      <dd className="text-[13px] font-semibold text-[#17233B] [overflow-wrap:anywhere]">{value || "—"}</dd>
+    </div>
+  );
+}
 
-export default function StudentDetails(){
- const {id}=useParams(),navigate=useNavigate(),location=useLocation();
- const [student,setStudent]=useState(location.state?.student||null),[loading,setLoading]=useState(true),[error,setError]=useState("");
- useEffect(()=>{let alive=true;const load=()=>loadStudentRows().then(r=>{if(alive)setStudent(r.rows.find(s=>String(s.id)===String(id))||null);}).catch(()=>{if(alive)setError("تعذر تحديث بيانات الطالب.");}).finally(()=>{if(alive)setLoading(false);});load();
-  window.addEventListener("tadreeb-demo-data-changed",load);window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT,load);window.addEventListener("storage",load);
-  return()=>{alive=false;window.removeEventListener("tadreeb-demo-data-changed",load);window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT,load);window.removeEventListener("storage",load);};},[id]);
- const card="rounded-xl border border-[#E0E7F2] bg-white p-5";
- const s=student;const ev=s?.evaluation;const external=s?.source==="external";
- const evaluator="المشرف الأكاديمي";const formStatus=f=>f.status==="approved"?"معتمدة":f.status==="returned"?"أُعيدت للتعديل":"بانتظار المراجعة";
- return <AdminPageLayout><nav className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-500"><button onClick={()=>navigate("/admin/dashboard")}>لوحة التحكم</button>‹<button onClick={()=>navigate("/admin/students")} className="hover:text-[#09379A]">الطلاب</button>‹<span className="font-bold text-[#09379A]">{s?.name||"تفاصيل الطالب"}</span></nav><div className="mb-7 flex flex-wrap items-center justify-between gap-3"><h1 className="text-[27px] font-bold">تفاصيل الطالب</h1>{s&&<div className="flex flex-wrap gap-2"><button className={buttonClass} onClick={()=>navigate(`/admin/messages?to=${encodeURIComponent(`student:${s.id}`)}`)}>مراسلة الطالب</button>{s.source==="internal"&&s.application?.placement?.provider&&<button className={buttonClass} onClick={()=>navigate(`/admin/messages?to=${encodeURIComponent(`provider:${s.application.placement.provider}`)}`)}>مراسلة جهة التدريب</button>}</div>}</div>{error&&<p className="mb-4 text-red-600">{error}</p>}
- {!s?<p>{loading?"جارٍ التحميل...":"لم يتم العثور على الطالب."}</p>:<>
-  <section className={card+" mb-6 flex flex-wrap items-center justify-between gap-4"}><div className="flex items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[#09379A]">{s.name?.split(" ").slice(0,2).map(x=>x[0]).join("")}</span><div><h2 className="text-xl font-bold">{s.name}</h2><p className="mt-1 text-sm text-slate-500">{s.id} · {s.major} · {s.course}</p></div></div><span className={`rounded-md px-3 py-1.5 text-sm font-semibold ${stageColor(s)}`}>{stageLabel(s)}</span></section>
+export default function StudentDetails() {
+  const { id } = useParams(),
+    navigate = useNavigate(),
+    location = useLocation();
+  const [student, setStudent] = useState(location.state?.student || null),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState("");
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      loadStudentRows()
+        .then((r) => {
+          if (alive) setStudent(r.rows.find((s) => String(s.id) === String(id)) || null);
+        })
+        .catch(() => {
+          if (alive) setError("تعذر تحديث بيانات الطالب.");
+        })
+        .finally(() => {
+          if (alive) setLoading(false);
+        });
+    load();
+    window.addEventListener("tadreeb-demo-data-changed", load);
+    window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, load);
+    window.addEventListener("storage", load);
+    return () => {
+      alive = false;
+      window.removeEventListener("tadreeb-demo-data-changed", load);
+      window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, load);
+      window.removeEventListener("storage", load);
+    };
+  }, [id]);
+  const card = "rounded-xl border border-[#E0E7F2] bg-white p-5";
+  const s = student;
+  const ev = s?.evaluation;
+  const external = s?.source === "external";
+  const evaluator = "المشرف الأكاديمي";
+  const formStatus = (f) =>
+    f.status === "approved" ? "معتمدة" : f.status === "returned" ? "أُعيدت للتعديل" : "بانتظار المراجعة";
+  return (
+    <AdminPageLayout>
+      <nav className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <button onClick={() => navigate("/admin/dashboard")}>لوحة التحكم</button>‹
+        <button onClick={() => navigate("/admin/students")} className="hover:text-[#09379A]">
+          الطلاب
+        </button>
+        ‹<span className="font-bold text-[#09379A]">{s?.name || "تفاصيل الطالب"}</span>
+      </nav>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[27px] font-bold">تفاصيل الطالب</h1>
+        {s && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={buttonClass}
+              onClick={() => navigate(`/admin/messages?to=${encodeURIComponent(`student:${s.id}`)}`)}
+            >
+              مراسلة الطالب
+            </button>
+            {s.source === "internal" && s.application?.placement?.provider && (
+              <button
+                className={buttonClass}
+                onClick={() =>
+                  navigate(`/admin/messages?to=${encodeURIComponent(`provider:${s.application.placement.provider}`)}`)
+                }
+              >
+                مراسلة جهة التدريب
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      {error && <p className="mb-4 text-red-600">{error}</p>}
+      {!s ? (
+        <p>{loading ? "جارٍ التحميل..." : "لم يتم العثور على الطالب."}</p>
+      ) : (
+        <>
+          <section className={card + " mb-6 flex flex-wrap items-center justify-between gap-4"}>
+            <div className="flex items-center gap-3">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[#09379A]">
+                {s.name
+                  ?.split(" ")
+                  .slice(0, 2)
+                  .map((x) => x[0])
+                  .join("")}
+              </span>
+              <div>
+                <h2 className="text-xl font-bold">{s.name}</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {s.id} · {s.major} · {s.course}
+                </p>
+              </div>
+            </div>
+            <span className={`rounded-md px-3 py-1.5 text-sm font-semibold ${stageColor(s)}`}>{stageLabel(s)}</span>
+          </section>
 
-  {s.stage!=="none"&&<section className={card+" mb-6"}><ol className="grid grid-cols-4 gap-2">{STEPS.map(([key,label])=>{const done=ORDER[s.stage]>ORDER[key]||(s.stage==="completed"&&key==="completed");const current=s.stage===key&&key!=="completed";const failed=key==="completed"&&s.stage==="completed"&&s.passed===false;return <li key={key} className="min-w-0"><div className={`h-1.5 rounded-full ${failed?"bg-rose-500":done?"bg-[#09379A]":current?"bg-[#7C9BE0]":"bg-[#E2E8F0]"}`}/><p className={`mt-2 truncate text-[12px] font-semibold ${failed?"text-rose-600":done||current?"text-[#09379A]":"text-slate-400"}`}>{label}</p></li>})}</ol></section>}
+          {s.stage !== "none" && (
+            <section className={card + " mb-6"}>
+              <ol className="grid grid-cols-4 gap-2">
+                {STEPS.map(([key, label]) => {
+                  const done = ORDER[s.stage] > ORDER[key] || (s.stage === "completed" && key === "completed");
+                  const current = s.stage === key && key !== "completed";
+                  const failed = key === "completed" && s.stage === "completed" && s.passed === false;
+                  return (
+                    <li key={key} className="min-w-0">
+                      <div
+                        className={`h-1.5 rounded-full ${failed ? "bg-rose-500" : done ? "bg-[#09379A]" : current ? "bg-[#7C9BE0]" : "bg-[#E2E8F0]"}`}
+                      />
+                      <p
+                        className={`mt-2 truncate text-[12px] font-semibold ${failed ? "text-rose-600" : done || current ? "text-[#09379A]" : "text-slate-400"}`}
+                      >
+                        {label}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
 
-  <div className="grid items-start gap-5 md:grid-cols-2">
-   <section className={card}><h2 className="mb-4 text-[17px] font-bold">بيانات التدريب</h2>{s.stage==="none"?<p className="text-sm text-slate-500">{/ورشة هندسية/.test(s.course)?"الطالب مسجل في مساق الورشة الهندسية، ولم تُنشر ورشة لتخصصه بعد.":"لم يتقدم الطالب لأي فرصة تدريب ولم يقترح فرصة خارجية بعد."}</p>:<dl className="grid grid-cols-1 gap-4 sm:grid-cols-2"><Row label="نوع التدريب" value={s.source==="workshop"?"ورشة هندسية تنظمها الكلية":external?"فرصة خارجية اقترحها الطالب":"فرصة من جهة تدريب معتمدة"}/><Row label="جهة التدريب" value={s.organization}/><Row label="الفرصة" value={s.opportunityTitle}/><Row label="المادة" value={s.plan?.codes?.join(" / ")}/><Row label={s.source==="workshop"?"مدرب الورشة":external?"مسؤول التواصل":"المشرف الميداني"} value={s.supervisor}/><Row label="فترة التدريب" value={s.startDate?`${s.startDate} — ${s.endDate||"—"}`:""}/></dl>}
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <section className={card}>
+              <h2 className="mb-4 text-[17px] font-bold">بيانات التدريب</h2>
+              {s.stage === "none" ? (
+                <p className="text-sm text-slate-500">
+                  {/ورشة هندسية/.test(s.course)
+                    ? "الطالب مسجل في مساق الورشة الهندسية، ولم تُنشر ورشة لتخصصه بعد."
+                    : "لم يتقدم الطالب لأي فرصة تدريب ولم يقترح فرصة خارجية بعد."}
+                </p>
+              ) : (
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Row
+                    label="نوع التدريب"
+                    value={
+                      s.source === "workshop"
+                        ? "ورشة هندسية تنظمها الكلية"
+                        : external
+                          ? "فرصة خارجية اقترحها الطالب"
+                          : "فرصة من جهة تدريب معتمدة"
+                    }
+                  />
+                  <Row label="جهة التدريب" value={s.organization} />
+                  <Row label="الفرصة" value={s.opportunityTitle} />
+                  <Row label="المادة" value={s.plan?.codes?.join(" / ")} />
+                  <Row
+                    label={s.source === "workshop" ? "مدرب الورشة" : external ? "مسؤول التواصل" : "المشرف الميداني"}
+                    value={s.supervisor}
+                  />
+                  <Row label="فترة التدريب" value={s.startDate ? `${s.startDate} — ${s.endDate || "—"}` : ""} />
+                </dl>
+              )}
 
-    {external&&<button className={buttonClass+" mt-5"} onClick={()=>navigate("/admin/external-training-requests")}><ExternalLink size={14} className="ml-2"/>فتح طلب الاعتماد الخارجي</button>}
-   </section>
+              {external && (
+                <button className={buttonClass + " mt-5"} onClick={() => navigate("/admin/external-training-requests")}>
+                  <ExternalLink size={14} className="ml-2" />
+                  فتح طلب الاعتماد الخارجي
+                </button>
+              )}
+            </section>
 
-   <section className={card}><h2 className="mb-4 text-[17px] font-bold">التقييم النهائي</h2>
-    {s.stage==="none"||s.stage==="pending"?<p className="text-sm text-slate-500">يظهر التقييم بعد قبول الطالب وبدء تدريبه.</p>
-    :!ev&&s.source==="workshop"?<div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4"><Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]"/><div><p className="text-sm font-bold">بانتظار تقييمك في نهاية الورشة</p><p className="mt-1 text-xs leading-6 text-slate-500">{s.stage==="accepted"?"لم تبدأ الورشة بعد.":"يقيّم المشرف الأكاديمي طلاب الورشة من صفحة الورشات ← الطلاب والتقييم."}</p>{s.stage==="active"&&<button className={buttonClass+" mt-3"} onClick={()=>navigate("/admin/announcements")}>فتح صفحة الورشات</button>}</div></div>
-    :!ev?<div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4"><Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]"/><div><p className="text-sm font-bold">{s.forms.some(f=>f.status!=="returned")?"وصلت الاستمارة — بانتظار تقييمك":"بانتظار استمارة التقييم"}</p><p className="mt-1 text-xs leading-6 text-slate-500">{s.stage==="accepted"?"لم يبدأ التدريب بعد.":s.forms.some(f=>f.status!=="returned")?`رفع${external?"ها الطالب":"تها جهة التدريب"}، ويمكنك مراجعتها وتقييم الطالب وإنهاء تدريبه.`:external?"لم يرفع الطالب استمارة التقييم الموقّعة بعد.":"ترسل جهة التدريب استمارة تقييم الطالب في نهاية التدريب."}</p>{s.stage==="active"&&s.formKey&&<button className={buttonClass+" mt-3"} onClick={()=>navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`)}>{s.forms.some(f=>f.status!=="returned")?"تقييم الطالب وإنهاء التدريب":"فتح صفحة الاستمارة"}</button>}</div></div>
-    :<div className={`rounded-lg p-4 ${s.passed===false?"bg-rose-50":"bg-emerald-50"}`}><p className={`flex items-center gap-2 text-sm font-bold ${s.passed===false?"text-rose-700":"text-emerald-700"}`}>{s.passed===false?<XCircle size={18}/>:<CheckCircle2 size={18}/>}{evaluationText(ev)}</p><dl className="mt-3 space-y-2 text-xs text-slate-600"><div>قيّمه: المشرف الأكاديمي (الإدارة)</div><div className="flex items-center gap-1"><CalendarDays size={13}/>تاريخ التقييم: {localDate(ev.at||s.completedAt)||"—"}</div>{ev.note&&<div>الملاحظات: {ev.note}</div>}</dl>{s.formKey&&<button className={buttonClass+" mt-3"} onClick={()=>navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`)}>عرض أو تعديل النتيجة</button>}</div>}
-    {s.forms.length>0&&<div className="mt-4 space-y-2"><p className="text-xs font-semibold text-slate-500">استمارة التقييم ({external?"رفعها الطالب":"أرسلتها جهة التدريب"})</p>{s.forms.map(f=><div key={f.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E0E7F2] px-3 py-2 text-xs"><span className="flex flex-wrap items-center gap-2"><FileText size={14} className="text-[#09379A]"/>{f.code&&<b>{f.code}</b>}<span dir="auto" className="break-all">{f.name}</span><span className="text-slate-400">· {formStatus(f)}</span></span>{f.dataUrl?<a href={f.dataUrl} download={f.name} target="_blank" rel="noreferrer" className="font-semibold text-[#09379A] hover:underline">عرض الاستمارة</a>:null}</div>)}</div>}
-    {s.stage==="completed"&&<p className={`mt-4 flex items-center gap-2 rounded-lg p-3 text-xs font-semibold ${s.passed===false?"bg-slate-50 text-slate-600":"bg-[#EAF0FC] text-[#09379A]"}`}><Award size={15}/>{s.passed===false?"لم تصدر شهادة إنجاز التدريب.":`صدرت شهادة إنجاز التدريب بتاريخ ${localDate(s.completedAt)||"—"}.`}</p>}
-   </section>
-  </div>
- </>}</AdminPageLayout>;
+            <section className={card}>
+              <h2 className="mb-4 text-[17px] font-bold">التقييم النهائي</h2>
+              {s.stage === "none" || s.stage === "pending" ? (
+                <p className="text-sm text-slate-500">يظهر التقييم بعد قبول الطالب وبدء تدريبه.</p>
+              ) : !ev && s.source === "workshop" ? (
+                <div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4">
+                  <Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]" />
+                  <div>
+                    <p className="text-sm font-bold">بانتظار تقييمك في نهاية الورشة</p>
+                    <p className="mt-1 text-xs leading-6 text-slate-500">
+                      {s.stage === "accepted"
+                        ? "لم تبدأ الورشة بعد."
+                        : "يقيّم المشرف الأكاديمي طلاب الورشة من صفحة الورشات ← الطلاب والتقييم."}
+                    </p>
+                    {s.stage === "active" && (
+                      <button className={buttonClass + " mt-3"} onClick={() => navigate("/admin/announcements")}>
+                        فتح صفحة الورشات
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : !ev ? (
+                <div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4">
+                  <Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]" />
+                  <div>
+                    <p className="text-sm font-bold">
+                      {s.forms.some((f) => f.status !== "returned")
+                        ? "وصلت الاستمارة — بانتظار تقييمك"
+                        : "بانتظار استمارة التقييم"}
+                    </p>
+                    <p className="mt-1 text-xs leading-6 text-slate-500">
+                      {s.stage === "accepted"
+                        ? "لم يبدأ التدريب بعد."
+                        : s.forms.some((f) => f.status !== "returned")
+                          ? `رفع${external ? "ها الطالب" : "تها جهة التدريب"}، ويمكنك مراجعتها وتقييم الطالب وإنهاء تدريبه.`
+                          : external
+                            ? "لم يرفع الطالب استمارة التقييم الموقّعة بعد."
+                            : "ترسل جهة التدريب استمارة تقييم الطالب في نهاية التدريب."}
+                    </p>
+                    {s.stage === "active" && s.formKey && (
+                      <button
+                        className={buttonClass + " mt-3"}
+                        onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`)}
+                      >
+                        {s.forms.some((f) => f.status !== "returned")
+                          ? "تقييم الطالب وإنهاء التدريب"
+                          : "فتح صفحة الاستمارة"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className={`rounded-lg p-4 ${s.passed === false ? "bg-rose-50" : "bg-emerald-50"}`}>
+                  <p
+                    className={`flex items-center gap-2 text-sm font-bold ${s.passed === false ? "text-rose-700" : "text-emerald-700"}`}
+                  >
+                    {s.passed === false ? <XCircle size={18} /> : <CheckCircle2 size={18} />}
+                    {evaluationText(ev)}
+                  </p>
+                  <dl className="mt-3 space-y-2 text-xs text-slate-600">
+                    <div>قيّمه: المشرف الأكاديمي (الإدارة)</div>
+                    <div className="flex items-center gap-1">
+                      <CalendarDays size={13} />
+                      تاريخ التقييم: {localDate(ev.at || s.completedAt) || "—"}
+                    </div>
+                    {ev.note && <div>الملاحظات: {ev.note}</div>}
+                  </dl>
+                  {s.formKey && (
+                    <button
+                      className={buttonClass + " mt-3"}
+                      onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`)}
+                    >
+                      عرض أو تعديل النتيجة
+                    </button>
+                  )}
+                </div>
+              )}
+              {s.forms.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-xs font-semibold text-slate-500">
+                    استمارة التقييم ({external ? "رفعها الطالب" : "أرسلتها جهة التدريب"})
+                  </p>
+                  {s.forms.map((f) => (
+                    <div
+                      key={f.key}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E0E7F2] px-3 py-2 text-xs"
+                    >
+                      <span className="flex flex-wrap items-center gap-2">
+                        <FileText size={14} className="text-[#09379A]" />
+                        {f.code && <b>{f.code}</b>}
+                        <span dir="auto" className="break-all">
+                          {f.name}
+                        </span>
+                        <span className="text-slate-400">· {formStatus(f)}</span>
+                      </span>
+                      {f.dataUrl ? (
+                        <a
+                          href={f.dataUrl}
+                          download={f.name}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-[#09379A] hover:underline"
+                        >
+                          عرض الاستمارة
+                        </a>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {s.stage === "completed" && (
+                <p
+                  className={`mt-4 flex items-center gap-2 rounded-lg p-3 text-xs font-semibold ${s.passed === false ? "bg-slate-50 text-slate-600" : "bg-[#EAF0FC] text-[#09379A]"}`}
+                >
+                  <Award size={15} />
+                  {s.passed === false
+                    ? "لم تصدر شهادة إنجاز التدريب."
+                    : `صدرت شهادة إنجاز التدريب بتاريخ ${localDate(s.completedAt) || "—"}.`}
+                </p>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+    </AdminPageLayout>
+  );
 }

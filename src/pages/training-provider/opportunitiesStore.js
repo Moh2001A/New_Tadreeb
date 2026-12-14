@@ -7,7 +7,13 @@ const KEY = "cis-provider-opportunities-v1";
 const EVENT = "cis-provider-opportunities-updated";
 
 export const statusLabel = { draft: "مسودة", published: "منشورة", closed: "مغلقة" };
-export const specialties = ["الهيدروليك والنيوماتيك", "إلكترونيات صناعية وتحكم", "التصميم والمونتاج", "تصميم جرافيكي للفضائيات", "البرمجيات وقواعد البيانات"];
+export const specialties = [
+  "الهيدروليك والنيوماتيك",
+  "إلكترونيات صناعية وتحكم",
+  "التصميم والمونتاج",
+  "تصميم جرافيكي للفضائيات",
+  "البرمجيات وقواعد البيانات",
+];
 
 let cachedOpportunities = [];
 let hasFetched = false;
@@ -17,13 +23,13 @@ function specNameToId(name) {
   const map = {
     "هندسة برمجيات": 1,
     "البرمجيات وقواعد البيانات": 1,
-    "برمجة": 2,
+    برمجة: 2,
     "تطوير الويب": 2,
-    "شبكات": 3,
+    شبكات: 3,
     "الاتصالات وإنترنت الأشياء": 3,
     "الدعم الفني": 3,
     "تكنولوجيا علم البيانات": 1,
-    "محاسبة": 4,
+    محاسبة: 4,
     "إدارة أعمال": 5,
   };
   return map[name] || 1;
@@ -48,7 +54,8 @@ export function toStoreOpportunity(o) {
     endDate: o.end_date || "",
     supervisor: o.provider_name || "م. خالد عودة",
     description: o.description || o.tasks || "",
-    requirements: typeof o.requirements === "string" ? o.requirements.split(/\r?\n/).filter(Boolean) : (o.requirements || []),
+    requirements:
+      typeof o.requirements === "string" ? o.requirements.split(/\r?\n/).filter(Boolean) : o.requirements || [],
     skills: ["العمل الجماعي", "الالتزام"],
     status: o.status === "open" ? "published" : "closed",
     createdAt: o.created_at || new Date().toISOString(),
@@ -136,14 +143,16 @@ export function getCurrentProviderOpportunities() {
 
 export async function saveOpportunity(data, { publish = false } = {}) {
   const specId = data.specializationId || specNameToId(data.specialty);
-  const status = publish ? "open" : (data.status === "published" ? "open" : "closed");
+  const status = publish ? "open" : data.status === "published" ? "open" : "closed";
 
   const body = {
     title: data.title || "فرصة تدريب",
     specialization: specId,
     description: data.description || data.tasks || "تدريب عملي",
     tasks: data.tasks || data.description || "أداء مهام التدريب",
-    requirements: Array.isArray(data.requirements) ? data.requirements.join("\n") : (data.requirements || "الالتزام بساعات الدوام"),
+    requirements: Array.isArray(data.requirements)
+      ? data.requirements.join("\n")
+      : data.requirements || "الالتزام بساعات الدوام",
     seats: Number(data.capacity || data.seats || 3),
     start_date: data.startDate || "2026-03-01",
     end_date: data.endDate || "2026-05-30",

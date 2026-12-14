@@ -61,13 +61,10 @@ export async function refreshEvaluations() {
       const providerEval = appEvals["provider"] || null;
       const supervisorEval = appEvals["supervisor"] || null;
 
-      const fieldScore = providerEval?.total != null
-        ? Math.round((Number(providerEval.total) / 20) * 10) / 10
-        : null;
+      const fieldScore = providerEval?.total != null ? Math.round((Number(providerEval.total) / 20) * 10) / 10 : null;
 
-      const academicScore = supervisorEval?.total != null
-        ? Math.round((Number(supervisorEval.total) / 20) * 10) / 10
-        : null;
+      const academicScore =
+        supervisorEval?.total != null ? Math.round((Number(supervisorEval.total) / 20) * 10) / 10 : null;
 
       const status = mapStatus(app.status, Boolean(providerEval), Boolean(supervisorEval));
 
@@ -144,9 +141,7 @@ export function getEvaluation(id) {
   return (
     cachedEvaluations.find(
       (item) =>
-        String(item.id) === targetId ||
-        String(item.applicationId) === targetId ||
-        String(item.studentId) === targetId
+        String(item.id) === targetId || String(item.applicationId) === targetId || String(item.studentId) === targetId,
     ) || null
   );
 }
@@ -172,21 +167,12 @@ export function hasCompleteAcademicCriteria(evaluation) {
 
   return CRITERIA.every(({ key }) => {
     const value = Number(criteria[key]);
-    return (
-      criteria[key] != null &&
-      Number.isInteger(value) &&
-      value >= 1 &&
-      value <= 5
-    );
+    return criteria[key] != null && Number.isInteger(value) && value >= 1 && value <= 5;
   });
 }
 
 export function canReviewFinal(evaluation) {
-  return (
-    evaluation?.status !== "not_started" &&
-    evaluation?.fieldScore != null &&
-    evaluation?.academicScore != null
-  );
+  return evaluation?.status !== "not_started" && evaluation?.fieldScore != null && evaluation?.academicScore != null;
 }
 
 export async function saveEvaluation(updatedEvaluation) {

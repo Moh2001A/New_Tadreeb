@@ -44,7 +44,7 @@ export function getStudent(id) {
         String(s.id) === String(id) ||
         String(s.universityId) === String(id) ||
         String(s.profileId) === String(id) ||
-        String(s.userId) === String(id)
+        String(s.userId) === String(id),
     ) || null
   );
 }

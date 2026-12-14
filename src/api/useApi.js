@@ -11,13 +11,13 @@ export function useApi(loader, deps = [], initial = null) {
   loaderRef.current = loader;
 
   const reload = useCallback(async () => {
-    setState(prev => ({ ...prev, loading: true, error: "" }));
+    setState((prev) => ({ ...prev, loading: true, error: "" }));
     try {
       const data = await loaderRef.current();
       setState({ data, loading: false, error: "" });
       return data;
     } catch (error) {
-      setState(prev => ({ ...prev, loading: false, error: error.message }));
+      setState((prev) => ({ ...prev, loading: false, error: error.message }));
       return undefined;
     }
   }, []);
@@ -28,7 +28,10 @@ export function useApi(loader, deps = [], initial = null) {
       const refreshDemoData = () => reload();
       window.addEventListener("tadreeb-demo-data-changed", refreshDemoData);
       window.addEventListener("storage", refreshDemoData);
-      return () => { window.removeEventListener("tadreeb-demo-data-changed", refreshDemoData); window.removeEventListener("storage", refreshDemoData); };
+      return () => {
+        window.removeEventListener("tadreeb-demo-data-changed", refreshDemoData);
+        window.removeEventListener("storage", refreshDemoData);
+      };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

@@ -6,7 +6,10 @@ import { fetchApplyEligibility, fetchOpportunities } from "../../api/student";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
-import { createExternalTrainingRequest, getStudentExternalTrainingRequest } from "../../services/externalTrainingRequestsStore";
+import {
+  createExternalTrainingRequest,
+  getStudentExternalTrainingRequest,
+} from "../../services/externalTrainingRequestsStore";
 import { MOBILE_HINT, MOBILE_PLACEHOLDER, mobileError, sanitizeMobile } from "../../utils/formValidation";
 
 import {
@@ -47,14 +50,7 @@ function OpportunityImage({ src, title }) {
   const [failed, setFailed] = useState(false);
 
   if (src && !failed) {
-    return (
-      <img
-        src={src}
-        alt={title}
-        onError={() => setFailed(true)}
-        className="h-full w-full object-cover"
-      />
-    );
+    return <img src={src} alt={title} onError={() => setFailed(true)} className="h-full w-full object-cover" />;
   }
 
   return (
@@ -69,29 +65,33 @@ function ProposalModal({ onClose }) {
   const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
   const previous = studentId ? getStudentExternalTrainingRequest(studentId) : null;
   const editing = previous?.status === "needs_changes" ? previous : null;
-  const [form, setForm] = useState(editing ? {
-    organizationName: editing.organizationName || "",
-    organizationType: editing.organizationType || "مستشفى",
-    department: editing.department || "",
-    location: editing.location || "",
-    contactPerson: editing.contactPerson || "",
-    contactPhone: editing.contactPhone || "",
-    startDate: editing.startDate || "",
-    endDate: editing.endDate || "",
-    requiredHours: editing.requiredHours || "120",
-    notes: editing.notes || "",
-  } : {
-    organizationName: "",
-    organizationType: "مستشفى",
-    department: "",
-    location: "",
-    contactPerson: "",
-    contactPhone: "",
-    startDate: "",
-    endDate: "",
-    requiredHours: "120",
-    notes: "",
-  });
+  const [form, setForm] = useState(
+    editing
+      ? {
+          organizationName: editing.organizationName || "",
+          organizationType: editing.organizationType || "مستشفى",
+          department: editing.department || "",
+          location: editing.location || "",
+          contactPerson: editing.contactPerson || "",
+          contactPhone: editing.contactPhone || "",
+          startDate: editing.startDate || "",
+          endDate: editing.endDate || "",
+          requiredHours: editing.requiredHours || "120",
+          notes: editing.notes || "",
+        }
+      : {
+          organizationName: "",
+          organizationType: "مستشفى",
+          department: "",
+          location: "",
+          contactPerson: "",
+          contactPhone: "",
+          startDate: "",
+          endDate: "",
+          requiredHours: "120",
+          notes: "",
+        },
+  );
   const [questionnaire, setQuestionnaire] = useState(null);
   const [studentInfo, setStudentInfo] = useState({
     studentName: user.full_name || user.fullName || user.name || "",
@@ -107,16 +107,20 @@ function ProposalModal({ onClose }) {
   useEffect(() => {
     let active = true;
     if (studentId) {
-      getUniversityStudentRecord(studentId).then((record) => {
-        if (!active) return;
-        setStudentInfo((current) => ({
-          ...current,
-          studentName: record?.fullName || current.studentName,
-          specialization: record?.specialization || current.specialization,
-        }));
-      }).catch(() => {});
+      getUniversityStudentRecord(studentId)
+        .then((record) => {
+          if (!active) return;
+          setStudentInfo((current) => ({
+            ...current,
+            studentName: record?.fullName || current.studentName,
+            specialization: record?.specialization || current.specialization,
+          }));
+        })
+        .catch(() => {});
     }
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [studentId]);
 
   const handleFile = (file) => {
@@ -137,12 +141,13 @@ function ProposalModal({ onClose }) {
     setQuestionnaire(file);
   };
 
-  const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("تعذر قراءة ملف الاستبيان."));
-    reader.readAsDataURL(file);
-  });
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("تعذر قراءة ملف الاستبيان."));
+      reader.readAsDataURL(file);
+    });
 
   const submit = async (event) => {
     event.preventDefault();
@@ -180,12 +185,14 @@ function ProposalModal({ onClose }) {
         studentName: studentInfo.studentName || user.username || "طالب",
         studentId,
         specialization: studentInfo.specialization || "غير محدد",
-        questionnaire: questionnaire ? {
-          name: questionnaire.name,
-          type: questionnaire.type,
-          size: questionnaire.size,
-          dataUrl: fileData,
-        } : editing.questionnaire,
+        questionnaire: questionnaire
+          ? {
+              name: questionnaire.name,
+              type: questionnaire.type,
+              size: questionnaire.size,
+              dataUrl: fileData,
+            }
+          : editing.questionnaire,
       });
       setSentRequest(saved);
     } catch (err) {
@@ -202,7 +209,10 @@ function ProposalModal({ onClose }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section dir="rtl" className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-[17px] bg-white shadow-2xl">
+      <section
+        dir="rtl"
+        className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-[17px] bg-white shadow-2xl"
+      >
         {sentRequest ? (
           <div className="px-6 py-12 text-center sm:px-12">
             <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
@@ -213,41 +223,88 @@ function ProposalModal({ onClose }) {
               وصل طلبك إلى الإدارة للمراجعة. لا يعتبر التدريب معتمداً إلا بعد صدور قرار الإدارة.
             </p>
             <div className="mx-auto mt-5 max-w-[500px] rounded-[10px] bg-[#F8FAFC] p-4 text-right text-[12px]">
-              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">رقم الطلب</span><strong dir="ltr">{sentRequest.id}</strong></div>
-              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">جهة التدريب</span><strong>{sentRequest.organizationName}</strong></div>
-              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">المرفق</span><strong className="max-w-[60%] break-all">{sentRequest.questionnaire.name}</strong></div>
-              <div className="flex justify-between gap-3 py-2"><span className="text-[#64748B]">الحالة</span><span className="rounded-md bg-[#FFF2C7] px-2 py-1 text-[10px] font-semibold text-[#9A6500]">جديد - بانتظار المراجعة</span></div>
+              <div className="flex justify-between gap-3 py-2">
+                <span className="text-[#64748B]">رقم الطلب</span>
+                <strong dir="ltr">{sentRequest.id}</strong>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <span className="text-[#64748B]">جهة التدريب</span>
+                <strong>{sentRequest.organizationName}</strong>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <span className="text-[#64748B]">المرفق</span>
+                <strong className="max-w-[60%] break-all">{sentRequest.questionnaire.name}</strong>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <span className="text-[#64748B]">الحالة</span>
+                <span className="rounded-md bg-[#FFF2C7] px-2 py-1 text-[10px] font-semibold text-[#9A6500]">
+                  جديد - بانتظار المراجعة
+                </span>
+              </div>
             </div>
-            <button type="button" onClick={onClose} className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+            >
               <ArrowLeft size={16} /> العودة إلى فرص التدريب
             </button>
           </div>
         ) : existingRequest && !["needs_changes", "rejected"].includes(existingRequest.status) ? (
           <div className="px-6 py-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]"><FileText size={28}/></div>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
+              <FileText size={28} />
+            </div>
             <h2 className="mt-5 text-[20px] font-bold text-[#263244]">لديك طلب تدريب خارجي قائم</h2>
-            <p className="mt-3 text-[12px] leading-7 text-[#64748B]">طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.</p>
-            <button type="button" onClick={onClose} className="mt-6 h-[43px] rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white">إغلاق</button>
+            <p className="mt-3 text-[12px] leading-7 text-[#64748B]">
+              طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-6 h-[43px] rounded-[9px] bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
+            >
+              إغلاق
+            </button>
           </div>
         ) : (
           <>
             <header className="flex items-start justify-between gap-4 border-b border-[#EDF0F5] px-5 py-5 sm:px-8">
               <div>
-                <h2 className="text-[20px] font-bold text-[#202B3C]">{editing ? "تعديل طلب اعتماد الفرصة الخارجية" : "طلب اعتماد فرصة تدريب خارجية"}</h2>
-                {editing?.adminNote && <p className="mt-2 rounded-[8px] bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">ملاحظة المشرف: {editing.adminNote}</p>}
+                <h2 className="text-[20px] font-bold text-[#202B3C]">
+                  {editing ? "تعديل طلب اعتماد الفرصة الخارجية" : "طلب اعتماد فرصة تدريب خارجية"}
+                </h2>
+                {editing?.adminNote && (
+                  <p className="mt-2 rounded-[8px] bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">
+                    ملاحظة المشرف: {editing.adminNote}
+                  </p>
+                )}
                 <p className="mt-2 text-[11px] leading-6 text-[#7A8493]">
                   إذا اتفقت مع جهة تدريب خارجية، أرسل بيانات التدريب وأرفق الاستبيان المختوم لمراجعته من قبل الإدارة.
                 </p>
               </div>
-              <button type="button" onClick={onClose} aria-label="إغلاق" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"><X size={18}/></button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="إغلاق"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"
+              >
+                <X size={18} />
+              </button>
             </header>
 
             <form onSubmit={submit} className="space-y-5 px-5 py-6 sm:px-8">
               <div className="rounded-[10px] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#475569]">
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
-                  <span>الطالب: <strong>{studentInfo.studentName || "—"}</strong></span>
-                  <span>الرقم الجامعي: <strong dir="ltr">{studentId || "—"}</strong></span>
-                  <span>التخصص: <strong>{studentInfo.specialization || "—"}</strong></span>
+                  <span>
+                    الطالب: <strong>{studentInfo.studentName || "—"}</strong>
+                  </span>
+                  <span>
+                    الرقم الجامعي: <strong dir="ltr">{studentId || "—"}</strong>
+                  </span>
+                  <span>
+                    التخصص: <strong>{studentInfo.specialization || "—"}</strong>
+                  </span>
                 </div>
               </div>
 
@@ -255,74 +312,190 @@ function ProposalModal({ onClose }) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block text-[12px] font-semibold text-[#263244] sm:col-span-2">
                   اسم جهة التدريب *
-                  <input required value={form.organizationName} onChange={(e) => setForm({ ...form, organizationName: e.target.value })} placeholder="مثال: مستشفى الشفاء" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                  <input
+                    required
+                    value={form.organizationName}
+                    onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
+                    placeholder="مثال: مستشفى الشفاء"
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                  />
                 </label>
                 <label className="block text-[12px] font-semibold text-[#263244]">
                   نوع الجهة *
-                  <select required value={form.organizationType} onChange={(e) => setForm({ ...form, organizationType: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]">
-                    {["مستشفى", "شركة", "مؤسسة", "مركز تدريبي", "مصنع", "جهة حكومية", "أخرى"].map((type) => <option key={type} value={type}>{type}</option>)}
+                  <select
+                    required
+                    value={form.organizationType}
+                    onChange={(e) => setForm({ ...form, organizationType: e.target.value })}
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                  >
+                    {["مستشفى", "شركة", "مؤسسة", "مركز تدريبي", "مصنع", "جهة حكومية", "أخرى"].map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label className="block text-[12px] font-semibold text-[#263244]">
                   القسم أو مجال التدريب *
-                  <input required value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="مثال: قسم تكنولوجيا المعلومات" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                  <input
+                    required
+                    value={form.department}
+                    onChange={(e) => setForm({ ...form, department: e.target.value })}
+                    placeholder="مثال: قسم تكنولوجيا المعلومات"
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                  />
                 </label>
                 <label className="block text-[12px] font-semibold text-[#263244]">
                   موقع الجهة *
-                  <input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="المحافظة والمنطقة" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                  <input
+                    required
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
+                    placeholder="المحافظة والمنطقة"
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                  />
                 </label>
                 <label className="block text-[12px] font-semibold text-[#263244]">
                   مسؤول التواصل (اختياري)
-                  <input value={form.contactPerson} onChange={(e) => setForm({ ...form, contactPerson: e.target.value })} placeholder="اسم المسؤول" className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+                  <input
+                    value={form.contactPerson}
+                    onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
+                    placeholder="اسم المسؤول"
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                  />
                 </label>
                 <label className="block text-[12px] font-semibold text-[#263244]">
                   رقم التواصل (اختياري)
-                  <input value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: sanitizeMobile(e.target.value) })} inputMode="numeric" maxLength={10} dir="ltr" placeholder={MOBILE_PLACEHOLDER} aria-invalid={Boolean(form.contactPhone && mobileError(form.contactPhone, { required: false }))} className={`mt-2 h-[44px] w-full rounded-[9px] border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}/>
-                  <span className={`mt-1 block text-[10px] font-normal ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "text-red-600" : "text-[#64748B]"}`}>{form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? mobileError(form.contactPhone, { required: false }) : MOBILE_HINT}</span>
+                  <input
+                    value={form.contactPhone}
+                    onChange={(e) => setForm({ ...form, contactPhone: sanitizeMobile(e.target.value) })}
+                    inputMode="numeric"
+                    maxLength={10}
+                    dir="ltr"
+                    placeholder={MOBILE_PLACEHOLDER}
+                    aria-invalid={Boolean(form.contactPhone && mobileError(form.contactPhone, { required: false }))}
+                    className={`mt-2 h-[44px] w-full rounded-[9px] border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}
+                  />
+                  <span
+                    className={`mt-1 block text-[10px] font-normal ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "text-red-600" : "text-[#64748B]"}`}
+                  >
+                    {form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false })
+                      ? mobileError(form.contactPhone, { required: false })
+                      : MOBILE_HINT}
+                  </span>
                 </label>
               </div>
 
               <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">بيانات فترة التدريب</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-[12px] font-semibold text-[#263244]">تاريخ البداية *
-                  <input required type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"/>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  تاريخ البداية *
+                  <input
+                    required
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"
+                  />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">تاريخ النهاية *
-                  <input required type="date" min={form.startDate || undefined} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"/>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  تاريخ النهاية *
+                  <input
+                    required
+                    type="date"
+                    min={form.startDate || undefined}
+                    value={form.endDate}
+                    onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"
+                  />
                 </label>
-                <label className="block text-[12px] font-semibold text-[#263244]">الساعات المطلوبة *
-                  <input required type="number" min="1" max="1000" value={form.requiredHours} onChange={(e) => setForm({ ...form, requiredHours: e.target.value })} className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"/>
+                <label className="block text-[12px] font-semibold text-[#263244]">
+                  الساعات المطلوبة *
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    max="1000"
+                    value={form.requiredHours}
+                    onChange={(e) => setForm({ ...form, requiredHours: e.target.value })}
+                    className="mt-2 h-[44px] w-full rounded-[9px] border border-[#DCE3EC] px-3 text-[12px] font-normal"
+                  />
                 </label>
               </div>
 
               <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#263244]">الاستبيان المختوم من جهة التدريب *</label>
+                <label className="mb-2 block text-[12px] font-semibold text-[#263244]">
+                  الاستبيان المختوم من جهة التدريب *
+                </label>
                 <label
-                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
                   onDragLeave={() => setDragging(false)}
-                  onDrop={(e) => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files?.[0]); }}
-                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border-2 border-dashed px-4 py-6 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CB1D8] bg-[#F8FAFF] hover:border-[#103B9B] hover:bg-[#F0F4FF]"}`}>
-                  <UploadCloud size={25} className="text-[#103B9B]"/>
-                  <span className="text-[12px] font-semibold text-[#103B9B]">{dragging ? "أفلت الملف هنا" : questionnaire ? questionnaire.name : editing?.questionnaire ? `${editing.questionnaire.name} (المرفق الحالي — اضغط أو اسحب للاستبدال)` : "اسحب الاستبيان المختوم هنا أو اضغط للاختيار"}</span>
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    handleFile(e.dataTransfer.files?.[0]);
+                  }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[11px] border-2 border-dashed px-4 py-6 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CB1D8] bg-[#F8FAFF] hover:border-[#103B9B] hover:bg-[#F0F4FF]"}`}
+                >
+                  <UploadCloud size={25} className="text-[#103B9B]" />
+                  <span className="text-[12px] font-semibold text-[#103B9B]">
+                    {dragging
+                      ? "أفلت الملف هنا"
+                      : questionnaire
+                        ? questionnaire.name
+                        : editing?.questionnaire
+                          ? `${editing.questionnaire.name} (المرفق الحالي — اضغط أو اسحب للاستبدال)`
+                          : "اسحب الاستبيان المختوم هنا أو اضغط للاختيار"}
+                  </span>
                   <span className="text-[10px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
-                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" onChange={(e) => handleFile(e.target.files?.[0])}/>
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    className="sr-only"
+                    onChange={(e) => handleFile(e.target.files?.[0])}
+                  />
                 </label>
               </div>
 
-              <label className="block text-[12px] font-semibold text-[#263244]">ملاحظات إضافية (اختياري)
-                <textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="أي تفاصيل إضافية عن الاتفاق مع جهة التدريب..." className="mt-2 w-full resize-none rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] font-normal outline-none focus:border-[#103B9B]"/>
+              <label className="block text-[12px] font-semibold text-[#263244]">
+                ملاحظات إضافية (اختياري)
+                <textarea
+                  rows={3}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  placeholder="أي تفاصيل إضافية عن الاتفاق مع جهة التدريب..."
+                  className="mt-2 w-full resize-none rounded-[9px] border border-[#DCE3EC] p-3 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                />
               </label>
 
               <div className="flex items-start gap-2 rounded-lg bg-[#FFF7DF] p-3 text-[11px] leading-6 text-[#916314]">
-                <Info size={16} className="mt-1 shrink-0"/>
+                <Info size={16} className="mt-1 shrink-0" />
                 إرسال الطلب لا يعني اعتماد التدريب. يجب انتظار موافقة الإدارة قبل بدء التدريب واحتساب ساعاته.
               </div>
-              {error && <p role="alert" className="text-[12px] text-red-600">{error}</p>}
+              {error && (
+                <p role="alert" className="text-[12px] text-red-600">
+                  {error}
+                </p>
+              )}
               <footer className="flex flex-wrap gap-3 border-t border-[#EDF0F5] pt-5">
-                <button type="submit" disabled={saving} className="inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60">
-                  <Send size={15}/> {saving ? "جارٍ الإرسال..." : editing ? "إعادة إرسال الطلب بعد التعديل" : "إرسال طلب الاعتماد"}
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex h-[44px] items-center gap-2 rounded-[9px] bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Send size={15} />{" "}
+                  {saving ? "جارٍ الإرسال..." : editing ? "إعادة إرسال الطلب بعد التعديل" : "إرسال طلب الاعتماد"}
                 </button>
-                <button type="button" onClick={onClose} className="h-[44px] rounded-[9px] border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]">إلغاء</button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="h-[44px] rounded-[9px] border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
+                >
+                  إلغاء
+                </button>
               </footer>
             </form>
           </>
@@ -348,8 +521,8 @@ function normalizeTrainingSpecialty(value) {
     "التصميم الجرافيكي للفضائيات": "تصميم جرافيكي للفضائيات",
     "التصميم الجرافيكي والفنون الرقمية": "تصميم جرافيكي للفضائيات",
     "تصميم ومونتاج": "التصميم والمونتاج",
-    "الهيدروليك": "الهيدروليك والنيوماتيك",
-    "هيدروليك": "الهيدروليك والنيوماتيك",
+    الهيدروليك: "الهيدروليك والنيوماتيك",
+    هيدروليك: "الهيدروليك والنيوماتيك",
   };
   return aliases[text] || text;
 }
@@ -361,29 +534,28 @@ export default function TrainingOpportunities() {
   const [showFilters, setShowFilters] = useState(false);
   const [showProposal, setShowProposal] = useState(() => new URLSearchParams(window.location.search).has("propose"));
 
-  const {
-    data: providerOpportunities,
-    error: loadError,
-    loading,
-  } = useApi(fetchOpportunities, [], []);
+  const { data: providerOpportunities, error: loadError, loading } = useApi(fetchOpportunities, [], []);
 
-  const {
-    data: eligibility,
-  } = useApi(fetchApplyEligibility, [], { canApply: false, reason: "", application: null });
+  const { data: eligibility } = useApi(fetchApplyEligibility, [], { canApply: false, reason: "", application: null });
 
   const currentDemoUser = getCurrentUser();
-  const currentStudentSpecialty = normalizeTrainingSpecialty(currentDemoUser?.specialization_name || currentDemoUser?.specialization || "");
+  const currentStudentSpecialty = normalizeTrainingSpecialty(
+    currentDemoUser?.specialization_name || currentDemoUser?.specialization || "",
+  );
   const opportunities = (providerOpportunities || [])
     .filter((opportunity) => ["published", "open"].includes(opportunity.status))
     .filter((opportunity) => {
-      const targetSpecialty = normalizeTrainingSpecialty(opportunity.specialty || opportunity.specialization_name || "");
+      const targetSpecialty = normalizeTrainingSpecialty(
+        opportunity.specialty || opportunity.specialization_name || "",
+      );
       return APPROVED_TRAINING_SPECIALTIES.includes(targetSpecialty) && targetSpecialty === currentStudentSpecialty;
     })
     .map((opportunity) => ({
       ...opportunity,
       id: String(opportunity.id),
       title: opportunity.title || "فرصة تدريبية",
-      organization: opportunity.organizationName || opportunity.organization || opportunity.provider_name || "جهة التدريب",
+      organization:
+        opportunity.organizationName || opportunity.organization || opportunity.provider_name || "جهة التدريب",
       category: opportunity.specialty || opportunity.specialization_name || "تخصص عام",
       mode: opportunity.mode || opportunity.type || "حضوري",
       location: opportunity.location || opportunity.organizationLocation || "غير محدد",
@@ -402,17 +574,17 @@ export default function TrainingOpportunities() {
     currentPreferences[0]?.provider_name ||
     "جهة التدريب";
 
-
   const filteredOpportunities = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase();
 
     return opportunities.filter((opportunity) => {
-      const matchesSearch = !query || [
-        opportunity.title,
-        opportunity.category,
-        opportunity.location,
-        opportunity.organization,
-      ].some((value) => String(value || "").toLocaleLowerCase().includes(query));
+      const matchesSearch =
+        !query ||
+        [opportunity.title, opportunity.category, opportunity.location, opportunity.organization].some((value) =>
+          String(value || "")
+            .toLocaleLowerCase()
+            .includes(query),
+        );
 
       const matchesType = activeType === "الكل" || opportunity.mode === activeType;
       return matchesSearch && matchesType;
@@ -425,25 +597,35 @@ export default function TrainingOpportunities() {
   };
 
   return (
-    <div
-      dir="rtl"
-      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]"
-    >
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#1E293B]">
       <Sidebar />
 
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
-        <div className="relative shrink-0"><Header /></div>
+        <div className="relative shrink-0">
+          <Header />
+        </div>
 
         <main className="student-page-main min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto w-full max-w-[1240px]">
-            <nav aria-label="مسار التنقل" className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb">
-              <button type="button" onClick={() => navigate("/student/dashboard")} className="text-[#64748B] hover:text-[#103B9B]">الرئيسية</button>
+            <nav
+              aria-label="مسار التنقل"
+              className="mb-2 flex items-center gap-[7px] text-[11px] font-medium sm:text-[12px] xl:mb-[5px] xl:text-[13px] tadreeb-page-breadcrumb"
+            >
+              <button
+                type="button"
+                onClick={() => navigate("/student/dashboard")}
+                className="text-[#64748B] hover:text-[#103B9B]"
+              >
+                الرئيسية
+              </button>
               <span className="text-[#94A3B8]">›</span>
               <span className="font-bold text-[#103B9B]">فرص التدريب</span>
             </nav>
 
             <header className="mb-5 text-right">
-              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">فرص التدريب</h1>
+              <h1 className="m-0 text-[23px] font-bold leading-[34px] text-[#172033] sm:text-[25px] xl:text-[28px] xl:leading-[40px]">
+                فرص التدريب
+              </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
                 اكتشف الفرص التدريبية المناسبة لتخصصك وابدأ رحلتك المهنية
               </p>
@@ -455,10 +637,15 @@ export default function TrainingOpportunities() {
                   <Info size={19} className="mt-1 shrink-0 text-[#103B9B]" />
                   <div>
                     <h2 className="text-[13px] font-bold text-[#103B9B]">
-                      {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي لدى" : "لديك طلب قائم لدى"} {currentOrganization}
+                      {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي لدى" : "لديك طلب قائم لدى"}{" "}
+                      {currentOrganization}
                     </h2>
                     <p className="mt-1 text-[11px] leading-6 text-[#64748B]">
-                      {currentApplication?.isExternal ? (currentApplication.backendStatus === "accepted" ? "اعتمدت الإدارة اقتراحك، ولا يمكن التقديم على فرص أخرى. تابع تدريبك من صفحة تدريبي." : "اقتراحك قيد مراجعة الإدارة، ولا يمكن التقديم على فرص أخرى حتى يصدر القرار.") : "يمكنك التقديم لدى جهة واحدة فقط. يمكنك متابعة حالة طلبك من صفحة طلباتي."}
+                      {currentApplication?.isExternal
+                        ? currentApplication.backendStatus === "accepted"
+                          ? "اعتمدت الإدارة اقتراحك، ولا يمكن التقديم على فرص أخرى. تابع تدريبك من صفحة تدريبي."
+                          : "اقتراحك قيد مراجعة الإدارة، ولا يمكن التقديم على فرص أخرى حتى يصدر القرار."
+                        : "يمكنك التقديم لدى جهة واحدة فقط. يمكنك متابعة حالة طلبك من صفحة طلباتي."}
                     </p>
                   </div>
                 </div>
@@ -479,14 +666,19 @@ export default function TrainingOpportunities() {
                   onClick={() => setShowFilters((value) => !value)}
                   aria-expanded={showFilters}
                   className={`order-2 flex h-[36px] shrink-0 items-center justify-center gap-2 rounded-[9px] border px-4 text-[12px] font-semibold transition sm:order-1 sm:h-[38px] ${
-                    showFilters ? "border-[#103B9B] bg-[#EEF3FF] text-[#103B9B]" : "border-[#103B9B] bg-white text-[#103B9B]"
+                    showFilters
+                      ? "border-[#103B9B] bg-[#EEF3FF] text-[#103B9B]"
+                      : "border-[#103B9B] bg-white text-[#103B9B]"
                   }`}
                 >
                   <SlidersHorizontal size={16} />
                   تصفية
                 </button>
 
-                <div dir="rtl" className="order-1 flex h-[36px] min-h-[36px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[38px] sm:min-h-[38px]">
+                <div
+                  dir="rtl"
+                  className="order-1 flex h-[36px] min-h-[36px] min-w-0 flex-1 items-center gap-2 rounded-[9px] border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:order-2 sm:h-[38px] sm:min-h-[38px]"
+                >
                   <Search size={17} className="shrink-0 text-[#94A3B8]" />
                   <input
                     type="text"
@@ -496,7 +688,12 @@ export default function TrainingOpportunities() {
                     className="h-full min-h-0 w-full min-w-0 border-0 bg-transparent py-0 text-[12px] leading-normal outline-none placeholder:text-[#A0AAB8]"
                   />
                   {searchTerm && (
-                    <button type="button" onClick={() => setSearchTerm("")} aria-label="مسح البحث" className="text-[#94A3B8]">
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm("")}
+                      aria-label="مسح البحث"
+                      className="text-[#94A3B8]"
+                    >
                       <X size={15} />
                     </button>
                   )}
@@ -526,15 +723,24 @@ export default function TrainingOpportunities() {
                   <label className="text-[11px] font-semibold text-[#475569]">
                     النوع
                     <div className="relative mt-2">
-                      <select value={activeType} onChange={(event) => setActiveType(event.target.value)} className="h-[40px] w-full appearance-none rounded-lg border border-[#DCE3EC] bg-white px-3 text-[12px] outline-none">
-                        {TYPE_FILTERS.map((item) => <option key={item}>{item}</option>)}
+                      <select
+                        value={activeType}
+                        onChange={(event) => setActiveType(event.target.value)}
+                        className="h-[40px] w-full appearance-none rounded-lg border border-[#DCE3EC] bg-white px-3 text-[12px] outline-none"
+                      >
+                        {TYPE_FILTERS.map((item) => (
+                          <option key={item}>{item}</option>
+                        ))}
                       </select>
                       <ChevronDown size={15} className="pointer-events-none absolute left-3 top-3 text-[#64748B]" />
                     </div>
                   </label>
                   <button
                     type="button"
-                    onClick={() => { setSearchTerm(""); setActiveType("الكل"); }}
+                    onClick={() => {
+                      setSearchTerm("");
+                      setActiveType("الكل");
+                    }}
                     className="text-right text-[11px] font-semibold text-[#103B9B] sm:col-span-2"
                   >
                     إعادة تعيين التصفية
@@ -545,150 +751,192 @@ export default function TrainingOpportunities() {
 
             {eligibility?.workshopCourse ? (
               <section className="mt-4 flex flex-col items-center rounded-[12px] border border-[#C9D7F2] bg-[#F5F8FF] px-6 py-10 text-center">
-                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#103B9B] text-white"><Building2 size={26} /></span>
+                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#103B9B] text-white">
+                  <Building2 size={26} />
+                </span>
                 <h2 className="text-[17px] font-bold text-[#172033]">مساقك هذا الفصل «ورشة هندسية»</h2>
-                <p className="mt-2 max-w-lg text-[13px] leading-7 text-[#475569]">الورشة الهندسية تنظّمها الكلية لتخصصك، ويُسجَّل فيها طلاب المساق تلقائياً، لذلك لا تحتاج للتقدم على فرص التدريب أو اقتراح فرصة خارجية. تابع ورشتك من صفحة «تدريبي».</p>
-                <button type="button" onClick={() => navigate("/student/training-profile")} className="mt-5 inline-flex h-[42px] items-center rounded-[9px] bg-[#103B9B] px-6 text-[13px] font-bold text-white hover:bg-[#0A2F7F]">الذهاب إلى تدريبي</button>
+                <p className="mt-2 max-w-lg text-[13px] leading-7 text-[#475569]">
+                  الورشة الهندسية تنظّمها الكلية لتخصصك، ويُسجَّل فيها طلاب المساق تلقائياً، لذلك لا تحتاج للتقدم على فرص
+                  التدريب أو اقتراح فرصة خارجية. تابع ورشتك من صفحة «تدريبي».
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/student/training-profile")}
+                  className="mt-5 inline-flex h-[42px] items-center rounded-[9px] bg-[#103B9B] px-6 text-[13px] font-bold text-white hover:bg-[#0A2F7F]"
+                >
+                  الذهاب إلى تدريبي
+                </button>
               </section>
-            ) : <>
-            <div className="mb-3 mt-4 flex items-center justify-between">
-              <p className="text-[11px] text-[#64748B]">
-                الفرص المتاحة: <strong className="text-[#263244]">{filteredOpportunities.length}</strong>
-              </p>
-            </div>
-
-            <section className="flex flex-col gap-3 xl:gap-[14px]">
-              {loading ? (
-                <div className="rounded-[12px] border border-[#E1E7EF] bg-white px-5 py-12 text-center text-[12px] text-[#64748B]">
-                  جارٍ تحميل فرص التدريب...
-                </div>
-              ) : filteredOpportunities.length > 0 ? (
-                filteredOpportunities.map((opportunity, index) => {
-                  const currentOpportunity = currentOpportunityIds.includes(String(opportunity.id));
-                  const blockedByApplication = Boolean(currentApplication) && !currentOpportunity;
-                  const [chipBg, chipText] = getSpecialtyColor(index);
-
-                  return (
-                    <article
-                      key={opportunity.id}
-                      className={`group flex w-full flex-col gap-4 rounded-[12px] border bg-white p-4 transition-all duration-200 hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)] sm:p-5 md:flex-row md:items-center md:justify-between xl:min-h-[118px] xl:px-[18px] xl:py-[17px] ${
-                        currentOpportunity ? "border-[#39BFA0]" : "border-[#E1E7EF] hover:border-[#B9C9EA]"
-                      }`}
-                    >
-                      <div className="flex min-w-0 flex-1 items-start sm:items-center">
-                        <div className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[10px] bg-[#F0F4FA] sm:h-[76px] sm:w-[76px]">
-                          <OpportunityImage src={opportunity.image} title={opportunity.title} />
-                        </div>
-
-                        <div className="mr-3 min-w-0 flex-1 text-right sm:mr-4">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="m-0 text-[14px] font-bold leading-[24px] text-[#202B3C] sm:text-[15px]">
-                              {opportunity.title}
-                            </h2>
-                            {currentOpportunity && (
-                              <span className="rounded-md bg-[#DDF8EC] px-2 py-1 text-[10px] font-semibold text-[#087B58]">
-                                طلبك القائم
-                              </span>
-                            )}
-                            {opportunity.status === "closed" && (
-                              <span className="rounded-md bg-[#F1F4F8] px-2 py-1 text-[10px] font-semibold text-[#64748B]">
-                                مغلقة
-                              </span>
-                            )}
-                          </div>
-
-                          <p className="mt-0.5 text-[10px] text-[#64748B]">
-                            <span className="font-semibold text-[#103B9B]">جهة التدريب:</span> {opportunity.organization}
-                          </p>
-
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span style={{ backgroundColor: chipBg, color: chipText }} className="flex min-h-[25px] items-center rounded-[7px] px-2.5 text-[10px] font-medium">
-                              {opportunity.category}
-                            </span>
-                            <span className="flex min-h-[25px] items-center rounded-[7px] bg-[#F1F4F8] px-2.5 text-[10px] text-[#64748B]">
-                              {opportunity.mode}
-                            </span>
-                          </div>
-
-                          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#7B8492] sm:text-[11px]">
-                            <span className="flex items-center gap-1"><MapPin size={13} />{opportunity.location}</span>
-                            <span className="flex items-center gap-1"><CalendarDays size={13} /><span dir="ltr">{opportunity.date}</span></span>
-                            <span className="flex items-center gap-1"><Clock3 size={13} />{opportunity.hours} ساعة تدريبية</span>
-                            {opportunity.freeSeats !== undefined && opportunity.freeSeats !== null && (
-                              <span className="flex items-center gap-1"><Building2 size={13} />{opportunity.freeSeats} مقاعد متاحة</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-center">
-                        {blockedByApplication ? (
-                          <>
-                            <button type="button" disabled className="h-[39px] min-w-[130px] cursor-not-allowed rounded-[9px] bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]">
-                              التقديم غير متاح
-                            </button>
-                            <span className="text-[10px] text-[#9AA3AF]">{currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي" : "لديك طلب قائم"}</span>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openDetails(opportunity)}
-                            className="flex h-[39px] min-w-[130px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
-                          >
-                            {currentOpportunity ? "عرض طلبي" : "عرض التفاصيل"}
-                            <ArrowLeft size={16} />
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })
-              ) : (
-                <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-8 text-center">
-                  <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[11px] bg-[#F5F7FB] text-[#103B9B]">
-                    <Search size={23} />
-                  </div>
-                  <h3 className="mt-3 text-[15px] font-bold text-[#1E293B]">
-                    {loadError ? "تعذر تحميل فرص التدريب" : "لا توجد فرص تدريب مطابقة"}
-                  </h3>
-                  <p className="mt-1 text-[12px] leading-6 text-[#64748B]">
-                    {loadError ? (loadError.message || "تحقق من بيانات الحساب ثم حاول مرة أخرى.") : "جرّب تغيير كلمة البحث أو اختيار تصنيف آخر."}
+            ) : (
+              <>
+                <div className="mb-3 mt-4 flex items-center justify-between">
+                  <p className="text-[11px] text-[#64748B]">
+                    الفرص المتاحة: <strong className="text-[#263244]">{filteredOpportunities.length}</strong>
                   </p>
+                </div>
+
+                <section className="flex flex-col gap-3 xl:gap-[14px]">
+                  {loading ? (
+                    <div className="rounded-[12px] border border-[#E1E7EF] bg-white px-5 py-12 text-center text-[12px] text-[#64748B]">
+                      جارٍ تحميل فرص التدريب...
+                    </div>
+                  ) : filteredOpportunities.length > 0 ? (
+                    filteredOpportunities.map((opportunity, index) => {
+                      const currentOpportunity = currentOpportunityIds.includes(String(opportunity.id));
+                      const blockedByApplication = Boolean(currentApplication) && !currentOpportunity;
+                      const [chipBg, chipText] = getSpecialtyColor(index);
+
+                      return (
+                        <article
+                          key={opportunity.id}
+                          className={`group flex w-full flex-col gap-4 rounded-[12px] border bg-white p-4 transition-all duration-200 hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)] sm:p-5 md:flex-row md:items-center md:justify-between xl:min-h-[118px] xl:px-[18px] xl:py-[17px] ${
+                            currentOpportunity ? "border-[#39BFA0]" : "border-[#E1E7EF] hover:border-[#B9C9EA]"
+                          }`}
+                        >
+                          <div className="flex min-w-0 flex-1 items-start sm:items-center">
+                            <div className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[10px] bg-[#F0F4FA] sm:h-[76px] sm:w-[76px]">
+                              <OpportunityImage src={opportunity.image} title={opportunity.title} />
+                            </div>
+
+                            <div className="mr-3 min-w-0 flex-1 text-right sm:mr-4">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h2 className="m-0 text-[14px] font-bold leading-[24px] text-[#202B3C] sm:text-[15px]">
+                                  {opportunity.title}
+                                </h2>
+                                {currentOpportunity && (
+                                  <span className="rounded-md bg-[#DDF8EC] px-2 py-1 text-[10px] font-semibold text-[#087B58]">
+                                    طلبك القائم
+                                  </span>
+                                )}
+                                {opportunity.status === "closed" && (
+                                  <span className="rounded-md bg-[#F1F4F8] px-2 py-1 text-[10px] font-semibold text-[#64748B]">
+                                    مغلقة
+                                  </span>
+                                )}
+                              </div>
+
+                              <p className="mt-0.5 text-[10px] text-[#64748B]">
+                                <span className="font-semibold text-[#103B9B]">جهة التدريب:</span>{" "}
+                                {opportunity.organization}
+                              </p>
+
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <span
+                                  style={{ backgroundColor: chipBg, color: chipText }}
+                                  className="flex min-h-[25px] items-center rounded-[7px] px-2.5 text-[10px] font-medium"
+                                >
+                                  {opportunity.category}
+                                </span>
+                                <span className="flex min-h-[25px] items-center rounded-[7px] bg-[#F1F4F8] px-2.5 text-[10px] text-[#64748B]">
+                                  {opportunity.mode}
+                                </span>
+                              </div>
+
+                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#7B8492] sm:text-[11px]">
+                                <span className="flex items-center gap-1">
+                                  <MapPin size={13} />
+                                  {opportunity.location}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <CalendarDays size={13} />
+                                  <span dir="ltr">{opportunity.date}</span>
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Clock3 size={13} />
+                                  {opportunity.hours} ساعة تدريبية
+                                </span>
+                                {opportunity.freeSeats !== undefined && opportunity.freeSeats !== null && (
+                                  <span className="flex items-center gap-1">
+                                    <Building2 size={13} />
+                                    {opportunity.freeSeats} مقاعد متاحة
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-center">
+                            {blockedByApplication ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="h-[39px] min-w-[130px] cursor-not-allowed rounded-[9px] bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]"
+                                >
+                                  التقديم غير متاح
+                                </button>
+                                <span className="text-[10px] text-[#9AA3AF]">
+                                  {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي" : "لديك طلب قائم"}
+                                </span>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => openDetails(opportunity)}
+                                className="flex h-[39px] min-w-[130px] items-center justify-center gap-2 rounded-[9px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
+                              >
+                                {currentOpportunity ? "عرض طلبي" : "عرض التفاصيل"}
+                                <ArrowLeft size={16} />
+                              </button>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })
+                  ) : (
+                    <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-8 text-center">
+                      <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[11px] bg-[#F5F7FB] text-[#103B9B]">
+                        <Search size={23} />
+                      </div>
+                      <h3 className="mt-3 text-[15px] font-bold text-[#1E293B]">
+                        {loadError ? "تعذر تحميل فرص التدريب" : "لا توجد فرص تدريب مطابقة"}
+                      </h3>
+                      <p className="mt-1 text-[12px] leading-6 text-[#64748B]">
+                        {loadError
+                          ? loadError.message || "تحقق من بيانات الحساب ثم حاول مرة أخرى."
+                          : "جرّب تغيير كلمة البحث أو اختيار تصنيف آخر."}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchTerm("");
+                          setActiveType("الكل");
+                        }}
+                        className="mt-4 h-[36px] rounded-[8px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
+                      >
+                        إعادة ضبط البحث
+                      </button>
+                    </div>
+                  )}
+                </section>
+
+                <section className="mt-4 flex flex-col justify-between gap-3 rounded-[12px] bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
+                  <div className="flex items-center gap-3 text-[#103B9B]">
+                    <Building2 size={19} />
+                    <div>
+                      <span className="block text-[13px] font-bold">لم تجد فرصة مناسبة لتخصصك؟</span>
+                      {currentApplication && (
+                        <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                          {currentApplication.isExternal
+                            ? "لديك اقتراح تدريب خارجي قائم، تابع حالته من صفحة طلبي."
+                            : "لديك طلب قائم على فرصة تدريب، ولا يمكن اقتراح فرصة خارجية معه."}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {/* A student may hold one open request only: a provider opportunity or an external proposal. */}
                   <button
                     type="button"
-                    onClick={() => { setSearchTerm(""); setActiveType("الكل"); }}
-                    className="mt-4 h-[36px] rounded-[8px] border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
+                    disabled={Boolean(currentApplication)}
+                    onClick={() => setShowProposal(true)}
+                    className="flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2F7F] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
                   >
-                    إعادة ضبط البحث
+                    <span className="text-[17px] leading-none">+</span>
+                    {currentApplication ? "الاقتراح غير متاح" : "طلب اعتماد فرصة تدريب خارجية"}
                   </button>
-                </div>
-              )}
-            </section>
-
-            <section className="mt-4 flex flex-col justify-between gap-3 rounded-[12px] bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
-              <div className="flex items-center gap-3 text-[#103B9B]">
-                <Building2 size={19} />
-                <div>
-                  <span className="block text-[13px] font-bold">لم تجد فرصة مناسبة لتخصصك؟</span>
-                  {currentApplication && (
-                    <span className="mt-0.5 block text-[11px] text-[#64748B]">
-                      {currentApplication.isExternal ? "لديك اقتراح تدريب خارجي قائم، تابع حالته من صفحة طلبي." : "لديك طلب قائم على فرصة تدريب، ولا يمكن اقتراح فرصة خارجية معه."}
-                    </span>
-                  )}
-                </div>
-              </div>
-              {/* A student may hold one open request only: a provider opportunity or an external proposal. */}
-              <button
-                type="button"
-                disabled={Boolean(currentApplication)}
-                onClick={() => setShowProposal(true)}
-                className="flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2F7F] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
-              >
-                <span className="text-[17px] leading-none">+</span>
-                {currentApplication ? "الاقتراح غير متاح" : "طلب اعتماد فرصة تدريب خارجية"}
-              </button>
-            </section>
-            </>}
+                </section>
+              </>
+            )}
           </div>
 
           <AcademicFooter audience="student" />

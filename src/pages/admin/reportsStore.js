@@ -64,8 +64,9 @@ export async function updateReport(id, patch) {
   const report = getReport(id);
   if (!report) throw new Error("التقرير غير موجود");
 
-  const gradeValue = patch.grade != null ? Number(patch.grade) : (patch.status === "approved" ? 90 : 50);
-  const feedback = patch.note || (patch.status === "approved" ? "تم اعتماد التقرير" : "يرجى تعديل التقرير وإعادة تسليمه");
+  const gradeValue = patch.grade != null ? Number(patch.grade) : patch.status === "approved" ? 90 : 50;
+  const feedback =
+    patch.note || (patch.status === "approved" ? "تم اعتماد التقرير" : "يرجى تعديل التقرير وإعادة تسليمه");
 
   try {
     await api(`/reports/${id}/grade/`, {
@@ -91,8 +92,6 @@ export async function updateReport(id, patch) {
 }
 
 export function getFinalReportApproval(studentId) {
-  const report = getReports().find(
-    (item) => String(item.studentId) === String(studentId)
-  );
+  const report = getReports().find((item) => String(item.studentId) === String(studentId));
   return report ? report.status === "approved" : null;
 }

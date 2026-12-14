@@ -4,11 +4,7 @@ import { getOrganization as getSharedOrganization, saveOrganization } from "./tr
 import AdminHeader from "../../components/admin/Header";
 
 import { useState } from "react";
-import {
-  useNavigate,
-  useParams,
-  useLocation,
-} from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import {
   Bell,
   Menu,
@@ -53,21 +49,22 @@ const DEFAULT_ORGANIZATION = {
   phone: "0599000111",
   email: "training@qudscom.ps",
   agreementExpiry: "2026/09/01",
-  specializations: [
-    "تكنولوجيا علم البيانات",
-    "الاتصالات وإنترنت الأشياء",
-    "التصميم الجرافيكي والفنون الرقمية",
-  ],
+  specializations: ["تكنولوجيا علم البيانات", "الاتصالات وإنترنت الأشياء", "التصميم الجرافيكي والفنون الرقمية"],
 };
 
 function getOrganization(id, passed) {
   const saved = getSharedOrganization(id);
   if (!saved) return null;
   const fallback = String(id) === "1" ? DEFAULT_ORGANIZATION : {};
-  return {...fallback, ...((passed && String(passed.id)===String(id)) ? passed : {}), ...saved};
+  return { ...fallback, ...(passed && String(passed.id) === String(id) ? passed : {}), ...saved };
 }
 function saveOrganizationLocally(organization) {
-  try { saveOrganization(organization); return true; } catch { return false; }
+  try {
+    saveOrganization(organization);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const inputClass =
@@ -78,39 +75,23 @@ export default function EditTrainingOrganization() {
   const location = useLocation();
   const { id } = useParams();
 
-  const [originalOrganization] = useState(() =>
-    getOrganization(id, location.state?.organization)
-  );
+  const [originalOrganization] = useState(() => getOrganization(id, location.state?.organization));
 
   const [form, setForm] = useState(() => ({
     name: originalOrganization?.name || "",
     type: originalOrganization?.type || "",
     location: originalOrganization?.location || "",
     seats: String(
-      originalOrganization?.seats ??
-      originalOrganization?.capacity ??
-      originalOrganization?.availableSeats ??
-      0
+      originalOrganization?.seats ?? originalOrganization?.capacity ?? originalOrganization?.availableSeats ?? 0,
     ),
-    supervisor:
-      originalOrganization?.supervisor ||
-      originalOrganization?.supervisorName ||
-      "",
+    supervisor: originalOrganization?.supervisor || originalOrganization?.supervisorName || "",
     phone: originalOrganization?.phone || "",
     email: originalOrganization?.email || "",
-    agreementEndDate:
-      originalOrganization?.agreementExpiry ||
-      originalOrganization?.agreementEndDate ||
-      "",
+    agreementEndDate: originalOrganization?.agreementExpiry || originalOrganization?.agreementEndDate || "",
   }));
 
-  const [
-    selectedSpecializations,
-    setSelectedSpecializations,
-  ] = useState(() =>
-    Array.isArray(originalOrganization?.specializations)
-      ? originalOrganization.specializations
-      : []
+  const [selectedSpecializations, setSelectedSpecializations] = useState(() =>
+    Array.isArray(originalOrganization?.specializations) ? originalOrganization.specializations : [],
   );
 
   const [agreementFile, setAgreementFile] = useState(null);
@@ -118,9 +99,7 @@ export default function EditTrainingOrganization() {
   const [saving, setSaving] = useState(false);
 
   const toggleSidebar = () => {
-    window.dispatchEvent(
-      new Event("toggle-admin-sidebar")
-    );
+    window.dispatchEvent(new Event("toggle-admin-sidebar"));
   };
 
   const handleChange = (event) => {
@@ -137,10 +116,8 @@ export default function EditTrainingOrganization() {
   const toggleSpecialization = (specialization) => {
     setSelectedSpecializations((previous) =>
       previous.includes(specialization)
-        ? previous.filter(
-            (item) => item !== specialization
-          )
-        : [...previous, specialization]
+        ? previous.filter((item) => item !== specialization)
+        : [...previous, specialization],
     );
   };
 
@@ -149,10 +126,7 @@ export default function EditTrainingOrganization() {
 
     if (!file) return;
 
-    if (
-      file.type !== "application/pdf" &&
-      !file.name.toLowerCase().endsWith(".pdf")
-    ) {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setError("يسمح برفع ملف PDF فقط.");
       event.target.value = "";
       return;
@@ -175,14 +149,11 @@ export default function EditTrainingOrganization() {
       return;
     }
 
-    navigate(
-      `/admin/training-organizations/${encodeURIComponent(id)}`,
-      {
-        state: {
-          organization: originalOrganization,
-        },
-      }
-    );
+    navigate(`/admin/training-organizations/${encodeURIComponent(id)}`, {
+      state: {
+        organization: originalOrganization,
+      },
+    });
   };
 
   const handleSave = (event) => {
@@ -244,9 +215,7 @@ export default function EditTrainingOrganization() {
       email: form.email.trim(),
       agreementExpiry: form.agreementEndDate,
       agreementEndDate: form.agreementEndDate,
-      renewalDate: form.agreementEndDate
-        ? form.agreementEndDate.slice(0, 7)
-        : originalOrganization.renewalDate || "—",
+      renewalDate: form.agreementEndDate ? form.agreementEndDate.slice(0, 7) : originalOrganization.renewalDate || "—",
       specializations: [...selectedSpecializations],
       ...(agreementFile
         ? {
@@ -258,53 +227,36 @@ export default function EditTrainingOrganization() {
 
     setSaving(true);
 
-    const success = saveOrganizationLocally(
-      updatedOrganization
-    );
+    const success = saveOrganizationLocally(updatedOrganization);
 
     if (!success) {
       setSaving(false);
-      setError(
-        "تعذر حفظ البيانات محليًا. تحقق من إعدادات التخزين في المتصفح."
-      );
+      setError("تعذر حفظ البيانات محليًا. تحقق من إعدادات التخزين في المتصفح.");
       return;
     }
 
-    navigate(
-      `/admin/training-organizations/${encodeURIComponent(id)}`,
-      {
-        replace: true,
-        state: {
-          organization: updatedOrganization,
-          successMessage:
-            "تم حفظ تعديلات جهة التدريب بنجاح.",
-        },
-      }
-    );
+    navigate(`/admin/training-organizations/${encodeURIComponent(id)}`, {
+      replace: true,
+      state: {
+        organization: updatedOrganization,
+        successMessage: "تم حفظ تعديلات جهة التدريب بنجاح.",
+      },
+    });
   };
 
   if (!originalOrganization) {
     return (
-      <div
-        dir="rtl"
-        className="flex h-screen bg-[#F8FAFC] font-['Cairo']"
-      >
+      <div dir="rtl" className="flex h-screen bg-[#F8FAFC] font-['Cairo']">
         <Sidebar />
 
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
-          <h1 className="text-[22px] font-bold text-[#09379A]">
-            جهة التدريب غير موجودة
-          </h1>
+          <h1 className="text-[22px] font-bold text-[#09379A]">جهة التدريب غير موجودة</h1>
 
-          <p className="text-[12px] text-[#64748B]">
-            لم يتم العثور على بيانات الجهة المطلوبة.
-          </p>
+          <p className="text-[12px] text-[#64748B]">لم يتم العثور على بيانات الجهة المطلوبة.</p>
 
           <button
             type="button"
-            onClick={() =>
-              navigate("/admin/training-organizations")
-            }
+            onClick={() => navigate("/admin/training-organizations")}
             className="rounded-lg bg-[#09379A] px-5 py-3 text-white"
           >
             العودة إلى جهات التدريب
@@ -315,10 +267,7 @@ export default function EditTrainingOrganization() {
   }
 
   return (
-    <div
-      dir="rtl"
-      className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]"
-    >
+    <div dir="rtl" className="flex h-screen w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
       <Sidebar />
 
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
@@ -328,11 +277,7 @@ export default function EditTrainingOrganization() {
           <div className="mx-auto max-w-[1450px]">
             {/* BREADCRUMB */}
             <div className="mb-7 flex flex-wrap items-center gap-2 text-[12px] text-[#64748B]">
-              <button
-                type="button"
-                onClick={() => navigate("/admin/dashboard")}
-                className="hover:text-[#09379A]"
-              >
+              <button type="button" onClick={() => navigate("/admin/dashboard")} className="hover:text-[#09379A]">
                 الرئيسية
               </button>
 
@@ -340,9 +285,7 @@ export default function EditTrainingOrganization() {
 
               <button
                 type="button"
-                onClick={() =>
-                  navigate("/admin/training-organizations")
-                }
+                onClick={() => navigate("/admin/training-organizations")}
                 className="hover:text-[#09379A]"
               >
                 جهات التدريب
@@ -350,31 +293,21 @@ export default function EditTrainingOrganization() {
 
               <ChevronLeft size={15} />
 
-              <button
-                type="button"
-                onClick={goBack}
-                className="hover:text-[#09379A]"
-              >
+              <button type="button" onClick={goBack} className="hover:text-[#09379A]">
                 تفاصيل الجهة
               </button>
 
               <ChevronLeft size={15} />
 
-              <span className="font-semibold text-[#111C2D]">
-                تعديل جهة التدريب
-              </span>
+              <span className="font-semibold text-[#111C2D]">تعديل جهة التدريب</span>
             </div>
 
             {/* PAGE TITLE */}
             <section className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h1 className="m-0 text-[27px] font-bold sm:text-[30px]">
-                  تعديل جهة التدريب
-                </h1>
+                <h1 className="m-0 text-[27px] font-bold sm:text-[30px]">تعديل جهة التدريب</h1>
 
-                <p className="m-0 mt-1 text-[13px] text-[#64748B]">
-                  تحديث بيانات {originalOrganization.name}
-                </p>
+                <p className="m-0 mt-1 text-[13px] text-[#64748B]">تحديث بيانات {originalOrganization.name}</p>
               </div>
 
               <button
@@ -388,22 +321,11 @@ export default function EditTrainingOrganization() {
             </section>
 
             {/* EDIT FORM */}
-            <form
-              onSubmit={handleSave}
-              className="rounded-[12px] border border-[#E0E7F2] bg-white p-5 sm:p-6"
-            >
-              <h2 className="m-0 border-b border-[#E6EBF5] pb-4 text-[18px] font-bold text-[#062569]">
-                بيانات الجهة
-              </h2>
+            <form onSubmit={handleSave} className="rounded-[12px] border border-[#E0E7F2] bg-white p-5 sm:p-6">
+              <h2 className="m-0 border-b border-[#E6EBF5] pb-4 text-[18px] font-bold text-[#062569]">بيانات الجهة</h2>
 
               <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-                <TextField
-                  label="اسم الجهة"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                />
+                <TextField label="اسم الجهة" name="name" value={form.name} onChange={handleChange} required />
 
                 <SelectField
                   label="نوع الجهة"
@@ -473,29 +395,20 @@ export default function EditTrainingOrganization() {
 
               {/* SPECIALIZATIONS */}
               <div className="mt-6">
-                <h3 className="m-0 mb-3 text-[12px] font-bold text-[#334155]">
-                  التخصصات المقبولة
-                </h3>
+                <h3 className="m-0 mb-3 text-[12px] font-bold text-[#334155]">التخصصات المقبولة</h3>
 
                 <div className="flex flex-wrap gap-2">
                   {SPECIALIZATIONS.map((specialization) => {
-                    const selected =
-                      selectedSpecializations.includes(
-                        specialization
-                      );
+                    const selected = selectedSpecializations.includes(specialization);
 
                     return (
                       <button
                         key={specialization}
                         type="button"
                         aria-pressed={selected}
-                        onClick={() =>
-                          toggleSpecialization(specialization)
-                        }
+                        onClick={() => toggleSpecialization(specialization)}
                         className={`rounded-full px-3 py-[7px] text-[10px] font-medium transition ${
-                          selected
-                            ? "bg-[#DCE7FF] text-[#2563EB]"
-                            : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E8EEF5]"
+                          selected ? "bg-[#DCE7FF] text-[#2563EB]" : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E8EEF5]"
                         }`}
                       >
                         {specialization}
@@ -514,12 +427,8 @@ export default function EditTrainingOrganization() {
                     </div>
 
                     <div>
-                      <p className="m-0 text-[12px] font-bold">
-                        رفع اتفاقية التعاون
-                      </p>
-                      <p className="m-0 mt-1 text-[10px] text-[#64748B]">
-                        PDF حتى 5MB
-                      </p>
+                      <p className="m-0 text-[12px] font-bold">رفع اتفاقية التعاون</p>
+                      <p className="m-0 mt-1 text-[10px] text-[#64748B]">PDF حتى 5MB</p>
 
                       {agreementFile ? (
                         <p className="m-0 mt-1 max-w-[280px] truncate text-[10px] font-semibold text-[#09379A]">
@@ -527,8 +436,7 @@ export default function EditTrainingOrganization() {
                         </p>
                       ) : originalOrganization.agreementFileName ? (
                         <p className="m-0 mt-1 text-[10px] text-[#64748B]">
-                          الملف المسجل:{" "}
-                          {originalOrganization.agreementFileName}
+                          الملف المسجل: {originalOrganization.agreementFileName}
                         </p>
                       ) : null}
                     </div>
@@ -536,12 +444,7 @@ export default function EditTrainingOrganization() {
 
                   <label className="inline-flex h-[44px] cursor-pointer items-center justify-center rounded-[8px] border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:border-[#09379A] hover:text-[#09379A]">
                     اختيار ملف
-                    <input
-                      type="file"
-                      accept=".pdf,application/pdf"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
+                    <input type="file" accept=".pdf,application/pdf" onChange={handleFileChange} className="hidden" />
                   </label>
                 </div>
 
@@ -557,8 +460,7 @@ export default function EditTrainingOrganization() {
                 )}
 
                 <p className="mb-0 mt-3 text-[10px] leading-5 text-[#64748B]">
-                  في النسخة التجريبية يُحفظ اسم الملف فقط.
-                  رفع الاتفاقية فعليًا يحتاج ربط خدمة تخزين الملفات.
+                  في النسخة التجريبية يُحفظ اسم الملف فقط. رفع الاتفاقية فعليًا يحتاج ربط خدمة تخزين الملفات.
                 </p>
               </div>
 
@@ -602,31 +504,17 @@ export default function EditTrainingOrganization() {
   );
 }
 
-function TextField({
-  label,
-  name,
-  value,
-  onChange,
-  type = "text",
-  icon: Icon,
-  min,
-  required = false,
-}) {
+function TextField({ label, name, value, onChange, type = "text", icon: Icon, min, required = false }) {
   return (
     <label className="block min-w-0">
       <span className="mb-2 block text-[11px] font-medium text-[#334155]">
         {label}
-        {required && (
-          <span className="mr-1 text-[#DC2626]">*</span>
-        )}
+        {required && <span className="mr-1 text-[#DC2626]">*</span>}
       </span>
 
       <div className="relative">
         {Icon && (
-          <Icon
-            size={17}
-            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#334155]"
-          />
+          <Icon size={17} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#334155]" />
         )}
 
         <input
@@ -637,48 +525,24 @@ function TextField({
           value={value}
           onChange={onChange}
           dir={type === "email" || type === "tel" ? "ltr" : "rtl"}
-          className={`${inputClass} ${
-            Icon ? "pr-11" : ""
-          } ${
-            type === "email" || type === "tel"
-              ? "text-left"
-              : ""
-          }`}
+          className={`${inputClass} ${Icon ? "pr-11" : ""} ${type === "email" || type === "tel" ? "text-left" : ""}`}
         />
       </div>
     </label>
   );
 }
 
-function SelectField({
-  label,
-  name,
-  value,
-  onChange,
-  options,
-  required = false,
-}) {
-  const allOptions =
-    value && !options.includes(value)
-      ? [value, ...options]
-      : options;
+function SelectField({ label, name, value, onChange, options, required = false }) {
+  const allOptions = value && !options.includes(value) ? [value, ...options] : options;
 
   return (
     <label className="block min-w-0">
       <span className="mb-2 block text-[11px] font-medium text-[#334155]">
         {label}
-        {required && (
-          <span className="mr-1 text-[#DC2626]">*</span>
-        )}
+        {required && <span className="mr-1 text-[#DC2626]">*</span>}
       </span>
 
-      <select
-        name={name}
-        value={value}
-        onChange={onChange}
-        required={required}
-        className={inputClass}
-      >
+      <select name={name} value={value} onChange={onChange} required={required} className={inputClass}>
         <option value="">اختر نوع الجهة</option>
 
         {allOptions.map((option) => (
@@ -690,5 +554,3 @@ function SelectField({
     </label>
   );
 }
-
-

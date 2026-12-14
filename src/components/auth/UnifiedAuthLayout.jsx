@@ -1,11 +1,5 @@
-
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Users,
-} from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CheckCircle2, Users } from "lucide-react";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 
 const portals = [
@@ -35,7 +29,6 @@ export default function UnifiedAuthLayout({
         dir="ltr"
         className={`grid w-full lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden ${mode === "register" ? "h-full min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden" : "min-h-dvh"}`}
       >
-
         {/* LEFT: BRAND */}
         <section
           dir="rtl"
@@ -48,33 +41,22 @@ export default function UnifiedAuthLayout({
               className="h-[clamp(76px,20dvh,140px)] w-[clamp(76px,20dvh,140px)] shrink-0 object-contain"
             />
 
-            <h2 className="mt-5 text-[30px] font-bold xl:text-[34px]">
-              بوابة التدريب الميداني
-            </h2>
+            <h2 className="mt-5 text-[30px] font-bold xl:text-[34px]">بوابة التدريب الميداني</h2>
 
-            <p className="mt-2 text-[17px] font-medium xl:text-[19px]">
-              كلية الدراسات المتوسطة - الأزهر
-            </p>
+            <p className="mt-2 text-[17px] font-medium xl:text-[19px]">كلية الدراسات المتوسطة - الأزهر</p>
 
-            <p className="mt-3 text-[14px] text-white/85">
-              "معاً نحو مستقبل مهني أفضل"
-            </p>
+            <p className="mt-3 text-[14px] text-white/85">"معاً نحو مستقبل مهني أفضل"</p>
           </div>
 
           <div className="mx-2 mb-7 border-t border-white/20 pt-5 xl:mx-4">
             <div className="grid grid-cols-3 gap-3">
               {featureItems.map(({ icon: Icon, text }) => (
-                <div
-                  key={text}
-                  className="flex flex-col items-center gap-2 text-center"
-                >
+                <div key={text} className="flex flex-col items-center gap-2 text-center">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
                     <Icon size={21} strokeWidth={1.8} />
                   </span>
 
-                  <span className="text-[10px] leading-5 text-white/95 xl:text-[11px]">
-                    {text}
-                  </span>
+                  <span className="text-[10px] leading-5 text-white/95 xl:text-[11px]">{text}</span>
                 </div>
               ))}
             </div>
@@ -86,21 +68,30 @@ export default function UnifiedAuthLayout({
           dir="rtl"
           className={`relative flex min-w-0 flex-col bg-white lg:h-dvh lg:min-h-0 lg:overflow-hidden ${mode === "register" ? "h-full min-h-0 overflow-hidden" : "min-h-dvh"}`}
         >
-          {mode === "login" && <Link
-            to="/"
-            aria-label="العودة إلى الصفحة الرئيسية"
-            title="العودة إلى الصفحة الرئيسية"
-            className="group absolute right-5 top-2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0E7F2] bg-white text-[#103B9B] transition-all hover:border-[#B9C9E8] hover:bg-[#F0F3F9] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:right-8 lg:right-10 lg:top-4 xl:right-16"
-          >
-            <ArrowRight size={21} strokeWidth={2} aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-0.5" />
-          </Link>}
+          {mode === "login" && (
+            <Link
+              to="/"
+              aria-label="العودة إلى الصفحة الرئيسية"
+              title="العودة إلى الصفحة الرئيسية"
+              className="group absolute right-5 top-2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0E7F2] bg-white text-[#103B9B] transition-all hover:border-[#B9C9E8] hover:bg-[#F0F3F9] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] sm:right-8 lg:right-10 lg:top-4 xl:right-16"
+            >
+              <ArrowRight
+                size={21}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="transition-transform motion-safe:group-hover:translate-x-0.5"
+              />
+            </Link>
+          )}
           <div
             dir="ltr"
             className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "pt-6 lg:pt-8" : "pt-8 sm:pt-10 lg:pt-[12vh]"}`}
-            style={{ scrollbarGutter: "stable both-edges", ...(mode === "register" ? { touchAction: "pan-y", WebkitOverflowScrolling: "touch" } : {}) }}
+            style={{
+              scrollbarGutter: "stable both-edges",
+              ...(mode === "register" ? { touchAction: "pan-y", WebkitOverflowScrolling: "touch" } : {}),
+            }}
           >
             <div dir="rtl" className={`mx-auto w-full ${mode === "register" ? "max-w-[560px]" : "max-w-[480px]"}`}>
-
               {/* MOBILE LOGO */}
               <div className="mb-6 flex flex-col items-center text-center lg:hidden">
                 <img
@@ -109,40 +100,33 @@ export default function UnifiedAuthLayout({
                   className="h-[76px] w-[76px] object-contain"
                 />
 
-                <h2 className="mt-2 text-lg font-bold text-[#103B9B]">
-                  بوابة التدريب الميداني
-                </h2>
+                <h2 className="mt-2 text-lg font-bold text-[#103B9B]">بوابة التدريب الميداني</h2>
 
-                <p className="mt-1 text-xs text-[#64748B]">
-                  كلية الدراسات المتوسطة - الأزهر
-                </p>
+                <p className="mt-1 text-xs text-[#64748B]">كلية الدراسات المتوسطة - الأزهر</p>
               </div>
 
               {/* FIXED TITLE POSITION */}
-              {mode === "login" && <>
-              <header className="mb-5 min-h-[82px] text-right">
-                <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[30px]">
-                  مرحباً بك مجدداً
-                </h1>
+              {mode === "login" && (
+                <>
+                  <header className="mb-5 min-h-[82px] text-right">
+                    <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[30px]">
+                      مرحباً بك مجدداً
+                    </h1>
 
-                <p className="mt-2 min-h-[24px] text-[13px] leading-6 text-[#64748B]">
-                  {subtitle}
-                </p>
-              </header>
+                    <p className="mt-2 min-h-[24px] text-[13px] leading-6 text-[#64748B]">{subtitle}</p>
+                  </header>
 
-              {/* FIXED ROLE NAVIGATION */}
-              <nav
-                aria-label="اختيار بوابة الدخول"
-                className="mb-5 grid h-[50px] grid-cols-3 gap-1 rounded-[9px] bg-[#F0F3F9] p-1"
-              >
-                {portals.map((portal) => (
-                  <Link
-                    key={portal.id}
-                    to={portal.to}
-                    aria-current={
-                      activeRole === portal.id ? "page" : undefined
-                    }
-                    className={`
+                  {/* FIXED ROLE NAVIGATION */}
+                  <nav
+                    aria-label="اختيار بوابة الدخول"
+                    className="mb-5 grid h-[50px] grid-cols-3 gap-1 rounded-[9px] bg-[#F0F3F9] p-1"
+                  >
+                    {portals.map((portal) => (
+                      <Link
+                        key={portal.id}
+                        to={portal.to}
+                        aria-current={activeRole === portal.id ? "page" : undefined}
+                        className={`
                       flex h-[42px] items-center justify-center
                       rounded-[7px] px-2
                       text-[12px] font-semibold
@@ -153,16 +137,16 @@ export default function UnifiedAuthLayout({
                           : "text-[#475569] hover:bg-white hover:text-[#103B9B]"
                       }
                     `}
-                  >
-                    {portal.label}
-                  </Link>
-                ))}
-              </nav>
-              </>}
+                      >
+                        {portal.label}
+                      </Link>
+                    ))}
+                  </nav>
+                </>
+              )}
 
               {/* ROLE FORM */}
               {children}
-
             </div>
           </div>
 

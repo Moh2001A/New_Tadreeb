@@ -41,7 +41,10 @@ export default function ResetPassword() {
           <PasswordField
             label="كلمة المرور الجديدة"
             value={password}
-            onChange={(value) => { setPassword(value); setErrors((current) => ({ ...current, password: "", general: "" })); }}
+            onChange={(value) => {
+              setPassword(value);
+              setErrors((current) => ({ ...current, password: "", general: "" }));
+            }}
             visible={showPassword}
             toggle={() => setShowPassword((value) => !value)}
             error={errors.password}
@@ -50,31 +53,79 @@ export default function ResetPassword() {
           <PasswordField
             label="تأكيد كلمة المرور"
             value={confirmPassword}
-            onChange={(value) => { setConfirmPassword(value); setErrors((current) => ({ ...current, confirmPassword: "", general: "" })); }}
+            onChange={(value) => {
+              setConfirmPassword(value);
+              setErrors((current) => ({ ...current, confirmPassword: "", general: "" }));
+            }}
             visible={showConfirm}
             toggle={() => setShowConfirm((value) => !value)}
             error={errors.confirmPassword}
             placeholder="أعد كتابة كلمة المرور"
           />
 
-          {errors.general && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] leading-6 text-amber-700"><AlertCircle size={15} className="mt-1 shrink-0" />{errors.general}</p>}
+          {errors.general && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] leading-6 text-amber-700"
+            >
+              <AlertCircle size={15} className="mt-1 shrink-0" />
+              {errors.general}
+            </p>
+          )}
 
-          <button type="submit" data-tadreeb-motion="button" className="h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]">حفظ كلمة المرور</button>
-          <button type="button" onClick={() => navigate("/training-provider/login")} className="h-11 w-full rounded-lg border border-[#D7DFEB] text-[13px] font-semibold text-[#334155] transition hover:bg-[#F8FAFC]">إلغاء</button>
+          <button
+            type="submit"
+            data-tadreeb-motion="button"
+            className="h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]"
+          >
+            حفظ كلمة المرور
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/training-provider/login")}
+            className="h-11 w-full rounded-lg border border-[#D7DFEB] text-[13px] font-semibold text-[#334155] transition hover:bg-[#F8FAFC]"
+          >
+            إلغاء
+          </button>
         </form>
       </div>
 
-      {success && createPortal(
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0F172A]/50 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="provider-password-success-title" className="w-full max-w-[520px] rounded-2xl bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10">
-            <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white"><Check size={38} /></div>
-            <h2 id="provider-password-success-title" className="mt-6 text-[25px] font-bold text-[#172338] sm:text-[28px]">تم تغيير كلمة المرور</h2>
-            <p className="mt-2 text-[13px] leading-7 text-[#64748B]">يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.</p>
-            <button type="button" onClick={() => navigate("/training-provider/login", { replace: true })} data-tadreeb-motion="button" className="mt-6 h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]">تسجيل الدخول</button>
-          </section>
-        </div>,
-        document.body
-      )}
+      {success &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0F172A]/50 p-4"
+            role="presentation"
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="provider-password-success-title"
+              className="w-full max-w-[520px] rounded-2xl bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10"
+            >
+              <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white">
+                <Check size={38} />
+              </div>
+              <h2
+                id="provider-password-success-title"
+                className="mt-6 text-[25px] font-bold text-[#172338] sm:text-[28px]"
+              >
+                تم تغيير كلمة المرور
+              </h2>
+              <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
+                يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/training-provider/login", { replace: true })}
+                data-tadreeb-motion="button"
+                className="mt-6 h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286]"
+              >
+                تسجيل الدخول
+              </button>
+            </section>
+          </div>,
+          document.body,
+        )}
     </AuthLayout>
   );
 }
@@ -82,13 +133,39 @@ export default function ResetPassword() {
 function PasswordField({ label, value, onChange, visible, toggle, error, placeholder }) {
   return (
     <div>
-      <label className="mb-2 block text-[13px] font-semibold text-[#172338]">{label}<span className="mr-1 text-red-600">*</span></label>
+      <label className="mb-2 block text-[13px] font-semibold text-[#172338]">
+        {label}
+        <span className="mr-1 text-red-600">*</span>
+      </label>
       <div className="relative">
-        <input type={visible ? "text" : "password"} dir="rtl" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} autoComplete="new-password" className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`} />
-        <LockKeyhole size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
-        <button type="button" onClick={toggle} aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]">{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+        <input
+          type={visible ? "text" : "password"}
+          dir="rtl"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          autoComplete="new-password"
+          className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+        />
+        <LockKeyhole
+          size={18}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+        />
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]"
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
       </div>
-      {error && <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600"><AlertCircle size={13} />{error}</p>}
+      {error && (
+        <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600">
+          <AlertCircle size={13} />
+          {error}
+        </p>
+      )}
     </div>
   );
 }

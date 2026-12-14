@@ -72,7 +72,10 @@ export default function Login() {
               aria-invalid={Boolean(errors.email)}
               className={`h-11 w-full rounded-[7px] border bg-white pr-11 pl-4 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.email ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
-            <Mail size={19} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+            <Mail
+              size={19}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+            />
           </div>
           {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
         </div>
@@ -94,7 +97,10 @@ export default function Login() {
               aria-invalid={Boolean(errors.password)}
               className={`h-11 w-full rounded-[7px] border bg-white px-11 text-right text-[13px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${errors.password ? "border-red-500" : "border-[#CBD5E1]"}`}
             />
-            <LockKeyhole size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+            <LockKeyhole
+              size={18}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+            />
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
@@ -109,17 +115,30 @@ export default function Login() {
 
         <div className="flex items-center justify-between gap-3 text-[12px]">
           <label className="flex cursor-pointer items-center gap-2 text-[#334155]">
-            <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-4 w-4 accent-[#103B9B]" />
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+              className="h-4 w-4 accent-[#103B9B]"
+            />
             تذكرني
           </label>
-          <button type="button" onClick={() => navigate("/training-provider/forgot-password")} className="font-semibold text-[#103B9B] transition hover:underline">
+          <button
+            type="button"
+            onClick={() => navigate("/training-provider/forgot-password")}
+            className="font-semibold text-[#103B9B] transition hover:underline"
+          >
             نسيت كلمة المرور؟
           </button>
         </div>
 
         {errors.form && (
-          <p role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] leading-6 text-red-700">
-            <AlertCircle size={15} className="mt-1 shrink-0" />{errors.form}
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] leading-6 text-red-700"
+          >
+            <AlertCircle size={15} className="mt-1 shrink-0" />
+            {errors.form}
           </p>
         )}
 
@@ -135,7 +154,11 @@ export default function Login() {
 
         <p className="text-center text-[12px] text-[#64748B]">
           ليس لديك حساب؟{" "}
-          <button type="button" onClick={() => navigate("/training-provider/register")} className="font-bold text-[#103B9B] transition hover:underline">
+          <button
+            type="button"
+            onClick={() => navigate("/training-provider/register")}
+            className="font-bold text-[#103B9B] transition hover:underline"
+          >
             إنشاء حساب جديد
           </button>
         </p>
@@ -146,5 +169,10 @@ export default function Login() {
 
 function ErrorMessage({ children }) {
   if (!children) return null;
-  return <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600"><AlertCircle size={13} />{children}</p>;
+  return (
+    <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600">
+      <AlertCircle size={13} />
+      {children}
+    </p>
+  );
 }

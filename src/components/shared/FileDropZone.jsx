@@ -21,7 +21,9 @@ export default function FileDropZone({
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
 
-  const openPicker = () => { if (!disabled) inputRef.current?.click(); };
+  const openPicker = () => {
+    if (!disabled) inputRef.current?.click();
+  };
 
   const onDragEnter = (event) => {
     event.preventDefault();
@@ -54,7 +56,12 @@ export default function FileDropZone({
       aria-disabled={disabled}
       aria-label={title}
       onClick={openPicker}
-      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPicker(); } }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openPicker();
+        }
+      }}
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}

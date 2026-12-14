@@ -2,19 +2,49 @@
 // plus the provider's hiring recommendation. Filled, signed and stamped by the training provider.
 
 const OFFICE_CRITERIA = [
-  "الالتزام بالدوام ومواعيد الحضور والانصراف", "التفاعل مع أعضاء المؤسسة", "احترام تعليمات المؤسسة", "الرغبة في العمل",
-  "الاهتمام وتحمل المسؤولية أثناء العمل", "الإلمام بمصطلحات ومفاهيم التخصص", "التمكن من مفاهيم التخصص", "القدرة على إدخال المعلومات بشكل سليم",
-  "التعامل مع برامج الكمبيوتر المتعددة", "استخدام جهاز الحاسوب في الطباعة", "إخراج الطباعة", "استعمال الأجهزة المكتبية",
-  "تنظيم أدوات المكتب", "العمل حسب الأولوية والأهمية", "التعامل مع الدوائر الأخرى", "معالجة الصادر والوارد",
-  "القدرة على الفهرسة واستخراج المعلومات", "السرعة في إنجاز المهام", "التعامل مع المراجعين", "توظيف المعلومات النظرية أثناء القيام بالمهام العملية",
+  "الالتزام بالدوام ومواعيد الحضور والانصراف",
+  "التفاعل مع أعضاء المؤسسة",
+  "احترام تعليمات المؤسسة",
+  "الرغبة في العمل",
+  "الاهتمام وتحمل المسؤولية أثناء العمل",
+  "الإلمام بمصطلحات ومفاهيم التخصص",
+  "التمكن من مفاهيم التخصص",
+  "القدرة على إدخال المعلومات بشكل سليم",
+  "التعامل مع برامج الكمبيوتر المتعددة",
+  "استخدام جهاز الحاسوب في الطباعة",
+  "إخراج الطباعة",
+  "استعمال الأجهزة المكتبية",
+  "تنظيم أدوات المكتب",
+  "العمل حسب الأولوية والأهمية",
+  "التعامل مع الدوائر الأخرى",
+  "معالجة الصادر والوارد",
+  "القدرة على الفهرسة واستخراج المعلومات",
+  "السرعة في إنجاز المهام",
+  "التعامل مع المراجعين",
+  "توظيف المعلومات النظرية أثناء القيام بالمهام العملية",
 ];
 
 const WORKSHOP_CRITERIA = [
-  "الالتزام بالحضور والانضباط داخل الورشة", "الالتزام بارتداء أدوات السلامة المهنية", "معرفة أدوات الورشة واستخدامها بشكل صحيح", "التكيف مع المواقف غير المتوقعة في الورشة",
-  "الاهتمام وتحمل المسؤولية أثناء العمل", "الإلمام بمصطلحات ومفاهيم التخصص", "التمكن من مفاهيم التخصص", "قراءة المخططات والرموز الكهربائية والإلكترونية",
-  "استخدام أجهزة القياس والاختبار بشكل صحيح", "تطبيق إجراءات التشغيل والفحص والتشخيص", "جودة التنفيذ والنظافة والترتيب أثناء العمل", "العمل الجماعي وتحمل المسؤولية",
-  "التقرير العملي أو تسليم المهمة في الوقت المحدد", "العمل حسب الأولوية والأهمية", "تشخيص الأعطال وإيجاد الحلول المناسبة", "دقة التنفيذ ومطابقة المواصفات الفنية",
-  "تحليل المشكلة وتحديد سببها بمنهجية", "السرعة في إنجاز المهام", "التعاون مع الزملاء والعمل ضمن الفريق", "الرغبة في العمل",
+  "الالتزام بالحضور والانضباط داخل الورشة",
+  "الالتزام بارتداء أدوات السلامة المهنية",
+  "معرفة أدوات الورشة واستخدامها بشكل صحيح",
+  "التكيف مع المواقف غير المتوقعة في الورشة",
+  "الاهتمام وتحمل المسؤولية أثناء العمل",
+  "الإلمام بمصطلحات ومفاهيم التخصص",
+  "التمكن من مفاهيم التخصص",
+  "قراءة المخططات والرموز الكهربائية والإلكترونية",
+  "استخدام أجهزة القياس والاختبار بشكل صحيح",
+  "تطبيق إجراءات التشغيل والفحص والتشخيص",
+  "جودة التنفيذ والنظافة والترتيب أثناء العمل",
+  "العمل الجماعي وتحمل المسؤولية",
+  "التقرير العملي أو تسليم المهمة في الوقت المحدد",
+  "العمل حسب الأولوية والأهمية",
+  "تشخيص الأعطال وإيجاد الحلول المناسبة",
+  "دقة التنفيذ ومطابقة المواصفات الفنية",
+  "تحليل المشكلة وتحديد سببها بمنهجية",
+  "السرعة في إنجاز المهام",
+  "التعاون مع الزملاء والعمل ضمن الفريق",
+  "الرغبة في العمل",
 ];
 
 // The college's official PDF forms, placed in public/forms/. Each one carries the diploma name
@@ -29,14 +59,24 @@ export function officialFormUrl(plan) {
   return file ? `/forms/${encodeURIComponent(file)}` : "";
 }
 
-export const HIRING_OPTIONS = [["agree", "أوافق"], ["reserve", "أتحفظ"], ["refuse", "أرفض"]];
+export const HIRING_OPTIONS = [
+  ["agree", "أوافق"],
+  ["reserve", "أتحفظ"],
+  ["refuse", "أرفض"],
+];
 
-const esc = (value) => String(value ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (value) =>
+  String(value ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** A printable HTML copy of the official form, pre-filled with the student's data. */
 export function buildEvaluationFormHtml({ plan, code, studentName, organization, startDate, endDate }) {
   const criteria = plan?.formType === "workshop" ? WORKSHOP_CRITERIA : OFFICE_CRITERIA;
-  const rows = criteria.map((item, index) => `<tr><td class="n">${index + 1}.</td><td>${esc(item)}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
+  const rows = criteria
+    .map(
+      (item, index) =>
+        `<tr><td class="n">${index + 1}.</td><td>${esc(item)}</td><td></td><td></td><td></td><td></td><td></td></tr>`,
+    )
+    .join("");
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>استمارة تقييم الطالب المتدرب ${esc(code || "")}</title>
 <style>@page{size:A4;margin:14mm}body{font-family:"Simplified Arabic",Tahoma,Arial,sans-serif;color:#111;margin:0;font-size:13px}h1{text-align:center;font-size:19px;margin:0}h2{text-align:center;font-size:16px;margin:6px 0 14px;text-decoration:underline}
 p{margin:6px 0;line-height:1.7}.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:12px 0}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #333;padding:4px 6px;text-align:right;font-size:12px}th{background:#f1f1f1;text-align:center}td.n{width:34px;text-align:center}
@@ -83,5 +123,9 @@ export function printEvaluationForm(options) {
   frame.contentDocument.open();
   frame.contentDocument.write(buildEvaluationFormHtml(options));
   frame.contentDocument.close();
-  setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); setTimeout(() => frame.remove(), 1000); }, 250);
+  setTimeout(() => {
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+    setTimeout(() => frame.remove(), 1000);
+  }, 250);
 }

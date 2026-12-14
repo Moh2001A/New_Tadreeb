@@ -2,16 +2,23 @@
 // provider pages used with their browser stores. Getters read a cache that loads from the
 // API on first use; subscribe() re-renders the page when fresh data arrives.
 import { api, apiList } from "./client";
-import {DEMO_MODE} from "./demoMode";
-import {getActiveProviderOrganizationId} from "../services/providerOrganization";
-import {evaluationPassed, localToday} from "../services/trainingEvaluation";
+import { DEMO_MODE } from "./demoMode";
+import { getActiveProviderOrganizationId } from "../services/providerOrganization";
+import { evaluationPassed, localToday } from "../services/trainingEvaluation";
 
 // Same lifecycle as the provider's students page: new → accepted → active → completed (or rejected).
 export function trainingStage(a) {
   if (["completed", "certified"].includes(a.status)) return "completed";
   if (["rejected", "withdrawn"].includes(a.status) || a.providerDecision === "rejected") return "rejected";
-  const accepted = a.providerDecision === "accepted" || ["accepted", "assigned", "approved", "in_training"].includes(a.status) || Boolean(a.placement?.provider_confirmed_at);
-  if (a.status === "in_training" || (accepted && a.placement?.start_date && String(a.placement.start_date) <= localToday())) return "active";
+  const accepted =
+    a.providerDecision === "accepted" ||
+    ["accepted", "assigned", "approved", "in_training"].includes(a.status) ||
+    Boolean(a.placement?.provider_confirmed_at);
+  if (
+    a.status === "in_training" ||
+    (accepted && a.placement?.start_date && String(a.placement.start_date) <= localToday())
+  )
+    return "active";
   return accepted ? "accepted" : "new";
 }
 
@@ -24,9 +31,12 @@ const ACCEPTED = ["in_training", "completed", "approved", "certified"];
 
 function toRequest(a) {
   const placement = a.placement;
-  const status = a.providerDecision === "accepted" || ACCEPTED.includes(a.status) ? "accepted"
-    : ["rejected", "withdrawn"].includes(a.status) ? "rejected"
-      : "pending";
+  const status =
+    a.providerDecision === "accepted" || ACCEPTED.includes(a.status)
+      ? "accepted"
+      : ["rejected", "withdrawn"].includes(a.status)
+        ? "rejected"
+        : "pending";
   return {
     id: String(a.id),
     applicationId: a.id,
@@ -78,7 +88,10 @@ function toOpportunity(o) {
 }
 
 function toLog(log) {
-  const tasks = String(log.tasks || "").split(/\r?\n/).map(t => t.trim()).filter(Boolean);
+  const tasks = String(log.tasks || "")
+    .split(/\r?\n/)
+    .map((t) => t.trim())
+    .filter(Boolean);
   return {
     id: String(log.id),
     traineeId: String(log.application),
@@ -108,8 +121,19 @@ export async function refreshProviderData() {
     api("/stats/provider/").catch(() => null),
   ])
     .then(([applications, opportunities, logs, stats]) => {
-      const own = DEMO_MODE ? opportunities.filter(o=>String(o.provider)===String(getActiveProviderOrganizationId())) : opportunities;
-      cache.applications = (DEMO_MODE ? applications.filter(a=>own.some(o=>String(o.id)===String(a.placement?.opportunity??a.preferences?.[0]?.opportunity??a.opportunity))) : applications).map(toRequest);
+      const own = DEMO_MODE
+        ? opportunities.filter((o) => String(o.provider) === String(getActiveProviderOrganizationId()))
+        : opportunities;
+      cache.applications = (
+        DEMO_MODE
+          ? applications.filter((a) =>
+              own.some(
+                (o) =>
+                  String(o.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
+              ),
+            )
+          : applications
+      ).map(toRequest);
       cache.opportunities = own.map(toOpportunity);
       cache.logs = logs.map(toLog);
       cache.stats = stats;
@@ -117,7 +141,9 @@ export async function refreshProviderData() {
       window.dispatchEvent(new Event(EVENT));
     })
     .catch(() => {})
-    .finally(() => { loading = null; });
+    .finally(() => {
+      loading = null;
+    });
   return loading;
 }
 
@@ -127,9 +153,17 @@ function ensureLoaded() {
 
 export function subscribeProviderData(callback) {
   window.addEventListener(EVENT, callback);
-  const update=()=>refreshProviderData();
-  if(DEMO_MODE){window.addEventListener("tadreeb-demo-data-changed",update);window.addEventListener("storage",update);update();}else ensureLoaded();
-  return () => {window.removeEventListener(EVENT, callback);window.removeEventListener("tadreeb-demo-data-changed",update);window.removeEventListener("storage",update);};
+  const update = () => refreshProviderData();
+  if (DEMO_MODE) {
+    window.addEventListener("tadreeb-demo-data-changed", update);
+    window.addEventListener("storage", update);
+    update();
+  } else ensureLoaded();
+  return () => {
+    window.removeEventListener(EVENT, callback);
+    window.removeEventListener("tadreeb-demo-data-changed", update);
+    window.removeEventListener("storage", update);
+  };
 }
 
 // --- requests (placed students waiting for the provider) ---
@@ -169,7 +203,7 @@ export function getOpportunities() {
 }
 
 export function getOpportunity(id) {
-  return getOpportunities().find(item => item.id === String(id)) || null;
+  return getOpportunities().find((item) => item.id === String(id)) || null;
 }
 
 export const getProviderOpportunity = getOpportunity;
@@ -178,7 +212,10 @@ export const subscribeOpportunities = subscribeProviderData;
 
 export async function setOpportunityStatus(id, status) {
   try {
-    await api(`/opportunities/${id}/`, { method: "PATCH", body: { status: status === "published" ? "open" : "closed" } });
+    await api(`/opportunities/${id}/`, {
+      method: "PATCH",
+      body: { status: status === "published" ? "open" : "closed" },
+    });
     await refreshProviderData();
     return true;
   } catch {
@@ -220,10 +257,10 @@ const DEFAULT_REQUIRED_HOURS = 240;
 export function getTrainees() {
   const logs = getDailyLogs();
   return getProviderApplications()
-    .filter(row => ["in_training", "completed"].includes(row.backendStatus))
-    .map(row => {
-      const own = logs.filter(log => log.traineeId === row.id);
-      const confirmed = own.filter(log => log.status === "approved" && !log.isExcused);
+    .filter((row) => ["in_training", "completed"].includes(row.backendStatus))
+    .map((row) => {
+      const own = logs.filter((log) => log.traineeId === row.id);
+      const confirmed = own.filter((log) => log.status === "approved" && !log.isExcused);
       return {
         ...row,
         opportunity: row.opportunityTitle,
@@ -239,10 +276,10 @@ export const subscribeTrainees = subscribeProviderData;
 
 export function getAttendanceRows(date) {
   const logs = getDailyLogs();
-  return getTrainees().map(trainee => {
-    const log = logs.find(item => item.traineeId === trainee.id && item.date === date);
-    const own = logs.filter(item => item.traineeId === trainee.id);
-    const confirmed = own.filter(item => item.status === "approved" && !item.isExcused).length;
+  return getTrainees().map((trainee) => {
+    const log = logs.find((item) => item.traineeId === trainee.id && item.date === date);
+    const own = logs.filter((item) => item.traineeId === trainee.id);
+    const confirmed = own.filter((item) => item.status === "approved" && !item.isExcused).length;
     return {
       id: trainee.id,
       name: trainee.name,
@@ -261,14 +298,20 @@ export function getAttendanceRows(date) {
 
 /** Present = confirm the student's log for that day. Absent with a reason = an excused day (FR-22). */
 export async function saveAttendanceRow(id, value, date) {
-  const row = getAttendanceRows(date).find(item => item.id === String(id));
+  const row = getAttendanceRows(date).find((item) => item.id === String(id));
   try {
     if (value.status === "absent") {
       const reason = (value.reason || "").trim();
       if (!reason) {
-        return { ok: false, message: "اليوم بدون سجل يُحسب غيابًا تلقائيًا. سجّل الغياب هنا فقط إذا كان بعذر، واكتب السبب." };
+        return {
+          ok: false,
+          message: "اليوم بدون سجل يُحسب غيابًا تلقائيًا. سجّل الغياب هنا فقط إذا كان بعذر، واكتب السبب.",
+        };
       }
-      await api("/provider-daily-logs/record-absence/", { method: "POST", body: { application: Number(id), date, reason } });
+      await api("/provider-daily-logs/record-absence/", {
+        method: "POST",
+        body: { application: Number(id), date, reason },
+      });
     } else {
       if (!row?.logId) return { ok: false, message: "لم يسجّل الطالب هذا اليوم بعد. يُسجَّل الحضور بتأكيد سجله اليومي." };
       await api(`/provider-daily-logs/${row.logId}/confirm/`, { method: "POST" });

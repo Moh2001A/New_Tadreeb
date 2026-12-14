@@ -3,12 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { getCurrentUser } from "../../api/auth";
-import {
-  fetchCurrentTraining,
-  fetchMyApplications,
-  fetchNotifications,
-  fetchOpportunities,
-} from "../../api/student";
+import { fetchCurrentTraining, fetchMyApplications, fetchNotifications, fetchOpportunities } from "../../api/student";
 
 import {
   Clock3,
@@ -27,8 +22,8 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 
 export default function Dashboard() {
-const user = getCurrentUser();
-const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username || "طالب";
+  const user = getCurrentUser();
+  const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username || "طالب";
 
   const navigate = useNavigate();
 
@@ -38,26 +33,48 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
   const training = useApi(fetchCurrentTraining, []).data;
   const myApplications = useApi(fetchMyApplications, [], []).data;
   // A student who isn't eligible gets 403 for opportunities: show none.
-  const availableOpportunities = (useApi(fetchOpportunities, [], []).data || []).filter(o => ['published', 'open'].includes(o.status));
+  const availableOpportunities = (useApi(fetchOpportunities, [], []).data || []).filter((o) =>
+    ["published", "open"].includes(o.status),
+  );
   const recentNotifications = useApi(fetchNotifications, [], []).data || [];
   const statistics = [
     // Hours are not tracked any more; the training is complete once its evaluation form is graded.
-    { title: 'حالة تدريبي', value: !training ? 'لا يوجد' : training.status === 'completed' ? 'مكتمل' : training.status === 'active' ? 'جارٍ' : 'لم يبدأ', icon: Clock3 },
-    { title: 'تدريبي الحالي', value: training && ['active','not_started'].includes(training.status) ? 1 : 0, icon: BriefcaseBusiness },
-    { title: 'طلباتي الحالية', value: (myApplications || []).filter(a => !['rejected', 'withdrawn', 'draft'].includes(a.backendStatus)).length, icon: ClipboardList },
-    { title: 'فرص تدريب متاحة', value: availableOpportunities.length, icon: Compass },
+    {
+      title: "حالة تدريبي",
+      value: !training
+        ? "لا يوجد"
+        : training.status === "completed"
+          ? "مكتمل"
+          : training.status === "active"
+            ? "جارٍ"
+            : "لم يبدأ",
+      icon: Clock3,
+    },
+    {
+      title: "تدريبي الحالي",
+      value: training && ["active", "not_started"].includes(training.status) ? 1 : 0,
+      icon: BriefcaseBusiness,
+    },
+    {
+      title: "طلباتي الحالية",
+      value: (myApplications || []).filter((a) => !["rejected", "withdrawn", "draft"].includes(a.backendStatus)).length,
+      icon: ClipboardList,
+    },
+    { title: "فرص تدريب متاحة", value: availableOpportunities.length, icon: Compass },
   ];
   // fetchOpportunities already returns only the opportunities of the student's specialization.
-  const opportunities = availableOpportunities
-    .slice(0,3).map((o,index) => ({
-    id: o.id, title: o.title, field: o.specialty || o.specialization_name || '—', type: o.mode || o.type || 'غير محدد',
+  const opportunities = availableOpportunities.slice(0, 3).map((o, index) => ({
+    id: o.id,
+    title: o.title,
+    field: o.specialty || o.specialization_name || "—",
+    type: o.mode || o.type || "غير محدد",
     icon: [Code2, BarChart3, Network][index % 3],
-    iconBg: ['#E5F8FC','#FFF5E5','#E9FBF5'][index % 3],
-    iconBorder: ['#AAE7F2','#FCD89B','#AFE9D6'][index % 3],
-    chipBg: ['rgba(0,180,216,0.15)','rgba(245,158,11,0.15)','rgba(16,185,129,0.15)'][index % 3],
-    chipDot: ['#00B4D8','#F59E0B','#10B981'][index % 3],
+    iconBg: ["#E5F8FC", "#FFF5E5", "#E9FBF5"][index % 3],
+    iconBorder: ["#AAE7F2", "#FCD89B", "#AFE9D6"][index % 3],
+    chipBg: ["rgba(0,180,216,0.15)", "rgba(245,158,11,0.15)", "rgba(16,185,129,0.15)"][index % 3],
+    chipDot: ["#00B4D8", "#F59E0B", "#10B981"][index % 3],
   }));
-  const notifications = recentNotifications.slice(0, 3).map(n => ({
+  const notifications = recentNotifications.slice(0, 3).map((n) => ({
     ...n,
     date: new Date(n.time).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }),
   }));
@@ -166,7 +183,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                     xl:text-[24px]
                   "
                 >
-                   مرحباً {studentName}
+                  مرحباً {studentName}
                 </h1>
 
                 <p
@@ -388,11 +405,10 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                     آخر الإشعارات
                   </h2>
 
-                  <button data-tadreeb-motion="button"
+                  <button
+                    data-tadreeb-motion="button"
                     type="button"
-                    onClick={() =>
-                      navigate("/student/notifications")
-                    }
+                    onClick={() => navigate("/student/notifications")}
                     className="
                       flex
                       h-[34px]
@@ -422,26 +438,19 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                   >
                     <span>عرض الكل</span>
 
-                    <ChevronLeft
-                      size={15}
-                      strokeWidth={1.8}
-                    />
+                    <ChevronLeft size={15} strokeWidth={1.8} />
                   </button>
                 </div>
 
                 {notifications.length > 0 ? (
                   <div>
-                    {notifications.map(
-                      (notification, index) => (
-                        <button data-tadreeb-motion="button"
-                          type="button"
-                          key={notification.id}
-                          onClick={() =>
-                            navigate(
-                              "/student/notifications"
-                            )
-                          }
-                          className={`
+                    {notifications.map((notification, index) => (
+                      <button
+                        data-tadreeb-motion="button"
+                        type="button"
+                        key={notification.id}
+                        onClick={() => navigate("/student/notifications")}
+                        className={`
                             flex
                             min-h-[70px]
                             w-full
@@ -456,16 +465,11 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                             sm:min-h-[72px]
                             sm:px-[8px]
 
-                            ${
-                              index !==
-                              notifications.length - 1
-                                ? "border-b border-[#E2E8F0]"
-                                : ""
-                            }
+                            ${index !== notifications.length - 1 ? "border-b border-[#E2E8F0]" : ""}
                           `}
-                        >
-                          <div
-                            className="
+                      >
+                        <div
+                          className="
                               flex
                               h-[32px]
                               w-[32px]
@@ -476,24 +480,21 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                               bg-[#EEF2F8]
                               text-[#09379A]
                             "
-                          >
-                            <Bell
-                              size={17}
-                              strokeWidth={1.7}
-                            />
-                          </div>
+                        >
+                          <Bell size={17} strokeWidth={1.7} />
+                        </div>
 
-                          <div
-                            className="
+                        <div
+                          className="
                               mr-[10px]
                               min-w-0
                               flex-1
 
                               sm:mr-[12px]
                             "
-                          >
-                            <p
-                              className="
+                        >
+                          <p
+                            className="
                                 m-0
                                 line-clamp-2
                                 text-[12px]
@@ -506,13 +507,13 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
 
                                 md:truncate
                               "
-                            >
-                              {notification.title}
-                            </p>
+                          >
+                            {notification.title}
+                          </p>
 
-                            <p
-                              dir="ltr"
-                              className="
+                          <p
+                            dir="ltr"
+                            className="
                                 m-0
                                 mt-[2px]
                                 text-right
@@ -521,14 +522,14 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                                 leading-[14px]
                                 text-[#94A3B8]
                               "
-                            >
-                              {notification.date}
-                            </p>
-                          </div>
+                          >
+                            {notification.date}
+                          </p>
+                        </div>
 
-                          {notification.unread && (
-                            <span
-                              className="
+                        {notification.unread && (
+                          <span
+                            className="
                                 ml-[4px]
                                 h-[6px]
                                 w-[6px]
@@ -536,11 +537,10 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                                 rounded-full
                                 bg-[#FF6B35]
                               "
-                            />
-                          )}
-                        </button>
-                      )
-                    )}
+                          />
+                        )}
+                      </button>
+                    ))}
                   </div>
                 ) : (
                   <div
@@ -569,10 +569,7 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                         bg-[#F8FAFC]
                       "
                     >
-                      <BellOff
-                        size={21}
-                        strokeWidth={1.7}
-                      />
+                      <BellOff size={21} strokeWidth={1.7} />
                     </div>
 
                     <p
@@ -647,11 +644,10 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                     فرص تدريب مقترحة لك
                   </h2>
 
-                  <button data-tadreeb-motion="button"
+                  <button
+                    data-tadreeb-motion="button"
                     type="button"
-                    onClick={() =>
-                      navigate("/student/opportunities")
-                    }
+                    onClick={() => navigate("/student/opportunities")}
                     className="
                       flex
                       h-[34px]
@@ -681,27 +677,24 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                   >
                     <span>عرض الكل</span>
 
-                    <ChevronLeft
-                      size={15}
-                      strokeWidth={1.8}
-                    />
+                    <ChevronLeft size={15} strokeWidth={1.8} />
                   </button>
                 </div>
 
                 <div>
-                  {opportunities.map(
-                    (opportunity, index) => {
-                      const Icon = opportunity.icon;
+                  {opportunities.map((opportunity, index) => {
+                    const Icon = opportunity.icon;
 
-                      return (
-                        <button data-tadreeb-motion="button"
-                          type="button"
-                          key={opportunity.title}
-                          onClick={() => {
-                            selectOpportunity(opportunity.id);
-                            navigate('/student/opportunities/details');
-                          }}
-                          className={`
+                    return (
+                      <button
+                        data-tadreeb-motion="button"
+                        type="button"
+                        key={opportunity.title}
+                        onClick={() => {
+                          selectOpportunity(opportunity.id);
+                          navigate("/student/opportunities/details");
+                        }}
+                        className={`
                             flex
                             min-h-[86px]
                             w-full
@@ -719,22 +712,15 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                             lg:h-[88px]
                             lg:py-0
 
-                            ${
-                              index !==
-                              opportunities.length - 1
-                                ? "border-b border-[#E2E8F0]"
-                                : ""
-                            }
+                            ${index !== opportunities.length - 1 ? "border-b border-[#E2E8F0]" : ""}
                           `}
-                        >
-                          <div
-                            style={{
-                              backgroundColor:
-                                opportunity.iconBg,
-                              borderColor:
-                                opportunity.iconBorder,
-                            }}
-                            className="
+                      >
+                        <div
+                          style={{
+                            backgroundColor: opportunity.iconBg,
+                            borderColor: opportunity.iconBorder,
+                          }}
+                          className="
                               flex
                               h-[44px]
                               w-[44px]
@@ -748,24 +734,21 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                               sm:h-[48px]
                               sm:w-[48px]
                             "
-                          >
-                            <Icon
-                              size={22}
-                              strokeWidth={1.8}
-                            />
-                          </div>
+                        >
+                          <Icon size={22} strokeWidth={1.8} />
+                        </div>
 
-                          <div
-                            className="
+                        <div
+                          className="
                               mr-3
                               min-w-0
                               flex-1
 
                               sm:mr-[14px]
                             "
-                          >
-                            <h3
-                              className="
+                        >
+                          <h3
+                            className="
                                 m-0
                                 line-clamp-2
                                 text-[14px]
@@ -781,12 +764,12 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                                 xl:text-[16px]
                                 xl:leading-[23px]
                               "
-                            >
-                              {opportunity.title}
-                            </h3>
+                          >
+                            {opportunity.title}
+                          </h3>
 
-                            <div
-                              className="
+                          <div
+                            className="
                                 mt-[5px]
                                 flex
                                 flex-wrap
@@ -795,13 +778,12 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
 
                                 sm:gap-[8px]
                               "
-                            >
-                              <span
-                                style={{
-                                  backgroundColor:
-                                    opportunity.chipBg,
-                                }}
-                                className="
+                          >
+                            <span
+                              style={{
+                                backgroundColor: opportunity.chipBg,
+                              }}
+                              className="
                                   flex
                                   min-h-[23px]
                                   items-center
@@ -819,25 +801,24 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                                   xl:text-[12px]
                                   xl:leading-[18px]
                                 "
-                              >
-                                <span
-                                  style={{
-                                    backgroundColor:
-                                      opportunity.chipDot,
-                                  }}
-                                  className="
+                            >
+                              <span
+                                style={{
+                                  backgroundColor: opportunity.chipDot,
+                                }}
+                                className="
                                     h-[5px]
                                     w-[5px]
                                     shrink-0
                                     rounded-full
                                   "
-                                />
+                              />
 
-                                {opportunity.field}
-                              </span>
+                              {opportunity.field}
+                            </span>
 
-                              <span
-                                className="
+                            <span
+                              className="
                                   flex
                                   min-h-[23px]
                                   items-center
@@ -857,16 +838,16 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                                   xl:text-[12px]
                                   xl:leading-[18px]
                                 "
-                              >
-                                {opportunity.type}
-                              </span>
-                            </div>
+                            >
+                              {opportunity.type}
+                            </span>
                           </div>
+                        </div>
 
-                          <ChevronLeft
-                            size={18}
-                            strokeWidth={1.8}
-                            className="
+                        <ChevronLeft
+                          size={18}
+                          strokeWidth={1.8}
+                          className="
                               mr-1
                               shrink-0
                               text-[#94A3B8]
@@ -874,11 +855,10 @@ const studentName = user?.full_name?.trim().split(/\s+/)[0] || user?.username ||
                               sm:mr-[8px]
                               sm:size-[20px]
                             "
-                          />
-                        </button>
-                      );
-                    }
-                  )}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             </section>

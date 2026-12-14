@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  UserRound,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { setActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { HOME_BY_ROLE, login, logout } from "../../api/auth";
@@ -70,19 +63,12 @@ export default function Login() {
     setShowPassword(false);
 
     // Open the university portal in a new tab while keeping Tadreeb on the login page.
-    window.open(
-      "https://gate.cis.edu.ps/student/",
-      "_blank",
-      "noopener,noreferrer"
-    );
+    window.open("https://gate.cis.edu.ps/student/", "_blank", "noopener,noreferrer");
   };
 
   return (
     <>
-      <UnifiedAuthLayout
-        activeRole="student"
-        subtitle="اختر دورك ثم أدخل بياناتك للمتابعة"
-      >
+      <UnifiedAuthLayout activeRole="student" subtitle="اختر دورك ثم أدخل بياناتك للمتابعة">
         <form onSubmit={submit} noValidate className="space-y-5">
           <div>
             <label htmlFor="studentId" className="mb-2 block text-[13px] font-semibold">
@@ -126,7 +112,8 @@ export default function Login() {
                 className="h-11 w-full rounded-[7px] border border-[#CBD5E1] bg-white px-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
               />
               <LockKeyhole size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
-              <button data-tadreeb-motion="button"
+              <button
+                data-tadreeb-motion="button"
                 type="button"
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 onClick={() => setShowPassword((value) => !value)}
@@ -137,7 +124,8 @@ export default function Login() {
             </div>
           </div>
 
-          <button data-tadreeb-motion="button"
+          <button
+            data-tadreeb-motion="button"
             type="submit"
             disabled={submitting}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0B3286] disabled:cursor-not-allowed disabled:opacity-60"
@@ -156,12 +144,8 @@ export default function Login() {
                 <AlertCircle size={17} strokeWidth={2} />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-[12px] font-bold leading-5 text-[#B4232D]">
-                  تعذر تسجيل الدخول
-                </h3>
-                <p className="mt-0.5 text-[11px] leading-5 text-[#64748B]">
-                  {error}
-                </p>
+                <h3 className="text-[12px] font-bold leading-5 text-[#B4232D]">تعذر تسجيل الدخول</h3>
+                <p className="mt-0.5 text-[11px] leading-5 text-[#64748B]">{error}</p>
               </div>
             </div>
           )}
@@ -185,15 +169,22 @@ export default function Login() {
               <LockKeyhole size={39} strokeWidth={1.8} />
             </div>
 
-            <h2 id="not-registered-title" className="mt-6 text-[23px] font-bold leading-tight text-[#1F2937] sm:text-[26px]">
+            <h2
+              id="not-registered-title"
+              className="mt-6 text-[23px] font-bold leading-tight text-[#1F2937] sm:text-[26px]"
+            >
               غير مسجّل في مساق التدريب
             </h2>
 
-            <p id="not-registered-description" className="mx-auto mt-5 max-w-[460px] text-[14px] leading-7 text-[#64748B]">
+            <p
+              id="not-registered-description"
+              className="mx-auto mt-5 max-w-[460px] text-[14px] leading-7 text-[#64748B]"
+            >
               موقع التدريب الميداني متاح فقط للمسجلين في مساق التدريب في بوابتك الجامعية.
             </p>
 
-            <button data-tadreeb-motion="button"
+            <button
+              data-tadreeb-motion="button"
               type="button"
               onClick={returnToUniversity}
               className="mt-6 inline-flex h-12 min-w-[215px] items-center justify-center gap-2 rounded-[10px] bg-[#103B9B] px-7 text-[14px] font-semibold text-white transition hover:bg-[#0B3286] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"

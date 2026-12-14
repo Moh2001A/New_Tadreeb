@@ -2,26 +2,26 @@
 @import "tailwindcss";
 
 :root {
-  --brand-blue-900: #09379A;
+  --brand-blue-900: #09379a;
 
-  --accent-orange-500: #FF6B35;
-  --accent-orange-300: #FF9A60;
-  --accent-orange-100: #FFE5D9;
+  --accent-orange-500: #ff6b35;
+  --accent-orange-300: #ff9a60;
+  --accent-orange-100: #ffe5d9;
 
-  --neutral-800: #1E293B;
+  --neutral-800: #1e293b;
   --neutral-600: #475569;
-  --neutral-50: #F8FAFC;
+  --neutral-50: #f8fafc;
 
-  --brand-blue-100: #E6EBF5;
-  --brand-blue-50: #F5F7FB;
+  --brand-blue-100: #e6ebf5;
+  --brand-blue-50: #f5f7fb;
 
-  --white: #FFFFFF;
+  --white: #ffffff;
 
-  --status-success: #16A34A;
-  --status-danger: #DC2626;
-  --status-review: #2563EB;
-  --status-action: #D97706;
-  --status-draft: #6B7280;
+  --status-success: #16a34a;
+  --status-danger: #dc2626;
+  --status-review: #2563eb;
+  --status-action: #d97706;
+  --status-draft: #6b7280;
 }
 
 * {
@@ -92,7 +92,6 @@ main:not([dir="ltr"]),
   top: 0;
   z-index: 30;
 }
-
 
 /* Tadreeb Student UI — button-only interaction system.
    Applied exclusively to buttons explicitly marked in the Student and Public pages.
@@ -166,7 +165,7 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
   padding-inline: 16px !important;
   padding-top: 18px !important;
   padding-bottom: 28px !important;
-  background-color: #F8FAFC;
+  background-color: #f8fafc;
 }
 
 @media (min-width: 640px) {
@@ -191,22 +190,22 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
   flex-wrap: wrap;
   gap: 7px !important;
   margin-bottom: 8px !important;
-  color: #64748B !important;
+  color: #64748b !important;
   font-size: 12px;
   line-height: 20px;
 }
 
 .student-page-breadcrumb > button {
-  color: #64748B !important;
+  color: #64748b !important;
   font-weight: 500;
 }
 
 .student-page-breadcrumb > button:hover {
-  color: #103B9B !important;
+  color: #103b9b !important;
 }
 
 .student-page-breadcrumb > span:last-child {
-  color: #103B9B !important;
+  color: #103b9b !important;
   font-weight: 700 !important;
 }
 
@@ -217,9 +216,8 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
 
 .student-page-breadcrumb + header > p {
   margin-top: 3px !important;
-  color: #64748B !important;
+  color: #64748b !important;
 }
-
 
 /* Global interaction affordance: pointer for actionable controls,
    not-allowed for disabled controls. */
@@ -243,7 +241,6 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
 ) {
   cursor: not-allowed;
 }
-
 
 /* Unified page-heading rhythm across Tadreeb portals.
    Breadcrumb -> title: 10px; title -> subtitle: 6px.
@@ -288,7 +285,6 @@ button[data-tadreeb-motion="button"][aria-disabled="true"] {
   margin-top: 6px !important;
 }
 
-
 /* Unified sticky-footer flow for all authenticated Tadreeb portals.
    Short pages push the footer to the bottom; long pages keep it after content. */
 main:has(> div > footer),
@@ -328,16 +324,68 @@ main:has(footer) footer {
 /* Responsive tables: on phones every row of a table marked "rt" becomes a card, and each cell
    shows its column name (data-label, filled in by utils/responsiveTables.js). */
 @media (max-width: 767px) {
-  table.rt { min-width: 0 !important; border-collapse: separate; border-spacing: 0; }
-  table.rt thead { display: none; }
-  table.rt, table.rt tbody, table.rt tr, table.rt td { display: block; width: 100%; }
-  table.rt tbody { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
-  table.rt tr { border: 1px solid #E2E8F0 !important; border-radius: 12px; background: #fff; padding: 6px 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
-  table.rt td { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid #F1F5F9 !important; text-align: right; white-space: normal !important; }
-  table.rt td:last-child { border-bottom: 0 !important; }
-  table.rt td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: 11px; font-weight: 600; color: #64748B; }
-  table.rt td[data-label] > * { text-align: left; }
-  table.rt td:not([data-label]) { justify-content: flex-start; flex-wrap: wrap; }
-  table.rt td:not([data-label]) > button, table.rt td:not([data-label]) > a { flex: 1 1 auto; }
-  table.rt td[colspan] { display: block; }
+  table.rt {
+    min-width: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  table.rt thead {
+    display: none;
+  }
+  table.rt,
+  table.rt tbody,
+  table.rt tr,
+  table.rt td {
+    display: block;
+    width: 100%;
+  }
+  table.rt tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+  }
+  table.rt tr {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px;
+    background: #fff;
+    padding: 6px 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  table.rt td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 8px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    text-align: right;
+    white-space: normal !important;
+  }
+  table.rt td:last-child {
+    border-bottom: 0 !important;
+  }
+  table.rt td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  table.rt td[data-label] > * {
+    text-align: left;
+  }
+  table.rt td:not([data-label]) {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  table.rt td:not([data-label]) > button,
+  table.rt td:not([data-label]) > a {
+    flex: 1 1 auto;
+  }
+  table.rt td[colspan] {
+    display: block;
+  }
 }

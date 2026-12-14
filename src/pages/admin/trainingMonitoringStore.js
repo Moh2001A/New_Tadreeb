@@ -1,18 +1,14 @@
-import { getSharedAttendance } from '../../services/sharedAttendance';
+import { getSharedAttendance } from "../../services/sharedAttendance";
 import { getStudents } from "./studentsStore";
 import { getFinalReportApproval } from "./reportsStore";
 import { getEvaluation } from "./evaluationStore";
-
-
 
 export const MONITORING_STORAGE_KEY = "cis-training-monitoring-v1";
 
 export const TRAINING_HOURS_REQUIRED = 120;
 
 export const TRAINING_STUDENTS = [
-
   {
-
     id: "20231234",
 
     name: "أمل أحمد صيام",
@@ -54,9 +50,7 @@ export const TRAINING_STUDENTS = [
     weeklyProgress: [12, 24, 35, 48, 55, 60],
 
     reports: [
-
       {
-
         id: "3",
 
         title: "تقرير الأسبوع 3",
@@ -64,11 +58,9 @@ export const TRAINING_STUDENTS = [
         date: "2025/12/22",
 
         status: "review",
-
       },
 
       {
-
         id: "2",
 
         title: "تقرير الأسبوع 2",
@@ -76,11 +68,9 @@ export const TRAINING_STUDENTS = [
         date: "2025/12/15",
 
         status: "approved",
-
       },
 
       {
-
         id: "1",
 
         title: "تقرير الأسبوع 1",
@@ -88,15 +78,11 @@ export const TRAINING_STUDENTS = [
         date: "2025/12/08",
 
         status: "approved",
-
       },
-
     ],
 
     attendanceRecords: [
-
       {
-
         id: 1,
 
         date: "2025/12/22",
@@ -108,11 +94,9 @@ export const TRAINING_STUDENTS = [
         duration: "7 ساعات",
 
         status: "present",
-
       },
 
       {
-
         id: 2,
 
         date: "2025/12/21",
@@ -124,11 +108,9 @@ export const TRAINING_STUDENTS = [
         duration: "7 ساعات",
 
         status: "present",
-
       },
 
       {
-
         id: 3,
 
         date: "2025/12/18",
@@ -140,63 +122,49 @@ export const TRAINING_STUDENTS = [
         duration: "—",
 
         status: "absent",
-
       },
-
     ],
 
     timeline: [
-
       {
-
         title: "بدء التدريب",
 
         date: "2025/12/01",
 
         completed: true,
-
       },
 
       {
-
         title: "تقرير الأسبوع 1",
 
         date: "معتمد",
 
         completed: true,
-
       },
 
       {
-
         title: "زيارة المشرف",
 
         date: "2025/12/10",
 
         completed: true,
-
       },
 
       {
-
         title: "تقرير الأسبوع 3",
 
         date: "بانتظار المراجعة",
 
         completed: false,
-
       },
 
       {
-
         title: "التقييم النهائي",
 
         date: "بعد استكمال المتطلبات",
 
         completed: false,
-
       },
-
     ],
 
     finalReportApproved: false,
@@ -204,11 +172,9 @@ export const TRAINING_STUDENTS = [
     organizationEvaluationComplete: true,
 
     academicEvaluationApproved: false,
-
   },
 
   {
-
     id: "20231045",
 
     name: "محمود إبراهيم رضوان",
@@ -260,11 +226,9 @@ export const TRAINING_STUDENTS = [
     organizationEvaluationComplete: false,
 
     academicEvaluationApproved: false,
-
   },
 
   {
-
     id: "20231188",
 
     name: "سارة عبد الرحمن",
@@ -316,11 +280,9 @@ export const TRAINING_STUDENTS = [
     organizationEvaluationComplete: false,
 
     academicEvaluationApproved: false,
-
   },
 
   {
-
     id: "20231302",
 
     name: "أنس كمال البيطار",
@@ -366,47 +328,37 @@ export const TRAINING_STUDENTS = [
     attendanceRecords: [],
 
     timeline: [
-
       {
-
         title: "بدء التدريب",
 
         date: "2025/09/15",
 
         completed: true,
-
       },
 
       {
-
         title: "استكمال الساعات",
 
         date: "120 ساعة",
 
         completed: true,
-
       },
 
       {
-
         title: "اعتماد التقرير النهائي",
 
         date: "معتمد",
 
         completed: true,
-
       },
 
       {
-
         title: "اعتماد التقييم النهائي",
 
         date: "معتمد",
 
         completed: true,
-
       },
-
     ],
 
     finalReportApproved: true,
@@ -414,11 +366,9 @@ export const TRAINING_STUDENTS = [
     organizationEvaluationComplete: true,
 
     academicEvaluationApproved: true,
-
   },
 
   {
-
     id: "20231450",
 
     name: "هدى يوسف شهير",
@@ -470,11 +420,9 @@ export const TRAINING_STUDENTS = [
     organizationEvaluationComplete: false,
 
     academicEvaluationApproved: false,
-
   },
 
   {
-
     id: "20231533",
 
     name: "بلال مصطفى الشيخ",
@@ -526,9 +474,7 @@ export const TRAINING_STUDENTS = [
     organizationEvaluationComplete: false,
 
     academicEvaluationApproved: false,
-
   },
-
 ];
 
 // =========================================================
@@ -541,13 +487,9 @@ function getSavedUpdates() {
   try {
     if (typeof window === "undefined") return {};
 
-    const saved = JSON.parse(
-      window.localStorage.getItem(MONITORING_STORAGE_KEY) || "{}"
-    );
+    const saved = JSON.parse(window.localStorage.getItem(MONITORING_STORAGE_KEY) || "{}");
 
-    return saved && typeof saved === "object" && !Array.isArray(saved)
-      ? saved
-      : {};
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   } catch {
     return {};
   }
@@ -565,9 +507,9 @@ export function getTrainingStudents() {
   const updates = getSavedUpdates();
   const registry = getStudents();
   const activeStatuses = new Set(["قيد التدريب", "منتهٍ", "لم يبدأ"]);
-  const baseById = new Map(TRAINING_STUDENTS.map(item => [String(item.id), item]));
+  const baseById = new Map(TRAINING_STUDENTS.map((item) => [String(item.id), item]));
 
-  return registry.flatMap(record => {
+  return registry.flatMap((record) => {
     const id = String(record.id);
     const seed = baseById.get(id);
     const relevant = activeStatuses.has(record.status);
@@ -576,82 +518,101 @@ export function getTrainingStudents() {
     if (!relevant && seed && !updates[id]?.completedAt) return [];
 
     const saved = updates[id];
-    const changes = saved && typeof saved === "object" && !Array.isArray(saved)
-      ? saved : {};
-    const status = record.status === "منتهٍ" || changes.status === "completed"
-      ? "completed"
-      : record.status === "لم يبدأ" ? "not_started" : "training";
+    const changes = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    const status =
+      record.status === "منتهٍ" || changes.status === "completed"
+        ? "completed"
+        : record.status === "لم يبدأ"
+          ? "not_started"
+          : "training";
     const base = seed || {
-      id, name: record.name, shortName: record.name,
-      major: record.major, organization: record.organization,
+      id,
+      name: record.name,
+      shortName: record.name,
+      major: record.major,
+      organization: record.organization,
       supervisor: record.supervisor || "—",
-      startDate: record.startDate || "—", endDate: "—",
-      requiredHours: TRAINING_HOURS_REQUIRED, completedHours: 0,
-      attendance: 0, attendanceDays: 0, absenceDays: 0,
-      reportsSubmitted: 0, reportsRequired: 4, lateReports: 0,
-      fieldScore: null, evaluationId: null, weeklyProgress: [],
-      reports: [], attendanceRecords: [], timeline: [],
-      finalReportApproved: false, organizationEvaluationComplete: false,
+      startDate: record.startDate || "—",
+      endDate: "—",
+      requiredHours: TRAINING_HOURS_REQUIRED,
+      completedHours: 0,
+      attendance: 0,
+      attendanceDays: 0,
+      absenceDays: 0,
+      reportsSubmitted: 0,
+      reportsRequired: 4,
+      lateReports: 0,
+      fieldScore: null,
+      evaluationId: null,
+      weeklyProgress: [],
+      reports: [],
+      attendanceRecords: [],
+      timeline: [],
+      finalReportApproved: false,
+      organizationEvaluationComplete: false,
       academicEvaluationApproved: false,
     };
     const finalReportDecision = getFinalReportApproval(id);
-    const evaluation = changes.evaluationId || base.evaluationId
-      ? getEvaluation(changes.evaluationId || base.evaluationId) : null;
+    const evaluation =
+      changes.evaluationId || base.evaluationId ? getEvaluation(changes.evaluationId || base.evaluationId) : null;
     // Real attendance records take precedence over historical demo metrics.
     const attendanceData = getSharedAttendance(id);
-    const attendanceUpdates = attendanceData.records.length ? {
-      completedHours: attendanceData.stats.hours,
-      attendance: attendanceData.stats.rate,
-      attendanceDays: attendanceData.stats.present + attendanceData.stats.late,
-      absenceDays: attendanceData.stats.absent,
-      attendanceRecords: attendanceData.records.map(row => ({
-        id: row.id || `${id}-${row.date}`, date: row.date,
-        checkIn: row.inTime || '—', checkOut: row.outTime || '—',
-        duration: row.status === 'absent' ? '—' : `${Number(row.hours ?? 0)} ساعة`,
-        status: row.status,
-      })),
-    } : {};
-    return [{
-      ...base, ...changes, ...attendanceUpdates,
-      // Read actual approval decisions whenever a corresponding record exists.
-      finalReportApproved: finalReportDecision === null
-        ? (changes.finalReportApproved ?? base.finalReportApproved)
-        : finalReportDecision,
-      academicEvaluationApproved: evaluation
-        ? evaluation.status === "approved"
-        : (changes.academicEvaluationApproved ?? base.academicEvaluationApproved),
-      // Registry is authoritative for student identity and current placement.
-      id, name: record.name || base.name,
-      shortName: record.name || base.shortName,
-      major: record.major || base.major,
-      organization: record.organization || base.organization,
-      status,
-      // Academic supervisor shown on student registry and field supervisor
-      // in monitoring are different roles: keep the existing field supervisor.
-      supervisor: seed?.supervisor || changes.supervisor || record.supervisor || "—",
-      startDate: record.startDate && record.startDate !== "—"
-        ? record.startDate : (changes.startDate || base.startDate),
-    }];
+    const attendanceUpdates = attendanceData.records.length
+      ? {
+          completedHours: attendanceData.stats.hours,
+          attendance: attendanceData.stats.rate,
+          attendanceDays: attendanceData.stats.present + attendanceData.stats.late,
+          absenceDays: attendanceData.stats.absent,
+          attendanceRecords: attendanceData.records.map((row) => ({
+            id: row.id || `${id}-${row.date}`,
+            date: row.date,
+            checkIn: row.inTime || "—",
+            checkOut: row.outTime || "—",
+            duration: row.status === "absent" ? "—" : `${Number(row.hours ?? 0)} ساعة`,
+            status: row.status,
+          })),
+        }
+      : {};
+    return [
+      {
+        ...base,
+        ...changes,
+        ...attendanceUpdates,
+        // Read actual approval decisions whenever a corresponding record exists.
+        finalReportApproved:
+          finalReportDecision === null
+            ? (changes.finalReportApproved ?? base.finalReportApproved)
+            : finalReportDecision,
+        academicEvaluationApproved: evaluation
+          ? evaluation.status === "approved"
+          : (changes.academicEvaluationApproved ?? base.academicEvaluationApproved),
+        // Registry is authoritative for student identity and current placement.
+        id,
+        name: record.name || base.name,
+        shortName: record.name || base.shortName,
+        major: record.major || base.major,
+        organization: record.organization || base.organization,
+        status,
+        // Academic supervisor shown on student registry and field supervisor
+        // in monitoring are different roles: keep the existing field supervisor.
+        supervisor: seed?.supervisor || changes.supervisor || record.supervisor || "—",
+        startDate:
+          record.startDate && record.startDate !== "—" ? record.startDate : changes.startDate || base.startDate,
+      },
+    ];
   });
 }
 
 export function getTrainingStudent(id) {
   if (id == null) return null;
-  return (
-    getTrainingStudents().find(
-      (student) => String(student.id) === String(id)
-    ) || null
-  );
+  return getTrainingStudents().find((student) => String(student.id) === String(id)) || null;
 }
 
 export function getProgress(student) {
   if (!student) return 0;
 
   const completed = validNonNegativeNumber(student.completedHours);
-  const required = validNonNegativeNumber(
-    student.requiredHours,
-    TRAINING_HOURS_REQUIRED
-  );
+  const required = validNonNegativeNumber(student.requiredHours, TRAINING_HOURS_REQUIRED);
 
   if (required <= 0) return 0;
 
@@ -701,10 +662,7 @@ export const STATUS_UI = {
 export function getCompletionRequirements(student) {
   if (!student) return [];
 
-  const requiredHours = validNonNegativeNumber(
-    student.requiredHours,
-    TRAINING_HOURS_REQUIRED
-  );
+  const requiredHours = validNonNegativeNumber(student.requiredHours, TRAINING_HOURS_REQUIRED);
   const completedHours = validNonNegativeNumber(student.completedHours);
   const reportsRequired = validNonNegativeNumber(student.reportsRequired);
   const reportsSubmitted = validNonNegativeNumber(student.reportsSubmitted);
@@ -742,8 +700,8 @@ export function getCompletionRequirements(student) {
 export function canCompleteTraining(student) {
   return Boolean(
     student &&
-      student.status !== "completed" &&
-      getCompletionRequirements(student).every((requirement) => requirement.done)
+    student.status !== "completed" &&
+    getCompletionRequirements(student).every((requirement) => requirement.done),
   );
 }
 
@@ -763,7 +721,7 @@ export function saveTrainingStudent(student) {
     JSON.stringify({
       ...updates,
       [studentId]: { ...student, id: studentId },
-    })
+    }),
   );
 
   window.dispatchEvent(new Event("training-monitoring-updated"));

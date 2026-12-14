@@ -2,14 +2,7 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Mail,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CheckCircle2, Mail, Star } from "lucide-react";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
@@ -181,35 +174,11 @@ export default function ForgotPassword() {
                   gap-4
                 "
               >
-                <Feature
-                  icon={
-                    <CheckCircle2
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  }
-                  text="متابعة مستمرة لحالة طلبك"
-                />
+                <Feature icon={<CheckCircle2 size={24} strokeWidth={1.8} />} text="متابعة مستمرة لحالة طلبك" />
 
-                <Feature
-                  icon={
-                    <BriefcaseBusiness
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  }
-                  text="فرص تدريبية متنوعة"
-                />
+                <Feature icon={<BriefcaseBusiness size={24} strokeWidth={1.8} />} text="فرص تدريبية متنوعة" />
 
-                <Feature
-                  icon={
-                    <Star
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  }
-                  text="تجربة تدريبية متميزة"
-                />
+                <Feature icon={<Star size={24} strokeWidth={1.8} />} text="تجربة تدريبية متميزة" />
               </div>
             </div>
           </div>
@@ -448,10 +417,7 @@ export default function ForgotPassword() {
                         text-[#64748B]
                       "
                     >
-                      <Mail
-                        size={20}
-                        strokeWidth={1.8}
-                      />
+                      <Mail size={20} strokeWidth={1.8} />
                     </span>
                   </div>
                 </div>
@@ -474,7 +440,8 @@ export default function ForgotPassword() {
 
                 {/* SEND BUTTON */}
 
-                <button data-tadreeb-motion="button"
+                <button
+                  data-tadreeb-motion="button"
                   type="submit"
                   dir="ltr"
                   className="
@@ -506,19 +473,15 @@ export default function ForgotPassword() {
                     focus-visible:ring-[#09379A]/15
                   "
                 >
-                  <ArrowLeft
-                    size={16}
-                    strokeWidth={2}
-                  />
+                  <ArrowLeft size={16} strokeWidth={2} />
 
-                  <span dir="rtl">
-                    إرسال رابط إعادة التعيين
-                  </span>
+                  <span dir="rtl">إرسال رابط إعادة التعيين</span>
                 </button>
 
                 {/* BACK TO LOGIN */}
 
-                <button data-tadreeb-motion="button"
+                <button
+                  data-tadreeb-motion="button"
                   type="button"
                   dir="ltr"
                   onClick={() => navigate("/")}
@@ -550,14 +513,9 @@ export default function ForgotPassword() {
                     focus-visible:ring-[#09379A]/10
                   "
                 >
-                  <ArrowRight
-                    size={16}
-                    strokeWidth={2}
-                  />
+                  <ArrowRight size={16} strokeWidth={2} />
 
-                  <span dir="rtl">
-                    العودة إلى تسجيل الدخول
-                  </span>
+                  <span dir="rtl">العودة إلى تسجيل الدخول</span>
                 </button>
               </form>
             ) : (
@@ -589,10 +547,7 @@ export default function ForgotPassword() {
                     text-[#15803D]
                   "
                 >
-                  <CheckCircle2
-                    size={29}
-                    strokeWidth={1.8}
-                  />
+                  <CheckCircle2 size={29} strokeWidth={1.8} />
                 </div>
 
                 <h1
@@ -650,7 +605,8 @@ export default function ForgotPassword() {
                   {email}
                 </div>
 
-                <button data-tadreeb-motion="button"
+                <button
+                  data-tadreeb-motion="button"
                   type="button"
                   dir="ltr"
                   onClick={() => navigate("/")}
@@ -678,14 +634,9 @@ export default function ForgotPassword() {
                     active:scale-[0.995]
                   "
                 >
-                  <ArrowLeft
-                    size={16}
-                    strokeWidth={2}
-                  />
+                  <ArrowLeft size={16} strokeWidth={2} />
 
-                  <span dir="rtl">
-                    العودة إلى تسجيل الدخول
-                  </span>
+                  <span dir="rtl">العودة إلى تسجيل الدخول</span>
                 </button>
               </div>
             )}

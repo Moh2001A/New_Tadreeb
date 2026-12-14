@@ -2,15 +2,7 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  ArrowLeft,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, CheckCircle2, Eye, EyeOff, LockKeyhole, Star } from "lucide-react";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -206,35 +198,11 @@ export default function ResetPassword() {
               "
             >
               <div className="grid grid-cols-3 gap-4">
-                <Feature
-                  icon={
-                    <CheckCircle2
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  }
-                  text="متابعة مستمرة لحالة طلبك"
-                />
+                <Feature icon={<CheckCircle2 size={24} strokeWidth={1.8} />} text="متابعة مستمرة لحالة طلبك" />
 
-                <Feature
-                  icon={
-                    <BriefcaseBusiness
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  }
-                  text="فرص تدريبية متنوعة"
-                />
+                <Feature icon={<BriefcaseBusiness size={24} strokeWidth={1.8} />} text="فرص تدريبية متنوعة" />
 
-                <Feature
-                  icon={
-                    <Star
-                      size={24}
-                      strokeWidth={1.8}
-                    />
-                  }
-                  text="تجربة تدريبية متميزة"
-                />
+                <Feature icon={<Star size={24} strokeWidth={1.8} />} text="تجربة تدريبية متميزة" />
               </div>
             </div>
           </div>
@@ -464,22 +432,14 @@ export default function ResetPassword() {
                         text-[#64748B]
                       "
                     >
-                      <LockKeyhole
-                        size={20}
-                        strokeWidth={1.8}
-                      />
+                      <LockKeyhole size={20} strokeWidth={1.8} />
                     </span>
 
-                    <button data-tadreeb-motion="button"
+                    <button
+                      data-tadreeb-motion="button"
                       type="button"
-                      onClick={() =>
-                        setShowPassword((previous) => !previous)
-                      }
-                      aria-label={
-                        showPassword
-                          ? "إخفاء كلمة المرور"
-                          : "إظهار كلمة المرور"
-                      }
+                      onClick={() => setShowPassword((previous) => !previous)}
+                      aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                       className="
                         absolute
                         left-[10px]
@@ -508,11 +468,7 @@ export default function ResetPassword() {
                         hover:text-[#09379A]
                       "
                     >
-                      {showPassword ? (
-                        <EyeOff size={20} strokeWidth={1.8} />
-                      ) : (
-                        <Eye size={20} strokeWidth={1.8} />
-                      )}
+                      {showPassword ? <EyeOff size={20} strokeWidth={1.8} /> : <Eye size={20} strokeWidth={1.8} />}
                     </button>
                   </div>
                 </div>
@@ -542,11 +498,7 @@ export default function ResetPassword() {
                     <input
                       id="confirmPassword"
                       name="confirmPassword"
-                      type={
-                        showConfirmPassword
-                          ? "text"
-                          : "password"
-                      }
+                      type={showConfirmPassword ? "text" : "password"}
                       value={form.confirmPassword}
                       onChange={handleChange}
                       autoComplete="new-password"
@@ -594,24 +546,14 @@ export default function ResetPassword() {
                         text-[#64748B]
                       "
                     >
-                      <LockKeyhole
-                        size={20}
-                        strokeWidth={1.8}
-                      />
+                      <LockKeyhole size={20} strokeWidth={1.8} />
                     </span>
 
-                    <button data-tadreeb-motion="button"
+                    <button
+                      data-tadreeb-motion="button"
                       type="button"
-                      onClick={() =>
-                        setShowConfirmPassword(
-                          (previous) => !previous
-                        )
-                      }
-                      aria-label={
-                        showConfirmPassword
-                          ? "إخفاء كلمة المرور"
-                          : "إظهار كلمة المرور"
-                      }
+                      onClick={() => setShowConfirmPassword((previous) => !previous)}
+                      aria-label={showConfirmPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                       className="
                         absolute
                         left-[10px]
@@ -652,15 +594,9 @@ export default function ResetPassword() {
                 {/* PASSWORD REQUIREMENTS */}
 
                 <div className="mt-[18px] space-y-[7px]">
-                  <PasswordRequirement
-                    valid={passwordChecks.length}
-                    text="8 أحرف على الأقل"
-                  />
+                  <PasswordRequirement valid={passwordChecks.length} text="8 أحرف على الأقل" />
 
-                  <PasswordRequirement
-                    valid={passwordChecks.number}
-                    text="تحتوي على رقم"
-                  />
+                  <PasswordRequirement valid={passwordChecks.number} text="تحتوي على رقم" />
                 </div>
 
                 {/* ERROR */}
@@ -689,7 +625,8 @@ export default function ResetPassword() {
 
                 {/* SAVE */}
 
-                <button data-tadreeb-motion="button"
+                <button
+                  data-tadreeb-motion="button"
                   type="submit"
                   dir="ltr"
                   className="
@@ -725,14 +662,9 @@ export default function ResetPassword() {
                     active:scale-[0.995]
                   "
                 >
-                  <ArrowLeft
-                    size={16}
-                    strokeWidth={2}
-                  />
+                  <ArrowLeft size={16} strokeWidth={2} />
 
-                  <span dir="rtl">
-                    حفظ كلمة المرور
-                  </span>
+                  <span dir="rtl">حفظ كلمة المرور</span>
                 </button>
               </form>
             ) : (
@@ -764,10 +696,7 @@ export default function ResetPassword() {
                     text-[#15803D]
                   "
                 >
-                  <CheckCircle2
-                    size={30}
-                    strokeWidth={1.8}
-                  />
+                  <CheckCircle2 size={30} strokeWidth={1.8} />
                 </div>
 
                 <h1
@@ -796,7 +725,8 @@ export default function ResetPassword() {
                   تم حفظ كلمة المرور الجديدة بنجاح، يمكنك الآن تسجيل الدخول.
                 </p>
 
-                <button data-tadreeb-motion="button"
+                <button
+                  data-tadreeb-motion="button"
                   type="button"
                   dir="ltr"
                   onClick={() => navigate("/")}
@@ -824,9 +754,7 @@ export default function ResetPassword() {
                 >
                   <ArrowLeft size={16} />
 
-                  <span dir="rtl">
-                    الانتقال إلى تسجيل الدخول
-                  </span>
+                  <span dir="rtl">الانتقال إلى تسجيل الدخول</span>
                 </button>
               </div>
             )}
@@ -866,10 +794,7 @@ export default function ResetPassword() {
    PASSWORD REQUIREMENT
 ========================================================= */
 
-function PasswordRequirement({
-  valid,
-  text,
-}) {
+function PasswordRequirement({ valid, text }) {
   return (
     <div
       className={`
@@ -880,17 +805,10 @@ function PasswordRequirement({
         text-[11px]
         font-medium
 
-        ${
-          valid
-            ? "text-[#15803D]"
-            : "text-[#94A3B8]"
-        }
+        ${valid ? "text-[#15803D]" : "text-[#94A3B8]"}
       `}
     >
-      <CheckCircle2
-        size={14}
-        strokeWidth={1.8}
-      />
+      <CheckCircle2 size={14} strokeWidth={1.8} />
 
       <span>{text}</span>
     </div>

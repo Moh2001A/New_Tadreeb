@@ -52,32 +52,83 @@ export default function ForgotPassword() {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div>
-              <label htmlFor="provider-reset-email" className="mb-2 block text-[13px] font-semibold text-[#172338]">البريد الإلكتروني للجهة <span className="mr-1 text-red-600">*</span></label>
+              <label htmlFor="provider-reset-email" className="mb-2 block text-[13px] font-semibold text-[#172338]">
+                البريد الإلكتروني للجهة <span className="mr-1 text-red-600">*</span>
+              </label>
               <div className="relative">
-                <input id="provider-reset-email" type="email" dir="ltr" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="name@company.ps" autoComplete="email" className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-4 text-left text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`} />
-                <Mail size={19} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+                <input
+                  id="provider-reset-email"
+                  type="email"
+                  dir="ltr"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setError("");
+                  }}
+                  placeholder="name@company.ps"
+                  autoComplete="email"
+                  className={`h-11 w-full rounded-[8px] border bg-white pl-11 pr-4 text-left text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+                />
+                <Mail
+                  size={19}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+                />
               </div>
               {error && <ErrorMessage>{error}</ErrorMessage>}
             </div>
 
-            <button type="submit" disabled={submitting} data-tadreeb-motion="button" className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286] disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={submitting}
+              data-tadreeb-motion="button"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0B3286] disabled:opacity-60"
+            >
               {submitting ? "جارٍ إرسال الرابط..." : "إرسال الرابط"}
             </button>
-            <button type="button" onClick={() => navigate("/training-provider/login")} className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#D7DFEB] bg-white text-[13px] font-semibold text-[#334155] transition hover:border-[#AFC1E2] hover:bg-[#F8FAFC]">
+            <button
+              type="button"
+              onClick={() => navigate("/training-provider/login")}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#D7DFEB] bg-white text-[13px] font-semibold text-[#334155] transition hover:border-[#AFC1E2] hover:bg-[#F8FAFC]"
+            >
               العودة لتسجيل الدخول <ArrowLeft size={16} />
             </button>
           </form>
         </>
       ) : (
         <div className="text-center">
-          <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]"><CheckCircle2 size={37} /></div>
+          <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
+            <CheckCircle2 size={37} />
+          </div>
           <h1 className="mt-6 text-[27px] font-bold text-[#172338] sm:text-[31px]">تحقق من بريدك</h1>
-          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">إذا كان البريد مسجلاً لدينا، فسيتم إرسال رابط إعادة التعيين إليه.</p>
-          <p className="mt-3 break-all text-[13px] font-semibold text-[#103B9B]" dir="ltr">{email}</p>
-          <div className="mt-6 rounded-lg border border-[#E1E7F0] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#64748B]">هذه محاكاة لواجهة استعادة كلمة المرور؛ لن يصل بريد فعلي قبل ربط خدمة إرسال البريد.</div>
-          <button type="button" onClick={resend} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D7DFEB] text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F8FAFC]"><RefreshCw size={16} />إعادة إرسال الرابط</button>
-          {resendMessage && <p role="status" className="mt-2 text-[11px] leading-5 text-[#64748B]">{resendMessage}</p>}
-          <button type="button" onClick={() => navigate("/training-provider/login")} className="mt-5 text-[13px] font-semibold text-[#103B9B] hover:underline">العودة لتسجيل الدخول</button>
+          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
+            إذا كان البريد مسجلاً لدينا، فسيتم إرسال رابط إعادة التعيين إليه.
+          </p>
+          <p className="mt-3 break-all text-[13px] font-semibold text-[#103B9B]" dir="ltr">
+            {email}
+          </p>
+          <div className="mt-6 rounded-lg border border-[#E1E7F0] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#64748B]">
+            هذه محاكاة لواجهة استعادة كلمة المرور؛ لن يصل بريد فعلي قبل ربط خدمة إرسال البريد.
+          </div>
+          <button
+            type="button"
+            onClick={resend}
+            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D7DFEB] text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F8FAFC]"
+          >
+            <RefreshCw size={16} />
+            إعادة إرسال الرابط
+          </button>
+          {resendMessage && (
+            <p role="status" className="mt-2 text-[11px] leading-5 text-[#64748B]">
+              {resendMessage}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate("/training-provider/login")}
+            className="mt-5 text-[13px] font-semibold text-[#103B9B] hover:underline"
+          >
+            العودة لتسجيل الدخول
+          </button>
         </div>
       )}
     </AuthLayout>
@@ -85,5 +136,10 @@ export default function ForgotPassword() {
 }
 
 function ErrorMessage({ children }) {
-  return <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600"><AlertCircle size={13} />{children}</p>;
+  return (
+    <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600">
+      <AlertCircle size={13} />
+      {children}
+    </p>
+  );
 }

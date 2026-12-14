@@ -9,9 +9,7 @@ export function getAcademicDecisionRecord(applicationId) {
   if (typeof window === "undefined") return null;
   try {
     const records = JSON.parse(localStorage.getItem(ADMIN_KEY) || "[]");
-    return Array.isArray(records)
-      ? records.find(row => String(row.id) === String(applicationId)) || null
-      : null;
+    return Array.isArray(records) ? records.find((row) => String(row.id) === String(applicationId)) || null : null;
   } catch {
     return null;
   }

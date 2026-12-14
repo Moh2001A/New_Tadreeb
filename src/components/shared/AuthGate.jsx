@@ -22,7 +22,7 @@ const PORTALS = [
 export default function AuthGate({ children }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const portal = PORTALS.find(item => pathname.startsWith(item.prefix));
+  const portal = PORTALS.find((item) => pathname.startsWith(item.prefix));
 
   useEffect(() => {
     const onExpired = () => {
@@ -33,7 +33,7 @@ export default function AuthGate({ children }) {
     return () => window.removeEventListener("tadreeb-session-expired", onExpired);
   }, [navigate, portal]);
 
-  if (PUBLIC_PATHS.some(pattern => pattern.test(pathname)) || !portal) return children;
+  if (PUBLIC_PATHS.some((pattern) => pattern.test(pathname)) || !portal) return children;
 
   const user = getCurrentUser();
   if (!user) return <Navigate to={portal.login} replace />;

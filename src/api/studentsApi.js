@@ -25,7 +25,10 @@ export async function fetchStudent(idOrUsername) {
   // Otherwise search by username / university_id
   const results = await apiList(`/students/?search=${encodeURIComponent(idOrUsername)}`);
   const found = results.find(
-    s => String(s.university_id) === String(idOrUsername) || String(s.user_id) === String(idOrUsername) || String(s.id) === String(idOrUsername)
+    (s) =>
+      String(s.university_id) === String(idOrUsername) ||
+      String(s.user_id) === String(idOrUsername) ||
+      String(s.id) === String(idOrUsername),
   );
   return found ? normalizeStudent(found) : null;
 }
@@ -83,7 +86,7 @@ export async function createStudent({
 
   // 2. Fetch the newly created student profile
   const students = await apiList(`/students/?search=${encodeURIComponent(user.username)}`);
-  const profile = students.find(s => s.user_id === user.id || s.university_id === user.username);
+  const profile = students.find((s) => s.user_id === user.id || s.university_id === user.username);
 
   // 3. Update department, specialization, and phone if provided
   if (profile && (department || specialization || phone)) {

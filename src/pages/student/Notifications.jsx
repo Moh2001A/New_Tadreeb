@@ -2,15 +2,7 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  ArrowLeft,
-  Bell,
-  BookOpen,
-  Check,
-  ClipboardCheck,
-  FileText,
-  Megaphone,
-} from "lucide-react";
+import { ArrowLeft, Bell, BookOpen, Check, ClipboardCheck, FileText, Megaphone } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -28,28 +20,30 @@ const KIND_VIEW = {
 async function loadNotifications() {
   const rows = await fetchNotifications();
 
-  return rows
-    // Remove the policy notice: its destination page is not available in this project.
-    .filter(item => !String(item.title || "").includes("تحديث سياسة التدريب الميداني"))
-    .map(item => {
-      const [category, fallbackTarget] = KIND_VIEW[item.kind] || ["إشعار", null];
-      const title = String(item.title || "");
+  return (
+    rows
+      // Remove the policy notice: its destination page is not available in this project.
+      .filter((item) => !String(item.title || "").includes("تحديث سياسة التدريب الميداني"))
+      .map((item) => {
+        const [category, fallbackTarget] = KIND_VIEW[item.kind] || ["إشعار", null];
+        const title = String(item.title || "");
 
-      // Use verified application routes for the two supported public/student notices.
-      // The registration announcement must always open the student's opportunities page,
-      // even if an old browser snapshot or API record contains a stale homepage URL.
-      let target = item.targetPath || item.target_url || item.url || fallbackTarget;
-      if (title.includes("فتح باب التسجيل")) target = "/student/opportunities";
-      if (title.includes("ورشة كتابة السيرة الذاتية")) target = "/workshops-announcements?event=2";
+        // Use verified application routes for the two supported public/student notices.
+        // The registration announcement must always open the student's opportunities page,
+        // even if an old browser snapshot or API record contains a stale homepage URL.
+        let target = item.targetPath || item.target_url || item.url || fallbackTarget;
+        if (title.includes("فتح باب التسجيل")) target = "/student/opportunities";
+        if (title.includes("ورشة كتابة السيرة الذاتية")) target = "/workshops-announcements?event=2";
 
-      return {
-        ...item,
-        type: item.kind,
-        category,
-        target,
-        time: new Date(item.time).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }),
-      };
-    });
+        return {
+          ...item,
+          type: item.kind,
+          category,
+          target,
+          time: new Date(item.time).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }),
+        };
+      })
+  );
 }
 
 export default function Notifications() {
@@ -59,21 +53,16 @@ export default function Notifications() {
 
   const loaded = useApi(loadNotifications, [], []);
   const [readIds, setReadIds] = useState(() => new Set());
-  const notifications = (loaded.data || []).map(item =>
-    readIds.has(item.id) ? { ...item, unread: false } : item,
-  );
-  const setNotifications = update => {
+  const notifications = (loaded.data || []).map((item) => (readIds.has(item.id) ? { ...item, unread: false } : item));
+  const setNotifications = (update) => {
     const next = update(notifications);
-    setReadIds(new Set(next.filter(item => !item.unread).map(item => item.id)));
+    setReadIds(new Set(next.filter((item) => !item.unread).map((item) => item.id)));
   };
 
-  const unreadCount = notifications.filter(
-    (notification) => notification.unread
-  ).length;
+  const unreadCount = notifications.filter((notification) => notification.unread).length;
 
-  const visibleNotifications = filter === "unread"
-    ? notifications.filter((notification) => notification.unread)
-    : notifications;
+  const visibleNotifications =
+    filter === "unread" ? notifications.filter((notification) => notification.unread) : notifications;
 
   const markAllAsRead = () => {
     markAllNotificationsRead().catch(() => {});
@@ -81,7 +70,7 @@ export default function Notifications() {
       previous.map((notification) => ({
         ...notification,
         unread: false,
-      }))
+      })),
     );
   };
 
@@ -94,8 +83,8 @@ export default function Notifications() {
               ...item,
               unread: false,
             }
-          : item
-      )
+          : item,
+      ),
     );
 
     if (notification.target) {
@@ -198,11 +187,10 @@ export default function Notifications() {
                 xl:text-[13px]
                student-page-breadcrumb tadreeb-page-breadcrumb"
             >
-              <button data-tadreeb-motion="button"
+              <button
+                data-tadreeb-motion="button"
                 type="button"
-                onClick={() =>
-                  navigate("/student/dashboard")
-                }
+                onClick={() => navigate("/student/dashboard")}
                 className="
                   border-0
                   bg-transparent
@@ -216,9 +204,7 @@ export default function Notifications() {
                 الرئيسية
               </button>
 
-              <span className="text-[#94A3B8]">
-                ›
-              </span>
+              <span className="text-[#94A3B8]">›</span>
 
               <span
                 className="
@@ -278,8 +264,7 @@ export default function Notifications() {
                     sm:leading-[24px]
                   "
                 >
-                  تابع آخر التحديثات والإعلانات المتعلقة
-                  بمسارك في التدريب الميداني
+                  تابع آخر التحديثات والإعلانات المتعلقة بمسارك في التدريب الميداني
                 </p>
               </div>
             </section>
@@ -318,9 +303,7 @@ export default function Notifications() {
               >
                 <button
                   type="button"
-                  onClick={() =>
-                    setFilter("all")
-                  }
+                  onClick={() => setFilter("all")}
                   className={`
                     flex
                     h-[38px]
@@ -336,11 +319,7 @@ export default function Notifications() {
                     font-medium
                     transition
                     sm:flex-none
-                    ${
-                      filter === "all"
-                        ? "bg-[#103B9B] text-white"
-                        : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
-                    }
+                    ${filter === "all" ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"}
                   `}
                 >
                   الكل
@@ -348,9 +327,7 @@ export default function Notifications() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setFilter("unread")
-                  }
+                  onClick={() => setFilter("unread")}
                   className={`
                     flex
                     h-[38px]
@@ -367,15 +344,10 @@ export default function Notifications() {
                     font-medium
                     transition
                     sm:flex-none
-                    ${
-                      filter === "unread"
-                        ? "bg-[#103B9B] text-white"
-                        : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
-                    }
+                    ${filter === "unread" ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"}
                   `}
                 >
                   غير مقروءة
-
                   {unreadCount > 0 && (
                     <span
                       className="
@@ -400,7 +372,8 @@ export default function Notifications() {
 
               {/* MARK ALL */}
 
-              <button data-tadreeb-motion="button"
+              <button
+                data-tadreeb-motion="button"
                 type="button"
                 onClick={markAllAsRead}
                 disabled={unreadCount === 0}
@@ -431,11 +404,7 @@ export default function Notifications() {
                   }
                 `}
               >
-                <Check
-                  size={14}
-                  strokeWidth={2}
-                />
-
+                <Check size={14} strokeWidth={2} />
                 تحديد الكل كمقروء
               </button>
             </section>
@@ -455,29 +424,21 @@ export default function Notifications() {
               "
             >
               {visibleNotifications.length > 0 ? (
-                visibleNotifications.map(
-                  (notification) => (
-                    <NotificationCard
-                      key={notification.id}
-                      notification={
-                        notification
-                      }
-                      onClick={() =>
-                        openNotification(
-                          notification
-                        )
-                      }
-                    />
-                  )
-                )
+                visibleNotifications.map((notification) => (
+                  <NotificationCard
+                    key={notification.id}
+                    notification={notification}
+                    onClick={() => openNotification(notification)}
+                  />
+                ))
               ) : (
                 <EmptyNotifications />
               )}
             </section>
           </div>
-        
-            <AcademicFooter audience="student" />
-          </main>
+
+          <AcademicFooter audience="student" />
+        </main>
       </div>
     </div>
   );
@@ -487,42 +448,30 @@ export default function Notifications() {
    NOTIFICATION CARD
 ========================================================= */
 
-function NotificationCard({
-  notification,
-  onClick,
-}) {
+function NotificationCard({ notification, onClick }) {
   const config = {
     application: {
       icon: ClipboardCheck,
-      iconBox:
-        "bg-[#EEF4FF] text-[#09379A]",
+      iconBox: "bg-[#EEF4FF] text-[#09379A]",
     },
 
     training: {
       icon: BookOpen,
-      iconBox:
-        "bg-[#ECFEFF] text-[#0891B2]",
+      iconBox: "bg-[#ECFEFF] text-[#0891B2]",
     },
 
     report: {
       icon: FileText,
-      iconBox:
-        "bg-[#F8FAFC] text-[#475569]",
+      iconBox: "bg-[#F8FAFC] text-[#475569]",
     },
 
     announcement: {
       icon: Megaphone,
-      iconBox:
-        "bg-[#EFFAFF] text-[#0284C7]",
+      iconBox: "bg-[#EFFAFF] text-[#0284C7]",
     },
   };
 
-  const {
-    icon: Icon,
-    iconBox,
-  } =
-    config[notification.type] ||
-    config.report;
+  const { icon: Icon, iconBox } = config[notification.type] || config.report;
 
   return (
     // The whole card opens the notification; the arrow button stays as a visible affordance.
@@ -622,10 +571,7 @@ function NotificationCard({
               ${iconBox}
             `}
           >
-            <Icon
-              size={21}
-              strokeWidth={1.7}
-            />
+            <Icon size={21} strokeWidth={1.7} />
           </div>
 
           {/* TEXT */}
@@ -749,9 +695,13 @@ function NotificationCard({
             OPEN BUTTON
         ================================================== */}
 
-        <button data-tadreeb-motion="button"
+        <button
+          data-tadreeb-motion="button"
           type="button"
-          onClick={(event) => { event.stopPropagation(); onClick(); }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClick();
+          }}
           tabIndex={-1}
           aria-hidden="true"
           className="
@@ -783,14 +733,9 @@ function NotificationCard({
             md:bg-transparent
           "
         >
-          <span className="md:hidden">
-            فتح الإشعار
-          </span>
+          <span className="md:hidden">فتح الإشعار</span>
 
-          <ArrowLeft
-            size={18}
-            strokeWidth={1.7}
-          />
+          <ArrowLeft size={18} strokeWidth={1.7} />
         </button>
       </div>
     </article>
@@ -831,10 +776,7 @@ function EmptyNotifications() {
           text-[#09379A]
         "
       >
-        <Bell
-          size={25}
-          strokeWidth={1.7}
-        />
+        <Bell size={25} strokeWidth={1.7} />
       </div>
 
       <h3
@@ -861,8 +803,7 @@ function EmptyNotifications() {
           sm:text-[12px]
         "
       >
-        لا توجد إشعارات مطابقة للحالة المحددة حاليا.
-        ستظهر هنا أي تحديثات جديدة تخص تدريبك الميداني.
+        لا توجد إشعارات مطابقة للحالة المحددة حاليا. ستظهر هنا أي تحديثات جديدة تخص تدريبك الميداني.
       </p>
     </div>
   );

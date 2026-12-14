@@ -12,7 +12,10 @@ export function fetchStats() {
 
 function toRequest(a) {
   const first = a.preferences?.[0];
-  const decision = a.history?.slice().reverse().find(step => ["accepted", "rejected"].includes(step.to_status));
+  const decision = a.history
+    ?.slice()
+    .reverse()
+    .find((step) => ["accepted", "rejected"].includes(step.to_status));
   return {
     id: String(a.id),
     applicationId: a.id,
@@ -45,7 +48,7 @@ function toRequest(a) {
 
 /** Applications the coordinator works on (drafts aren't shown to staff). */
 export async function fetchRequests() {
-  return (await apiList("/applications/")).filter(a => a.status !== "draft").map(toRequest);
+  return (await apiList("/applications/")).filter((a) => a.status !== "draft").map(toRequest);
 }
 
 export async function fetchRequest(id) {
@@ -82,7 +85,10 @@ export async function decideRequest(request, status) {
     // Demo shortcut until the page gets a supervisor picker: the first active supervisor.
     const [supervisor] = await apiList("/users/?role=supervisor&is_active=true");
     if (!supervisor) return `${notes[0]}. لا يوجد مشرف أكاديمي لتعيينه، أضف مشرفًا ثم وزّع الطالب.`;
-    application = await api(`/applications/${id}/assign-supervisor/`, { method: "POST", body: { supervisor: supervisor.id } });
+    application = await api(`/applications/${id}/assign-supervisor/`, {
+      method: "POST",
+      body: { supervisor: supervisor.id },
+    });
     notes.push(`وتعيين ${supervisor.full_name || supervisor.username} مشرفًا`);
   }
   const first = application.preferences?.[0];

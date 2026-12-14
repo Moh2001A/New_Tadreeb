@@ -3,7 +3,12 @@ import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import NotificationList from "../../components/shared/NotificationList";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
-import { getRoleNotifications, markAllRoleNotificationsRead, markRoleNotificationRead, subscribeRoleNotifications } from "../../services/roleNotifications";
+import {
+  getRoleNotifications,
+  markAllRoleNotificationsRead,
+  markRoleNotificationRead,
+  subscribeRoleNotifications,
+} from "../../services/roleNotifications";
 
 const READ_KEY = "tadreeb-admin-notifications-read-v1";
 
@@ -26,7 +31,10 @@ export default function AdminNotifications() {
     const refreshOrgs = () => setOrganizations(getOrganizations());
     window.addEventListener(ORGANIZATIONS_EVENT, refreshOrgs);
     const stop = subscribeRoleNotifications(() => setEvents(getRoleNotifications("admin")));
-    return () => { window.removeEventListener(ORGANIZATIONS_EVENT, refreshOrgs); stop(); };
+    return () => {
+      window.removeEventListener(ORGANIZATIONS_EVENT, refreshOrgs);
+      stop();
+    };
   }, []);
 
   // System events (new proposals, uploaded forms, provider registrations...) plus a standing
@@ -37,9 +45,15 @@ export default function AdminNotifications() {
     if (pending.length) {
       const id = `pending-organizations-${pending.length}`;
       list.push({
-        id, kind: "organization", target: "/admin/training-organizations", read: read.has(id),
+        id,
+        kind: "organization",
+        target: "/admin/training-organizations",
+        read: read.has(id),
         title: `${pending.length} ${pending.length === 1 ? "جهة بانتظار اعتمادك" : "جهات بانتظار اعتمادك"}`,
-        message: pending.slice(0, 3).map((item) => item.name).join("، "),
+        message: pending
+          .slice(0, 3)
+          .map((item) => item.name)
+          .join("، "),
         createdAt: pending[0]?.requestDate || "",
       });
     }
@@ -68,9 +82,11 @@ export default function AdminNotifications() {
       <div dir="rtl" className="space-y-5">
         <header>
           <h1 className="m-0 text-[25px] font-bold text-[#17233B] sm:text-[28px]">الإشعارات</h1>
-          <p className="mt-1 text-[12px] leading-6 text-[#64748B] sm:text-[13px]">آخر المستجدات التي تحتاج إلى متابعتك</p>
+          <p className="mt-1 text-[12px] leading-6 text-[#64748B] sm:text-[13px]">
+            آخر المستجدات التي تحتاج إلى متابعتك
+          </p>
         </header>
-        <NotificationList items={items} onOpen={open} onMarkAllRead={markAll}/>
+        <NotificationList items={items} onOpen={open} onMarkAllRead={markAll} />
       </div>
     </AdminPageLayout>
   );

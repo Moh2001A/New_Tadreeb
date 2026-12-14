@@ -17,7 +17,7 @@ export class ApiError extends Error {
 // The backend answers errors in Arabic, as {"detail": "..."}, ["..."] or {"field": ["..."]}.
 function errorMessage(data, status) {
   if (typeof data === "string" && data.trim() && !data.trim().startsWith("<")) return data;
-  if (Array.isArray(data)) return data.map(item => errorMessage(item, status)).join(" ");
+  if (Array.isArray(data)) return data.map((item) => errorMessage(item, status)).join(" ");
   if (data && typeof data === "object") {
     if (data.detail) return errorMessage(data.detail, status);
     const first = Object.values(data)[0];
@@ -57,14 +57,16 @@ async function refreshTokens() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh: tokens.refresh }),
   })
-    .then(async response => {
+    .then(async (response) => {
       if (!response.ok) return false;
       const data = await response.json();
       setTokens({ access: data.access, refresh: data.refresh || tokens.refresh });
       return true;
     })
     .catch(() => false)
-    .finally(() => { refreshing = null; });
+    .finally(() => {
+      refreshing = null;
+    });
   return refreshing;
 }
 
@@ -139,8 +141,12 @@ export async function apiDownload(path, filename) {
     const blob = new Blob(["هذا الملف تجريبي - Demo Mode"], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = url; link.download = filename.replace(/\.pdf$/i, ".txt");
-    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    link.href = url;
+    link.download = filename.replace(/\.pdf$/i, ".txt");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
     return;
   }
   let response = await send(path);

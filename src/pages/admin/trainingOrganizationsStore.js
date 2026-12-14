@@ -12,28 +12,30 @@ let cachedProviders = [];
 let hasFetched = false;
 let isFetching = false;
 
-const demoSeed = () => [{
-  id: "1",
-  name: "شركة القدس للاتصالات",
-  type: "شركة",
-  sector: "تقنية المعلومات",
-  specializations: ["البرمجيات وقواعد البيانات"],
-  location: "غزة",
-  city: "غزة",
-  address: "",
-  students: 5,
-  capacity: 5,
-  seats: 5,
-  status: "approved",
-  approvalStatus: "معتمدة",
-  phone: "0599000000",
-  email: "demo_provider@demo.tadreeb.local",
-  supervisor: "مشرف الجهة التجريبية",
-  contact_name: "مشرف الجهة التجريبية",
-  contact_phone: "0599000000",
-  requestDate: "2026/12/01",
-  source: "demo-seed",
-}];
+const demoSeed = () => [
+  {
+    id: "1",
+    name: "شركة القدس للاتصالات",
+    type: "شركة",
+    sector: "تقنية المعلومات",
+    specializations: ["البرمجيات وقواعد البيانات"],
+    location: "غزة",
+    city: "غزة",
+    address: "",
+    students: 5,
+    capacity: 5,
+    seats: 5,
+    status: "approved",
+    approvalStatus: "معتمدة",
+    phone: "0599000000",
+    email: "demo_provider@demo.tadreeb.local",
+    supervisor: "مشرف الجهة التجريبية",
+    contact_name: "مشرف الجهة التجريبية",
+    contact_phone: "0599000000",
+    requestDate: "2026/12/01",
+    source: "demo-seed",
+  },
+];
 
 function readDemoOrganizations() {
   if (typeof window === "undefined") return cachedProviders;
@@ -43,7 +45,9 @@ function readDemoOrganizations() {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed)) return parsed;
     }
-  } catch { /* use the demo seed */ }
+  } catch {
+    /* use the demo seed */
+  }
   const seeded = demoSeed();
   writeDemoOrganizations(seeded);
   return seeded;
@@ -51,16 +55,17 @@ function readDemoOrganizations() {
 
 function writeDemoOrganizations(rows) {
   if (typeof window === "undefined") return;
-  try { localStorage.setItem(DEMO_ORGANIZATIONS_KEY, JSON.stringify(rows)); } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(DEMO_ORGANIZATIONS_KEY, JSON.stringify(rows));
+  } catch {
+    /* storage unavailable */
+  }
   window.dispatchEvent(new Event(ORGANIZATIONS_EVENT));
 }
 
 function mapProvider(p) {
-  const status = p.status === "approved"
-    ? "approved"
-    : (p.status === "rejected" || p.status === "suspended")
-      ? "rejected"
-      : "pending";
+  const status =
+    p.status === "approved" ? "approved" : p.status === "rejected" || p.status === "suspended" ? "rejected" : "pending";
   return {
     ...p,
     id: p.id,
@@ -101,7 +106,9 @@ export function refreshOrganizations() {
       window.dispatchEvent(new Event(ORGANIZATIONS_EVENT));
     })
     .catch(() => {})
-    .finally(() => { isFetching = false; });
+    .finally(() => {
+      isFetching = false;
+    });
 }
 
 if (typeof window !== "undefined") {
@@ -135,7 +142,9 @@ function nextLocalId(rows) {
 
 function normalizeLocalOrganization(data, id) {
   const name = String(data.name || "").trim();
-  const email = String(data.email || data.contact_email || "").trim().toLowerCase();
+  const email = String(data.email || data.contact_email || "")
+    .trim()
+    .toLowerCase();
   const status = data.status || "pending";
   const seats = Number(data.capacity ?? data.seats ?? data.students ?? 0);
   return mapProvider({
@@ -167,7 +176,9 @@ export function createOrganization(data) {
   const name = String(data.name || "").trim();
   if (!name) throw new Error("اسم الجهة مطلوب");
 
-  const email = String(data.email || data.contact_email || "").trim().toLowerCase();
+  const email = String(data.email || data.contact_email || "")
+    .trim()
+    .toLowerCase();
   if (email && findOrganizationByEmail(email)) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب أخرى.");
 
   if (DEMO_MODE) {
@@ -206,8 +217,11 @@ export function saveOrganization(org) {
 
   if (DEMO_MODE) {
     const rows = readDemoOrganizations();
-    const updated = normalizeLocalOrganization({ ...(rows.find((item) => String(item.id) === String(org.id)) || {}), ...org }, org.id);
-    cachedProviders = rows.map((item) => String(item.id) === String(org.id) ? updated : mapProvider(item));
+    const updated = normalizeLocalOrganization(
+      { ...(rows.find((item) => String(item.id) === String(org.id)) || {}), ...org },
+      org.id,
+    );
+    cachedProviders = rows.map((item) => (String(item.id) === String(org.id) ? updated : mapProvider(item)));
     hasFetched = true;
     writeDemoOrganizations(cachedProviders);
     return updated;
@@ -222,11 +236,12 @@ export function saveOrganization(org) {
   if (org.phone || org.contact_phone) body.contact_phone = org.phone || org.contact_phone;
   if (org.email || org.contact_email) body.contact_email = org.email || org.contact_email;
   if (org.capacity || org.students || org.seats) body.capacity = Number(org.capacity || org.students || org.seats);
-  if (org.status) body.status = org.status === "approved" ? "approved" : org.status === "rejected" ? "suspended" : "pending";
+  if (org.status)
+    body.status = org.status === "approved" ? "approved" : org.status === "rejected" ? "suspended" : "pending";
 
   return api(`/providers/${org.id}/`, { method: "PATCH", body }).then((updated) => {
     const mapped = mapProvider({ ...org, ...updated });
-    cachedProviders = cachedProviders.map((item) => String(item.id) === String(org.id) ? mapped : item);
+    cachedProviders = cachedProviders.map((item) => (String(item.id) === String(org.id) ? mapped : item));
     window.dispatchEvent(new Event(ORGANIZATIONS_EVENT));
     return mapped;
   });
@@ -244,14 +259,27 @@ export function deleteOrganization(id) {
       try {
         const accountKey = "tadreeb-provider-accounts-v1";
         const accounts = JSON.parse(localStorage.getItem(accountKey) || "[]");
-        const email = String(existing.email || existing.contact_email || "").trim().toLowerCase();
-        localStorage.setItem(accountKey, JSON.stringify(accounts.filter(account =>
-          String(account.organizationId) !== String(id) &&
-          (!email || String(account.email || "").trim().toLowerCase() !== email)
-        )));
+        const email = String(existing.email || existing.contact_email || "")
+          .trim()
+          .toLowerCase();
+        localStorage.setItem(
+          accountKey,
+          JSON.stringify(
+            accounts.filter(
+              (account) =>
+                String(account.organizationId) !== String(id) &&
+                (!email ||
+                  String(account.email || "")
+                    .trim()
+                    .toLowerCase() !== email),
+            ),
+          ),
+        );
         const activeKey = "cis-active-provider-organization-v1";
         if (sessionStorage.getItem(activeKey) === String(id)) sessionStorage.removeItem(activeKey);
-      } catch { /* keep organization removal successful if an optional demo account key is unavailable */ }
+      } catch {
+        /* keep organization removal successful if an optional demo account key is unavailable */
+      }
     }
     return true;
   }
@@ -272,9 +300,18 @@ export function findOrganizationByName(name) {
 }
 
 export function findOrganizationByEmail(email) {
-  const normalized = String(email || "").trim().toLowerCase();
+  const normalized = String(email || "")
+    .trim()
+    .toLowerCase();
   if (!normalized) return null;
-  return getOrganizations().find((item) => String(item.email || item.contact_email || "").trim().toLowerCase() === normalized) || null;
+  return (
+    getOrganizations().find(
+      (item) =>
+        String(item.email || item.contact_email || "")
+          .trim()
+          .toLowerCase() === normalized,
+    ) || null
+  );
 }
 
 export function canAcceptOrganization(name, organizationId) {

@@ -39,8 +39,7 @@ export function getStudentExternalTrainingRequest(studentId) {
 export function createExternalTrainingRequest(request) {
   const items = readAll();
   const existing = items.find(
-    (item) => String(item.studentId) === String(request.studentId) &&
-      item.status !== "rejected"
+    (item) => String(item.studentId) === String(request.studentId) && item.status !== "rejected",
   );
   if (existing && existing.status !== "needs_changes") {
     throw new Error("لديك طلب اعتماد تدريب خارجي قيد المراجعة بالفعل.");
@@ -54,8 +53,14 @@ export function createExternalTrainingRequest(request) {
     updatedAt: new Date().toISOString(),
     adminNote: "",
   };
-  writeAll([saved, ...items.filter(item => item.id !== saved.id)]);
-  pushRoleNotification({ audience: "admin", kind: "review", title: existing ? "أعاد طالب إرسال اقتراح فرصة بعد التعديل" : "طلب اعتماد فرصة خارجية جديد", message: `${saved.studentName || "طالب"} — ${saved.organizationName || "جهة تدريب"}. راجع الطلب واتخذ قرارك.`, target: "/admin/external-training-requests" });
+  writeAll([saved, ...items.filter((item) => item.id !== saved.id)]);
+  pushRoleNotification({
+    audience: "admin",
+    kind: "review",
+    title: existing ? "أعاد طالب إرسال اقتراح فرصة بعد التعديل" : "طلب اعتماد فرصة خارجية جديد",
+    message: `${saved.studentName || "طالب"} — ${saved.organizationName || "جهة تدريب"}. راجع الطلب واتخذ قرارك.`,
+    target: "/admin/external-training-requests",
+  });
   return saved;
 }
 
@@ -104,9 +109,19 @@ export function completeExternalTraining(id, evaluation) {
   writeAll(items);
   markStudentFormsApproved(items[index].studentId);
   const passed = evaluationPassed(evaluation);
-  notifyStudent(items[index].studentId, passed
-    ? { title: "اكتمل تدريبك — شهادتك جاهزة", message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. يمكنك الآن تحميل شهادة إنجاز التدريب.`, target_path: "/student/certificate" }
-    : { title: "صدرت نتيجة تدريبك", message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. اطّلع على التفاصيل في صفحة تدريبي.` });
+  notifyStudent(
+    items[index].studentId,
+    passed
+      ? {
+          title: "اكتمل تدريبك — شهادتك جاهزة",
+          message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. يمكنك الآن تحميل شهادة إنجاز التدريب.`,
+          target_path: "/student/certificate",
+        }
+      : {
+          title: "صدرت نتيجة تدريبك",
+          message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. اطّلع على التفاصيل في صفحة تدريبي.`,
+        },
+  );
   return items[index];
 }
 
@@ -117,9 +132,17 @@ export function updateExternalEvaluation(id, evaluation) {
   if (index < 0) throw new Error("طلب التدريب غير موجود.");
   if (!items[index].trainingCompleted) throw new Error("لم يُقيَّم هذا التدريب بعد.");
   const now = new Date().toISOString();
-  items[index] = { ...items[index], evaluation: { ...evaluation, by: "admin", at: items[index].evaluation?.at || now, editedAt: now }, updatedAt: now };
+  items[index] = {
+    ...items[index],
+    evaluation: { ...evaluation, by: "admin", at: items[index].evaluation?.at || now, editedAt: now },
+    updatedAt: now,
+  };
   writeAll(items);
-  notifyStudent(items[index].studentId, { title: "تم تعديل نتيجة تدريبك", message: `عدّل المشرف الأكاديمي نتيجة تدريبك لدى ${items[index].organizationName}: النتيجة الآن ${resultLabel(evaluation)}.`, target_path: evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile" });
+  notifyStudent(items[index].studentId, {
+    title: "تم تعديل نتيجة تدريبك",
+    message: `عدّل المشرف الأكاديمي نتيجة تدريبك لدى ${items[index].organizationName}: النتيجة الآن ${resultLabel(evaluation)}.`,
+    target_path: evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile",
+  });
   return items[index];
 }
 
@@ -134,7 +157,10 @@ export function returnExternalForm(id, note) {
   items[index] = { ...items[index], formReturn: { note: note.trim(), at: now }, updatedAt: now };
   writeAll(items);
   returnStudentForms(items[index].studentId, note.trim());
-  notifyStudent(items[index].studentId, { title: "أُعيدت استمارة التقييم للتعديل", message: `أعاد المشرف الأكاديمي استمارة تدريبك: ${note.trim()} — ارفع نسخة صحيحة من صفحة تدريبي.` });
+  notifyStudent(items[index].studentId, {
+    title: "أُعيدت استمارة التقييم للتعديل",
+    message: `أعاد المشرف الأكاديمي استمارة تدريبك: ${note.trim()} — ارفع نسخة صحيحة من صفحة تدريبي.`,
+  });
   return items[index];
 }
 

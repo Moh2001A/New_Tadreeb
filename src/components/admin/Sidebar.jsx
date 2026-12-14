@@ -1,2 +1,4 @@
 import PortalSidebar from "../shared/PortalSidebar";
-export default function Sidebar() { return <PortalSidebar role="admin" />; }
+export default function Sidebar() {
+  return <PortalSidebar role="admin" />;
+}

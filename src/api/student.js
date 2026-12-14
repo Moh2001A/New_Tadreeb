@@ -1,7 +1,12 @@
 import { getCurrentUser } from "./auth";
 import { DEMO_USERS } from "./demoMode";
 import { DEMO_MODE } from "./demoMode";
-import { MOCK_TRAINING_OPPORTUNITIES, getMockOpportunity, getDemoApplication, saveDemoApplication } from "../data/mockTrainingOpportunities";
+import {
+  MOCK_TRAINING_OPPORTUNITIES,
+  getMockOpportunity,
+  getDemoApplication,
+  saveDemoApplication,
+} from "../data/mockTrainingOpportunities";
 // Student data from the backend, shaped like the fields the student pages already use.
 // Field names on the backend: docs/API_MAP.md, section 3.
 import { api, apiDownload, apiList } from "./client";
@@ -15,7 +20,8 @@ import { getWorkshopEvaluation, studentWorkshopProfile, workshopForStudent } fro
 const EXTERNAL_STATUS = { pending: "submitted", under_review: "under_review", approved: "accepted" };
 
 function externalApplicationRaw(request) {
-  const status = request?.status === "approved" && request.trainingCompleted ? "completed" : EXTERNAL_STATUS[request?.status];
+  const status =
+    request?.status === "approved" && request.trainingCompleted ? "completed" : EXTERNAL_STATUS[request?.status];
   if (!status) return null; // needs_changes / rejected: no open request
   const title = `تدريب خارجي${request.department ? ` — ${request.department}` : ""}`;
   const target = {
@@ -36,7 +42,9 @@ function externalApplicationRaw(request) {
     created_at: request.createdAt,
     supervisor_name: request.contactPerson || "",
     preferences: [{ rank: 1, ...target }],
-    placement: ["accepted", "completed"].includes(status) ? { ...target, start_date: request.startDate, end_date: request.endDate } : null,
+    placement: ["accepted", "completed"].includes(status)
+      ? { ...target, start_date: request.startDate, end_date: request.endDate }
+      : null,
     completed_hours: request.completedHours,
     evaluation: request.evaluation || null,
     completed_at: request.completedAt || "",
@@ -52,14 +60,27 @@ function currentWorkshopApplication(universityId) {
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const evaluation = getWorkshopEvaluation(workshop.id, universityId);
   const status = evaluation ? "completed" : String(workshop.date || "") <= today ? "in_training" : "accepted";
-  const target = { opportunity: workshop.id, opportunity_title: workshop.title, provider_name: "كلية الدراسات المتوسطة — ورشة هندسية", location: workshop.location, required_hours: workshop.hours };
+  const target = {
+    opportunity: workshop.id,
+    opportunity_title: workshop.title,
+    provider_name: "كلية الدراسات المتوسطة — ورشة هندسية",
+    location: workshop.location,
+    required_hours: workshop.hours,
+  };
   return toApplication({
-    id: `WS-${workshop.id}`, is_workshop: true, status, status_display: { completed: "مكتمل", in_training: "قيد الورشة", accepted: "مسجل في الورشة" }[status],
-    created_at: workshop.date, supervisor_name: workshop.trainer || "",
+    id: `WS-${workshop.id}`,
+    is_workshop: true,
+    status,
+    status_display: { completed: "مكتمل", in_training: "قيد الورشة", accepted: "مسجل في الورشة" }[status],
+    created_at: workshop.date,
+    supervisor_name: workshop.trainer || "",
     preferences: [{ rank: 1, ...target }],
     placement: { ...target, start_date: workshop.date, end_date: workshop.endDate || "" },
-    evaluation, completed_at: evaluation?.at || "", completed_hours: evaluation ? Number(workshop.hours) || 120 : 0,
-    workshop_schedule: workshop.time || "", workshop_description: workshop.description || "",
+    evaluation,
+    completed_at: evaluation?.at || "",
+    completed_hours: evaluation ? Number(workshop.hours) || 120 : 0,
+    workshop_schedule: workshop.time || "",
+    workshop_description: workshop.description || "",
   });
 }
 
@@ -84,18 +105,54 @@ export function overallStatus(status) {
 export function toOpportunity(o) {
   const requirements = Array.isArray(o.requirements)
     ? o.requirements
-    : String(o.requirements || "").split(/\r?\n/).filter(Boolean);
-  const skills = Array.isArray(o.skills) ? o.skills : String(o.skills || "").split(/\r?\n/).filter(Boolean);
+    : String(o.requirements || "")
+        .split(/\r?\n/)
+        .filter(Boolean);
+  const skills = Array.isArray(o.skills)
+    ? o.skills
+    : String(o.skills || "")
+        .split(/\r?\n/)
+        .filter(Boolean);
   // Backend/provider and demo sources may use different names for an open opportunity.
   // In particular, `active` must not be interpreted as `closed`.
-  const rawStatus = String(o.status ?? o.state ?? "").trim().toLowerCase();
-  const closedStatuses = ["closed", "full", "archived", "inactive", "unavailable", "cancelled", "canceled", "expired", "مغلقة", "مغلق"];
+  const rawStatus = String(o.status ?? o.state ?? "")
+    .trim()
+    .toLowerCase();
+  const closedStatuses = [
+    "closed",
+    "full",
+    "archived",
+    "inactive",
+    "unavailable",
+    "cancelled",
+    "canceled",
+    "expired",
+    "مغلقة",
+    "مغلق",
+  ];
   const openStatuses = ["open", "published", "available", "active", "approved", "مفتوحة", "متاحة", "نشطة"];
-  const explicitClosed = o.is_closed === true || o.is_closed === 1 || o.is_closed === "true" || o.closed === true || o.closed === 1 || o.closed === "true";
-  const explicitOpen = o.is_closed === false || o.is_closed === 0 || o.is_closed === "false" || o.closed === false || o.closed === 0 || o.closed === "false";
+  const explicitClosed =
+    o.is_closed === true ||
+    o.is_closed === 1 ||
+    o.is_closed === "true" ||
+    o.closed === true ||
+    o.closed === 1 ||
+    o.closed === "true";
+  const explicitOpen =
+    o.is_closed === false ||
+    o.is_closed === 0 ||
+    o.is_closed === "false" ||
+    o.closed === false ||
+    o.closed === 0 ||
+    o.closed === "false";
   const seats = o.free_seats ?? o.freeSeats ?? o.available_seats ?? o.availableSeats ?? o.remainingSeats;
-  const fullyBooked = seats !== undefined && seats !== null && seats !== "" && Number.isFinite(Number(seats)) && Number(seats) <= 0;
-  const closed = explicitClosed || closedStatuses.includes(rawStatus) || fullyBooked || (!explicitOpen && !!rawStatus && !openStatuses.includes(rawStatus));
+  const fullyBooked =
+    seats !== undefined && seats !== null && seats !== "" && Number.isFinite(Number(seats)) && Number(seats) <= 0;
+  const closed =
+    explicitClosed ||
+    closedStatuses.includes(rawStatus) ||
+    fullyBooked ||
+    (!explicitOpen && !!rawStatus && !openStatuses.includes(rawStatus));
   return {
     id: String(o.id),
     title: o.title || "فرصة تدريبية",
@@ -125,8 +182,10 @@ export function toOpportunity(o) {
     closure_reason: o.closure_reason || o.closed_reason || o.closureReason || o.close_reason || o.status_reason || "",
     imageUrl: o.image_url || o.image || "",
     // Field supervisor chosen by the training provider for this opportunity.
-    supervisor_name: o.supervisor_name || o.supervisorName || (typeof o.supervisor === "string" ? o.supervisor : "") || "",
-    supervisorName: o.supervisor_name || o.supervisorName || (typeof o.supervisor === "string" ? o.supervisor : "") || "",
+    supervisor_name:
+      o.supervisor_name || o.supervisorName || (typeof o.supervisor === "string" ? o.supervisor : "") || "",
+    supervisorName:
+      o.supervisor_name || o.supervisorName || (typeof o.supervisor === "string" ? o.supervisor : "") || "",
   };
 }
 
@@ -173,10 +232,24 @@ export function toApplication(a) {
 export async function fetchMyApplications() {
   if (DEMO_MODE) {
     const rows = await apiList("/applications/");
-    const applications = (rows || []).map((row) => toApplication({
-      ...row,
-      status_display: row.status_display || ({ draft: "مسودة", submitted: "قيد المراجعة", under_review: "قيد المراجعة", accepted: "مقبول من الإدارة", rejected: "مرفوض", in_training: "قيد التدريب", completed: "مكتمل", withdrawn: "تم سحب الطلب" }[row.status] || "قيد المراجعة"),
-    }));
+    const applications = (rows || []).map((row) =>
+      toApplication({
+        ...row,
+        status_display:
+          row.status_display ||
+          {
+            draft: "مسودة",
+            submitted: "قيد المراجعة",
+            under_review: "قيد المراجعة",
+            accepted: "مقبول من الإدارة",
+            rejected: "مرفوض",
+            in_training: "قيد التدريب",
+            completed: "مكتمل",
+            withdrawn: "تم سحب الطلب",
+          }[row.status] ||
+          "قيد المراجعة",
+      }),
+    );
     const user = getCurrentUser();
     const universityId = user?.university_id || user?.username;
     if (studentWorkshopProfile(universityId)) {
@@ -199,9 +272,14 @@ export async function withdrawApplication(applicationId) {
 export async function fetchMyApplication() {
   const rows = await fetchMyApplications();
   // Prefer the live request (accepted / in training / under review) over closed ones.
-  const rank = (row) => (["in_training", "completed", "certified"].includes(row.backendStatus) ? 0
-    : ["accepted", "assigned", "approved"].includes(row.backendStatus) ? 1
-      : ["rejected", "withdrawn", "draft"].includes(row.backendStatus) ? 3 : 2);
+  const rank = (row) =>
+    ["in_training", "completed", "certified"].includes(row.backendStatus)
+      ? 0
+      : ["accepted", "assigned", "approved"].includes(row.backendStatus)
+        ? 1
+        : ["rejected", "withdrawn", "draft"].includes(row.backendStatus)
+          ? 3
+          : 2;
   return [...rows].sort((a, b) => rank(a) - rank(b))[0] || null;
 }
 
@@ -210,7 +288,10 @@ const SPECIALIZATION_ALIASES = [
   { key: "media", names: ["تصميم ومونتاج", "التصميم والمونتاج"] },
   { key: "electronics", names: ["إلكترونيات صناعية", "إلكترونيات صناعية وتحكم"] },
   { key: "hydraulics", names: ["الهيدروليك والنيوماتيك", "هيدروليك", "الهيدروليك"] },
-  { key: "broadcast", names: ["التصميم الجرافيكي للفضائيات", "تصميم جرافيكي للفضائيات", "التصميم الجرافيكي والفنون الرقمية"] },
+  {
+    key: "broadcast",
+    names: ["التصميم الجرافيكي للفضائيات", "تصميم جرافيكي للفضائيات", "التصميم الجرافيكي والفنون الرقمية"],
+  },
 ];
 
 function normalizeSpecialization(value) {
@@ -223,9 +304,10 @@ function normalizeSpecialization(value) {
 
 function specializationKeyFromName(name) {
   const normalized = normalizeSpecialization(name);
-  return SPECIALIZATION_ALIASES.find((item) =>
-    item.names.some((alias) => normalizeSpecialization(alias) === normalized)
-  )?.key || "";
+  return (
+    SPECIALIZATION_ALIASES.find((item) => item.names.some((alias) => normalizeSpecialization(alias) === normalized))
+      ?.key || ""
+  );
 }
 
 async function getCurrentStudentSpecialization() {
@@ -237,14 +319,15 @@ async function getCurrentStudentSpecialization() {
 
     // Resolve the *authenticated student's* university ID, including older demo
     // sessions that only persisted the internal numeric account ID.
-    const demoAccount = DEMO_USERS.find((item) =>
-      item.role === "student" &&
-      (String(item.id) === String(user.id) ||
-        String(item.username) === String(user.username) ||
-        String(item.university_id) === String(user.university_id))
+    const demoAccount = DEMO_USERS.find(
+      (item) =>
+        item.role === "student" &&
+        (String(item.id) === String(user.id) ||
+          String(item.username) === String(user.username) ||
+          String(item.university_id) === String(user.university_id)),
     );
-    const studentId = user.university_id || user.username || user.student_id ||
-      user.studentId || demoAccount?.university_id;
+    const studentId =
+      user.university_id || user.username || user.student_id || user.studentId || demoAccount?.university_id;
     if (!studentId) {
       throw new Error("تعذر تحديد الرقم الجامعي للحساب الحالي.");
     }
@@ -262,10 +345,12 @@ async function getCurrentStudentSpecialization() {
 
   const profile = await fetchProfile();
   if (!profile) throw new Error("تعذر جلب تخصص الطالب من الخادم.");
-  const name = profile.specialization_name || profile.specialty || (
-    typeof profile.specialization === "string" && Number.isNaN(Number(profile.specialization))
-      ? profile.specialization : ""
-  );
+  const name =
+    profile.specialization_name ||
+    profile.specialty ||
+    (typeof profile.specialization === "string" && Number.isNaN(Number(profile.specialization))
+      ? profile.specialization
+      : "");
   const id = profile.specialization_id ?? profile.specializationId ?? profile.specialization;
   if (!name && (id === undefined || id === null || id === "")) {
     throw new Error("حساب الطالب لا يحتوي على تخصص. يرجى مراجعة بيانات الجامعة.");
@@ -280,15 +365,16 @@ function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
     studentSpecialization.id !== undefined &&
     studentSpecialization.id !== null &&
     String(opportunityId ?? "") === String(studentSpecialization.id)
-  ) return true;
+  )
+    return true;
 
-  const opportunityKey = specializationKeyFromName(
-    opportunity.specialization_name || opportunity.specialty || opportunity.specializationName
-  ) || (
-    ["it", "media", "electronics", "hydraulics", "broadcast"].includes(String(opportunityId))
+  const opportunityKey =
+    specializationKeyFromName(
+      opportunity.specialization_name || opportunity.specialty || opportunity.specializationName,
+    ) ||
+    (["it", "media", "electronics", "hydraulics", "broadcast"].includes(String(opportunityId))
       ? String(opportunityId)
-      : ""
-  );
+      : "");
   if (studentSpecialization.key && opportunityKey) {
     return studentSpecialization.key === opportunityKey;
   }
@@ -296,14 +382,14 @@ function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
   return Boolean(
     studentSpecialization.name &&
     normalizeSpecialization(opportunity.specialization_name || opportunity.specialty) ===
-      normalizeSpecialization(studentSpecialization.name)
+      normalizeSpecialization(studentSpecialization.name),
   );
 }
 
 function getMockOpportunitiesForSpecialization(studentSpecialization) {
-  return MOCK_TRAINING_OPPORTUNITIES
-    .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
-    .map(toOpportunity);
+  return MOCK_TRAINING_OPPORTUNITIES.filter((item) =>
+    opportunityMatchesSpecialization(item, studentSpecialization),
+  ).map(toOpportunity);
 }
 
 /** FR-07: only return opportunities belonging to the current student's specialization. */
@@ -326,7 +412,8 @@ export async function fetchOpportunity(id) {
   const studentSpecialization = await getCurrentStudentSpecialization();
   try {
     const row = await api(`/opportunities/${id}/`);
-    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization)) return toOpportunity(row);
+    if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization))
+      return toOpportunity(row);
   } catch (error) {
     if (DEMO_MODE) throw error;
   }
@@ -340,22 +427,43 @@ export async function fetchApplyEligibility() {
   if (DEMO_MODE) {
     const me = getCurrentUser();
     if (studentWorkshopProfile(me?.university_id || me?.username)) {
-      return { canApply: false, reason: "مساقك هذا الفصل «ورشة هندسية» تقدمها الكلية، ولا يتطلب التقديم على فرص تدريب.", application: null, workshopCourse: true };
+      return {
+        canApply: false,
+        reason: "مساقك هذا الفصل «ورشة هندسية» تقدمها الكلية، ولا يتطلب التقديم على فرص تدريب.",
+        application: null,
+        workshopCourse: true,
+      };
     }
     const applications = await fetchMyApplications();
     const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
     return open
-      ? { canApply: false, reason: open.isExternal ? `لديك اقتراح تدريب خارجي لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.` : "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.", application: open }
+      ? {
+          canApply: false,
+          reason: open.isExternal
+            ? `لديك اقتراح تدريب خارجي لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.`
+            : "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.",
+          application: open,
+        }
       : { canApply: true, reason: "", application: null };
   }
   try {
     const [profile, applications] = await Promise.all([fetchProfile(), fetchMyApplications()]);
-    const open = applications.find(a => !["rejected", "withdrawn", "draft", "needs_changes"].includes(a.backendStatus));
+    const open = applications.find(
+      (a) => !["rejected", "withdrawn", "draft", "needs_changes"].includes(a.backendStatus),
+    );
     if (!profile.eligibility?.is_eligible) {
-      return { canApply: false, reason: profile.eligibility?.reasons?.join(" ") || "أنت غير مؤهل للتدريب حاليًا.", application: open || null };
+      return {
+        canApply: false,
+        reason: profile.eligibility?.reasons?.join(" ") || "أنت غير مؤهل للتدريب حاليًا.",
+        application: open || null,
+      };
     }
     if (open) {
-      return { canApply: false, reason: `لديك طلب تدريب حالته «${open.statusDisplay}»، ولا يمكنك التقديم على فرصة أخرى.`, application: open };
+      return {
+        canApply: false,
+        reason: `لديك طلب تدريب حالته «${open.statusDisplay}»، ولا يمكنك التقديم على فرصة أخرى.`,
+        application: open,
+      };
     }
     return { canApply: true, reason: "", application: null };
   } catch {
@@ -400,7 +508,7 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
   }
 
   try {
-    const existing = (await apiList("/applications/")).find(a => ["draft", "needs_changes"].includes(a.status));
+    const existing = (await apiList("/applications/")).find((a) => ["draft", "needs_changes"].includes(a.status));
     const application = existing
       ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: { opportunity_ids: selectedIds } })
       : await api("/applications/", { method: "POST", body: { opportunity_ids: selectedIds } });
@@ -409,7 +517,18 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
     const opportunityId = String(selectedIds[0]);
     const opportunity = getMockOpportunity(opportunityId);
     if (!opportunity) throw error;
-    const application = { id: `demo-app-${Date.now()}`, backendStatus: "submitted", statusDisplay: "قيد المراجعة", organizationName: opportunity.provider_name, opportunityTitle: opportunity.title, preferences: [{ opportunity: opportunityId, provider_name: opportunity.provider_name, opportunity_title: opportunity.title }], created_at: new Date().toISOString(), demo: true };
+    const application = {
+      id: `demo-app-${Date.now()}`,
+      backendStatus: "submitted",
+      statusDisplay: "قيد المراجعة",
+      organizationName: opportunity.provider_name,
+      opportunityTitle: opportunity.title,
+      preferences: [
+        { opportunity: opportunityId, provider_name: opportunity.provider_name, opportunity_title: opportunity.title },
+      ],
+      created_at: new Date().toISOString(),
+      demo: true,
+    };
     saveDemoApplication(application, getCurrentUser());
     return application;
   }
@@ -434,9 +553,12 @@ export async function fetchCurrentTraining() {
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const started = Boolean(application.startDate) && String(application.startDate).slice(0, 10) <= today;
-  const status = ["completed", "certified"].includes(backend) ? "completed"
-    : backend === "in_training" ? "active"
-      : ["accepted", "assigned", "approved"].includes(backend) && started ? "active"
+  const status = ["completed", "certified"].includes(backend)
+    ? "completed"
+    : backend === "in_training"
+      ? "active"
+      : ["accepted", "assigned", "approved"].includes(backend) && started
+        ? "active"
         : "not_started";
   return {
     id: application.id,
@@ -459,14 +581,17 @@ export async function fetchCurrentTraining() {
     evaluation: application.evaluation || null,
     reportsSubmitted: application.reportsSubmitted,
     providerFormStatus: application.providerFormStatus || "",
-    closedAt: status === "completed" ? (application.completedAt || application.endDate || "") : "",
+    closedAt: status === "completed" ? application.completedAt || application.endDate || "" : "",
     remainingHours: progress?.remaining_hours ?? 0,
     percent: progress?.percent ?? 0,
   };
 }
 
 export function toDailyLog(log) {
-  const tasks = String(log.tasks || "").split(/\r?\n/).map(t => t.trim()).filter(Boolean);
+  const tasks = String(log.tasks || "")
+    .split(/\r?\n/)
+    .map((t) => t.trim())
+    .filter(Boolean);
   return {
     id: String(log.id),
     applicationId: String(log.application),

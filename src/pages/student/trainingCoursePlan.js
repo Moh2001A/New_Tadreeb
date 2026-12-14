@@ -7,7 +7,9 @@ export function registeredCourseOf(universityId) {
   try {
     const student = readDemoDb().students?.find((item) => String(item.university_id) === id);
     if (student?.registered_course) return student.registered_course;
-  } catch { /* demo database unavailable */ }
+  } catch {
+    /* demo database unavailable */
+  }
   return DEMO_USERS.find((user) => String(user.university_id) === id)?.registered_course || "";
 }
 
@@ -19,18 +21,54 @@ export function registeredCourseOf(universityId) {
 export function getCoursePlan(specialty, registeredCourse) {
   const text = `${specialty || ""} ${registeredCourse || ""}`;
   if (/هيدروليك|نيوماتي/.test(text)) {
-    return { codes: ["MECH2011"], kind: "score", formType: "workshop", diploma: "دبلوم الهيدروليك والنيوماتيك", workshop: /ورشة هندسية/.test(registeredCourse || ""), credit: "ساعتان معتمدتان" };
+    return {
+      codes: ["MECH2011"],
+      kind: "score",
+      formType: "workshop",
+      diploma: "دبلوم الهيدروليك والنيوماتيك",
+      workshop: /ورشة هندسية/.test(registeredCourse || ""),
+      credit: "ساعتان معتمدتان",
+    };
   }
   if (/إلكترونيات|الكترونيات|تحكم/.test(text)) {
-    return { codes: ["CRTL2013"], kind: "score", formType: "workshop", diploma: "دبلوم الإلكترونيات الصناعية - مساق ورشة هندسية", workshop: false, credit: "ساعتان معتمدتان" };
+    return {
+      codes: ["CRTL2013"],
+      kind: "score",
+      formType: "workshop",
+      diploma: "دبلوم الإلكترونيات الصناعية - مساق ورشة هندسية",
+      workshop: false,
+      credit: "ساعتان معتمدتان",
+    };
   }
   // Montage students are registered in one of two courses: field training 1 (COGR1003)
   // or field training 2 (COGR1004). The registered course decides which one applies.
   if (/مونتاج/.test(text)) {
     const course = String(registeredCourse || "");
     const code = /2|٢|الثاني/.test(course) ? "COGR1004" : /1|١|الأول/.test(course) ? "COGR1003" : "";
-    return { codes: code ? [code] : ["COGR1003"], kind: "pass", formType: "office", diploma: "دبلوم التصميم والمونتاج", workshop: false, credit: "ساعة معتمدة" };
+    return {
+      codes: code ? [code] : ["COGR1003"],
+      kind: "pass",
+      formType: "office",
+      diploma: "دبلوم التصميم والمونتاج",
+      workshop: false,
+      credit: "ساعة معتمدة",
+    };
   }
-  if (/تصميم|جرافيك/.test(text)) return { codes: ["COGR1003"], kind: "pass", formType: "office", diploma: "دبلوم التصميم الجرافيكي", workshop: false, credit: "ساعة معتمدة" };
-  return { codes: ["COMP1001"], kind: "pass", formType: "office", diploma: "دبلوم البرمجيات وقواعد البيانات", workshop: false, credit: "ساعتان معتمدتان" };
+  if (/تصميم|جرافيك/.test(text))
+    return {
+      codes: ["COGR1003"],
+      kind: "pass",
+      formType: "office",
+      diploma: "دبلوم التصميم الجرافيكي",
+      workshop: false,
+      credit: "ساعة معتمدة",
+    };
+  return {
+    codes: ["COMP1001"],
+    kind: "pass",
+    formType: "office",
+    diploma: "دبلوم البرمجيات وقواعد البيانات",
+    workshop: false,
+    credit: "ساعتان معتمدتان",
+  };
 }

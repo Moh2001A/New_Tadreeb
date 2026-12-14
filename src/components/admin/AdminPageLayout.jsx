@@ -5,18 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import Sidebar from "./Sidebar";
 
-export default function AdminPageLayout({
-  children,
-  breadcrumb,
-  className = "",
-}) {
+export default function AdminPageLayout({ children, breadcrumb, className = "" }) {
   const navigate = useNavigate();
 
   return (
-    <div
-      dir="rtl"
-      className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]"
-    >
+    <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#111C2D]">
       <Sidebar />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -31,9 +24,7 @@ export default function AdminPageLayout({
                   className="tadreeb-admin-breadcrumb mb-[10px] flex flex-wrap items-center gap-[7px] text-[11px] font-medium leading-[20px] text-[#64748B] sm:text-[12px] xl:text-[13px]"
                 >
                   {breadcrumb === "لوحة التحكم" ? (
-                    <span className="font-bold text-[#09379A]">
-                      لوحة التحكم
-                    </span>
+                    <span className="font-bold text-[#09379A]">لوحة التحكم</span>
                   ) : (
                     <>
                       <button
@@ -44,9 +35,7 @@ export default function AdminPageLayout({
                         لوحة التحكم
                       </button>
                       <span className="text-[#94A3B8]">›</span>
-                      <span className="font-bold text-[#09379A]">
-                        {breadcrumb}
-                      </span>
+                      <span className="font-bold text-[#09379A]">{breadcrumb}</span>
                     </>
                   )}
                 </nav>
@@ -69,9 +58,7 @@ export function DashboardPanel({ title, action, children }) {
   return (
     <section className="min-w-0 rounded-[12px] border border-[#E0E7F2] bg-white p-4 sm:p-5">
       <div className="mb-2 flex items-center justify-between gap-3 border-b border-[#E6EBF5] pb-4">
-        <h2 className="m-0 text-[16px] font-bold text-[#062569]">
-          {title}
-        </h2>
+        <h2 className="m-0 text-[16px] font-bold text-[#062569]">{title}</h2>
         {action}
       </div>
       {children}
@@ -79,15 +66,7 @@ export function DashboardPanel({ title, action, children }) {
   );
 }
 
-
-export function DashboardStat({
-  label,
-  value,
-  unit,
-  icon: Icon,
-  color = "blue",
-  onClick,
-}) {
+export function DashboardStat({ label, value, unit, icon: Icon, color = "blue", onClick }) {
   const colors = {
     blue: "bg-[#E6EBF5] text-[#09379A]",
     green: "bg-[#DCFCE7] text-[#15803D]",
@@ -102,9 +81,7 @@ export function DashboardStat({
       {...(onClick ? { type: "button", onClick } : {})}
       dir="rtl"
       className={`w-full rounded-[12px] border border-[#E0E7F2] bg-white p-5 text-right ${
-        onClick
-          ? "transition hover:border-[#09379A] hover:shadow-sm"
-          : ""
+        onClick ? "transition hover:border-[#09379A] hover:shadow-sm" : ""
       }`}
     >
       {/* ICON RIGHT / LABEL LEFT */}
@@ -117,27 +94,18 @@ export function DashboardStat({
           <Icon size={21} />
         </span>
 
-        <span className="order-2 min-w-0 text-left text-[12px] font-medium text-[#111C2D]">
-          {label}
-        </span>
+        <span className="order-2 min-w-0 text-left text-[12px] font-medium text-[#111C2D]">{label}</span>
       </div>
 
       {/* VALUE RIGHT / UNIT NEXT TO VALUE */}
       <div className="mt-5 flex w-full items-baseline justify-start gap-2 text-right">
-        <strong className="text-[30px] font-bold leading-none text-[#062569] sm:text-[35px]">
-          {value}
-        </strong>
+        <strong className="text-[30px] font-bold leading-none text-[#062569] sm:text-[35px]">{value}</strong>
 
-        {unit && (
-          <span className="text-[11px] text-[#64748B]">
-            {unit}
-          </span>
-        )}
+        {unit && <span className="text-[11px] text-[#64748B]">{unit}</span>}
       </div>
     </Component>
   );
 }
-
 
 export function ExportButton({ onClick }) {
   return (
@@ -166,13 +134,7 @@ export function ExportButton({ onClick }) {
 
 export function exportCsv(filename, headers, rows) {
   const csv = [headers, ...rows]
-    .map((row) =>
-      row
-        .map((value) =>
-          `"${String(value ?? "").replaceAll('"', '""')}"`
-        )
-        .join(",")
-    )
+    .map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(","))
     .join("\r\n");
 
   const blob = new Blob(["\uFEFF", csv], {

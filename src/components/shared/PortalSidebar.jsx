@@ -1,4 +1,7 @@
-import { getExternalTrainingRequests, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
+import {
+  getExternalTrainingRequests,
+  EXTERNAL_TRAINING_REQUESTS_EVENT,
+} from "../../services/externalTrainingRequestsStore";
 import { pendingFormsCount } from "../../services/externalFormsQueue";
 import { FORMS_EVENT } from "../../services/trainingEvaluation";
 import { useEffect, useState } from "react";
@@ -80,13 +83,7 @@ const providerImplemented = new Set([
   "/training-provider/supervisors",
 ]);
 
-export default function PortalSidebar({
-  role = "student",
-  open,
-  onClose,
-  onLogout,
-  onUnavailable,
-}) {
+export default function PortalSidebar({ role = "student", open, onClose, onLogout, onUnavailable }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [internalOpen, setInternalOpen] = useState(false);
@@ -104,7 +101,17 @@ export default function PortalSidebar({
     events.forEach((name) => window.addEventListener(name, refresh));
     return () => events.forEach((name) => window.removeEventListener(name, refresh));
   }, [role]);
-  useEffect(() => { if (role !== "admin") return; const refresh = () => setNewRequests(getExternalTrainingRequests().filter(r => r.status === "pending").length); refresh(); window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.addEventListener("storage", refresh); return () => { window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.removeEventListener("storage", refresh); }; }, [role]);
+  useEffect(() => {
+    if (role !== "admin") return;
+    const refresh = () => setNewRequests(getExternalTrainingRequests().filter((r) => r.status === "pending").length);
+    refresh();
+    window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [role]);
   const [registeredCourse, setRegisteredCourse] = useState("");
   const [studentSpecialization, setStudentSpecialization] = useState("");
 
@@ -129,9 +136,7 @@ export default function PortalSidebar({
       try {
         const record = await getUniversityStudentRecord(studentId);
         if (!cancelled) {
-          setRegisteredCourse(
-            record?.isTrainingCourseRegistered ? (record.registeredCourse || "") : ""
-          );
+          setRegisteredCourse(record?.isTrainingCourseRegistered ? record.registeredCourse || "" : "");
           setStudentSpecialization(record?.specialization || "");
         }
       } catch {
@@ -157,7 +162,10 @@ export default function PortalSidebar({
     refresh();
     window.addEventListener(MESSAGES_EVENT, refresh);
     window.addEventListener("storage", refresh);
-    return () => { window.removeEventListener(MESSAGES_EVENT, refresh); window.removeEventListener("storage", refresh); };
+    return () => {
+      window.removeEventListener(MESSAGES_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, [role]);
 
   const close = () => {
@@ -198,12 +206,8 @@ export default function PortalSidebar({
     if (onLogout) onLogout();
     else {
       navigate(
-        role === "provider"
-          ? "/training-provider/login"
-          : role === "admin"
-            ? "/admin/login"
-            : "/student/login",
-        { replace: true }
+        role === "provider" ? "/training-provider/login" : role === "admin" ? "/admin/login" : "/student/login",
+        { replace: true },
       );
     }
   };
@@ -224,9 +228,7 @@ export default function PortalSidebar({
         aria-label="إغلاق القائمة"
         onClick={close}
         className={`fixed inset-0 z-40 bg-[#0F172A]/45 backdrop-blur-[1px] transition-opacity duration-300 lg:hidden ${
-          isOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+          isOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
 
@@ -238,19 +240,19 @@ export default function PortalSidebar({
         } lg:order-first lg:sticky lg:top-0 lg:z-auto lg:translate-x-0 lg:transition-none`}
       >
         {/* Brand header */}
-        <div
-          className={`relative flex shrink-0 items-center px-5 ${
-            isStudent ? "h-[80px] pt-1" : "h-[96px]"
-          }`}
-        >
+        <div className={`relative flex shrink-0 items-center px-5 ${isStudent ? "h-[80px] pt-1" : "h-[96px]"}`}>
           <img
             src="/logo.svg"
             alt="شعار بوابة التدريب الميداني"
-            className={isStudent ? "h-[52px] w-[52px] shrink-0 object-contain" : "h-[48px] w-[48px] shrink-0 object-contain"}
+            className={
+              isStudent ? "h-[52px] w-[52px] shrink-0 object-contain" : "h-[48px] w-[48px] shrink-0 object-contain"
+            }
           />
 
           <div className="mr-[10px] min-w-0 text-right">
-            <h2 className={`${isStudent ? "text-[15px]" : "text-[15px]"} m-0 whitespace-nowrap font-bold leading-[20px] tracking-[.3px]`}>
+            <h2
+              className={`${isStudent ? "text-[15px]" : "text-[15px]"} m-0 whitespace-nowrap font-bold leading-[20px] tracking-[.3px]`}
+            >
               بوابة التدريب الميداني
             </h2>
             <p className="m-0 mt-[2px] whitespace-nowrap text-[11px] font-medium leading-[16px] text-white/90">
@@ -270,18 +272,12 @@ export default function PortalSidebar({
 
         {/* Navigation */}
         <div className="sidebar-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <nav
-            aria-label="القائمة الرئيسية"
-            className={`px-[9px] pb-4 ${isStudent ? "pt-[16px]" : "pt-[20px]"}`}
-          >
+          <nav aria-label="القائمة الرئيسية" className={`px-[9px] pb-4 ${isStudent ? "pt-[16px]" : "pt-[20px]"}`}>
             <div className="flex flex-col gap-[4px]">
               {items.map(([label, path, Icon]) => {
-                const active =
-                  location.pathname === path ||
-                  location.pathname.startsWith(`${path}/`);
+                const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
 
-                const disabled =
-                  role === "provider" && !providerImplemented.has(path);
+                const disabled = role === "provider" && !providerImplemented.has(path);
 
                 return (
                   <NavLink
@@ -305,8 +301,19 @@ export default function PortalSidebar({
                     <Icon size={20} strokeWidth={1.8} className="shrink-0" />
                     <span className="whitespace-nowrap">{label}</span>
 
-                    {role === "admin" && path === "/admin/external-training-requests" && newRequests > 0 && <span className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">{newRequests}</span>}
-                    {role === "admin" && path === "/admin/incoming-forms" && pendingForms > 0 && <span title="استمارات بانتظار التقييم" className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">{pendingForms}</span>}
+                    {role === "admin" && path === "/admin/external-training-requests" && newRequests > 0 && (
+                      <span className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">
+                        {newRequests}
+                      </span>
+                    )}
+                    {role === "admin" && path === "/admin/incoming-forms" && pendingForms > 0 && (
+                      <span
+                        title="استمارات بانتظار التقييم"
+                        className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white"
+                      >
+                        {pendingForms}
+                      </span>
+                    )}
                     {label === "الرسائل" && unreadMessages > 0 && (
                       <span
                         aria-label={`${unreadMessages} رسائل غير مقروءة`}

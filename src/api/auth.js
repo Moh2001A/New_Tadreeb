@@ -19,26 +19,39 @@ export const HOME_BY_ROLE = {
 
 export function getCurrentUser() {
   if (DEMO_MODE) {
-    try { return getTokens()?.demo ? JSON.parse(localStorage.getItem(USER_KEY) || "null") : null; } catch { return null; }
+    try {
+      return getTokens()?.demo ? JSON.parse(localStorage.getItem(USER_KEY) || "null") : null;
+    } catch {
+      return null;
+    }
   }
   if (!getTokens()?.access) return null;
-  try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch { return null; }
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY) || "null");
+  } catch {
+    return null;
+  }
 }
 
 /** FR-01: log in with the university ID / username or the email. */
 export async function login(username, password) {
   if (DEMO_MODE) {
     const identifier = String(username).trim().toLowerCase();
-    const demoAccount = DEMO_USERS.find((user) =>
-      [user.username, user.email, user.university_id]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase() === identifier) && user.password === password
+    const demoAccount = DEMO_USERS.find(
+      (user) =>
+        [user.username, user.email, user.university_id]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase() === identifier) && user.password === password,
     );
 
     if (demoAccount) {
       const { password: _password, ...user } = demoAccount;
       setTokens({ demo: true, access: `demo-${user.role}-${user.id}` });
-      try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch { /* storage unavailable */ }
+      try {
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+      } catch {
+        /* storage unavailable */
+      }
       if (user.role === "provider") setActiveProviderOrganization("1");
       return user;
     }
@@ -51,7 +64,9 @@ export async function login(username, password) {
     const organization = getOrganization(registeredAccount.organizationId);
     if (!organization) throw new Error("تعذر العثور على بيانات جهة التدريب المرتبطة بهذا الحساب.");
     if (organization.status === "rejected") {
-      throw new Error(`تم رفض طلب اعتماد الجهة. ${organization.reviewNote || organization.rejection_reason || "يرجى التواصل مع إدارة التدريب الميداني."}`);
+      throw new Error(
+        `تم رفض طلب اعتماد الجهة. ${organization.reviewNote || organization.rejection_reason || "يرجى التواصل مع إدارة التدريب الميداني."}`,
+      );
     }
     if (organization.status !== "approved") {
       throw new Error("طلب تسجيل الجهة قيد المراجعة. ستتمكن من الدخول بعد اعتماد الطلب من الإدارة.");
@@ -67,7 +82,11 @@ export async function login(username, password) {
       is_active: true,
     };
     setTokens({ demo: true, access: `demo-provider-${organization.id}` });
-    try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch { /* storage unavailable */ }
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch {
+      /* storage unavailable */
+    }
     setActiveProviderOrganization(organization.id);
     return user;
   }
@@ -79,7 +98,11 @@ export async function login(username, password) {
   });
   setTokens(tokens);
   const user = await api("/auth/me/");
-  try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch {
+    /* storage unavailable */
+  }
   return user;
 }
 
@@ -89,7 +112,9 @@ export function logout() {
   try {
     localStorage.removeItem(USER_KEY);
     sessionStorage.removeItem(USER_KEY);
-  } catch { /* Nothing to clear. */ }
+  } catch {
+    /* Nothing to clear. */
+  }
 }
 
 export function requestPasswordReset(email) {

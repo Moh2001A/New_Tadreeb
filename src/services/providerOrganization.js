@@ -52,7 +52,12 @@ export async function saveProviderRegistrationDocument(organizationId, file) {
     tx.onabort = () => reject(tx.error || new Error("تم إلغاء حفظ وثيقة الجهة."));
   });
   db.close();
-  return { documentId: id, documentName: file.name, documentType: file.type || "application/pdf", documentSize: file.size };
+  return {
+    documentId: id,
+    documentName: file.name,
+    documentType: file.type || "application/pdf",
+    documentSize: file.size,
+  };
 }
 
 export async function getProviderRegistrationDocument(documentId) {
@@ -82,7 +87,11 @@ function readProviderAccounts() {
 
 function writeProviderAccounts(accounts) {
   if (!browser()) return;
-  try { localStorage.setItem(PROVIDER_ACCOUNTS_KEY, JSON.stringify(accounts)); } catch { /* demo storage unavailable */ }
+  try {
+    localStorage.setItem(PROVIDER_ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    /* demo storage unavailable */
+  }
 }
 
 export function setActiveProviderOrganization(id) {
@@ -110,7 +119,9 @@ export function getActiveProviderOrganization() {
 }
 
 export async function registerProviderOrganization(data) {
-  const email = String(data.email || "").trim().toLowerCase();
+  const email = String(data.email || "")
+    .trim()
+    .toLowerCase();
   if (findOrganizationByEmail(email)) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب مسجلة مسبقاً.");
   const { password, confirmPassword, documentFile, ...organizationData } = data;
   const organization = await createOrganization({
@@ -121,7 +132,13 @@ export async function registerProviderOrganization(data) {
     approvalStatus: "بانتظار الاعتماد",
   });
   if (!organization) throw new Error("تعذر إنشاء طلب جهة التدريب.");
-  pushRoleNotification({ audience: "admin", kind: "organization", title: "طلب تسجيل جهة تدريب جديدة", message: `${organization.name || organizationData.name || "جهة تدريب"} أرسلت طلب انضمام بانتظار اعتمادك.`, target: "/admin/training-organizations" });
+  pushRoleNotification({
+    audience: "admin",
+    kind: "organization",
+    title: "طلب تسجيل جهة تدريب جديدة",
+    message: `${organization.name || organizationData.name || "جهة تدريب"} أرسلت طلب انضمام بانتظار اعتمادك.`,
+    target: "/admin/training-organizations",
+  });
   if (documentFile) {
     try {
       const documentMeta = await saveProviderRegistrationDocument(organization.id, documentFile);
@@ -141,7 +158,9 @@ export async function registerProviderOrganization(data) {
 }
 
 export function findRegisteredProviderAccount(email) {
-  const normalized = String(email || "").trim().toLowerCase();
+  const normalized = String(email || "")
+    .trim()
+    .toLowerCase();
   return readProviderAccounts().find((item) => item.email === normalized) || null;
 }
 
@@ -153,9 +172,15 @@ export function updateActiveProviderOrganization(patch, { resubmit = false } = {
   const current = getActiveProviderOrganization();
   if (!current) throw new Error("لم يتم تحديد جهة التدريب الحالية.");
   const normalizedEmail = patch.email ? String(patch.email).trim().toLowerCase() : current.email;
-  const duplicate = normalizedEmail && getOrganizations().some(
-    (item) => String(item.id) !== String(current.id) && String(item.email || "").trim().toLowerCase() === normalizedEmail
-  );
+  const duplicate =
+    normalizedEmail &&
+    getOrganizations().some(
+      (item) =>
+        String(item.id) !== String(current.id) &&
+        String(item.email || "")
+          .trim()
+          .toLowerCase() === normalizedEmail,
+    );
   if (duplicate) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب أخرى.");
   const nextStatus = resubmit && current.status === "rejected" ? "pending" : current.status;
   const updated = saveOrganization({
@@ -164,12 +189,14 @@ export function updateActiveProviderOrganization(patch, { resubmit = false } = {
     id: current.id,
     email: patch.email ? String(patch.email).trim().toLowerCase() : current.email,
     status: nextStatus,
-    ...(resubmit ? {
-      approvalStatus: "بانتظار الاعتماد",
-      reviewNote: "",
-      requestDate: new Date().toISOString().slice(0, 10).replaceAll("-", "/"),
-      resubmittedAt: new Date().toISOString(),
-    } : {}),
+    ...(resubmit
+      ? {
+          approvalStatus: "بانتظار الاعتماد",
+          reviewNote: "",
+          requestDate: new Date().toISOString().slice(0, 10).replaceAll("-", "/"),
+          resubmittedAt: new Date().toISOString(),
+        }
+      : {}),
   });
   const notify = (value) => {
     if (browser()) window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));

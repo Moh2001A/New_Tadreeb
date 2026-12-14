@@ -1,6 +1,12 @@
 import { getProviderProfile } from "./providerProfileStore";
 import { getAcademicDecision, reconcileTrainingApplication } from "../../services/trainingWorkflow";
-import { getOpportunities, getOpportunity, getStudentVisibleOpportunity, getProviderOpportunity, saveOpportunity } from "./opportunitiesStore";
+import {
+  getOpportunities,
+  getOpportunity,
+  getStudentVisibleOpportunity,
+  getProviderOpportunity,
+  saveOpportunity,
+} from "./opportunitiesStore";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
 import { getOrganization } from "../admin/trainingOrganizationsStore";
 import { getStudent } from "../admin/studentsStore";
@@ -20,11 +26,12 @@ function mapBackendToProviderApplication(app) {
   const placement = app.placement;
   const oppId = String(placement?.opportunity ?? app.preferences?.[0]?.opportunity ?? "1");
   const providerDecision = app.providerDecision || (placement?.provider_confirmed_at ? "accepted" : "pending");
-  const status = providerDecision === "accepted"
-    ? "accepted"
-    : providerDecision === "rejected" || app.status === "rejected" || app.status === "withdrawn"
-    ? "rejected"
-    : "pending";
+  const status =
+    providerDecision === "accepted"
+      ? "accepted"
+      : providerDecision === "rejected" || app.status === "rejected" || app.status === "withdrawn"
+        ? "rejected"
+        : "pending";
 
   return {
     id: String(app.id),
@@ -155,10 +162,13 @@ export function exportApplicationsCsv(records) {
       getOpportunity(x.opportunityId)?.title || "فرصة غير متاحة",
       x.major,
       x.date,
-      ({ pending: "معلق", accepted: "مقبول", rejected: "مرفوض" })[x.status] || x.status,
+      { pending: "معلق", accepted: "مقبول", rejected: "مرفوض" }[x.status] || x.status,
     ]),
   ];
-  const cell = (x) => `"${String(x ?? "").replace(/^\s*[=+@-]/, "'$&").replace(/"/g, '""')} "`.trimEnd();
+  const cell = (x) =>
+    `"${String(x ?? "")
+      .replace(/^\s*[=+@-]/, "'$&")
+      .replace(/"/g, '""')} "`.trimEnd();
   const csv = "\uFEFF" + cols.map((r) => r.map(cell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");

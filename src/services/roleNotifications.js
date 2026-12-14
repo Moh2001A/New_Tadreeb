@@ -13,7 +13,11 @@ function readAll() {
 }
 
 function writeAll(items) {
-  try { localStorage.setItem(KEY, JSON.stringify(items.slice(0, 300))); } catch { /* storage full */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items.slice(0, 300)));
+  } catch {
+    /* storage full */
+  }
   window.dispatchEvent(new Event(ROLE_NOTIFICATIONS_EVENT));
 }
 
@@ -25,15 +29,25 @@ export function pushRoleNotification({ audience, organizationId = "", title, mes
   if (!audience || !title) return;
   const item = {
     id: `RN-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    audience, organizationId: String(organizationId || ""), title, message: message || "", kind, target,
-    read: false, createdAt: new Date().toISOString(),
+    audience,
+    organizationId: String(organizationId || ""),
+    title,
+    message: message || "",
+    kind,
+    target,
+    read: false,
+    createdAt: new Date().toISOString(),
   };
   writeAll([item, ...readAll()]);
   return item;
 }
 
 export function getRoleNotifications(audience, organizationId = "") {
-  return readAll().filter((item) => item.audience === audience && (audience !== "provider" || !item.organizationId || item.organizationId === String(organizationId)));
+  return readAll().filter(
+    (item) =>
+      item.audience === audience &&
+      (audience !== "provider" || !item.organizationId || item.organizationId === String(organizationId)),
+  );
 }
 
 export function markRoleNotificationRead(id) {

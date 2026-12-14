@@ -43,7 +43,12 @@ export function evaluationPassed(evaluation) {
     return results.every((r) => r === "pass");
   }
   const score = Number(evaluation.score);
-  if (evaluation.score !== undefined && evaluation.score !== null && evaluation.score !== "" && Number.isFinite(score)) {
+  if (
+    evaluation.score !== undefined &&
+    evaluation.score !== null &&
+    evaluation.score !== "" &&
+    Number.isFinite(score)
+  ) {
     return score >= PASSING_SCORE;
   }
   const result = resultOf(evaluation);
@@ -70,7 +75,9 @@ export function getStudentForms(studentId, codes = []) {
   const id = String(studentId || "");
   const list = [];
   if (all[id]) list.push({ code: codes.length === 1 ? codes[0] : "", key: id, ...all[id] });
-  codes.forEach((code) => { if (all[`${id}:${code}`]) list.push({ code, key: `${id}:${code}`, ...all[`${id}:${code}`] }); });
+  codes.forEach((code) => {
+    if (all[`${id}:${code}`]) list.push({ code, key: `${id}:${code}`, ...all[`${id}:${code}`] });
+  });
   return list;
 }
 
@@ -82,9 +89,14 @@ export function returnStudentForms(studentId, note) {
   const id = String(studentId || "");
   const at = new Date().toISOString();
   Object.keys(all).forEach((key) => {
-    if (key === id || key.startsWith(`${id}:`)) all[key] = { ...all[key], status: "returned", returnNote: note, returnedAt: at };
+    if (key === id || key.startsWith(`${id}:`))
+      all[key] = { ...all[key], status: "returned", returnNote: note, returnedAt: at };
   });
-  try { localStorage.setItem(FORMS_KEY, JSON.stringify(all)); } catch { /* storage full */ }
+  try {
+    localStorage.setItem(FORMS_KEY, JSON.stringify(all));
+  } catch {
+    /* storage full */
+  }
   window.dispatchEvent(new Event(FORMS_EVENT));
 }
 
@@ -95,9 +107,23 @@ export function notifyStudent(universityId, { title, message, target_path = "/st
     const user = DEMO_USERS.find((item) => String(item.university_id) === String(universityId));
     const student = db.students?.find((item) => String(item.university_id) === String(universityId));
     const nextId = Math.max(0, ...(db.notifications || []).map((item) => Number(item.id) || 0)) + 1;
-    db.notifications = [{ id: nextId, student: user?.id ?? student?.user ?? universityId, title, message, kind: "training", target_path, is_read: false, created_at: new Date().toISOString() }, ...(db.notifications || [])];
+    db.notifications = [
+      {
+        id: nextId,
+        student: user?.id ?? student?.user ?? universityId,
+        title,
+        message,
+        kind: "training",
+        target_path,
+        is_read: false,
+        created_at: new Date().toISOString(),
+      },
+      ...(db.notifications || []),
+    ];
     writeDemoDb(db);
-  } catch { /* notifications are best effort */ }
+  } catch {
+    /* notifications are best effort */
+  }
 }
 
 export function markStudentFormsApproved(studentId) {
@@ -106,6 +132,10 @@ export function markStudentFormsApproved(studentId) {
   Object.keys(all).forEach((key) => {
     if (key === id || key.startsWith(`${id}:`)) all[key] = { ...all[key], status: "approved" };
   });
-  try { localStorage.setItem(FORMS_KEY, JSON.stringify(all)); } catch { /* storage full */ }
+  try {
+    localStorage.setItem(FORMS_KEY, JSON.stringify(all));
+  } catch {
+    /* storage full */
+  }
   window.dispatchEvent(new Event(FORMS_EVENT));
 }

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { getCurrentUser } from "../../api/auth";
-import { getStudentExternalTrainingRequest, EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
+import {
+  getStudentExternalTrainingRequest,
+  EXTERNAL_TRAINING_REQUESTS_EVENT,
+} from "../../services/externalTrainingRequestsStore";
 import { useNavigate } from "react-router-dom";
 import { useApi } from "../../api/useApi";
 import { fetchMyApplications, withdrawApplication } from "../../api/student";
@@ -9,8 +12,17 @@ import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import "./withdrawModalHover.css";
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, FileText,
-  Info, MapPin, X, AlertTriangle, Hourglass,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock3,
+  FileText,
+  Info,
+  MapPin,
+  X,
+  AlertTriangle,
+  Hourglass,
 } from "lucide-react";
 
 const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
@@ -38,21 +50,42 @@ function Progress({ status }) {
   const steps = [
     { label: "تم التقديم", state: "done" },
     { label: "قيد المراجعة", state: "done" },
-    { label: accepted ? "تم القبول" : rejected ? "مرفوض" : "القرار", state: accepted ? "accepted" : rejected ? "rejected" : "pending" },
+    {
+      label: accepted ? "تم القبول" : rejected ? "مرفوض" : "القرار",
+      state: accepted ? "accepted" : rejected ? "rejected" : "pending",
+    },
   ];
   return (
     <div className="mb-5 flex items-start" dir="rtl">
       {steps.map((step, index) => (
-        <div key={step.label} className={`relative flex flex-1 flex-col items-center ${index < 2 ? "after:absolute after:right-1/2 after:top-[15px] after:h-[2px] after:w-full after:bg-[#17449D]" : ""}`}>
-          <span className={`relative z-[1] flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 text-[12px] font-bold ${
-            step.state === "accepted" ? "border-[#07865B] bg-[#07865B] text-white" :
-            step.state === "rejected" ? "border-[#B91C1C] bg-[#B91C1C] text-white" :
-            step.state === "done" ? "border-[#17449D] bg-[#17449D] text-white" :
-            "border-[#CBD5E1] bg-white text-[#64748B]"
-          }`}>
-            {step.state === "done" || step.state === "accepted" ? <Check size={17} /> : step.state === "rejected" ? <X size={17} /> : "3"}
+        <div
+          key={step.label}
+          className={`relative flex flex-1 flex-col items-center ${index < 2 ? "after:absolute after:right-1/2 after:top-[15px] after:h-[2px] after:w-full after:bg-[#17449D]" : ""}`}
+        >
+          <span
+            className={`relative z-[1] flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 text-[12px] font-bold ${
+              step.state === "accepted"
+                ? "border-[#07865B] bg-[#07865B] text-white"
+                : step.state === "rejected"
+                  ? "border-[#B91C1C] bg-[#B91C1C] text-white"
+                  : step.state === "done"
+                    ? "border-[#17449D] bg-[#17449D] text-white"
+                    : "border-[#CBD5E1] bg-white text-[#64748B]"
+            }`}
+          >
+            {step.state === "done" || step.state === "accepted" ? (
+              <Check size={17} />
+            ) : step.state === "rejected" ? (
+              <X size={17} />
+            ) : (
+              "3"
+            )}
           </span>
-          <span className={`mt-2 text-[12px] ${step.state === "pending" ? "text-[#64748B]" : "font-semibold text-[#334155]"}`}>{step.label}</span>
+          <span
+            className={`mt-2 text-[12px] ${step.state === "pending" ? "text-[#64748B]" : "font-semibold text-[#334155]"}`}
+          >
+            {step.label}
+          </span>
         </div>
       ))}
     </div>
@@ -63,11 +96,16 @@ export default function Applications() {
   const navigate = useNavigate();
   const user = getCurrentUser() || {};
   const studentId = user.university_id || user.username || user.student_id || user.studentId;
-  const [external, setExternal] = useState(() => studentId ? getStudentExternalTrainingRequest(studentId) : null);
+  const [external, setExternal] = useState(() => (studentId ? getStudentExternalTrainingRequest(studentId) : null));
   useEffect(() => {
     const refresh = () => setExternal(studentId ? getStudentExternalTrainingRequest(studentId) : null);
-    refresh(); window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.addEventListener("storage", refresh);
-    return () => { window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh); window.removeEventListener("storage", refresh); };
+    refresh();
+    window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, [studentId]);
   const { data, loading, error } = useApi(fetchMyApplications, [], []);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
@@ -75,7 +113,7 @@ export default function Applications() {
   const [withdrawError, setWithdrawError] = useState("");
   const [withdrawnApplicationId, setWithdrawnApplicationId] = useState(null);
   // External proposals are shown in their own card above, not as a regular application.
-  const applications = useMemo(() => Array.isArray(data) ? data.filter((item) => !item.isExternal) : [], [data]);
+  const applications = useMemo(() => (Array.isArray(data) ? data.filter((item) => !item.isExternal) : []), [data]);
   // Show the live request (training / accepted / under review) before closed ones, newest first;
   // an older withdrawn or rejected request must not hide the current one.
   const rankOf = (item) => {
@@ -85,16 +123,22 @@ export default function Applications() {
     if (["rejected", "withdrawn", "draft"].includes(s)) return 3;
     return 2;
   };
-  const application = applications
-    .filter((item) => String(item.id) !== String(withdrawnApplicationId))
-    .sort((x, y) => rankOf(x) - rankOf(y) || String(y.submittedAt || y.date || "").localeCompare(String(x.submittedAt || x.date || "")))[0] || null;
+  const application =
+    applications
+      .filter((item) => String(item.id) !== String(withdrawnApplicationId))
+      .sort(
+        (x, y) =>
+          rankOf(x) - rankOf(y) ||
+          String(y.submittedAt || y.date || "").localeCompare(String(x.submittedAt || x.date || "")),
+      )[0] || null;
   const status = String(application?.backendStatus || "").toLowerCase();
   const accepted = ACCEPTED.includes(status);
   const rejected = REJECTED.includes(status);
   const pending = !!application && !accepted && !rejected;
   const submitted = application?.submittedAt || application?.date || application?.created_at;
   const startDate = application?.startDate || application?.placement?.start_date;
-  const hours = application?.requiredHours || application?.hours || application?.placement?.required_hours || "120 ساعة";
+  const hours =
+    application?.requiredHours || application?.hours || application?.placement?.required_hours || "120 ساعة";
   const reason = application?.statusReason || application?.reason || application?.note || "";
   // Only a submitted/pending application may be withdrawn. Accepted and rejected
   // applications keep their existing actions; backend validation remains authoritative.
@@ -123,24 +167,79 @@ export default function Applications() {
         <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-5 sm:px-6 lg:px-8 xl:px-[40px] student-page-main">
           <div className="mx-auto w-full max-w-[1240px]">
             <nav className="mb-5 flex items-center gap-2 text-[12px] text-[#94A3B8] student-page-breadcrumb tadreeb-page-breadcrumb">
-              <button data-tadreeb-motion="button" onClick={() => navigate("/student/dashboard")} className="bg-transparent p-0 text-inherit">الرئيسية</button>
-              <span>›</span><span className="font-semibold text-[#64748B]">طلبي</span>
+              <button
+                data-tadreeb-motion="button"
+                onClick={() => navigate("/student/dashboard")}
+                className="bg-transparent p-0 text-inherit"
+              >
+                الرئيسية
+              </button>
+              <span>›</span>
+              <span className="font-semibold text-[#64748B]">طلبي</span>
             </nav>
             <header className="mb-6 text-right">
               <h1 className="m-0 text-[28px] font-bold leading-tight text-[#17233B]">طلبي</h1>
               <p className="mt-2 text-[14px] text-[#94A3B8]">تابع حالة طلب التدريب الحالي.</p>
             </header>
 
-            {external && <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">طلب اعتماد فرصة خارجية</h2><span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#103B9B]">{external.statusLabel}</span></div>
-              <div className="mt-5 grid gap-4 sm:grid-cols-3"><Detail label="جهة التدريب" value={external.organizationName}/><Detail label="رقم الطلب" value={external.id}/><Detail label="تاريخ الإرسال" value={formatDate(external.createdAt)}/></div>
-              {external.adminNote && <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm">ملاحظة المشرف: {external.adminNote}</p>}
-              {external.status === "approved" && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-4"><p className="text-sm text-emerald-700">تم اعتماد الفرصة. {String(external.startDate || "") <= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) ? "بدأ تدريبك بتاريخ" : "يبدأ تدريبك بتاريخ"} <b dir="ltr">{external.startDate}</b> لدى {external.organizationName}.</p><button data-tadreeb-motion="button" onClick={() => navigate("/student/training-profile")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#09379A]">الانتقال إلى تدريبي</button></div>}
-              {["pending", "under_review"].includes(external.status) && <p className="mt-4 text-sm text-[#64748B]">لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.</p>}
-              {["needs_changes", "rejected"].includes(external.status) && <button onClick={() => navigate(external.status === "needs_changes" ? "/student/opportunities?propose=edit" : "/student/opportunities?propose=new")} className="mt-4 rounded-lg border border-[#103B9B] px-4 py-2 text-sm text-[#103B9B]">{external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : "اقتراح فرصة أخرى"}</button>}
-            </section>}
+            {external && (
+              <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-bold">طلب اعتماد فرصة خارجية</h2>
+                  <span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#103B9B]">
+                    {external.statusLabel}
+                  </span>
+                </div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                  <Detail label="جهة التدريب" value={external.organizationName} />
+                  <Detail label="رقم الطلب" value={external.id} />
+                  <Detail label="تاريخ الإرسال" value={formatDate(external.createdAt)} />
+                </div>
+                {external.adminNote && (
+                  <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm">ملاحظة المشرف: {external.adminNote}</p>
+                )}
+                {external.status === "approved" && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-4">
+                    <p className="text-sm text-emerald-700">
+                      تم اعتماد الفرصة.{" "}
+                      {String(external.startDate || "") <=
+                      new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+                        ? "بدأ تدريبك بتاريخ"
+                        : "يبدأ تدريبك بتاريخ"}{" "}
+                      <b dir="ltr">{external.startDate}</b> لدى {external.organizationName}.
+                    </p>
+                    <button
+                      data-tadreeb-motion="button"
+                      onClick={() => navigate("/student/training-profile")}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#09379A]"
+                    >
+                      الانتقال إلى تدريبي
+                    </button>
+                  </div>
+                )}
+                {["pending", "under_review"].includes(external.status) && (
+                  <p className="mt-4 text-sm text-[#64748B]">لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.</p>
+                )}
+                {["needs_changes", "rejected"].includes(external.status) && (
+                  <button
+                    onClick={() =>
+                      navigate(
+                        external.status === "needs_changes"
+                          ? "/student/opportunities?propose=edit"
+                          : "/student/opportunities?propose=new",
+                      )
+                    }
+                    className="mt-4 rounded-lg border border-[#103B9B] px-4 py-2 text-sm text-[#103B9B]"
+                  >
+                    {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : "اقتراح فرصة أخرى"}
+                  </button>
+                )}
+              </section>
+            )}
             {external && !application ? null : loading ? (
-              <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">جارٍ تحميل طلبك...</section>
+              <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">
+                جارٍ تحميل طلبك...
+              </section>
             ) : error && !application ? (
               <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center">
                 <AlertTriangle className="mx-auto mb-3 text-amber-600" size={30} />
@@ -150,31 +249,48 @@ export default function Applications() {
             ) : !application ? (
               <>
                 <section className="flex min-h-[360px] flex-col items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-12 text-center">
-                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#17449D]"><FileText size={24} /></span>
+                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#17449D]">
+                    <FileText size={24} />
+                  </span>
                   <h2 className="m-0 text-[20px] font-bold text-[#1E293B]">لم تقدّمي طلب تدريب بعد</h2>
-                  <p className="mt-4 text-[14px] text-[#94A3B8]">ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا.</p>
+                  <p className="mt-4 text-[14px] text-[#94A3B8]">
+                    ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا.
+                  </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
                     <button
                       data-tadreeb-motion="button"
                       type="button"
                       onClick={() => navigate("/student/opportunities")}
                       className="inline-flex h-[44px] items-center justify-center rounded-[10px] bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#0B3286] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
-                    >استكشاف فرص التدريب</button>
+                    >
+                      استكشاف فرص التدريب
+                    </button>
                   </div>
                 </section>
                 <section className="mt-5 rounded-xl bg-[#EAF0FF] p-5 text-right">
                   <h3 className="mb-2 text-sm font-bold text-[#17449D]">طلب واحد في كل مرة</h3>
-                  <p className="m-0 text-[13px] leading-7 text-[#52627B]">يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. استكشفي الفرص المتاحة واختاري الفرصة الأنسب لتخصصك.</p>
+                  <p className="m-0 text-[13px] leading-7 text-[#52627B]">
+                    يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. استكشفي الفرص المتاحة واختاري الفرصة الأنسب
+                    لتخصصك.
+                  </p>
                 </section>
               </>
             ) : (
               <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="m-0 text-[18px] font-bold text-[#202B3D]">{application.opportunityTitle || application.organizationName || "طلب التدريب"}</h2>
-                  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold ${
-                    accepted ? "bg-[#D1FAE5] text-[#087A52]" : rejected ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#FEF3C7] text-[#B7791F]"
-                  }`}>
-                    {accepted ? <Check size={14}/> : rejected ? <X size={14}/> : <Hourglass size={14}/>}
+                  <h2 className="m-0 text-[18px] font-bold text-[#202B3D]">
+                    {application.opportunityTitle || application.organizationName || "طلب التدريب"}
+                  </h2>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold ${
+                      accepted
+                        ? "bg-[#D1FAE5] text-[#087A52]"
+                        : rejected
+                          ? "bg-[#FEE2E2] text-[#B91C1C]"
+                          : "bg-[#FEF3C7] text-[#B7791F]"
+                    }`}
+                  >
+                    {accepted ? <Check size={14} /> : rejected ? <X size={14} /> : <Hourglass size={14} />}
                     {accepted ? "مقبول" : rejected ? "مرفوض" : "قيد المراجعة"}
                   </span>
                 </div>
@@ -183,53 +299,92 @@ export default function Applications() {
 
                 {pending && (
                   <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#17449D]">
-                    <Info className="mt-0.5 shrink-0" size={19}/>
-                    <p className="m-0 text-[13px] leading-6">تتم مراجعة طلبك من جهة التدريب، وسيصلك إشعار فور صدور القرار.</p>
+                    <Info className="mt-0.5 shrink-0" size={19} />
+                    <p className="m-0 text-[13px] leading-6">
+                      تتم مراجعة طلبك من جهة التدريب، وسيصلك إشعار فور صدور القرار.
+                    </p>
                   </div>
                 )}
                 {accepted && (
                   <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#6EE7B7] bg-[#D1FAE5] px-4 py-4 text-[#087A52]">
-                    <CheckCircle2 className="mt-0.5 shrink-0" size={19}/>
-                    <div className="text-[13px] leading-6"><p className="m-0 font-bold">تهانينا، تم قبول طلبك</p><p className="m-0">تبدأ فترة التدريب بتاريخ {formatDate(startDate)}، تواصلي مع المشرف قبل اليوم الأول.</p></div>
+                    <CheckCircle2 className="mt-0.5 shrink-0" size={19} />
+                    <div className="text-[13px] leading-6">
+                      <p className="m-0 font-bold">تهانينا، تم قبول طلبك</p>
+                      <p className="m-0">
+                        تبدأ فترة التدريب بتاريخ {formatDate(startDate)}، تواصلي مع المشرف قبل اليوم الأول.
+                      </p>
+                    </div>
                   </div>
                 )}
                 {rejected && (
                   <>
                     <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-4 text-[#B91C1C]">
-                      <AlertTriangle className="mt-0.5 shrink-0" size={19}/>
-                      <div className="text-[13px] leading-6"><p className="m-0 font-bold">لم يتم قبول طلبك</p><p className="m-0">سبب الرفض: {reason || "لم يتم توضيح سبب الرفض."}</p></div>
+                      <AlertTriangle className="mt-0.5 shrink-0" size={19} />
+                      <div className="text-[13px] leading-6">
+                        <p className="m-0 font-bold">لم يتم قبول طلبك</p>
+                        <p className="m-0">سبب الرفض: {reason || "لم يتم توضيح سبب الرفض."}</p>
+                      </div>
                     </div>
                     <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#17449D]">
-                      <Info className="mt-0.5 shrink-0" size={19}/>
+                      <Info className="mt-0.5 shrink-0" size={19} />
                       <p className="m-0 text-[13px] leading-6">يمكنك الآن التقديم على جهة تدريب أخرى.</p>
                     </div>
                   </>
                 )}
 
                 <div className="grid grid-cols-1 gap-x-8 gap-y-6 py-1 sm:grid-cols-3">
-                  <Detail label="جهة التدريب" value={application.organizationName}/>
-                  <Detail label="التخصص" value={application.specialization || "برمجيات وقواعد بيانات"}/>
-                  <Detail label="ساعات التدريب" value={typeof hours === "number" ? `${hours} ساعة` : hours}/>
-                  <Detail label="تاريخ التقديم" value={formatDate(submitted)}/>
-                  <Detail label="بداية التدريب" value={startDate ? formatDate(startDate) : "تُحدد عند القبول"}/>
-                  <Detail label="الموقع" value={application.location || "غزة - الرمال"}/>
+                  <Detail label="جهة التدريب" value={application.organizationName} />
+                  <Detail label="التخصص" value={application.specialization || "برمجيات وقواعد بيانات"} />
+                  <Detail label="ساعات التدريب" value={typeof hours === "number" ? `${hours} ساعة` : hours} />
+                  <Detail label="تاريخ التقديم" value={formatDate(submitted)} />
+                  <Detail label="بداية التدريب" value={startDate ? formatDate(startDate) : "تُحدد عند القبول"} />
+                  <Detail label="الموقع" value={application.location || "غزة - الرمال"} />
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-start gap-3 border-t border-[#E2E8F0] pt-5">
-                  {accepted && <button data-tadreeb-motion="button" onClick={() => navigate("/student/training-profile")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">الانتقال إلى تدريبي <ArrowLeft size={16}/></button>}
-                  {rejected && <button data-tadreeb-motion="button" onClick={() => navigate("/student/opportunities")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none">استعراض فرص أخرى <ArrowLeft size={16}/></button>}
-                  {canWithdraw && (
-                    <button data-tadreeb-motion="button"
-                      type="button"
-                      onClick={() => { setWithdrawError(""); setShowWithdrawModal(true); }}
-                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#B91C1C] bg-white px-5 py-3 text-sm font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
-                    >سحب الطلب</button>
+                  {accepted && (
+                    <button
+                      data-tadreeb-motion="button"
+                      onClick={() => navigate("/student/training-profile")}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none"
+                    >
+                      الانتقال إلى تدريبي <ArrowLeft size={16} />
+                    </button>
                   )}
-                  <button data-tadreeb-motion="button"
+                  {rejected && (
+                    <button
+                      data-tadreeb-motion="button"
+                      onClick={() => navigate("/student/opportunities")}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#09379A] hover:shadow-md motion-reduce:transform-none"
+                    >
+                      استعراض فرص أخرى <ArrowLeft size={16} />
+                    </button>
+                  )}
+                  {canWithdraw && (
+                    <button
+                      data-tadreeb-motion="button"
+                      type="button"
+                      onClick={() => {
+                        setWithdrawError("");
+                        setShowWithdrawModal(true);
+                      }}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#B91C1C] bg-white px-5 py-3 text-sm font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
+                    >
+                      سحب الطلب
+                    </button>
+                  )}
+                  <button
+                    data-tadreeb-motion="button"
                     type="button"
-                    onClick={() => navigate("/student/opportunities/details", { state: { opportunityId: application.opportunityId } })}
+                    onClick={() =>
+                      navigate("/student/opportunities/details", {
+                        state: { opportunityId: application.opportunityId },
+                      })
+                    }
                     className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#17449D] bg-white px-5 py-3 text-sm font-semibold text-[#17449D] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17449D] motion-reduce:transform-none"
-                  >عرض تفاصيل الفرصة</button>
+                  >
+                    عرض تفاصيل الفرصة
+                  </button>
                 </div>
               </section>
             )}
@@ -241,34 +396,70 @@ export default function Applications() {
       {showWithdrawModal && application && (
         <div
           className="fixed inset-0 z-[150] flex items-center justify-center bg-[#07152F]/60 p-4 backdrop-blur-[2px]"
-          onClick={(event) => { if (event.target === event.currentTarget && !withdrawing) setShowWithdrawModal(false); }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !withdrawing) setShowWithdrawModal(false);
+          }}
         >
-          <section dir="rtl" role="dialog" aria-modal="true" aria-labelledby="withdraw-title" className="w-full max-w-[480px] overflow-hidden rounded-2xl bg-white shadow-2xl">
+          <section
+            dir="rtl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="withdraw-title"
+            className="w-full max-w-[480px] overflow-hidden rounded-2xl bg-white shadow-2xl"
+          >
             <div className="px-6 pb-5 pt-6">
               <div className="flex items-start gap-4">
-                <div className="tadreeb-withdraw-warning-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B7791F]"><AlertTriangle size={23} /></div>
-                <div className="min-w-0 flex-1 text-right">
-                  <h2 id="withdraw-title" className="text-lg font-bold text-[#17233B]">سحب الطلب؟</h2>
-                  <p className="mt-2 text-sm leading-7 text-[#64748B]">سيتم سحب طلبك لدى {application.organizationName || "جهة التدريب"}، وبعدها تستطيع التقديم على جهة أخرى.</p>
+                <div className="tadreeb-withdraw-warning-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B7791F]">
+                  <AlertTriangle size={23} />
                 </div>
-                <button data-tadreeb-motion="button" type="button" aria-label="إغلاق" disabled={withdrawing} onClick={() => setShowWithdrawModal(false)} className="rounded-lg p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50"><X size={19} /></button>
+                <div className="min-w-0 flex-1 text-right">
+                  <h2 id="withdraw-title" className="text-lg font-bold text-[#17233B]">
+                    سحب الطلب؟
+                  </h2>
+                  <p className="mt-2 text-sm leading-7 text-[#64748B]">
+                    سيتم سحب طلبك لدى {application.organizationName || "جهة التدريب"}، وبعدها تستطيع التقديم على جهة
+                    أخرى.
+                  </p>
+                </div>
+                <button
+                  data-tadreeb-motion="button"
+                  type="button"
+                  aria-label="إغلاق"
+                  disabled={withdrawing}
+                  onClick={() => setShowWithdrawModal(false)}
+                  className="rounded-lg p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50"
+                >
+                  <X size={19} />
+                </button>
               </div>
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#F2DC85] bg-[#FEF3C7] p-3 text-sm text-[#996515]"><Info size={18} className="shrink-0" /> لا يمكن التراجع عن هذا الإجراء بعد تأكيده.</div>
-              {withdrawError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-[#B91C1C]">{withdrawError}</p>}
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#F2DC85] bg-[#FEF3C7] p-3 text-sm text-[#996515]">
+                <Info size={18} className="shrink-0" /> لا يمكن التراجع عن هذا الإجراء بعد تأكيده.
+              </div>
+              {withdrawError && (
+                <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-[#B91C1C]">
+                  {withdrawError}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
-              <button data-tadreeb-motion="button"
+              <button
+                data-tadreeb-motion="button"
                 type="button"
                 disabled={withdrawing}
                 onClick={confirmWithdraw}
                 className="tadreeb-withdraw-confirm inline-flex min-h-11 w-auto min-w-[150px] flex-none shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#991B1B] hover:shadow-[0_6px_16px_rgba(185,28,28,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
-              >{withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}</button>
-              <button data-tadreeb-motion="button"
+              >
+                {withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}
+              </button>
+              <button
+                data-tadreeb-motion="button"
                 type="button"
                 disabled={withdrawing}
                 onClick={() => setShowWithdrawModal(false)}
                 className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#17449D] bg-white px-5 text-sm font-semibold text-[#17449D] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17449D] disabled:opacity-60 motion-reduce:transform-none"
-              >إلغاء</button>
+              >
+                إلغاء
+              </button>
             </div>
           </section>
         </div>

@@ -3,68 +3,85 @@
 // student account but is intentionally NOT registered in the course.
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
 const STORAGE_KEY = "tadreeb-university-students-v1";
-export const UNIVERSITY_COURSES = Object.freeze([
-  "تدريب ميداني",
-  "تدريب ميداني 1",
-  "تدريب ميداني 2",
-  "ورشة هندسية",
-]);
+export const UNIVERSITY_COURSES = Object.freeze(["تدريب ميداني", "تدريب ميداني 1", "تدريب ميداني 2", "ورشة هندسية"]);
 
 const DEFAULT_STUDENTS = {
-  "202600101": {
-    studentId: "202600101", fullName: "محمد الكفارنة",
+  202600101: {
+    studentId: "202600101",
+    fullName: "محمد الكفارنة",
     specialization: "برمجيات وقواعد البيانات",
-    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "تدريب ميداني",
   },
-  "202600102": {
-    studentId: "202600102", fullName: "هبة مطر",
+  202600102: {
+    studentId: "202600102",
+    fullName: "هبة مطر",
     specialization: "تصميم ومونتاج",
-    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني 2",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "تدريب ميداني 2",
   },
-  "202600103": {
-    studentId: "202600103", fullName: "حسين الكفارنة",
+  202600103: {
+    studentId: "202600103",
+    fullName: "حسين الكفارنة",
     specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "تدريب ميداني",
   },
-  "202600104": {
-    studentId: "202600104", fullName: "معزوزة حسين",
+  202600104: {
+    studentId: "202600104",
+    fullName: "معزوزة حسين",
     specialization: "تصميم ومونتاج",
-    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني 1",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "تدريب ميداني 1",
   },
-  "202600105": {
-    studentId: "202600105", fullName: "أمل أبو زيد",
+  202600105: {
+    studentId: "202600105",
+    fullName: "أمل أبو زيد",
     specialization: "التصميم الجرافيكي للفضائيات",
-    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "تدريب ميداني",
   },
-  "202600106": {
-    studentId: "202600106", fullName: "حلا أبو سيدو",
+  202600106: {
+    studentId: "202600106",
+    fullName: "حلا أبو سيدو",
     specialization: "إلكترونيات صناعية",
-    isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "ورشة هندسية",
   },
-  "202600107": {
-    studentId: "202600107", fullName: "مريم ساق الله",
+  202600107: {
+    studentId: "202600107",
+    fullName: "مريم ساق الله",
     specialization: "برمجيات وقواعد البيانات",
-    isTrainingCourseRegistered: true, registeredCourse: "تدريب ميداني",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "تدريب ميداني",
   },
-  "202600108": {
-    studentId: "202600108", fullName: "وفاء الحايك",
+  202600108: {
+    studentId: "202600108",
+    fullName: "وفاء الحايك",
     specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "ورشة هندسية",
   },
-  "202600111": {
-    studentId: "202600111", fullName: "أحمد سالم",
+  202600111: {
+    studentId: "202600111",
+    fullName: "أحمد سالم",
     specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "ورشة هندسية",
   },
-  "202600109": {
-    studentId: "202600109", fullName: "لامز مهاني",
+  202600109: {
+    studentId: "202600109",
+    fullName: "لامز مهاني",
     specialization: "إلكترونيات صناعية",
-    isTrainingCourseRegistered: true, registeredCourse: "ورشة هندسية",
+    isTrainingCourseRegistered: true,
+    registeredCourse: "ورشة هندسية",
   },
-  "202600110": {
-    studentId: "202600110", fullName: "يزن خالد",
+  202600110: {
+    studentId: "202600110",
+    fullName: "يزن خالد",
     specialization: "",
-    isTrainingCourseRegistered: false, registeredCourse: "",
+    isTrainingCourseRegistered: false,
+    registeredCourse: "",
   },
 };
 
@@ -112,15 +129,9 @@ export async function getUniversityStudentRecord(studentId) {
     (typeof record.course === "string" ? record.course : "");
   const registeredCourse = String(rawCourse || "").trim();
   const specialization = String(
-    record.specialization ??
-    record.specialty ??
-    record.major ??
-    record.program_name ??
-    ""
+    record.specialization ?? record.specialty ?? record.major ?? record.program_name ?? "",
   ).trim();
-  const isRegistered = Boolean(
-    record.isTrainingCourseRegistered ?? record.is_training_course_registered
-  );
+  const isRegistered = Boolean(record.isTrainingCourseRegistered ?? record.is_training_course_registered);
   return {
     ...record,
     studentId: record.studentId || id,
@@ -139,7 +150,7 @@ export function setUniversityCourseRegistration(
   isRegistered,
   fullName = "",
   registeredCourse = "",
-  specialization = ""
+  specialization = "",
 ) {
   if (!DEMO_MODE) throw new Error("تعديل بيانات الجامعة التجريبية متاح في وضع التطوير فقط.");
   const id = String(studentId || "").trim();
@@ -150,7 +161,8 @@ export function setUniversityCourseRegistration(
   }
   const records = readRecords();
   records[id] = {
-    ...(records[id] || {}), studentId: id,
+    ...(records[id] || {}),
+    studentId: id,
     fullName: fullName || records[id]?.fullName || "طالب تجريبي",
     isTrainingCourseRegistered: Boolean(isRegistered),
     registeredCourse: isRegistered ? course : "",

@@ -14,8 +14,19 @@ function toProviderNotification(n) {
     id: n.id,
     title: n.title,
     description: n.message,
-    time: n.created_at ? new Date(n.created_at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "",
-    category: ({ training: "تدريب", application: "طلب تدريب", request: "طلب", approval: "اعتماد", attendance: "حضور", evaluation: "تقييم", log: "سجل" })[n.kind] || "إشعار",
+    time: n.created_at
+      ? new Date(n.created_at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
+      : "",
+    category:
+      {
+        training: "تدريب",
+        application: "طلب تدريب",
+        request: "طلب",
+        approval: "اعتماد",
+        attendance: "حضور",
+        evaluation: "تقييم",
+        log: "سجل",
+      }[n.kind] || "إشعار",
     kind: n.kind || "request",
     read: Boolean(n.is_read),
     path: "/training-provider/requests",
@@ -48,8 +59,15 @@ export function getProviderNotifications() {
   // Demo mode: the system events pushed for this organization (same list as the notifications page).
   if (DEMO_MODE) {
     return getRoleNotifications("provider", getActiveProviderOrganizationId()).map((n) => ({
-      id: n.id, title: n.title, description: n.message, kind: n.kind, read: n.read, path: n.target,
-      time: n.createdAt ? new Date(n.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "",
+      id: n.id,
+      title: n.title,
+      description: n.message,
+      kind: n.kind,
+      read: n.read,
+      path: n.target,
+      time: n.createdAt
+        ? new Date(n.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
+        : "",
     }));
   }
   if (!hasFetched && !isFetching) {
@@ -62,9 +80,7 @@ export async function markProviderNotificationRead(id) {
   try {
     await api(`/notifications/${id}/read/`, { method: "POST" });
   } catch {}
-  cachedNotifications = cachedNotifications.map((item) =>
-    item.id === id ? { ...item, read: true } : item
-  );
+  cachedNotifications = cachedNotifications.map((item) => (item.id === id ? { ...item, read: true } : item));
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(EVENT));
   }

@@ -1,6 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, Building2, Check, X, Clock3, CalendarDays, Users, BookOpen, FileCheck2, BriefcaseBusiness, MapPin, Phone, Mail, UserRound, ChevronLeft } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Check,
+  X,
+  Clock3,
+  CalendarDays,
+  Users,
+  BookOpen,
+  FileCheck2,
+  BriefcaseBusiness,
+  MapPin,
+  Phone,
+  Mail,
+  UserRound,
+  ChevronLeft,
+} from "lucide-react";
 import AdminHeader from "../../components/admin/Header";
 import Sidebar from "../../components/admin/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
@@ -15,8 +31,8 @@ const statusConfig = {
   renewal: { label: "بانتظار الاعتماد", cls: "bg-[#FFF3C4] text-[#A16207]" },
 };
 
-const valueOrDash = value => value === null || value === undefined || value === "" ? "—" : value;
-const joinValues = value => Array.isArray(value) ? (value.length ? value.join("، ") : "—") : valueOrDash(value);
+const valueOrDash = (value) => (value === null || value === undefined || value === "" ? "—" : value);
+const joinValues = (value) => (Array.isArray(value) ? (value.length ? value.join("، ") : "—") : valueOrDash(value));
 
 export default function TrainingOrganizationDetails() {
   const { id } = useParams();
@@ -57,7 +73,8 @@ export default function TrainingOrganizationDetails() {
         objectUrl = URL.createObjectURL(saved.blob);
         setRegistrationDocument({ ...saved, url: objectUrl });
       } catch {
-        if (!cancelled) setRegistrationDocument({ unavailable: true, name: organization.documentName || "وثيقة التسجيل" });
+        if (!cancelled)
+          setRegistrationDocument({ unavailable: true, name: organization.documentName || "وثيقة التسجيل" });
       } finally {
         if (!cancelled) setDocumentLoading(false);
       }
@@ -75,12 +92,49 @@ export default function TrainingOrganizationDetails() {
   const details = useMemo(() => {
     if (!organization) return [];
     return [
-      { label: "التخصصات المقدمة", value: joinValues(organization.specializations || organization.specialization || organization.type || organization.sector), Icon: BookOpen },
-      { label: "المواد المتاحة", value: joinValues(organization.available_materials || organization.availableMaterials || organization.available_subjects || organization.subjects), Icon: BookOpen },
-      { label: "نوع التدريب", value: valueOrDash(organization.training_type || organization.trainingType || organization.training_mode || organization.trainingMode), Icon: BriefcaseBusiness },
-      { label: "الفترة", value: valueOrDash(organization.period || organization.training_period || organization.trainingPeriod || organization.working_hours), Icon: Clock3 },
+      {
+        label: "التخصصات المقدمة",
+        value: joinValues(
+          organization.specializations || organization.specialization || organization.type || organization.sector,
+        ),
+        Icon: BookOpen,
+      },
+      {
+        label: "المواد المتاحة",
+        value: joinValues(
+          organization.available_materials ||
+            organization.availableMaterials ||
+            organization.available_subjects ||
+            organization.subjects,
+        ),
+        Icon: BookOpen,
+      },
+      {
+        label: "نوع التدريب",
+        value: valueOrDash(
+          organization.training_type ||
+            organization.trainingType ||
+            organization.training_mode ||
+            organization.trainingMode,
+        ),
+        Icon: BriefcaseBusiness,
+      },
+      {
+        label: "الفترة",
+        value: valueOrDash(
+          organization.period ||
+            organization.training_period ||
+            organization.trainingPeriod ||
+            organization.working_hours,
+        ),
+        Icon: Clock3,
+      },
       { label: "عدد المقاعد", value: valueOrDash(organization.seats ?? organization.capacity), Icon: Users },
-      { label: "تاريخ الطلب", value: valueOrDash(organization.requestDate || organization.created_at?.slice?.(0, 10)), Icon: CalendarDays },
+      {
+        label: "تاريخ الطلب",
+        value: valueOrDash(organization.requestDate || organization.created_at?.slice?.(0, 10)),
+        Icon: CalendarDays,
+      },
     ];
   }, [organization]);
 
@@ -118,12 +172,18 @@ export default function TrainingOrganizationDetails() {
     return (
       <div dir="rtl" className="flex h-screen bg-[#F8FAFC] font-['Cairo']">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col"><AdminHeader />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AdminHeader />
           <main className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <Building2 size={36} className="text-[#103B9B]" />
             <h1 className="m-0 text-xl font-bold">جهة التدريب غير موجودة</h1>
             <p className="m-0 text-sm text-slate-500">قد يكون الطلب غير متاح أو تم تحديثه.</p>
-            <button onClick={() => navigate("/admin/training-organizations")} className="mt-2 rounded-lg bg-[#103B9B] px-5 py-2.5 text-sm text-white">العودة إلى جهات التدريب</button>
+            <button
+              onClick={() => navigate("/admin/training-organizations")}
+              className="mt-2 rounded-lg bg-[#103B9B] px-5 py-2.5 text-sm text-white"
+            >
+              العودة إلى جهات التدريب
+            </button>
           </main>
         </div>
       </div>
@@ -138,30 +198,58 @@ export default function TrainingOrganizationDetails() {
         <main className="min-h-0 min-w-0 flex-1 student-page-main overflow-x-hidden overflow-y-auto px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px]">
           <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
             <div className="tadreeb-admin-breadcrumb mb-[10px] flex flex-wrap items-center gap-2 text-[12px] text-[#64748B]">
-              <button type="button" onClick={() => navigate("/admin/dashboard")}>لوحة التحكم</button>
+              <button type="button" onClick={() => navigate("/admin/dashboard")}>
+                لوحة التحكم
+              </button>
               <ChevronLeft size={15} />
-              <button type="button" onClick={() => navigate("/admin/training-organizations")}>جهات التدريب</button>
+              <button type="button" onClick={() => navigate("/admin/training-organizations")}>
+                جهات التدريب
+              </button>
               <ChevronLeft size={15} />
-              <span aria-current="page" className="font-bold text-[#09379A]">تفاصيل جهة التدريب</span>
+              <span aria-current="page" className="font-bold text-[#09379A]">
+                تفاصيل جهة التدريب
+              </span>
             </div>
 
             <header className="mb-6">
               <h1 className="m-0 text-[26px] font-bold sm:text-[30px]">تفاصيل جهة التدريب</h1>
             </header>
 
-            {notice && <div role="status" className="mb-4 flex items-center justify-between rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-[12px] text-[#047857]"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="إغلاق"><X size={16} /></button></div>}
+            {notice && (
+              <div
+                role="status"
+                className="mb-4 flex items-center justify-between rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-[12px] text-[#047857]"
+              >
+                <span>{notice}</span>
+                <button onClick={() => setNotice("")} aria-label="إغلاق">
+                  <X size={16} />
+                </button>
+              </div>
+            )}
 
             <section className="rounded-[12px] border border-[#E0E7F2] bg-white p-5 sm:p-7">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#EEF4FF] text-[#103B9B]"><Building2 size={23} /></span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#EEF4FF] text-[#103B9B]">
+                    <Building2 size={23} />
+                  </span>
                   <div>
                     <h2 className="m-0 text-[19px] font-bold">{organization.name || "جهة التدريب"}</h2>
-                    <p className="m-0 mt-1 text-[12px] text-[#64748B]">{valueOrDash(organization.city || organization.location)}</p>
+                    <p className="m-0 mt-1 text-[12px] text-[#64748B]">
+                      {valueOrDash(organization.city || organization.location)}
+                    </p>
                   </div>
                 </div>
-                <span className={`inline-flex items-center gap-1 rounded-[7px] px-3 py-1.5 text-[11px] font-semibold ${status.cls}`}>
-                  {organization.status === "approved" ? <Check size={13} /> : organization.status === "rejected" ? <X size={13} /> : <Clock3 size={13} />}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-[7px] px-3 py-1.5 text-[11px] font-semibold ${status.cls}`}
+                >
+                  {organization.status === "approved" ? (
+                    <Check size={13} />
+                  ) : organization.status === "rejected" ? (
+                    <X size={13} />
+                  ) : (
+                    <Clock3 size={13} />
+                  )}
                   {status.label}
                 </span>
               </div>
@@ -169,14 +257,21 @@ export default function TrainingOrganizationDetails() {
               <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
                 {details.map(({ label, value, Icon }) => (
                   <div key={label} className="min-w-0">
-                    <div className="mb-2 flex items-center gap-2 text-[11px] text-[#64748B]"><Icon size={15} />{label}</div>
+                    <div className="mb-2 flex items-center gap-2 text-[11px] text-[#64748B]">
+                      <Icon size={15} />
+                      {label}
+                    </div>
                     <p className="m-0 break-words text-[13px] font-semibold text-[#1E293B]">{value}</p>
                   </div>
                 ))}
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#EEF2F7] pt-5 sm:grid-cols-2">
-                <Info label="اسم المسؤول" value={organization.contact_name || organization.supervisor} Icon={UserRound} />
+                <Info
+                  label="اسم المسؤول"
+                  value={organization.contact_name || organization.supervisor}
+                  Icon={UserRound}
+                />
                 <Info label="الموقع" value={organization.address || organization.location} Icon={MapPin} />
                 <Info label="رقم التواصل" value={organization.contact_phone || organization.phone} Icon={Phone} />
                 <Info label="البريد الإلكتروني" value={organization.contact_email || organization.email} Icon={Mail} />
@@ -191,74 +286,168 @@ export default function TrainingOrganizationDetails() {
                 ) : registrationDocument?.url ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#DCE5F2] bg-[#F8FAFC] p-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]"><FileCheck2 size={20} /></span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]">
+                        <FileCheck2 size={20} />
+                      </span>
                       <div className="min-w-0">
-                        <p className="m-0 break-all text-[12px] font-semibold text-[#1E293B]">{registrationDocument.name}</p>
-                        <p className="m-0 mt-1 text-[11px] text-[#64748B]">PDF · {(registrationDocument.size / (1024 * 1024)).toFixed(2)} MB</p>
+                        <p className="m-0 break-all text-[12px] font-semibold text-[#1E293B]">
+                          {registrationDocument.name}
+                        </p>
+                        <p className="m-0 mt-1 text-[11px] text-[#64748B]">
+                          PDF · {(registrationDocument.size / (1024 * 1024)).toFixed(2)} MB
+                        </p>
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      <a href={registrationDocument.url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] hover:bg-[#EEF4FF]">عرض الوثيقة</a>
-                      <a href={registrationDocument.url} download={registrationDocument.name} className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0B3286]">تحميل</a>
+                      <a
+                        href={registrationDocument.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex h-9 items-center rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] hover:bg-[#EEF4FF]"
+                      >
+                        عرض الوثيقة
+                      </a>
+                      <a
+                        href={registrationDocument.url}
+                        download={registrationDocument.name}
+                        className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0B3286]"
+                      >
+                        تحميل
+                      </a>
                     </div>
                   </div>
                 ) : registrationDocument?.unavailable ? (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">تعذر العثور على الملف الفعلي. اسم الملف المسجل: {registrationDocument.name}</p>
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
+                    تعذر العثور على الملف الفعلي. اسم الملف المسجل: {registrationDocument.name}
+                  </p>
                 ) : organization.documentName ? (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">الوثيقة المسجلة ({organization.documentName}) أُضيفت قبل تفعيل حفظ الملفات الفعلية؛ يرجى إعادة رفعها من طلب تسجيل جديد.</p>
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
+                    الوثيقة المسجلة ({organization.documentName}) أُضيفت قبل تفعيل حفظ الملفات الفعلية؛ يرجى إعادة رفعها
+                    من طلب تسجيل جديد.
+                  </p>
                 ) : (
-                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12px] text-[#64748B]">لم تُرفق وثيقة مع طلب التسجيل.</p>
+                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12px] text-[#64748B]">
+                    لم تُرفق وثيقة مع طلب التسجيل.
+                  </p>
                 )}
               </div>
 
               {organization.rejection_reason || organization.reviewNote ? (
                 <div className="mt-5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-4">
                   <p className="m-0 mb-1 text-[11px] font-bold text-[#B91C1C]">سبب الرفض</p>
-                  <p className="m-0 text-[12px] leading-6 text-[#7F1D1D]">{organization.rejection_reason || organization.reviewNote}</p>
+                  <p className="m-0 text-[12px] leading-6 text-[#7F1D1D]">
+                    {organization.rejection_reason || organization.reviewNote}
+                  </p>
                 </div>
               ) : null}
 
               {canDecide && (
                 <div className="mt-7 flex flex-wrap gap-3 border-t border-[#EEF2F7] pt-5">
-                  <button type="button" onClick={() => { setModal("approve"); setError(""); }}
-                    className="inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModal("approve");
+                      setError("");
+                    }}
+                    className="inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
+                  >
                     <Check size={16} /> اعتماد الجهة
                   </button>
-                  <button type="button" onClick={() => { setModal("reject"); setReason(""); setError(""); }}
-                    className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModal("reject");
+                      setReason("");
+                      setError("");
+                    }}
+                    className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
+                  >
                     <X size={16} /> رفض الجهة
                   </button>
                 </div>
               )}
             </section>
-            <div className="mt-auto shrink-0"><AcademicFooter audience="admin" /></div>
+            <div className="mt-auto shrink-0">
+              <AcademicFooter audience="admin" />
+            </div>
           </div>
         </main>
       </div>
 
       {modal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/40 p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setModal(""); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="decision-title" className="w-full max-w-[480px] rounded-[12px] bg-white p-6 shadow-2xl">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/40 p-4"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !saving) setModal("");
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="decision-title"
+            className="w-full max-w-[480px] rounded-[12px] bg-white p-6 shadow-2xl"
+          >
             {modal === "approve" ? (
               <>
-                <h2 id="decision-title" className="m-0 text-[18px] font-bold">اعتماد جهة التدريب</h2>
-                <p className="mb-6 mt-3 text-[13px] leading-7 text-[#64748B]">سيتم اعتماد «{organization.name}» وإتاحتها للطلبة للتقديم عليها.</p>
+                <h2 id="decision-title" className="m-0 text-[18px] font-bold">
+                  اعتماد جهة التدريب
+                </h2>
+                <p className="mb-6 mt-3 text-[13px] leading-7 text-[#64748B]">
+                  سيتم اعتماد «{organization.name}» وإتاحتها للطلبة للتقديم عليها.
+                </p>
                 {error && <p className="mb-3 text-[12px] text-red-600">{error}</p>}
                 <div className="flex flex-wrap gap-3">
-                  <button disabled={saving} onClick={decide} className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#07845B] px-5 text-[12px] font-semibold text-white disabled:opacity-60"><Check size={15} />{saving ? "جارٍ الحفظ..." : "تأكيد الاعتماد"}</button>
-                  <button disabled={saving} onClick={() => setModal("")} className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155]">إلغاء</button>
+                  <button
+                    disabled={saving}
+                    onClick={decide}
+                    className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#07845B] px-5 text-[12px] font-semibold text-white disabled:opacity-60"
+                  >
+                    <Check size={15} />
+                    {saving ? "جارٍ الحفظ..." : "تأكيد الاعتماد"}
+                  </button>
+                  <button
+                    disabled={saving}
+                    onClick={() => setModal("")}
+                    className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+                  >
+                    إلغاء
+                  </button>
                 </div>
               </>
             ) : (
               <>
-                <h2 id="decision-title" className="m-0 text-[18px] font-bold">رفض جهة التدريب</h2>
+                <h2 id="decision-title" className="m-0 text-[18px] font-bold">
+                  رفض جهة التدريب
+                </h2>
                 <p className="mb-4 mt-2 text-[13px] text-[#64748B]">اكتب سبب الرفض، وهو حقل إلزامي.</p>
-                <label htmlFor="rejection-reason" className="mb-2 block text-[12px] font-semibold">سبب الرفض *</label>
-                <textarea id="rejection-reason" value={reason} onChange={e => setReason(e.target.value)} rows={4} placeholder="اكتب السبب..." className={`w-full resize-y rounded-[8px] border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`} />
+                <label htmlFor="rejection-reason" className="mb-2 block text-[12px] font-semibold">
+                  سبب الرفض *
+                </label>
+                <textarea
+                  id="rejection-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  rows={4}
+                  placeholder="اكتب السبب..."
+                  className={`w-full resize-y rounded-[8px] border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`}
+                />
                 {error && <p className="mb-3 mt-1 text-[11px] text-red-600">{error}</p>}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <button disabled={saving} onClick={decide} className="h-[42px] rounded-[8px] border border-[#DC2626] px-5 text-[12px] font-semibold text-[#B91C1C] disabled:opacity-60">{saving ? "جارٍ الحفظ..." : "تأكيد الرفض"}</button>
-                  <button disabled={saving} onClick={() => setModal("")} className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155]">إلغاء</button>
+                  <button
+                    disabled={saving}
+                    onClick={decide}
+                    className="h-[42px] rounded-[8px] border border-[#DC2626] px-5 text-[12px] font-semibold text-[#B91C1C] disabled:opacity-60"
+                  >
+                    {saving ? "جارٍ الحفظ..." : "تأكيد الرفض"}
+                  </button>
+                  <button
+                    disabled={saving}
+                    onClick={() => setModal("")}
+                    className="h-[42px] rounded-[8px] border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+                  >
+                    إلغاء
+                  </button>
                 </div>
               </>
             )}
@@ -270,5 +459,13 @@ export default function TrainingOrganizationDetails() {
 }
 
 function Info({ label, value, Icon }) {
-  return <div className="min-w-0"><div className="mb-2 flex items-center gap-2 text-[11px] text-[#64748B]"><Icon size={14} />{label}</div><p className="m-0 break-words text-[12px] font-semibold">{valueOrDash(value)}</p></div>;
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 flex items-center gap-2 text-[11px] text-[#64748B]">
+        <Icon size={14} />
+        {label}
+      </div>
+      <p className="m-0 break-words text-[12px] font-semibold">{valueOrDash(value)}</p>
+    </div>
+  );
 }
