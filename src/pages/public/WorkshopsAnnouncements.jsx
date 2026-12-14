@@ -110,14 +110,14 @@ export default function WorkshopsAnnouncements() {
       </header>
 
       <section className="relative isolate overflow-hidden bg-[#F2F6FC] md:h-[230px]">
-        <div className="absolute inset-y-0 left-0 w-[78%] bg-cover bg-left bg-no-repeat" style={{ backgroundImage: "url(/university.webp)" }} />
-        {/* Phones: the photo sits behind the text, so it is washed out to keep the text readable.
-            Larger screens: the text has its own clear area on the right and the photo shows on the left. */}
-        <div className="absolute inset-0 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/95 via-35% to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-full bg-cover bg-left bg-no-repeat md:w-[78%]" style={{ backgroundImage: "url(/university.webp)" }} />
+        {/* Same right-to-left fade on every screen: the text sits on the light side and the photo shows on the left.
+            Phones get a wider light area and a narrower text column so the text never lands on the photo. */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_left,#F8FAFC_0%,#F8FAFC_52%,rgba(248,250,252,0.75)_68%,rgba(248,250,252,0)_100%)] md:bg-[linear-gradient(to_left,#F8FAFC_0%,rgba(248,250,252,0.95)_35%,rgba(248,250,252,0)_100%)]" />
         <div className="relative mx-auto flex h-full max-w-[1290px] items-center px-5">
-          <div className="ml-auto mr-0 max-w-[500px] py-7 text-right md:py-5">
-            <h1 className="text-3xl text-right font-extrabold tracking-tight text-[#103B9B] sm:text-[36px]">ورش وإعلانات</h1>
-            <p className="mt-3 text-right text-[15px] font-medium leading-8 text-[#1E293B] sm:text-base">تابع أحدث الورش والإعلانات الخاصة بالتدريب الميداني. الإعلانات العامة للعرض فقط، ولا تتطلب تسجيلًا أو حسابًا.</p>
+          <div className="ml-auto mr-0 max-w-[66%] py-7 text-right sm:max-w-[60%] md:max-w-[500px] md:py-5">
+            <h1 className="text-[26px] text-right font-extrabold tracking-tight text-[#103B9B] sm:text-[36px]">ورش وإعلانات</h1>
+            <p className="mt-2 text-right text-[13px] font-medium leading-7 text-[#1E293B] sm:mt-3 sm:text-base sm:leading-8">تابع أحدث الورش والإعلانات الخاصة بالتدريب الميداني. الإعلانات العامة للعرض فقط، ولا تتطلب تسجيلًا أو حسابًا.</p>
             <span className="mr-0 mt-5 block h-[3px] w-[82px] bg-[#F59E0B] md:mt-7" />
           </div>
         </div>
