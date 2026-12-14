@@ -28,8 +28,10 @@ export default function Dashboard() {
     notifications = getProviderNotifications();
   const recent = [...requests].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
   const byStage = (stage) => requests.filter((x) => x.stage === stage).length;
+  const published = opportunities.filter((x) => x.status === "published").length;
+  const drafts = opportunities.filter((x) => x.status === "draft").length;
+  // The four student stages, shown stacked beside the large "published opportunities" card.
   const stats = [
-    ["فرص تدريب منشورة", opportunities.filter((x) => x.status === "published").length, BriefcaseBusiness, "#15803D"],
     ["طلبات طلاب جديدة", byStage("new"), Inbox, "#B54708"],
     ["مقبولون لم يبدأوا", byStage("accepted"), Users, "#0369A1"],
     ["قيد التدريب", byStage("active"), Activity, "#103B9B"],
@@ -55,16 +57,39 @@ export default function Dashboard() {
                 إدارة فرص التدريب وطلبات الطلاب والمشرفين من مكان واحد.
               </p>
             </div>
-            <div className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-              {stats.map(([label, value, Icon, color]) => (
-                <article key={label} className={`${panel} min-h-[114px] px-4 py-5`}>
-                  <div className="flex items-center gap-2">
-                    <Icon size={21} style={{ color }} className="shrink-0" />
-                    <span className="text-[12px] font-semibold leading-6">{label}</span>
-                  </div>
-                  <strong className="mt-2 block text-[24px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
-                </article>
-              ))}
+            {/* Right (first in RTL): the large published-opportunities card. Left: the four student stages stacked. */}
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <article className={`${panel} flex flex-col items-center justify-center gap-5 p-6 text-center`}>
+                <div className="flex flex-col items-center">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#ECFDF3]">
+                    <BriefcaseBusiness size={26} className="text-[#15803D]" aria-hidden="true" />
+                  </span>
+                  <h2 className="mt-4 text-[15px] font-bold text-[#172033]">فرص تدريب منشورة</h2>
+                  <strong className="mt-1 block text-[56px] font-bold leading-none text-[#0A2C78]">{published}</strong>
+                  <p className="mt-3 text-[12px] leading-6 text-[#64748B]">
+                    {opportunities.length
+                      ? `من أصل ${opportunities.length} ${opportunities.length === 1 ? "فرصة" : "فرص"}${drafts ? ` · ${drafts} ${drafts === 1 ? "مسودة" : "مسودات"}` : ""}`
+                      : "لم تُضف أي فرصة تدريب بعد."}
+                  </p>
+                </div>
+                <button className={button} onClick={() => navigate(base + "/opportunities")}>
+                  إدارة الفرص
+                </button>
+              </article>
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-1">
+                {stats.map(([label, value, Icon, color]) => (
+                  <article key={label} className={`${panel} flex items-center gap-3 px-4 py-3`}>
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                      style={{ backgroundColor: `${color}14` }}
+                    >
+                      <Icon size={19} style={{ color }} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-[13px] font-semibold leading-6">{label}</span>
+                    <strong className="text-[22px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
+                  </article>
+                ))}
+              </div>
             </div>
             <section className="mt-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
