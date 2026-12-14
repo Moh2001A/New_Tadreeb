@@ -34,16 +34,15 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 
 const TYPE_FILTERS = ["الكل", "حضوري", "عن بعد"];
-
-const SPECIALTY_COLORS = [
-  ["#E8F0FF", "#2853A5"],
-  ["#FFF0DF", "#A85B12"],
-  ["#E1F8F0", "#087B58"],
-  ["#E5F7FA", "#167B8B"],
-  ["#F2EAFE", "#7651A8"],
+// After a mode is chosen the student narrows it by shift: حضوري صباحي، عن بعد مسائي...
+const PERIOD_FILTERS = [
+  ["الكل", ""],
+  ["صباحي", "صباحية"],
+  ["مسائي", "مسائية"],
 ];
 
-const getSpecialtyColor = (index) => SPECIALTY_COLORS[index % SPECIALTY_COLORS.length];
+// One colour for every specialty chip (the portal's light blue), so no specialty looks special.
+const SPECIALTY_COLOR = ["#EAF0FC", "#103B9B"];
 
 function OpportunityImage({ src, title }) {
   const [failed, setFailed] = useState(false);
@@ -530,6 +529,11 @@ export default function TrainingOpportunities() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeType, setActiveType] = useState("الكل");
+  const [activePeriod, setActivePeriod] = useState("");
+  const chooseType = (type) => {
+    setActiveType(type);
+    if (type === "الكل") setActivePeriod("");
+  };
   const [showFilters, setShowFilters] = useState(false);
   const [showProposal, setShowProposal] = useState(() => new URLSearchParams(window.location.search).has("propose"));
 
@@ -586,9 +590,10 @@ export default function TrainingOpportunities() {
         );
 
       const matchesType = activeType === "الكل" || opportunity.mode === activeType;
-      return matchesSearch && matchesType;
+      const matchesPeriod = !activePeriod || opportunity.period === activePeriod;
+      return matchesSearch && matchesType && matchesPeriod;
     });
-  }, [opportunities, searchTerm, activeType]);
+  }, [opportunities, searchTerm, activeType, activePeriod]);
 
   const openDetails = (opportunity) => {
     selectOpportunity(opportunity.id);
@@ -705,7 +710,7 @@ export default function TrainingOpportunities() {
                   <button
                     type="button"
                     key={filter}
-                    onClick={() => setActiveType(filter)}
+                    onClick={() => chooseType(filter)}
                     className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
                       activeType === filter
                         ? "border-[#103B9B] bg-[#103B9B] text-white"
@@ -717,6 +722,27 @@ export default function TrainingOpportunities() {
                 ))}
               </div>
 
+              {activeType !== "الكل" && (
+                <div className="mt-2 flex flex-wrap items-center justify-start gap-[6px]">
+                  <span className="ml-1 text-[11px] text-[#64748B]">الفترة:</span>
+                  {PERIOD_FILTERS.map(([label, value]) => (
+                    <button
+                      type="button"
+                      key={label}
+                      onClick={() => setActivePeriod(value)}
+                      aria-pressed={activePeriod === value}
+                      className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
+                        activePeriod === value
+                          ? "border-[#103B9B] bg-[#103B9B] text-white"
+                          : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+                      }`}
+                    >
+                      {activeType} {label === "الكل" ? "— كل الفترات" : label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {showFilters && (
                 <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#EDF0F5] pt-4 sm:grid-cols-2">
                   <label className="text-[11px] font-semibold text-[#475569]">
@@ -724,11 +750,29 @@ export default function TrainingOpportunities() {
                     <div className="relative mt-2">
                       <select
                         value={activeType}
-                        onChange={(event) => setActiveType(event.target.value)}
+                        onChange={(event) => chooseType(event.target.value)}
                         className="h-[40px] w-full appearance-none rounded-lg border border-[#DCE3EC] bg-white px-3 text-[12px] outline-none"
                       >
                         {TYPE_FILTERS.map((item) => (
                           <option key={item}>{item}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={15} className="pointer-events-none absolute left-3 top-3 text-[#64748B]" />
+                    </div>
+                  </label>
+                  <label className="text-[11px] font-semibold text-[#475569]">
+                    الفترة
+                    <div className="relative mt-2">
+                      <select
+                        value={activePeriod}
+                        onChange={(event) => setActivePeriod(event.target.value)}
+                        disabled={activeType === "الكل"}
+                        className="h-[40px] w-full appearance-none rounded-lg border border-[#DCE3EC] bg-white px-3 text-[12px] outline-none disabled:bg-slate-50 disabled:text-slate-400"
+                      >
+                        {PERIOD_FILTERS.map(([label, value]) => (
+                          <option key={label} value={value}>
+                            {activeType === "الكل" ? "اختر النوع أولاً" : label}
+                          </option>
                         ))}
                       </select>
                       <ChevronDown size={15} className="pointer-events-none absolute left-3 top-3 text-[#64748B]" />
@@ -739,6 +783,7 @@ export default function TrainingOpportunities() {
                     onClick={() => {
                       setSearchTerm("");
                       setActiveType("الكل");
+                      setActivePeriod("");
                     }}
                     className="text-right text-[11px] font-semibold text-[#103B9B] sm:col-span-2"
                   >
@@ -783,7 +828,7 @@ export default function TrainingOpportunities() {
                     filteredOpportunities.map((opportunity, index) => {
                       const currentOpportunity = currentOpportunityIds.includes(String(opportunity.id));
                       const blockedByApplication = Boolean(currentApplication) && !currentOpportunity;
-                      const [chipBg, chipText] = getSpecialtyColor(index);
+                      const [chipBg, chipText] = SPECIALTY_COLOR;
 
                       return (
                         <article
@@ -900,6 +945,7 @@ export default function TrainingOpportunities() {
                         onClick={() => {
                           setSearchTerm("");
                           setActiveType("الكل");
+                          setActivePeriod("");
                         }}
                         className="mt-4 h-[36px] rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
                       >

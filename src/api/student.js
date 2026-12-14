@@ -95,16 +95,6 @@ export function overallStatus(status) {
 }
 
 export function toOpportunity(o) {
-  const requirements = Array.isArray(o.requirements)
-    ? o.requirements
-    : String(o.requirements || "")
-        .split(/\r?\n/)
-        .filter(Boolean);
-  const skills = Array.isArray(o.skills)
-    ? o.skills
-    : String(o.skills || "")
-        .split(/\r?\n/)
-        .filter(Boolean);
   // Backend/provider and demo sources may use different names for an open opportunity.
   // In particular, `active` must not be interpreted as `closed`.
   const rawStatus = String(o.status ?? o.state ?? "")
@@ -156,6 +146,10 @@ export function toOpportunity(o) {
     location: o.location || "غير محدد",
     organizationLocation: o.location || "",
     mode: o.mode || o.training_mode || "حضوري",
+    // Shift chosen by the provider: "صباحية" | "مسائية", with the daily start and end time ("08:00").
+    period: o.period || "",
+    startTime: o.start_time || "",
+    endTime: o.end_time || "",
     startDate: o.start_date || o.startDate || "",
     endDate: o.end_date || o.endDate || "",
     applicationDeadline: o.application_deadline || o.applicationDeadline || "",
@@ -166,8 +160,6 @@ export function toOpportunity(o) {
     description: o.description || o.tasks || "",
     organizationDescription: o.organization_description || o.provider_description || "",
     tasks: o.tasks || "",
-    requirements,
-    skills,
     status: closed ? "closed" : "published",
     statusDisplay: closed ? "مغلقة" : "متاحة",
     is_closed: closed,

@@ -34,7 +34,6 @@ import {
   getConversation,
   getMyConversations,
   isMessagePinned,
-  isPinnedBy,
   markConversationRead,
   MAX_ATTACHMENTS,
   messagePreview,
@@ -43,7 +42,7 @@ import {
   restoreChatMessage,
   sendChatMessage,
   subscribeChat,
-  togglePinConversation,
+  typeOf,
   togglePinMessage,
 } from "../../services/chatStore";
 import { toast } from "../../services/toast";
@@ -479,20 +478,6 @@ export default function ChatPanel() {
       toast({ title: "تعذّر حذف الرسالة", message: err.message, tone: "error" });
     }
   };
-  const togglePin = () => {
-    try {
-      const pinned = togglePinConversation(active.id, me);
-      toast({
-        title: pinned ? "تم تثبيت المحادثة في أعلى القائمة" : "تم إلغاء تثبيت المحادثة",
-        tone: "success",
-        duration: 2500,
-      });
-    } catch (err) {
-      toast({ title: "تعذّر التثبيت", message: err.message, tone: "error" });
-    }
-  };
-  const activePinned = active ? isPinnedBy(active, me) : false;
-
   return (
     <div
       dir="rtl"
@@ -510,15 +495,18 @@ export default function ChatPanel() {
           >
             <MessageSquarePlus size={17} /> محادثة جديدة
           </button>
-          <label className="flex h-10 items-center gap-2 rounded-lg border border-[#E2E8F0] px-3">
-            <Search size={15} className="text-[#94A3B8]" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="ابحث في المحادثات..."
-              className="h-full min-w-0 flex-1 bg-transparent text-[12px] outline-none"
-            />
-          </label>
+          {/* Students have few conversations (the supervisor and their provider): no search needed. */}
+          {typeOf(me) !== "student" && (
+            <label className="flex h-10 items-center gap-2 rounded-lg border border-[#E2E8F0] px-3">
+              <Search size={15} className="text-[#94A3B8]" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="ابحث في المحادثات..."
+                className="h-full min-w-0 flex-1 bg-transparent text-[12px] outline-none"
+              />
+            </label>
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {shown.length ? (
@@ -534,7 +522,6 @@ export default function ChatPanel() {
                   <span className="flex items-center justify-between gap-2">
                     <b className="flex min-w-0 items-center gap-1.5 text-[13px] text-[#172033]">
                       <span className="truncate">{c.otherInfo.name}</span>
-                      {c.pinned && <Pin size={12} className="shrink-0 text-[#103B9B]" aria-label="مثبتة" />}
                     </b>
                     <span className="shrink-0 text-[11px] text-[#94A3B8]">{timeLabel(c.last?.at || c.createdAt)}</span>
                   </span>
@@ -580,16 +567,6 @@ export default function ChatPanel() {
                 <h2 className="truncate text-[14px] font-bold text-[#172033]">{active.otherInfo.name}</h2>
                 <p className="truncate text-[11px] text-[#64748B]">{active.otherInfo.role}</p>
               </div>
-              <button
-                type="button"
-                onClick={togglePin}
-                aria-pressed={activePinned}
-                title={activePinned ? "إلغاء تثبيت المحادثة" : "تثبيت المحادثة في أعلى القائمة"}
-                aria-label={activePinned ? "إلغاء تثبيت المحادثة" : "تثبيت المحادثة"}
-                className={`shrink-0 rounded-lg p-2 transition hover:bg-slate-100 ${activePinned ? "text-[#103B9B]" : "text-[#64748B]"}`}
-              >
-                {activePinned ? <PinOff size={18} /> : <Pin size={18} />}
-              </button>
             </header>
             {shownPin && (
               <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F5F8FF] px-4 py-2">

@@ -36,17 +36,19 @@ export default function TrainingDetails() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  const toList = (value, fallback) => {
-    if (Array.isArray(value)) return value.filter(Boolean);
-    if (typeof value === "string" && value.trim())
-      return value
-        .split(/\\r?\\n|،|;/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-    return fallback;
+  // "13:30" → "1:30 م"; the provider sets the daily start and end time of the opportunity.
+  const timeLabel = (value) => {
+    const [h, m] = String(value || "")
+      .split(":")
+      .map(Number);
+    if (!Number.isFinite(h)) return "";
+    return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`;
   };
-  const requirements = toList(selectedOpportunity?.requirements, ["يرجى مراجعة متطلبات القبول لدى جهة التدريب."]);
-  const skills = toList(selectedOpportunity?.skills, ["تحدد المهارات المطلوبة وفق تفاصيل الفرصة."]);
+  const period = selectedOpportunity?.period ? `فترة ${selectedOpportunity.period}` : "";
+  const workingHours =
+    selectedOpportunity?.startTime && selectedOpportunity?.endTime
+      ? `${timeLabel(selectedOpportunity.startTime)} - ${timeLabel(selectedOpportunity.endTime)}`
+      : "";
   const formatDate = (value) => {
     if (!value) return "غير محدد";
     const date = new Date(`${value}T00:00:00`);
@@ -241,7 +243,7 @@ export default function TrainingDetails() {
             </div>
 
             {/* Opportunity summary */}
-            <section className="mb-3 flex flex-col gap-4 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:p-5 xl:min-h-[150px] xl:px-6">
+            <section className="mb-3 flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:items-center sm:gap-4 sm:p-5 xl:min-h-[150px] xl:px-6">
               <img
                 src={
                   selectedOpportunity?.imageUrl ||
@@ -250,7 +252,7 @@ export default function TrainingDetails() {
                   "/training-company.webp"
                 }
                 alt={`صورة ${selectedOpportunity?.title || organizationName}`}
-                className="h-[88px] w-[88px] shrink-0 rounded-xl object-cover"
+                className="h-[64px] w-[64px] shrink-0 rounded-xl object-cover sm:h-[88px] sm:w-[88px]"
                 onError={(event) => {
                   if (event.currentTarget.dataset.fallbackApplied !== "true") {
                     event.currentTarget.dataset.fallbackApplied = "true";
@@ -259,7 +261,7 @@ export default function TrainingDetails() {
                 }}
               />
               <div className="min-w-0 flex-1 text-right">
-                <h2 className="m-0 text-[18px] font-bold leading-8 text-[#172033] sm:text-[20px]">
+                <h2 className="m-0 text-[17px] font-bold leading-7 text-[#172033] sm:text-[20px] sm:leading-8">
                   {selectedOpportunity?.title || "فرصة التدريب"}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -272,6 +274,17 @@ export default function TrainingDetails() {
                   <span className="rounded-lg bg-[#F1F5F9] px-3 py-1.5 text-[11px] text-[#64748B]">
                     {selectedOpportunity?.mode || "حضوري"}
                   </span>
+                  {period && (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E2F7FA] px-3 py-1.5 text-[11px] text-[#287E8C]">
+                      <Clock3 size={13} aria-hidden="true" />
+                      {period}
+                    </span>
+                  )}
+                  {workingHours && (
+                    <span dir="rtl" className="rounded-lg bg-[#F1F5F9] px-3 py-1.5 text-[11px] text-[#64748B]">
+                      {workingHours}
+                    </span>
+                  )}
                   <span className="rounded-lg bg-[#DCFCE7] px-3 py-1.5 text-[11px] text-[#16844C]">✓ جهة معتمدة</span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#64748B]">
@@ -328,14 +341,6 @@ export default function TrainingDetails() {
                       <p className="m-0 mt-2 text-[12px] text-[#64748B]">
                         {selectedOpportunity?.free_seats ?? selectedOpportunity?.seats ?? 5} مقاعد متاحة
                       </p>
-                    </div>
-                    <div>
-                      <p className="m-0 text-[12px] font-bold text-[#172033]">متطلبات القبول</p>
-                      <ul className="m-0 mt-2 list-disc space-y-1.5 pr-4 text-[11px] leading-5 text-[#64748B]">
-                        {requirements.map((item, index) => (
-                          <li key={`${index}-${item}`}>{item}</li>
-                        ))}
-                      </ul>
                     </div>
                   </div>
                 </aside>
@@ -405,36 +410,6 @@ export default function TrainingDetails() {
                         selectedOpportunity?.specialization_name ||
                         selectedOpportunity?.specialization ||
                         "التخصص غير محدد"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-5">
-                  <h3 className="m-0 text-[16px] font-bold text-[#172033]">المهارات المطلوبة</h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {skills.map((skill, index) => (
-                      <span
-                        key={`${index}-${skill}`}
-                        className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-5">
-                  <h3 className="m-0 text-[16px] font-bold text-[#172033]">نظام التدريب</h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E2F7FA] px-3 py-2 text-[11px] text-[#287E8C]">
-                      <Clock3 size={13} />
-                      {selectedOpportunity?.schedule_label || "فترة صباحية"}
-                    </span>
-                    <span className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]">
-                      {selectedOpportunity?.mode || "حضوري"}
-                    </span>
-                    <span className="rounded-lg bg-[#F1F5F9] px-3 py-2 text-[11px] text-[#64748B]">
-                      {selectedOpportunity?.working_hours || "8:00 ص - 12:00 م"}
                     </span>
                   </div>
                 </div>

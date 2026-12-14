@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Eye, Users } from "lucide-react";
+import { ChevronLeft, Eye, Users } from "lucide-react";
 import {
   Page,
   Modal,
@@ -226,7 +226,33 @@ function DemoRequests() {
         ]}
       />
       <section className={panel + " overflow-hidden"}>
-        <div className="overflow-x-auto">
+        {/* Phones: one row per student instead of a card per field. */}
+        <ul className="m-0 list-none divide-y divide-slate-100 p-0 md:hidden">
+          {shown.map((a) => (
+            <li key={a.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  S(a);
+                  M("student");
+                }}
+                className="flex w-full items-center gap-3 px-4 py-3 text-right hover:bg-slate-50"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <b className="truncate text-[14px] text-[#172033]">{a.name}</b>
+                    {badge(a)}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[12px] text-slate-500">
+                    {[a.opportunityTitle, a.date].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <ChevronLeft size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="rt w-full min-w-[650px] text-right text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>

@@ -139,14 +139,11 @@ const conversationId = (a, b) => [a, b].sort().join("|");
 
 /** A sender may edit a message for this long after sending it. Deleting has no time limit. */
 export const EDIT_WINDOW_MS = 15 * 60 * 1000;
-/** How many conversations one participant may pin to the top of the list. */
-export const MAX_PINNED = 3;
 export const DELETED_TEXT = "تم حذف هذه الرسالة";
 /** Pinned messages are shared by both participants of a conversation, up to this many. */
 export const MAX_PINNED_MESSAGES = 3;
 
 const isUnreadFor = (m, me) => m.from !== me && !m.deleted && !(m.readBy || []).includes(me);
-export const isPinnedBy = (conversation, me) => (conversation.pinnedBy || []).includes(me);
 export const canEditMessage = (m, me, now = Date.now()) =>
   m.from === me && !m.deleted && now - new Date(m.at).getTime() <= EDIT_WINDOW_MS;
 export const canDeleteMessage = (m, me) => m.from === me && !m.deleted;
@@ -184,7 +181,7 @@ export const messagePreview = (m) => {
   return files.length === 1 ? `مرفق: ${files[0].name}` : `${files.length} مرفقات`;
 };
 
-/** The current user's conversations: pinned ones first (most recently pinned first), then newest. */
+/** The current user's conversations, newest first. */
 export function getMyConversations(me = currentParticipant()) {
   const lastActivity = (c) => String(c.last?.at || c.createdAt);
   return readAll()
@@ -193,13 +190,9 @@ export function getMyConversations(me = currentParticipant()) {
       const other = c.participants.find((p) => p !== me);
       const last = c.messages[c.messages.length - 1];
       const unread = c.messages.filter((m) => isUnreadFor(m, me)).length;
-      return { ...c, other, otherInfo: describe(other), last, unread, pinned: isPinnedBy(c, me) };
+      return { ...c, other, otherInfo: describe(other), last, unread };
     })
-    .sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-      if (a.pinned) return String(b.pinnedAt?.[me] || "").localeCompare(String(a.pinnedAt?.[me] || ""));
-      return lastActivity(b).localeCompare(lastActivity(a));
-    });
+    .sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)));
 }
 
 export function getConversation(id) {
@@ -333,24 +326,6 @@ export function restoreChatMessage(conversationId, messageId, original, me = cur
     me,
     message,
   );
-}
-
-/** Pin or unpin a conversation for me only (the other side keeps its own order). Returns the new state. */
-export function togglePinConversation(conversationId, me = currentParticipant()) {
-  const all = readAll();
-  const conversation = all.find((c) => c.id === conversationId);
-  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
-  const pinned = isPinnedBy(conversation, me);
-  if (!pinned && all.filter((c) => isPinnedBy(c, me)).length >= MAX_PINNED)
-    throw new Error(`يمكنك تثبيت ${MAX_PINNED} محادثات كحد أقصى. ألغِ تثبيت إحداها أولاً.`);
-  conversation.pinnedBy = pinned
-    ? (conversation.pinnedBy || []).filter((p) => p !== me)
-    : [...(conversation.pinnedBy || []), me];
-  conversation.pinnedAt = { ...(conversation.pinnedAt || {}) };
-  if (pinned) delete conversation.pinnedAt[me];
-  else conversation.pinnedAt[me] = new Date().toISOString();
-  writeAll(all);
-  return !pinned;
 }
 
 const shorten = (text) => (text.length > 90 ? `${text.slice(0, 90)}…` : text);

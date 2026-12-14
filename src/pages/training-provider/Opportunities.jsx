@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { Plus, SlidersHorizontal, BriefcaseBusiness, Eye, Image as ImageIcon } from "lucide-react";
+import { Plus, BriefcaseBusiness, Eye, Image as ImageIcon } from "lucide-react";
 import {
   Page,
   Modal,
@@ -22,6 +22,7 @@ import { getCurrentUser } from "../../api/auth";
 import { getSupervisorById, getSupervisorsForSpecialty, subscribeSupervisors } from "./supervisorsStore";
 import ArabicDatePicker, { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import FileDropZone from "../../components/shared/FileDropZone";
+import FilterButton from "../../components/shared/FilterButton";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
 import { STORAGE_FULL_MESSAGE, isRecord, readJson, removeKey, writeJson } from "../../services/storage";
@@ -33,8 +34,20 @@ const OPPORTUNITY_SPECIALTIES = PROVIDER_SPECIALTIES;
 const IMAGE_ASPECT = 1,
   IMAGE_SIZE = 800;
 const TRAINING_MODES = ["حضوري", "عن بعد"];
+const TRAINING_PERIODS = ["صباحية", "مسائية"];
+/** "13:30" → "1:30 م" for the details views. */
+const timeLabel = (value) => {
+  const [h, m] = String(value || "")
+    .split(":")
+    .map(Number);
+  if (!Number.isFinite(h)) return "";
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`;
+};
 const blank = {
   mode: "",
+  period: "",
+  start_time: "",
+  end_time: "",
   title: "",
   specialization_name: "",
   supervisor_id: "",
@@ -46,8 +59,6 @@ const blank = {
   end_date: "",
   application_deadline: "",
   description: "",
-  skills: "",
-  requirements: "",
   image: "",
 };
 const fields = [
@@ -57,6 +68,9 @@ const fields = [
   ["supervisor_id", "المشرف الميداني"],
   ["location", "موقع التدريب"],
   ["mode", "نمط التدريب"],
+  ["period", "فترة التدريب"],
+  ["start_time", "بداية الدوام", "time"],
+  ["end_time", "نهاية الدوام", "time"],
   ["start_date", "تاريخ البدء", "date"],
   ["end_date", "تاريخ الانتهاء", "date"],
   ["required_hours", "مدة التدريب بالساعات", "number"],
@@ -69,7 +83,9 @@ const displayValue = (o, k, t) =>
     ? o.supervisor_name || getSupervisorById(o.supervisor_id)?.name || ""
     : t === "date"
       ? formatArabicDate(o[k], { weekday: false })
-      : o[k];
+      : t === "time"
+        ? timeLabel(o[k])
+        : o[k];
 function DemoOpportunities() {
   const id = getActiveProviderOrganizationId(),
     org = getActiveProviderOrganization(),
@@ -151,8 +167,6 @@ function DemoOpportunities() {
       ...o,
       specialization_name: o.specialization_name ? canonicalSpecialty(o.specialization_name) : "",
       mode: o === blank ? "" : o.mode || "حضوري",
-      skills: listText(o.skills) || "",
-      requirements: listText(o.requirements) || "",
     });
     E("");
     setFieldErrors({});
@@ -176,6 +190,9 @@ function DemoOpportunities() {
     "specialization_name",
     "supervisor_id",
     "mode",
+    "period",
+    "start_time",
+    "end_time",
     "seats",
     "start_date",
     "end_date",
@@ -192,6 +209,10 @@ function DemoOpportunities() {
         ? "اختر المشرف الميداني للفرصة."
         : "لا يوجد مشرف نشط لهذا التخصص. أضف مشرفاً من صفحة المشرفين أولاً.";
     if (!TRAINING_MODES.includes(form.mode)) errors.mode = "اختر نمط التدريب.";
+    if (!TRAINING_PERIODS.includes(form.period)) errors.period = "اختر فترة التدريب.";
+    if (!text("start_time")) errors.start_time = "حدد بداية الدوام.";
+    if (!text("end_time")) errors.end_time = "حدد نهاية الدوام.";
+    else if (text("start_time") && form.end_time <= form.start_time) errors.end_time = "يجب أن تكون بعد بداية الدوام.";
     if (!Number.isInteger(Number(form.seats)) || Number(form.seats) < 1) errors.seats = "أدخل عدداً صحيحاً موجباً.";
     if (!text("start_date")) errors.start_date = "حدد تاريخ البدء.";
     if (!text("end_date") || form.end_date < form.start_date) errors.end_date = "حدد تاريخ انتهاء لا يسبق البدء.";
@@ -299,9 +320,6 @@ function DemoOpportunities() {
           (old ? Math.max(0, Number(old.seats || 0) - Number(old.free_seats ?? old.seats ?? 0)) : 0),
       ),
       required_hours: Number(form.required_hours) || 0,
-      skills: String(form.skills)
-        .split(/[,،\n]/)
-        .filter(Boolean),
       status: s,
       status_display: statuses[s],
       mode: form.mode || "حضوري",
@@ -416,11 +434,7 @@ function DemoOpportunities() {
         <Info items={fields.map(([k, l, t]) => [l, displayValue(form, k, t)])} />
       </section>
       <section className={panel + " mt-4 space-y-3 p-4"}>
-        {[
-          ["description", "وصف التدريب"],
-          ["skills", "المهارات المطلوبة"],
-          ["requirements", "متطلبات الأهلية"],
-        ].map(([k, l]) => (
+        {[["description", "وصف التدريب"]].map(([k, l]) => (
           <div key={k}>
             <h3 className="font-bold text-[#103B9B]">{l}</h3>
             <p className="whitespace-pre-wrap text-[13px]">{form[k] || "—"}</p>
@@ -440,12 +454,9 @@ function DemoOpportunities() {
         </button>
       }
     >
-      <div className="flex gap-3">
+      <div className="flex items-stretch gap-2 sm:gap-3">
         <SearchBox value={q} onChange={Q} placeholder="ابحث باسم الفرصة أو التخصص..." />
-        <button className={btn} onClick={() => M("filter")}>
-          <SlidersHorizontal size={17} />
-          تصفية
-        </button>
+        <FilterButton open={modal === "filter"} onClick={() => M("filter")} />
       </div>
       <Tabs
         value={tab}
@@ -621,7 +632,7 @@ function DemoOpportunities() {
                             </option>
                           ))}
                         </select>
-                      ) : ["specialization_name", "mode"].includes(k) ? (
+                      ) : ["specialization_name", "mode", "period"].includes(k) ? (
                         <select
                           id={"opp-" + k}
                           aria-invalid={!!fieldErrors[k]}
@@ -629,8 +640,15 @@ function DemoOpportunities() {
                           value={form[k]}
                           onChange={(e) => setField(k, e.target.value)}
                         >
-                          <option value="">{k === "mode" ? "اختر نمط التدريب" : "اختر التخصص"}</option>
-                          {(k === "mode" ? TRAINING_MODES : OPPORTUNITY_SPECIALTIES).map((x) => (
+                          <option value="">
+                            {k === "mode" ? "اختر نمط التدريب" : k === "period" ? "اختر الفترة" : "اختر التخصص"}
+                          </option>
+                          {(k === "mode"
+                            ? TRAINING_MODES
+                            : k === "period"
+                              ? TRAINING_PERIODS
+                              : OPPORTUNITY_SPECIALTIES
+                          ).map((x) => (
                             <option key={x} value={x}>
                               {x}
                             </option>
@@ -707,11 +725,7 @@ function DemoOpportunities() {
                     />
                   )}
                 </div>
-                {[
-                  ["description", "وصف التدريب"],
-                  ["skills", "المهارات المطلوبة"],
-                  ["requirements", "متطلبات الأهلية"],
-                ].map(([k, l]) => (
+                {[["description", "وصف التدريب"]].map(([k, l]) => (
                   <label key={k} className="sm:col-span-2 text-[13px]">
                     {l}
                     <textarea
