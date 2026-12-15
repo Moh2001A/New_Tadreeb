@@ -4,9 +4,20 @@ import { Search, X } from "lucide-react";
  * Search box with status chips underneath, in one white card: the same sizes and colours as the
  * student opportunities page (no filter button). items: [[key, label], ...].
  */
-export default function SearchFilterBox({ query, onQuery, placeholder, label = "الحالة:", items, value, onChange }) {
+export default function SearchFilterBox({
+  query,
+  onQuery,
+  placeholder,
+  label = "الحالة:",
+  items,
+  value,
+  onChange,
+  className = "mb-4",
+}) {
   return (
-    <section className="mb-4 rounded-xl border border-[#E1E7EF] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-4">
+    <section
+      className={`${className} rounded-xl border border-[#E1E7EF] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-4`}
+    >
       <div className="flex h-[36px] min-h-[36px] min-w-0 items-center gap-2 rounded-lg border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:h-[38px] sm:min-h-[38px]">
         <Search size={17} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />
         <input

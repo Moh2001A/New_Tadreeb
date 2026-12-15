@@ -11,7 +11,6 @@ import {
   Pencil,
   RefreshCw,
   RotateCcw,
-  Search,
   XCircle,
 } from "lucide-react";
 import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
@@ -24,6 +23,7 @@ import {
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import EvaluationForm from "../../components/shared/EvaluationForm";
 import { evaluationPassed, FORMS_EVENT, localDate } from "../../services/trainingEvaluation";
+import SearchFilterBox from "../../components/shared/SearchFilterBox";
 
 // The signed paper evaluation forms uploaded by students on an external (student-proposed)
 // training. This is the one place where the academic supervisor grades them; grading ends the training.
@@ -406,30 +406,18 @@ export default function IncomingForms() {
           )
         ) : (
           <>
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="flex h-12 items-center gap-2 rounded-lg border border-slate-200 px-3">
-                <Search size={16} className="shrink-0 text-slate-400" />
-                <input
-                  type="search"
-                  aria-label="بحث الاستمارات"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="ابحث باسم الطالب أو الجهة أو الرقم الجامعي..."
-                  className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none"
-                />
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {FILTERS.map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => setFilter(key)}
-                    className={`tadreeb-filter h-9 rounded-lg border px-4 text-xs transition ${filter === key ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#EEF3FF]"}`}
-                  >
-                    {label} ({key === "all" ? rows.length : rows.filter((r) => r.state === key).length})
-                  </button>
-                ))}
-              </div>
-            </section>
+            <SearchFilterBox
+              className=""
+              query={search}
+              onQuery={setSearch}
+              placeholder="ابحث باسم الطالب أو الجهة أو الرقم الجامعي..."
+              value={filter}
+              onChange={setFilter}
+              items={FILTERS.map(([key, label]) => [
+                key,
+                `${label} (${key === "all" ? rows.length : rows.filter((r) => r.state === key).length})`,
+              ])}
+            />
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               {filtered.length ? (
                 <div className="divide-y divide-slate-100">

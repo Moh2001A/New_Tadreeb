@@ -1,18 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import {
-  Search,
-  FileText,
-  Eye,
-  CheckCircle2,
-  XCircle,
-  Clock3,
-  RefreshCw,
-  Download,
-  X,
-  AlertTriangle,
-} from "lucide-react";
+import { FileText, Eye, CheckCircle2, XCircle, Clock3, RefreshCw, Download, X, AlertTriangle } from "lucide-react";
 import {
   getExternalTrainingRequests,
   updateExternalTrainingRequest,
@@ -20,6 +9,7 @@ import {
 } from "../../services/externalTrainingRequestsStore";
 import { getCoursePlan, registeredCourseOf } from "../student/trainingCoursePlan";
 import { evaluationPassed, getStudentForms, localDate, localToday } from "../../services/trainingEvaluation";
+import SearchFilterBox from "../../components/shared/SearchFilterBox";
 
 function trainingPhase(item) {
   if (item.status !== "approved") return "";
@@ -158,35 +148,15 @@ export default function ExternalTrainingRequests() {
           </button>
         </header>
 
-        <section className="rounded-xl border border-[#E0E7F2] bg-white p-4">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="flex h-12 min-h-12 w-full min-w-0 shrink-0 items-center gap-2 rounded-lg border border-[#DCE3EC] px-3">
-              <Search size={16} aria-hidden="true" className="shrink-0 text-[#94A3B8]" />
-              <input
-                type="search"
-                name="external-request-search"
-                autoComplete="off"
-                aria-label="بحث طلبات اعتماد الفرص"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="ابحث باسم الطالب أو الجهة أو الرقم الجامعي..."
-                className="h-full min-w-0 flex-1 bg-transparent text-[12px] outline-none"
-              />
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {FILTERS.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setFilter(id)}
-                className={`tadreeb-filter h-[35px] rounded-lg border px-4 text-[11px] transition ${filter === id ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#103B9B] bg-white text-[#103B9B] hover:-translate-y-px hover:bg-[#EEF3FF]"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
+        <SearchFilterBox
+          className=""
+          query={search}
+          onQuery={setSearch}
+          placeholder="ابحث باسم الطالب أو الجهة أو الرقم الجامعي..."
+          value={filter}
+          onChange={setFilter}
+          items={FILTERS}
+        />
 
         <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
           {filtered.length === 0 ? (

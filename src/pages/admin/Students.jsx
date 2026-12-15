@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, Clock3, Search } from "lucide-react";
-import FilterButton from "../../components/shared/FilterButton";
+import { Check, Clock3 } from "lucide-react";
+import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import MobileRows from "../../components/shared/MobileRows";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { loadStudentRows, stageLabel, stageColor, buttonClass } from "./studentRegistrationView";
@@ -10,9 +10,7 @@ export default function Students() {
   const [rows, setRows] = useState([]),
     [loading, setLoading] = useState(true),
     [query, setQuery] = useState(""),
-    [status, setStatus] = useState("all"),
-    [major, setMajor] = useState(""),
-    [show, setShow] = useState(false);
+    [status, setStatus] = useState("all");
   useEffect(() => {
     let alive = true;
     const refresh = () =>
@@ -42,7 +40,6 @@ export default function Students() {
   const filtered = rows.filter(
     (s) =>
       (status === "all" || s.registration === status) &&
-      (!major || s.major === major) &&
       [s.name, s.id].some((v) => String(v || "").includes(query.trim())),
   );
   return (
@@ -51,58 +48,27 @@ export default function Students() {
       <p className="mt-1 text-[14px] text-[#64748B]">
         تابع مرحلة كل طالب: التقديم، القبول، التدريب، والنتيجة النهائية.
       </p>
-      {/* Search and the filter button share one row on every screen; the status chips follow. */}
-      <div className="mt-7 flex items-stretch gap-2 sm:gap-3">
-        <div className="relative min-w-0 flex-1">
-          <Search
-            size={16}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-          />
-          <input
-            type="search"
-            name="student-search"
-            autoComplete="off"
-            aria-label="بحث الطلاب"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث باسم الطالب أو رقمه..."
-            className="h-12 w-full rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-4 text-sm outline-none focus:border-[#103B9B]"
-          />
-        </div>
-        <FilterButton open={show} onClick={() => setShow(!show)} />
+      <div className="mb-6 mt-7">
+        <SearchFilterBox
+          className=""
+          query={query}
+          onQuery={setQuery}
+          placeholder="ابحث باسم الطالب أو رقمه..."
+          value={status}
+          onChange={setStatus}
+          items={[
+            ["all", "الكل"],
+            ["pending", "قيد المراجعة"],
+            ["accepted", "مقبول — لم يبدأ"],
+            ["active", "قيد التدريب"],
+            ["completed", "أنهى التدريب"],
+            ["none", "غير مسجل"],
+          ].map(([key, label]) => [
+            key,
+            `${label} (${key === "all" ? rows.length : rows.filter((r) => r.registration === key).length})`,
+          ])}
+        />
       </div>
-      <div className="mb-6 mt-3 flex flex-wrap items-center gap-2">
-        {[
-          ["all", "الكل"],
-          ["pending", "قيد المراجعة"],
-          ["accepted", "مقبول — لم يبدأ"],
-          ["active", "قيد التدريب"],
-          ["completed", "أنهى التدريب"],
-          ["none", "غير مسجل"],
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setStatus(key)}
-            className={`tadreeb-filter ${buttonClass + (status === key ? " !bg-[#103B9B] !text-white" : "")}`}
-          >
-            {label} ({key === "all" ? rows.length : rows.filter((r) => r.registration === key).length})
-          </button>
-        ))}
-      </div>
-      {show && (
-        <select
-          aria-label="التخصص"
-          className="mb-4 rounded-lg border bg-white p-3 text-sm"
-          value={major}
-          onChange={(e) => setMajor(e.target.value)}
-        >
-          <option value="">كل التخصصات</option>
-          {[...new Set(rows.map((s) => s.major))].map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-      )}
       {loading ? (
         <p className="py-6 text-center text-sm text-slate-500">جارٍ تحميل الطلاب...</p>
       ) : (
