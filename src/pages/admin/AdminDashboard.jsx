@@ -59,9 +59,17 @@ function RegisteredCard({ students, onOpen }) {
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
                   {label}
                 </span>
-                <span className="text-[#64748B]">
-                  <b className="text-[16px] text-[#0A2C78]">{value}</b>
-                  {registered.length ? ` · ${share}%` : ""}
+                {/* Fixed-width percentage so every count lines up under the others (0% vs 33% differ in width). */}
+                <span className="flex items-center gap-1.5 text-[#64748B] tabular-nums">
+                  <b className="min-w-[20px] text-left text-[16px] text-[#0A2C78]">{value}</b>
+                  {registered.length ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span dir="ltr" className="w-[36px] text-left">
+                        {share}%
+                      </span>
+                    </>
+                  ) : null}
                 </span>
               </div>
               <div
@@ -106,8 +114,13 @@ function StatRow({ title, value, detail, icon: Icon, onClick }) {
         <span className="block text-[15px] font-semibold leading-6 text-[#172033]">{title}</span>
         {detail && <span className="mt-0.5 block text-[13px] leading-5 text-[#64748B]">{detail}</span>}
       </span>
-      <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">{value}</strong>
-      {onClick && <ChevronLeft size={16} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />}
+      <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78] tabular-nums">
+        {value}
+      </strong>
+      {/* The arrow's space is kept on every card so the numbers line up whether or not it is clickable. */}
+      <span className="flex w-4 shrink-0 justify-center" aria-hidden="true">
+        {onClick && <ChevronLeft size={16} className="text-[#94A3B8]" />}
+      </span>
     </>
   );
   const cls = "flex w-full items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-right";
