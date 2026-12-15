@@ -4,8 +4,9 @@ import { ChevronLeft } from "lucide-react";
  * The phone version of a list table (hidden from md up, where the table shows): one compact row per
  * record with a title, a status badge and a grey line of details, instead of a card per field.
  * rows: [{ key, title, badge, details: [..strings], onClick, trailing }]
+ * statusBelow: put the badge on the details line instead of beside the title.
  */
-export default function MobileRows({ rows, empty = "" }) {
+export default function MobileRows({ rows, empty = "", statusBelow = false }) {
   if (!rows.length)
     return empty ? <p className="m-0 px-4 py-10 text-center text-[13px] text-slate-500 md:hidden">{empty}</p> : null;
   return (
@@ -13,15 +14,28 @@ export default function MobileRows({ rows, empty = "" }) {
       {rows.map((row) => {
         const body = (
           <>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2">
-                <b className="truncate text-[14px] text-[#172033]">{row.title}</b>
-                {row.badge}
+            {statusBelow ? (
+              // Name alone on the first line; status and details share the second line, centred together.
+              <span className="min-w-0 flex-1">
+                <b className="block truncate text-[14px] leading-6 text-[#172033]">{row.title}</b>
+                <span className="mt-1 flex min-w-0 items-center gap-2">
+                  {row.badge}
+                  <span className="min-w-0 truncate text-[12px] leading-5 text-slate-500">
+                    {(row.details || []).filter((x) => x && x !== "—").join(" · ")}
+                  </span>
+                </span>
               </span>
-              <span className="mt-0.5 block truncate text-[12px] text-slate-500">
-                {(row.details || []).filter((x) => x && x !== "—").join(" · ")}
+            ) : (
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2">
+                  <b className="truncate text-[14px] text-[#172033]">{row.title}</b>
+                  {row.badge}
+                </span>
+                <span className="mt-0.5 block truncate text-[12px] text-slate-500">
+                  {(row.details || []).filter((x) => x && x !== "—").join(" · ")}
+                </span>
               </span>
-            </span>
+            )}
             {row.onClick && <ChevronLeft size={16} className="shrink-0 text-slate-400" aria-hidden="true" />}
           </>
         );

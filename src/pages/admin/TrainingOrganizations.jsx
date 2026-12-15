@@ -7,8 +7,9 @@ import {
 } from "./trainingOrganizationsStore";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Search, Eye, Building2, Clock3, CheckCircle2, XCircle, Trash2, AlertTriangle } from "lucide-react";
+import { Eye, Building2, Clock3, CheckCircle2, XCircle, Trash2, AlertTriangle } from "lucide-react";
 import MobileRows from "../../components/shared/MobileRows";
+import SearchFilterBox from "../../components/shared/SearchFilterBox";
 
 const PAGE_SIZE = 6;
 const TABS = [
@@ -106,53 +107,24 @@ export default function TrainingOrganizations() {
         <p className="m-0 mt-[6px] text-[13px] text-[#64748B]">راجع طلبات انضمام جهات التدريب واتخذ قرار الاعتماد</p>
       </header>
 
-      <div className="mb-6 flex flex-wrap justify-start">
-        <div
-          role="tablist"
-          aria-label="حالات جهات التدريب"
-          className="inline-flex max-w-full flex-wrap rounded-xl border border-[#E0E7F2] bg-white p-1"
-        >
-          {TABS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === id}
-              onClick={() => {
-                setActiveTab(id);
-                setPage(1);
-              }}
-              className={`min-h-[44px] border-b-[3px] px-4 text-[12px] transition-colors sm:px-5 ${activeTab === id ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#64748B] hover:text-[#103B9B]"}`}
-            >
-              {label} ({counts[id]})
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="relative mb-5 w-full max-w-[520px]">
-        <Search
-          size={16}
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-        />
-        <input
-          type="search"
-          name="organization-search"
-          autoComplete="off"
-          aria-label="بحث جهات التدريب"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          placeholder="ابحث باسم جهة التدريب أو التخصص..."
-          className="h-[44px] w-full max-w-[520px] rounded-lg border border-[#E0E7F2] bg-white pr-11 pl-4 text-[12px] outline-none focus:border-[#103B9B]"
-        />
-      </div>
+      <SearchFilterBox
+        query={search}
+        onQuery={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        placeholder="ابحث باسم جهة التدريب أو التخصص..."
+        value={activeTab}
+        onChange={(id) => {
+          setActiveTab(id);
+          setPage(1);
+        }}
+        items={TABS.map(({ id, label }) => [id, `${label} (${counts[id]})`])}
+      />
 
       <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
         <MobileRows
+          statusBelow
           empty="لا توجد جهات تدريب مطابقة."
           rows={visible.map((item) => {
             const status = STATUS[item.status] || STATUS.pending;

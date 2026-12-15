@@ -5,6 +5,7 @@ import { X, Search } from "lucide-react";
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
+export { default as SearchFilterBox } from "../../components/shared/SearchFilterBox";
 export const btn =
   "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] hover:shadow-sm motion-safe:hover:-translate-y-px disabled:opacity-50 disabled:pointer-events-none";
 export const primary = btn + " !bg-[#103B9B] !text-white";
