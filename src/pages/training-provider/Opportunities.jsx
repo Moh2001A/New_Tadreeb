@@ -22,7 +22,6 @@ import { getCurrentUser } from "../../api/auth";
 import { getSupervisorById, getSupervisorsForSpecialty, subscribeSupervisors } from "./supervisorsStore";
 import ArabicDatePicker, { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import FileDropZone from "../../components/shared/FileDropZone";
-import FilterButton from "../../components/shared/FilterButton";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
 import { getProviderProfile } from "./providerProfileStore";
@@ -96,8 +95,6 @@ function DemoOpportunities() {
   const [items, setItems] = useState([]),
     [q, Q] = useState(""),
     [tab, T] = useState("all"),
-    [spec, S] = useState(""),
-    [loc, L] = useState(""),
     [modal, M] = useState(""),
     [form, F] = useState(blank),
     [error, E] = useState(""),
@@ -411,11 +408,7 @@ function DemoOpportunities() {
     N("تم حذف الفرصة");
   };
   const shown = items.filter(
-    (o) =>
-      (tab === "all" || status(o) === tab) &&
-      (!spec || o.specialization_name === spec) &&
-      (!loc || o.location === loc) &&
-      `${o.title} ${o.specialization_name}`.includes(q.trim()),
+    (o) => (tab === "all" || status(o) === tab) && `${o.title} ${o.specialization_name}`.includes(q.trim()),
   );
   const details = (
     <>
@@ -464,9 +457,8 @@ function DemoOpportunities() {
         </button>
       }
     >
-      <div className="flex items-stretch gap-2 sm:gap-3">
+      <div className="flex">
         <SearchBox value={q} onChange={Q} placeholder="ابحث باسم الفرصة أو التخصص..." />
-        <FilterButton open={modal === "filter"} onClick={() => M("filter")} />
       </div>
       <Tabs
         value={tab}
@@ -483,29 +475,39 @@ function DemoOpportunities() {
         <ul className="m-0 list-none divide-y divide-slate-100 p-0 md:hidden">
           {shown.map((o) => (
             <li key={o.id} className="flex items-center gap-3 px-4 py-3">
-              {o.image && <img src={o.image} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />}
+              {o.image && <img src={o.image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />}
               <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <b className="min-w-0 truncate text-[14px] text-[#172033]">{o.title || "مسودة بدون عنوان"}</b>
+                <div className="flex items-center justify-between gap-3">
+                  <b className="min-w-0 truncate text-[14px] leading-6 text-[#172033]">
+                    {o.title || "مسودة بدون عنوان"}
+                  </b>
+                  <button
+                    className={`${btnSm} shrink-0`}
+                    onClick={() => open("detail", o)}
+                    aria-label={`عرض ${o.title}`}
+                  >
+                    <Eye size={14} aria-hidden="true" />
+                    عرض
+                  </button>
+                </div>
+                <div className="mt-1.5 flex min-w-0 items-center gap-2">
                   <Badge
                     label={statuses[status(o)]}
                     tone={status(o) === "published" ? "green" : status(o) === "closed" ? "red" : "gray"}
                   />
+                  <p className="m-0 min-w-0 truncate text-[12px] leading-5 text-slate-500">
+                    {[
+                      o.required_hours ? `${o.required_hours} ساعة` : "",
+                      `${o.free_seats ?? o.seats ?? 0} مقاعد`,
+                      o.application_deadline
+                        ? `حتى ${formatArabicDate(o.application_deadline, { weekday: false })}`
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                 </div>
-                <p className="m-0 mt-0.5 truncate text-[12px] text-slate-500">
-                  {[
-                    o.required_hours ? `${o.required_hours} ساعة` : "",
-                    `${o.free_seats ?? o.seats ?? 0} مقاعد`,
-                    o.application_deadline ? `حتى ${formatArabicDate(o.application_deadline, { weekday: false })}` : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
               </div>
-              <button className={`${btnSm} shrink-0`} onClick={() => open("detail", o)} aria-label={`عرض ${o.title}`}>
-                <Eye size={14} aria-hidden="true" />
-                عرض
-              </button>
             </li>
           ))}
         </ul>
@@ -562,8 +564,6 @@ function DemoOpportunities() {
                 onClick={() => {
                   Q("");
                   T("all");
-                  S("");
-                  L("");
                 }}
               >
                 مسح عوامل التصفية
@@ -582,7 +582,6 @@ function DemoOpportunities() {
               preview: "معاينة قبل النشر",
               publish: "تأكيد نشر الفرصة",
               delete: "حذف فرصة التدريب",
-              filter: "تصفية الفرص",
               dates: "تعديل موعد التدريب",
               start: "بدء التدريب",
             }[modal]
@@ -887,36 +886,6 @@ function DemoOpportunities() {
                   العودة للتعديل
                 </button>
               </div>
-            </div>
-          ) : modal === "filter" ? (
-            <div className="space-y-4">
-              {[
-                ["الحالة", tab, T, [["all", "جميع الحالات"], ...Object.entries(statuses)]],
-                ["التخصص", spec, S, [["", "جميع التخصصات"], ...specialties.map((x) => [x, x])]],
-                [
-                  "موقع التدريب",
-                  loc,
-                  L,
-                  [
-                    ["", "جميع المواقع"],
-                    ...[...new Set(items.map((x) => x.location).filter(Boolean))].map((x) => [x, x]),
-                  ],
-                ],
-              ].map(([l, v, set, opts]) => (
-                <label className="block" key={l}>
-                  {l}
-                  <select className={control} value={v} onChange={(e) => set(e.target.value)}>
-                    {opts.map(([k, n]) => (
-                      <option key={k} value={k}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <button className={primary} onClick={close}>
-                تطبيق التصفية
-              </button>
             </div>
           ) : (
             <>
