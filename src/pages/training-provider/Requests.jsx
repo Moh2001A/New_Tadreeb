@@ -3,8 +3,7 @@ import { Eye, Users } from "lucide-react";
 import {
   Page,
   Modal,
-  SearchBox,
-  Tabs,
+  SearchFilterBox,
   Badge,
   Info,
   btn,
@@ -20,6 +19,7 @@ import { getSupervisorById, getSupervisorsForSpecialty } from "./supervisorsStor
 import { useNavigate } from "react-router-dom";
 import ProviderFormUpload from "./ProviderFormUpload";
 import MobileRows from "../../components/shared/MobileRows";
+import { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import { submitProviderForm } from "../../services/internalTrainingForms";
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import { getCoursePlan } from "../student/trainingCoursePlan";
@@ -213,8 +213,10 @@ function DemoRequests() {
   const badge = (a) => <Badge label={labels[a.state]} tone={tones[a.state]} />;
   return (
     <Page title="الطلاب" subtitle="تابع طلبات التدريب وحالات الطلاب واتخذ القرارات المناسبة.">
-      <SearchBox value={q} onChange={Q} placeholder="ابحث باسم الطالب أو الرقم الجامعي أو رقم الطلب..." />
-      <Tabs
+      <SearchFilterBox
+        query={q}
+        onQuery={Q}
+        placeholder="ابحث باسم الطالب أو الرقم الجامعي أو رقم الطلب..."
         value={tab}
         onChange={T}
         items={[
@@ -232,7 +234,8 @@ function DemoRequests() {
             key: a.id,
             title: a.name,
             badge: badge(a),
-            details: [a.opportunityTitle, a.date],
+            // Arabic date ("10 ديسمبر 2026"): an ISO date inside Arabic text shows reversed.
+            details: [a.opportunityTitle, formatArabicDate(a.date, { weekday: false }) || a.date],
             onClick: () => {
               S(a);
               M("student");
