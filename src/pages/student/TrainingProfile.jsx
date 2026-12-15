@@ -902,14 +902,20 @@ export default function TrainingProfile() {
                         {finished ? "منتهٍ" : "جارٍ"}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(contactLink())}
-                      className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
-                    >
-                      <Mail size={15} />
-                      {contactLabel}
-                    </button>
+                    {/* Built like the status cell (label space + 33px control) so the button lines up with the status badge. */}
+                    <div>
+                      <p className="invisible mb-2 text-[11px]" aria-hidden="true">
+                        .
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => navigate(contactLink())}
+                        className="inline-flex h-[33px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#103B9B] bg-white px-3.5 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
+                      >
+                        <Mail size={14} />
+                        {contactLabel}
+                      </button>
+                    </div>
                   </div>
                 </section>
 

@@ -250,7 +250,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
             type="button"
             aria-label="إغلاق القائمة"
             onClick={close}
-            className="absolute left-[14px] top-[14px] hidden h-[32px] w-[32px] items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:bg-white/20 max-lg:flex"
+            className="absolute left-[9px] top-[9px] hidden h-[32px] w-[32px] items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:bg-white/20 max-lg:flex"
           >
             <X size={18} />
           </button>
