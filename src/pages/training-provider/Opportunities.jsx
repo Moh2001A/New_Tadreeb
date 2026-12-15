@@ -1,20 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { Plus, BriefcaseBusiness, Eye, Image as ImageIcon } from "lucide-react";
-import {
-  Page,
-  Modal,
-  SearchBox,
-  Tabs,
-  Badge,
-  Info,
-  btn,
-  btnSm,
-  primary,
-  danger,
-  control,
-  panel,
-} from "./ProviderPageUI";
+import { Plus, BriefcaseBusiness, Eye, Image as ImageIcon, Search, X } from "lucide-react";
+import { Page, Modal, Badge, Info, btn, btnSm, primary, danger, control, panel } from "./ProviderPageUI";
 import { readDemoDb, writeDemoDb } from "../../api/demoMode";
 import { getActiveProviderOrganizationId, getActiveProviderOrganization } from "../../services/providerOrganization";
 import { getCurrentUser } from "../../api/auth";
@@ -457,19 +444,48 @@ function DemoOpportunities() {
         </button>
       }
     >
-      <div className="flex">
-        <SearchBox value={q} onChange={Q} placeholder="ابحث باسم الفرصة أو التخصص..." />
-      </div>
-      <Tabs
-        value={tab}
-        onChange={T}
-        items={[
-          ["all", "الكل"],
-          ["published", "منشورة"],
-          ["draft", "مسودات"],
-          ["closed", "مغلقة"],
-        ]}
-      />
+      {/* Same search box and status chips as the student opportunities page (sizes and colours), without a filter button. */}
+      <section className="mb-4 rounded-xl border border-[#E1E7EF] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-4">
+        <div className="flex h-[36px] min-h-[36px] min-w-0 items-center gap-2 rounded-lg border border-[#DCE3EC] px-3 focus-within:border-[#103B9B] sm:h-[38px] sm:min-h-[38px]">
+          <Search size={17} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />
+          <input
+            type="text"
+            value={q}
+            onChange={(e) => Q(e.target.value)}
+            aria-label="ابحث باسم الفرصة أو التخصص"
+            placeholder="ابحث باسم الفرصة أو التخصص..."
+            className="h-full min-h-0 w-full min-w-0 border-0 bg-transparent py-0 text-[12px] leading-normal outline-none placeholder:text-[#A0AAB8]"
+          />
+          {q && (
+            <button type="button" onClick={() => Q("")} aria-label="مسح البحث" className="text-[#94A3B8]">
+              <X size={15} />
+            </button>
+          )}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-start gap-[6px] sm:mt-4">
+          <span className="ml-1 text-[11px] text-[#64748B]">الحالة:</span>
+          {[
+            ["all", "الكل"],
+            ["published", "منشورة"],
+            ["draft", "مسودات"],
+            ["closed", "مغلقة"],
+          ].map(([key, label]) => (
+            <button
+              type="button"
+              key={key}
+              onClick={() => T(key)}
+              aria-pressed={tab === key}
+              className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
+                tab === key
+                  ? "border-[#103B9B] bg-[#103B9B] text-white"
+                  : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
       <section className={panel + " overflow-hidden"}>
         {/* Phones: one compact card per opportunity (title, status, one line of facts, view). */}
         <ul className="m-0 list-none divide-y divide-slate-100 p-0 md:hidden">
