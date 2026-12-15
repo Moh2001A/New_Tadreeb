@@ -187,25 +187,27 @@ export default function DashboardStatusCards({ training, application, opportunit
         <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={ICON_STYLE}>
           <stage.Icon size={26} aria-hidden="true" />
         </span>
-        <p className="m-0 mt-2 text-[14px] text-[#64748B]">حالة تدريبي</p>
-        <p className="m-0 text-[26px] font-bold leading-10" style={{ color: tone.text }}>
+        <p className="m-0 mt-2 text-[12px] text-[#64748B] sm:text-[14px]">حالة تدريبي</p>
+        <p className="m-0 text-[20px] font-bold leading-8 sm:text-[26px] sm:leading-10" style={{ color: tone.text }}>
           {stage.label}
         </p>
         {source ? (
           <>
-            <p className="m-0 text-[15px] text-[#475569]">{joinLine(where(source))}</p>
+            <p className="m-0 text-[13px] leading-6 text-[#475569] sm:text-[15px] sm:leading-normal">
+              {joinLine(where(source))}
+            </p>
             {source.supervisor && (
-              <p className="m-0 text-[14px] text-[#64748B]">
+              <p className="m-0 text-[12px] text-[#64748B] sm:text-[14px]">
                 {source.isWorkshopCourse ? "المدرب" : "المشرف الميداني"}: {source.supervisor}
               </p>
             )}
           </>
         ) : null}
-        {stage.hint && <p className="m-0 text-[14px] text-[#64748B]">{stage.hint}</p>}
+        {stage.hint && <p className="m-0 text-[12px] text-[#64748B] sm:text-[14px]">{stage.hint}</p>}
         <button
           type="button"
           onClick={() => navigate(actionPath)}
-          className="mt-3 inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[14px] font-semibold text-white transition hover:bg-[#0A2C78]"
+          className="mt-3 inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold sm:h-[42px] sm:text-[14px] text-white transition hover:bg-[#0A2C78]"
         >
           <ActionIcon size={16} aria-hidden="true" /> {actionLabel}
         </button>
