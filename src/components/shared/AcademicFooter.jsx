@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, Download, Headset, X } from "lucide-react";
+import { BookOpen, Download, Headset, Mail, MapPin, Phone, X } from "lucide-react";
 
 // TODO (Backend/University): Replace with approved contacts and role-specific official guides.
 const CONTACT = {
@@ -25,7 +25,14 @@ const ROLE_GUIDES = {
   },
 };
 
-export default function AcademicFooter({ audience = "student", compact = false }) {
+// Contacts shown on the public (blue) footer of the home page.
+const PUBLIC_CONTACT = {
+  address: "غزة - شارع جمال عبد الناصر",
+  phone: "+970 8 2641895",
+  email: "Cis@Alazhar.Edu.Ps",
+};
+
+export default function AcademicFooter({ audience = "student", compact = false, variant = "portal" }) {
   const [active, setActive] = useState(null);
   const guide = ROLE_GUIDES[audience] || ROLE_GUIDES.student;
 
@@ -134,19 +141,68 @@ export default function AcademicFooter({ audience = "student", compact = false }
       )
     : null;
 
+  if (variant === "public") {
+    // Home page: blue band — name, contacts and copyright on one row, then the guide/support links.
+    // On phones everything is centred and stacked.
+    return (
+      <>
+        <footer dir="rtl" className="bg-[#103B9B] font-['Cairo'] text-white">
+          <div className="mx-auto max-w-[1080px] px-5 py-6 md:py-7">
+            <div className="flex flex-col items-center gap-4 text-center md:flex-row md:justify-between md:gap-6 md:text-right">
+              <div>
+                <b className="block text-[15px] leading-6">بوابة التدريب الميداني</b>
+                <span className="mt-1 block text-[12px] text-[#9FD2FF]">
+                  كلية الدراسات المتوسطة - جامعة الأزهر - غزة
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[12px] text-white">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {PUBLIC_CONTACT.address}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Phone size={15} strokeWidth={1.8} aria-hidden="true" />
+                  <span dir="ltr">{PUBLIC_CONTACT.phone}</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Mail size={15} strokeWidth={1.8} aria-hidden="true" />
+                  <span dir="ltr">{PUBLIC_CONTACT.email}</span>
+                </span>
+              </div>
+              <span className="text-[12px] text-white">جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/15 pt-5 text-[12px] text-[#9FD2FF] md:justify-start">
+              <button type="button" onClick={() => setActive("guide")} className="hover:text-white hover:underline">
+                {guide.title}
+              </button>
+              <span aria-hidden="true" className="h-1 w-1 bg-white/40" />
+              <button type="button" onClick={() => setActive("support")} className="hover:text-white hover:underline">
+                الدعم الفني والأكاديمي
+              </button>
+            </div>
+          </div>
+        </footer>
+        {dialog}
+      </>
+    );
+  }
+
   return (
     <>
       <footer
         dir="rtl"
         className={
           compact
-            ? "my-2 flex w-full items-center justify-center px-2 text-center text-[11px] leading-5 text-[#64748B]"
+            ? "my-2 flex w-full items-center justify-center px-2 text-center text-[11px] leading-5 text-[#64748B] [container-type:inline-size]"
             : audience === "student"
               ? "mx-auto mt-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-3 pt-8 pb-3 text-[11px] leading-5 text-[#64748B]"
               : "mt-auto flex flex-wrap items-center justify-between gap-3 pt-8 pb-3 text-[11px] leading-5 text-[#64748B]"
         }
       >
-        <span>جميع الحقوق محفوظة © {new Date().getFullYear()} كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span>
+        {/* Compact (login pages): always one line; the text shrinks with the footer's width instead of wrapping. */}
+        <span className={compact ? "whitespace-nowrap text-[length:clamp(7px,calc(100cqw/32.5),11px)]" : undefined}>
+          جميع الحقوق محفوظة © {new Date().getFullYear()} كلية الدراسات المتوسطة - جامعة الأزهر - غزة
+        </span>
 
         {!compact && (
           <div className="flex flex-wrap items-center gap-3 text-[#103B9B]">

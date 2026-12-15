@@ -3,8 +3,9 @@ import { getWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, CalendarDays, MapPin, Globe2, UserRound,
-  Star, X, Mail, Phone, MapPinned
+  Star, X
 } from "lucide-react";
+import AcademicFooter from "../../components/shared/AcademicFooter";
 
 const dateLabel = (value) => new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(`${value}T12:00:00`));
 
@@ -203,21 +204,7 @@ export default function WorkshopsAnnouncements() {
         </div>
       </section>
 
-      {/* Phones: everything centred and stacked (name, contacts, copyright under a divider). Desktop: one row. */}
-      <footer className="bg-[#103B9B] py-5 text-white md:py-4">
-        <div className="mx-auto flex max-w-[1290px] flex-col items-center gap-3 px-5 text-center text-xs md:flex-row md:justify-between md:gap-5 md:text-right">
-          <div>
-            <b className="block text-[13px]">بوابة التدريب الميداني</b>
-            <span className="mt-0.5 block text-[11px] text-blue-100">كلية الدراسات المتوسطة - جامعة الأزهر - غزة</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-blue-50">
-            <span className="inline-flex items-center gap-1.5"><MapPinned size={14} aria-hidden="true" /> غزة - فلسطين</span>
-            <span className="inline-flex items-center gap-1.5"><Phone size={14} aria-hidden="true" /><span dir="ltr">+970 000 000 000</span></span>
-            <span className="inline-flex items-center gap-1.5"><Mail size={14} aria-hidden="true" /><span dir="ltr">training@example.edu</span></span>
-          </div>
-          <span className="w-full border-t border-white/15 pt-3 text-[11px] text-blue-100 md:w-auto md:border-0 md:pt-0 md:text-xs">جميع الحقوق محفوظة © 2026</span>
-        </div>
-      </footer>
+      <AcademicFooter audience="provider" variant="public" />
 
       {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setSelected(null)}>
         <div dir="rtl" role="dialog" aria-modal="true" aria-labelledby="event-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
