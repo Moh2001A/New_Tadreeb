@@ -151,7 +151,7 @@ function SideCard({ icon: Icon, title, detail, end, onClick }) {
         <Icon size={20} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold leading-6 text-[#172033]">{title}</span>
+        <span className="block text-[13px] font-semibold leading-6 text-[#172033] sm:text-[15px]">{title}</span>
         <span className="mt-0.5 block truncate text-[13px] leading-5 text-[#64748B]">{detail}</span>
       </span>
       {end}
@@ -232,7 +232,9 @@ export default function DashboardStatusCards({ training, application, opportunit
           title="رسائل غير مقروءة"
           detail={unread ? "من المشرف الأكاديمي وجهة التدريب" : "لا رسائل جديدة"}
           end={
-            <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">{unread}</strong>
+            <strong className="min-w-[36px] text-left text-[20px] font-bold leading-7 text-[#0A2C78] sm:text-[26px] sm:leading-8">
+              {unread}
+            </strong>
           }
           onClick={() => navigate("/student/messages")}
         />
@@ -242,7 +244,7 @@ export default function DashboardStatusCards({ training, application, opportunit
             title="فرص متاحة لتخصصك"
             detail={specialization || "حسب تخصصك"}
             end={
-              <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">
+              <strong className="min-w-[36px] text-left text-[20px] font-bold leading-7 text-[#0A2C78] sm:text-[26px] sm:leading-8">
                 {opportunitiesCount}
               </strong>
             }

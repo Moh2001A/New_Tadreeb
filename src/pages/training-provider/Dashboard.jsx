@@ -54,8 +54,8 @@ export default function Dashboard() {
         <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-4 pb-8 pt-5 sm:px-5 sm:pt-6 md:px-6 md:pt-7 xl:px-[40px] xl:pb-[40px] xl:pt-[14px] student-page-main">
           <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col">
             <div className="rounded-xl bg-[#103B9B] px-5 py-6 text-white sm:px-7">
-              <h1 className="m-0 text-[24px] font-bold leading-[1.5] sm:text-[28px]">مرحباً بكم، {name}</h1>
-              <p className="m-0 mt-[6px] text-[13px] leading-6 text-white/90">
+              <h1 className="m-0 text-[20px] font-bold leading-[1.5] sm:text-[28px]">مرحباً بكم، {name}</h1>
+              <p className="m-0 mt-[6px] text-[12px] leading-6 text-white/90 sm:text-[13px]">
                 إدارة فرص التدريب وطلبات الطلاب والمشرفين من مكان واحد.
               </p>
             </div>
@@ -66,8 +66,10 @@ export default function Dashboard() {
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0FC]">
                     <BriefcaseBusiness size={26} className="text-[#103B9B]" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-[17px] font-bold text-[#172033]">فرص تدريب منشورة</h2>
-                  <strong className="mt-1 block text-[56px] font-bold leading-none text-[#0A2C78]">{published}</strong>
+                  <h2 className="mt-4 text-[15px] font-bold text-[#172033] sm:text-[17px]">فرص تدريب منشورة</h2>
+                  <strong className="mt-1 block text-[40px] font-bold leading-none text-[#0A2C78] sm:text-[56px]">
+                    {published}
+                  </strong>
                   <p className="mt-3 text-[14px] leading-6 text-[#64748B]">
                     {opportunities.length
                       ? `من أصل ${opportunities.length} ${opportunities.length === 1 ? "فرصة" : "فرص"}${drafts ? ` · ${drafts} ${drafts === 1 ? "مسودة" : "مسودات"}` : ""}`
@@ -84,8 +86,8 @@ export default function Dashboard() {
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#103B9B]">
                       <Icon size={20} aria-hidden="true" />
                     </span>
-                    <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6">{label}</span>
-                    <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78]">
+                    <span className="min-w-0 flex-1 text-[13px] font-semibold leading-6 sm:text-[15px]">{label}</span>
+                    <strong className="min-w-[36px] text-left text-[20px] font-bold leading-7 text-[#0A2C78] sm:text-[26px] sm:leading-8">
                       {value}
                     </strong>
                   </article>

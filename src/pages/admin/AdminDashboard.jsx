@@ -43,8 +43,10 @@ function RegisteredCard({ students, onOpen }) {
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
           <Users size={26} aria-hidden="true" />
         </span>
-        <h2 className="m-0 mt-3 text-[17px] font-bold text-[#172033]">الطلاب المسجلون في التدريب</h2>
-        <strong className="mt-1 block text-[48px] font-bold leading-none text-[#0A2C78]">{registered.length}</strong>
+        <h2 className="m-0 mt-3 text-[15px] font-bold text-[#172033] sm:text-[17px]">الطلاب المسجلون في التدريب</h2>
+        <strong className="mt-1 block text-[36px] font-bold leading-none text-[#0A2C78] sm:text-[48px]">
+          {registered.length}
+        </strong>
         <p className="m-0 mt-2 text-[14px] text-[#64748B]">من أصل {students.length} طالب</p>
       </div>
 
@@ -111,10 +113,10 @@ function StatRow({ title, value, detail, icon: Icon, onClick }) {
         <Icon size={20} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold leading-6 text-[#172033]">{title}</span>
+        <span className="block text-[13px] font-semibold leading-6 text-[#172033] sm:text-[15px]">{title}</span>
         {detail && <span className="mt-0.5 block text-[13px] leading-5 text-[#64748B]">{detail}</span>}
       </span>
-      <strong className="min-w-[36px] text-left text-[26px] font-bold leading-8 text-[#0A2C78] tabular-nums">
+      <strong className="min-w-[36px] text-left text-[20px] font-bold leading-7 text-[#0A2C78] sm:text-[26px] sm:leading-8 tabular-nums">
         {value}
       </strong>
       {/* The arrow's space is kept on every card so the numbers line up whether or not it is clickable. */}
@@ -216,8 +218,8 @@ export default function AdminDashboard() {
   return (
     <AdminPageLayout className="space-y-0">
       <header className="flex min-h-[136px] w-full flex-col justify-center rounded-xl bg-[#103B9B] px-5 py-6 text-right text-white sm:px-8">
-        <h1 className="m-0 text-[24px] font-bold leading-[1.5] sm:text-[28px]">مرحباً، {name}</h1>
-        <p className="m-0 mt-[8px] text-[13px] font-normal leading-6 text-white/90 sm:text-[14px]">
+        <h1 className="m-0 text-[20px] font-bold leading-[1.5] sm:text-[28px]">مرحباً، {name}</h1>
+        <p className="m-0 mt-[8px] text-[12px] font-normal leading-6 text-white/90 sm:text-[14px]">
           نظرة عامة على تسجيل الطلبة واعتماد جهات التدريب ومتابعة الاستمارات الواردة.
         </p>
       </header>
