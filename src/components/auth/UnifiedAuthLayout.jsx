@@ -70,7 +70,7 @@ export default function UnifiedAuthLayout({
         >
           <div
             dir="ltr"
-            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "pt-6 lg:pt-8" : "pt-5 sm:pt-6 lg:pt-[7vh]"}`}
+            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "overscroll-y-contain pt-6 lg:pt-8" : "lg:overscroll-y-contain pt-5 sm:pt-6 lg:pt-[7vh]"}`}
             style={{
               scrollbarGutter: "stable both-edges",
               ...(mode === "register" ? { touchAction: "pan-y", WebkitOverflowScrolling: "touch" } : {}),
