@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ClipboardList,
   Compass,
-  Download,
   Hourglass,
   Mail,
   Search,
@@ -47,7 +46,7 @@ function stageOf(training, application, workshopStudent) {
       tone: "success",
       Icon: CheckCircle2,
       action: passed
-        ? ["تحميل الشهادة", "/student/certificate", Download]
+        ? ["عرض الشهادة", "/student/certificate", Award]
         : ["تدريبي", "/student/training-profile", BriefcaseBusiness],
     };
   }

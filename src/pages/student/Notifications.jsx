@@ -17,6 +17,17 @@ const KIND_VIEW = {
   announcement: ["إعلانات عامة", "/workshops-announcements"],
 };
 
+// The page a notification opens; the dashboard uses it too so both open the same place.
+export function notificationTarget(item) {
+  const title = String(item.title || "");
+  // Use verified application routes for the two supported public/student notices.
+  // The registration announcement must always open the student's opportunities page,
+  // even if an old browser snapshot or API record contains a stale homepage URL.
+  if (title.includes("فتح باب التسجيل")) return "/student/opportunities";
+  if (title.includes("ورشة كتابة السيرة الذاتية")) return "/workshops-announcements?event=2";
+  return item.targetPath || item.target_url || item.url || (KIND_VIEW[item.kind] || [])[1] || null;
+}
+
 async function loadNotifications() {
   const rows = await fetchNotifications();
 
@@ -25,21 +36,13 @@ async function loadNotifications() {
       // Remove the policy notice: its destination page is not available in this project.
       .filter((item) => !String(item.title || "").includes("تحديث سياسة التدريب الميداني"))
       .map((item) => {
-        const [category, fallbackTarget] = KIND_VIEW[item.kind] || ["إشعار", null];
-        const title = String(item.title || "");
-
-        // Use verified application routes for the two supported public/student notices.
-        // The registration announcement must always open the student's opportunities page,
-        // even if an old browser snapshot or API record contains a stale homepage URL.
-        let target = item.targetPath || item.target_url || item.url || fallbackTarget;
-        if (title.includes("فتح باب التسجيل")) target = "/student/opportunities";
-        if (title.includes("ورشة كتابة السيرة الذاتية")) target = "/workshops-announcements?event=2";
+        const [category] = KIND_VIEW[item.kind] || ["إشعار"];
 
         return {
           ...item,
           type: item.kind,
           category,
-          target,
+          target: notificationTarget(item),
           time: new Date(item.time).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }),
         };
       })

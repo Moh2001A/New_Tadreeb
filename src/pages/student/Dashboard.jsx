@@ -3,8 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { getCurrentUser } from "../../api/auth";
-import { fetchCurrentTraining, fetchMyApplication, fetchNotifications, fetchOpportunities } from "../../api/student";
+import {
+  fetchCurrentTraining,
+  fetchMyApplication,
+  fetchNotifications,
+  fetchOpportunities,
+  markNotificationRead,
+} from "../../api/student";
 import DashboardStatusCards from "./DashboardStatusCards";
+import { notificationTarget } from "./Notifications";
 
 import { ChevronLeft, Code2, BarChart3, Network, Bell, BellOff } from "lucide-react";
 
@@ -36,8 +43,6 @@ export default function Dashboard() {
     icon: [Code2, BarChart3, Network][index % 3],
     iconBg: ["#E5F8FC", "#FFF5E5", "#E9FBF5"][index % 3],
     iconBorder: ["#AAE7F2", "#FCD89B", "#AFE9D6"][index % 3],
-    chipBg: ["rgba(0,180,216,0.15)", "rgba(245,158,11,0.15)", "rgba(16,185,129,0.15)"][index % 3],
-    chipDot: ["#00B4D8", "#F59E0B", "#10B981"][index % 3],
   }));
   const notifications = recentNotifications.slice(0, 3).map((n) => ({
     ...n,
@@ -168,14 +173,14 @@ export default function Dashboard() {
                 w-full
                 grid-cols-1
                 items-start
-                gap-4
+                gap-3
 
                 sm:mt-5
+                sm:gap-4
 
-                lg:grid-cols-[440fr_616fr]
+                lg:grid-cols-2
 
                 xl:mt-[24px]
-                xl:gap-[24px]
               "
             >
               {/* =================================================
@@ -280,7 +285,11 @@ export default function Dashboard() {
                         data-tadreeb-motion="button"
                         type="button"
                         key={notification.id}
-                        onClick={() => navigate("/student/notifications")}
+                        onClick={() => {
+                          // Open what the notification is about (as on the notifications page), not the list.
+                          if (notification.unread) markNotificationRead(notification.id).catch(() => {});
+                          navigate(notificationTarget(notification) || "/student/notifications");
+                        }}
                         className={`
                             flex
                             min-h-[70px]
@@ -610,20 +619,18 @@ export default function Dashboard() {
                                 sm:gap-[8px]
                               "
                           >
+                            {/* Same single colour as the specialty chips on the training opportunities page. */}
                             <span
-                              style={{
-                                backgroundColor: opportunity.chipBg,
-                              }}
-                              className="
+                              className="bg-[#EAF0FC]
                                   flex
                                   min-h-[23px]
                                   items-center
-                                  gap-[5px]
                                   rounded-lg
                                   px-2
                                   text-[11px]
                                   leading-[17px]
-                                  text-[#172033]
+                                  font-medium
+                                  text-[#103B9B]
 
                                   sm:h-[24px]
                                   sm:px-[10px]
@@ -633,18 +640,6 @@ export default function Dashboard() {
                                   xl:leading-[18px]
                                 "
                             >
-                              <span
-                                style={{
-                                  backgroundColor: opportunity.chipDot,
-                                }}
-                                className="
-                                    h-[5px]
-                                    w-[5px]
-                                    shrink-0
-                                    rounded-full
-                                  "
-                              />
-
                               {opportunity.field}
                             </span>
 
