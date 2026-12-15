@@ -111,9 +111,9 @@ export default function PortalHeader({
           className="flex min-w-0 shrink-0 items-center text-left"
         >
           {role === "provider" ? (
-            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#103B9B]/15 bg-[#103B9B]/10 text-[#103B9B]">
+            <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#103B9B]/15 bg-[#103B9B]/10 text-[#103B9B]">
               {avatar ? (
-                <img src={avatar} alt="" className="h-full w-full object-contain" />
+                <img src={avatar} alt="" className="h-full w-full object-cover" />
               ) : (
                 <Building2 size={22} strokeWidth={1.8} aria-hidden="true" />
               )}

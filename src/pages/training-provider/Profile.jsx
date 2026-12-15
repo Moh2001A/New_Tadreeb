@@ -419,6 +419,7 @@ function EditModal({ profile, onClose, onSaved }) {
           aspect={1}
           outputWidth={400}
           title="اقتصاص شعار الجهة"
+          circleGuide
           onCancel={() => setCropSrc("")}
           onConfirm={(data) => {
             setDraft((p) => ({ ...p, logoData: data, logoName: "logo.jpg" }));
@@ -846,6 +847,7 @@ export default function Profile() {
           aspect={1}
           outputWidth={400}
           title="اقتصاص شعار الجهة"
+          circleGuide
           onCancel={() => setLogoCrop("")}
           onConfirm={saveLogo}
         />

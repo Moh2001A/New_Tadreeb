@@ -21,6 +21,7 @@ import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
 import { fetchCurrentTraining, fetchMyApplications, fetchProfile } from "../../api/student";
 import { getCoursePlan } from "./trainingCoursePlan";
+import { downloadElementAsPdf } from "./certificatePdf";
 import {
   DEFAULT_REQUIRED_HOURS,
   evaluationPassed,
@@ -197,11 +198,25 @@ export default function Certificate() {
       ]
     : [];
 
-  const handleDownload = () => {
+  const handlePrint = () => {
     if (isCertificateReady) window.print();
   };
 
   const studentName = progress?.studentName || user?.full_name || user?.student_name || "الطالب";
+  const [downloading, setDownloading] = useState(false);
+  // Saves the certificate as a PDF file; printing stays on the print button.
+  const handleDownload = async () => {
+    const certificate = document.getElementById("certificate-print");
+    if (!isCertificateReady || !certificate || downloading) return;
+    setDownloading(true);
+    try {
+      await downloadElementAsPdf(certificate, `شهادة التدريب الميداني - ${studentName}.pdf`);
+    } catch (error) {
+      console.error("Certificate PDF failed", error);
+    } finally {
+      setDownloading(false);
+    }
+  };
   const plan = getCoursePlan(
     progress?.major || user?.specialization_name,
     profile?.registered_course || profile?.training_type || user?.registered_course,
@@ -411,13 +426,14 @@ export default function Certificate() {
                   <button
                     data-tadreeb-motion="button"
                     onClick={handleDownload}
-                    className="mt-5 flex h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+                    disabled={downloading}
+                    className="mt-5 flex h-[44px] disabled:cursor-wait disabled:opacity-70 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
                   >
-                    <Download size={17} /> تحميل PDF
+                    <Download size={17} /> {downloading ? "جارٍ التحميل..." : "تحميل PDF"}
                   </button>
                   <button
                     data-tadreeb-motion="button"
-                    onClick={handleDownload}
+                    onClick={handlePrint}
                     className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
                   >
                     <Printer size={17} /> طباعة

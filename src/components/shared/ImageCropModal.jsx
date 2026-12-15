@@ -14,6 +14,7 @@ export default function ImageCropModal({
   aspect = 1,
   outputWidth = 800,
   title = "اقتصاص الصورة",
+  circleGuide = false,
   onCancel,
   onConfirm,
 }) {
@@ -206,6 +207,13 @@ export default function ImageCropModal({
                   <span key={index} className="border border-white/35" />
                 ))}
               </div>
+              {/* Circle the image will show in where it is round (the header); corners outside it are dimmed. */}
+              {circleGuide && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-[2px] rounded-full border-2 border-dashed border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.35)]"
+                />
+              )}
               {failed && (
                 <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-[13px] text-red-600">
                   تعذر قراءة الصورة. جرّب ملفاً آخر.
