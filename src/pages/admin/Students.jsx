@@ -1,16 +1,37 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Clock3 } from "lucide-react";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import MobileRows from "../../components/shared/MobileRows";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { loadStudentRows, stageLabel, stageColor, buttonClass } from "./studentRegistrationView";
+import RegistrationReviewModal, { RegistrationStatusBadge, formatRegistrationDate } from "./StudentRegistrationReview";
+import { STUDENT_REGISTRATIONS_EVENT, getStudentRegistrations } from "../../services/studentRegistrations";
+
+const pendingRegistrations = () => getStudentRegistrations().filter((item) => item.status === "pending");
 export default function Students() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [rows, setRows] = useState([]),
     [loading, setLoading] = useState(true),
     [query, setQuery] = useState(""),
-    [status, setStatus] = useState("all");
+    [status, setStatus] = useState(() => (searchParams.get("status") === "requests" ? "requests" : "all")),
+    [requests, setRequests] = useState(pendingRegistrations),
+    [selectedRequestId, setSelectedRequestId] = useState(null);
+  // A "طلب تسجيل طالب جديد" notification opens this page on the requests filter.
+  useEffect(() => {
+    if (searchParams.get("status") === "requests") setStatus("requests");
+  }, [searchParams]);
+  // Self-registration requests waiting for the supervisor (the "طلبات التسجيل" filter).
+  useEffect(() => {
+    const refresh = () => setRequests(pendingRegistrations());
+    window.addEventListener(STUDENT_REGISTRATIONS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(STUDENT_REGISTRATIONS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
   useEffect(() => {
     let alive = true;
     const refresh = () =>
@@ -37,6 +58,11 @@ export default function Students() {
       window.removeEventListener("storage", refresh);
     };
   }, []);
+  const term = query.trim();
+  const filteredRequests = requests.filter(
+    (r) => !term || [r.fullName, r.universityId, r.email].some((v) => String(v || "").includes(term)),
+  );
+  const selectedRequest = requests.find((r) => r.id === selectedRequestId) || null;
   const filtered = rows.filter(
     (s) =>
       (status === "all" || s.registration === status) &&
@@ -57,19 +83,85 @@ export default function Students() {
           value={status}
           onChange={setStatus}
           items={[
-            ["all", "الكل"],
-            ["pending", "قيد المراجعة"],
-            ["accepted", "مقبول — لم يبدأ"],
-            ["active", "قيد التدريب"],
-            ["completed", "أنهى التدريب"],
-            ["none", "غير مسجل"],
-          ].map(([key, label]) => [
-            key,
-            `${label} (${key === "all" ? rows.length : rows.filter((r) => r.registration === key).length})`,
-          ])}
+            ["requests", `طلبات التسجيل (${requests.length})`],
+            ...[
+              ["all", "الكل"],
+              ["pending", "قيد المراجعة"],
+              ["accepted", "مقبول — لم يبدأ"],
+              ["active", "قيد التدريب"],
+              ["completed", "أنهى التدريب"],
+              ["none", "غير مسجل"],
+            ].map(([key, label]) => [
+              key,
+              `${label} (${key === "all" ? rows.length : rows.filter((r) => r.registration === key).length})`,
+            ]),
+          ]}
         />
       </div>
-      {loading ? (
+      {status === "requests" ? (
+        <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
+          <MobileRows
+            rows={filteredRequests.map((r) => ({
+              key: r.id,
+              title: r.fullName,
+              badge: <RegistrationStatusBadge status={r.status} />,
+              details: [r.universityId, r.specialty, r.course],
+              onClick: () => setSelectedRequestId(r.id),
+            }))}
+          />
+          {filteredRequests.length > 0 && (
+            <div className="hidden overflow-x-auto md:block">
+              <table className="rt w-full min-w-[720px] text-right text-[13px]">
+                <thead className="bg-[#F8FAFC] text-[#64748B]">
+                  <tr>
+                    {["الطالب", "التخصص", "المساق", "تاريخ التسجيل", "الحالة", ""].map((x, i) => (
+                      <th key={i} className="px-4 py-4 font-medium">
+                        {x}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRequests.map((r) => (
+                    <tr key={r.id} className="border-t border-[#E0E7F2] hover:bg-slate-50">
+                      <td className="px-4 py-4">
+                        {r.fullName}
+                        <div dir="ltr" className="mt-1 text-right text-xs text-slate-500">
+                          {r.universityId}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <span className="inline-block whitespace-nowrap rounded-lg bg-[#EAF0FC] px-2 py-1 text-[#103B9B]">
+                          {r.specialty}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4">{r.course}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-[#64748B]">
+                        {formatRegistrationDate(r.createdAt)}
+                      </td>
+                      <td className="px-4 py-4">
+                        <RegistrationStatusBadge status={r.status} className="!text-[13px]" />
+                      </td>
+                      <td className="px-4 py-3">
+                        <button className={buttonClass} onClick={() => setSelectedRequestId(r.id)}>
+                          عرض
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!filteredRequests.length && (
+            <p className="p-10 text-center text-slate-500">
+              {requests.length === 0
+                ? "لا توجد طلبات تسجيل جديدة. ستظهر هنا طلبات الطلاب عند تسجيلهم في البوابة."
+                : "لا توجد طلبات مطابقة للبحث."}
+            </p>
+          )}
+        </section>
+      ) : loading ? (
         <p className="py-6 text-center text-sm text-slate-500">جارٍ تحميل الطلاب...</p>
       ) : (
         <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
@@ -146,6 +238,9 @@ export default function Students() {
             </p>
           )}
         </section>
+      )}
+      {selectedRequest && (
+        <RegistrationReviewModal registration={selectedRequest} onClose={() => setSelectedRequestId(null)} />
       )}
     </AdminPageLayout>
   );

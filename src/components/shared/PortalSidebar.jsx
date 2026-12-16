@@ -31,7 +31,6 @@ import {
   ClipboardCheck,
   House,
   Settings,
-  UserPlus,
 } from "lucide-react";
 
 const menus = {
@@ -47,7 +46,6 @@ const menus = {
     ["لوحة التحكم", "/admin/dashboard", LayoutDashboard],
     ["جهات التدريب", "/admin/training-organizations", Building2],
     ["الطلاب", "/admin/students", Users],
-    ["طلبات تسجيل الطلاب", "/admin/student-registrations", UserPlus],
     ["طلبات اعتماد الفرص", "/admin/external-training-requests", ClipboardList],
     ["الاستمارات", "/admin/incoming-forms", Star],
     ["الورشات", "/admin/announcements", CalendarDays],
@@ -307,7 +305,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
                         {newRequests}
                       </span>
                     )}
-                    {role === "admin" && path === "/admin/student-registrations" && newRegistrations > 0 && (
+                    {role === "admin" && path === "/admin/students" && newRegistrations > 0 && (
                       <span
                         title="طلبات تسجيل بانتظار القبول"
                         className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white"

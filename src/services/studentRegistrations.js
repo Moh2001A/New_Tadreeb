@@ -98,7 +98,7 @@ export function registerStudent({ fullName, university, universityId, specialty,
     title: "طلب تسجيل طالب جديد",
     message: `${item.fullName} (${item.universityId}) - ${item.specialty} - ${item.course}`,
     kind: "approval",
-    target: "/admin/student-registrations",
+    target: "/admin/students?status=requests",
   });
   return item;
 }

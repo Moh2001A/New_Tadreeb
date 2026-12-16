@@ -36,7 +36,6 @@ const Students = lazy(() => import("./pages/admin/Students"));
 const StudentDetails = lazy(() => import("./pages/admin/StudentDetails"));
 const IncomingForms = lazy(() => import("./pages/admin/IncomingForms"));
 const ExternalTrainingRequests = lazy(() => import("./pages/admin/ExternalTrainingRequests"));
-const StudentRegistrations = lazy(() => import("./pages/admin/StudentRegistrations"));
 
 const TrainingOrganizations = lazy(() => import("./pages/admin/TrainingOrganizations"));
 const TrainingOrganizationDetails = lazy(() => import("./pages/admin/TrainingOrganizationDetails"));
@@ -138,7 +137,10 @@ function App() {
             {/* Training Requests */}
 
             <Route path="/admin/external-training-requests" element={<ExternalTrainingRequests />} />
-            <Route path="/admin/student-registrations" element={<StudentRegistrations />} />
+            <Route
+              path="/admin/student-registrations"
+              element={<Navigate to="/admin/students?status=requests" replace />}
+            />
 
             {/* Training Organizations */}
 
