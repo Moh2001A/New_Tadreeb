@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Clock3 } from "lucide-react";
+import { Check, Clock3, Eye } from "lucide-react";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import MobileRows from "../../components/shared/MobileRows";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import { loadStudentRows, stageLabel, stageColor, buttonClass } from "./studentRegistrationView";
+import { loadStudentRows, stageLabel, stageColor } from "./studentRegistrationView";
+
+// Compact "عرض" button: the same height as the status badges' row, like the organizations table.
+const viewButtonClass =
+  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#103B9B] bg-white px-3.5 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF4FF]";
 import RegistrationReviewModal, { RegistrationStatusBadge, formatRegistrationDate } from "./StudentRegistrationReview";
 import { STUDENT_REGISTRATIONS_EVENT, getStudentRegistrations } from "../../services/studentRegistrations";
 
@@ -114,7 +118,7 @@ export default function Students() {
               <table className="rt w-full min-w-[720px] text-right text-[13px]">
                 <thead className="bg-[#F8FAFC] text-[#64748B]">
                   <tr>
-                    {["الطالب", "التخصص", "المساق", "تاريخ التسجيل", "الحالة", ""].map((x, i) => (
+                    {["الطالب", "التخصص", "المساق", "تاريخ التسجيل", "الحالة", "الإجراءات"].map((x, i) => (
                       <th key={i} className="px-4 py-4 font-medium">
                         {x}
                       </th>
@@ -143,8 +147,8 @@ export default function Students() {
                         <RegistrationStatusBadge status={r.status} className="!text-[13px]" />
                       </td>
                       <td className="px-4 py-3">
-                        <button className={buttonClass} onClick={() => setSelectedRequestId(r.id)}>
-                          عرض
+                        <button type="button" className={viewButtonClass} onClick={() => setSelectedRequestId(r.id)}>
+                          <Eye size={15} aria-hidden="true" /> عرض
                         </button>
                       </td>
                     </tr>
@@ -182,7 +186,7 @@ export default function Students() {
             <table className="rt w-full min-w-[640px] text-right text-[13px]">
               <thead className="bg-[#F8FAFC] text-[#64748B]">
                 <tr>
-                  {["الطالب", "التخصص", "المادة", "جهة التدريب", "الحالة", ""].map((x, i) => (
+                  {["الطالب", "التخصص", "المادة", "جهة التدريب", "الحالة", "الإجراءات"].map((x, i) => (
                     <th key={i} className="px-4 py-4 font-medium">
                       {x}
                     </th>
@@ -219,12 +223,13 @@ export default function Students() {
                     </td>
                     <td className="px-4 py-3">
                       <button
-                        className={buttonClass}
+                        type="button"
+                        className={viewButtonClass}
                         onClick={() =>
                           navigate(`/admin/students/${encodeURIComponent(s.id)}`, { state: { student: s } })
                         }
                       >
-                        عرض
+                        <Eye size={15} aria-hidden="true" /> عرض
                       </button>
                     </td>
                   </tr>
