@@ -24,24 +24,10 @@ const TYPES = [
   "استوديو",
 ];
 
-const DEFAULT_ORGANIZATION = {
-  id: 1,
-  name: "شركة القدس للاتصالات",
-  type: "تقنية معلومات واتصالات",
-  location: "غزة - الرمال",
-  seats: 60,
-  supervisor: "م. خالد عودة",
-  phone: "0599000111",
-  email: "training@qudscom.ps",
-  agreementExpiry: "2026/09/01",
-  specializations: ["تكنولوجيا علم البيانات", "الاتصالات وإنترنت الأشياء", "التصميم الجرافيكي والفنون الرقمية"],
-};
-
 function getOrganization(id, passed) {
   const saved = getSharedOrganization(id);
   if (!saved) return null;
-  const fallback = String(id) === "1" ? DEFAULT_ORGANIZATION : {};
-  return { ...fallback, ...(passed && String(passed.id) === String(id) ? passed : {}), ...saved };
+  return { ...(passed && String(passed.id) === String(id) ? passed : {}), ...saved };
 }
 function saveOrganizationLocally(organization) {
   try {

@@ -1,162 +1,10 @@
 import { pushRoleNotification } from "../services/roleNotifications";
-import { MOCK_TRAINING_OPPORTUNITIES } from "../data/mockTrainingOpportunities";
 import { isList, isRecord, readJson, readText, writeJson, writeText } from "../services/storage";
 // The portal runs on this local demo database (localStorage) only.
 
+// Only the academic supervisor has a ready account. Students and training providers
+// register themselves and get in after the supervisor approves them.
 export const DEMO_USERS = [
-  {
-    id: 101,
-    username: "202600101",
-    full_name: "محمد الكفارنة",
-    role: "student",
-    email: "student101@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600101",
-    specialization_name: "برمجيات وقواعد البيانات",
-    registered_course: "تدريب ميداني",
-    training_type: "تدريب ميداني",
-    phone: "0590000101",
-    is_active: true,
-  },
-  {
-    id: 102,
-    username: "202600102",
-    full_name: "هبة مطر",
-    role: "student",
-    email: "student102@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600102",
-    specialization_name: "تصميم ومونتاج",
-    registered_course: "تدريب ميداني 2",
-    training_type: "تدريب ميداني 2",
-    phone: "0590000102",
-    is_active: true,
-  },
-  {
-    id: 103,
-    username: "202600103",
-    full_name: "حسين الكفارنة",
-    role: "student",
-    email: "student103@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600103",
-    specialization_name: "الهيدروليك والنيوماتيك",
-    registered_course: "تدريب ميداني",
-    training_type: "تدريب ميداني",
-    phone: "0590000103",
-    is_active: true,
-  },
-  {
-    id: 104,
-    username: "202600104",
-    full_name: "معزوزة حسين",
-    role: "student",
-    email: "student104@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600104",
-    specialization_name: "تصميم ومونتاج",
-    registered_course: "تدريب ميداني 1",
-    training_type: "تدريب ميداني 1",
-    phone: "0590000104",
-    is_active: true,
-  },
-  {
-    id: 105,
-    username: "202600105",
-    full_name: "أمل أبو زيد",
-    role: "student",
-    email: "student105@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600105",
-    specialization_name: "التصميم الجرافيكي للفضائيات",
-    registered_course: "تدريب ميداني",
-    training_type: "تدريب ميداني",
-    phone: "0590000105",
-    is_active: true,
-  },
-  {
-    id: 106,
-    username: "202600106",
-    full_name: "حلا أبو سيدو",
-    role: "student",
-    email: "student106@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600106",
-    specialization_name: "إلكترونيات صناعية",
-    registered_course: "ورشة هندسية",
-    training_type: "ورشة هندسية",
-    phone: "0590000106",
-    is_active: true,
-  },
-  {
-    id: 107,
-    username: "202600107",
-    full_name: "مريم ساق الله",
-    role: "student",
-    email: "student107@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600107",
-    specialization_name: "برمجيات وقواعد البيانات",
-    registered_course: "تدريب ميداني",
-    training_type: "تدريب ميداني",
-    phone: "0590000107",
-    is_active: true,
-  },
-  {
-    id: 108,
-    username: "202600108",
-    full_name: "وفاء الحايك",
-    role: "student",
-    email: "student108@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600108",
-    specialization_name: "الهيدروليك والنيوماتيك",
-    registered_course: "ورشة هندسية",
-    training_type: "ورشة هندسية",
-    phone: "0590000108",
-    is_active: true,
-  },
-  // Test account: engineering-workshop course, hydraulics, with a workshop already running.
-  {
-    id: 111,
-    username: "202600111",
-    full_name: "أحمد سالم",
-    role: "student",
-    email: "student111@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600111",
-    specialization_name: "الهيدروليك والنيوماتيك",
-    registered_course: "ورشة هندسية",
-    training_type: "ورشة هندسية",
-    phone: "0590000111",
-    is_active: true,
-  },
-  {
-    id: 109,
-    username: "202600109",
-    full_name: "لامز مهاني",
-    role: "student",
-    email: "student109@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600109",
-    specialization_name: "إلكترونيات صناعية",
-    registered_course: "ورشة هندسية",
-    training_type: "ورشة هندسية",
-    phone: "0590000109",
-    is_active: true,
-  },
-  {
-    id: 110,
-    username: "202600110",
-    full_name: "يزن خالد",
-    role: "student",
-    email: "student110@demo.tadreeb.local",
-    password: "Tadreeb@2026",
-    university_id: "202600110",
-    specialization_name: "تكنولوجيا المعلومات",
-    phone: "0590000110",
-    is_active: true,
-  },
   {
     id: 2,
     username: "20261001",
@@ -165,16 +13,46 @@ export const DEMO_USERS = [
     password: "Admin@2026",
     is_active: true,
   },
-  {
-    id: 3,
-    username: "demo_provider",
-    full_name: "جهة التدريب التجريبية",
-    role: "provider",
-    email: "demo_provider@demo.tadreeb.local",
-    password: "Demo12345!",
-    is_active: true,
-  },
 ];
+
+// Accounts that earlier demo builds created; removed from browsers that still have them.
+const LEGACY_DEMO_USER_IDS = new Set([
+  "3",
+  "101",
+  "102",
+  "103",
+  "104",
+  "105",
+  "106",
+  "107",
+  "108",
+  "109",
+  "110",
+  "111",
+]);
+const LEGACY_DEMO_UNIVERSITY_IDS = new Set(
+  ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"].map((n) => `2026001${n}`),
+);
+const isLegacyDemoRow = (row) =>
+  [row?.student, row?.student_id, row?.user].some((v) => v != null && LEGACY_DEMO_USER_IDS.has(String(v))) ||
+  [row?.university_id, row?.student_university_id].some((v) => v != null && LEGACY_DEMO_UNIVERSITY_IDS.has(String(v)));
+
+// Sample opportunities that earlier demo builds added: [id, organization name].
+const SAMPLE_OPPORTUNITIES = new Set(
+  [
+    ["1", "شركة التقنية الحديثة"],
+    ["2", "استوديو الإبداع للمونتاج والإنتاج"],
+    ["3", "شركة الأمل للإلكترونيات الصناعية"],
+    ["4", "مصنع الريادة للأنظمة الهيدروليكية"],
+    ["5", "قناة النور الفضائية"],
+    ["6", "شركة الحلول الرقمية"],
+    ["7", "منصة ألوان للإنتاج الإعلامي"],
+    ["8", "مركز الابتكار الصناعي"],
+    ["9", "ورش الهندسة التطبيقية"],
+    ["10", "استوديو الرؤية للإنتاج التلفزيوني"],
+  ].map(([id, name]) => `${id}|${name}`),
+);
+const isSampleOpportunity = (item) => SAMPLE_OPPORTUNITIES.has(`${item?.id}|${item?.provider_name}`);
 
 const KEY = "tadreeb-demo-db-v1";
 
@@ -196,7 +74,7 @@ const initialData = () => ({
     status: "active",
   })),
   applications: [],
-  opportunities: MOCK_TRAINING_OPPORTUNITIES.map((item) => ({ ...item })),
+  opportunities: [],
   users: DEMO_USERS.map(({ password, ...user }) => user),
   notifications: [
     {
@@ -229,6 +107,29 @@ export function readDemoDb() {
     const db = readJson(KEY, null, { accept: isRecord });
     if (db) {
       let changed = false;
+      // Drop the ready-made demo students and the demo provider account from older snapshots.
+      for (const table of [
+        "students",
+        "applications",
+        "dailyLogs",
+        "providerDailyLogs",
+        "certificates",
+        "notifications",
+      ]) {
+        if (!Array.isArray(db[table])) continue;
+        const kept = db[table].filter((row) => !isLegacyDemoRow(row));
+        if (kept.length !== db[table].length) {
+          db[table] = kept;
+          changed = true;
+        }
+      }
+      if (Array.isArray(db.users)) {
+        const keptUsers = db.users.filter((user) => !LEGACY_DEMO_USER_IDS.has(String(user.id)));
+        if (keptUsers.length !== db.users.length) {
+          db.users = keptUsers;
+          changed = true;
+        }
+      }
       // Ensure all current demo accounts exist in older browser snapshots.
       const demoStudents = DEMO_USERS.filter((user) => user.role === "student");
       if (!Array.isArray(db.students)) db.students = [];
@@ -351,23 +252,17 @@ export function readDemoDb() {
         changed = true;
       }
       if (Array.isArray(db.opportunities)) {
-        const legacyDemoTitles = new Set(["تطوير تطبيقات الويب", "الدعم الفني والشبكات"]);
-        if (
-          db.opportunities.length > 0 &&
-          !db.deletedOpportunityIds?.length &&
-          db.opportunities.every((item) => legacyDemoTitles.has(item.title))
-        ) {
-          db.opportunities = MOCK_TRAINING_OPPORTUNITIES.map((item) => ({ ...item }));
+        // Remove the sample opportunities of earlier demo builds (and applications to them).
+        // Matched by id and organization name so real opportunities are never touched.
+        const samples = db.opportunities.filter((item) => isSampleOpportunity(item));
+        if (samples.length) {
+          const sampleIds = new Set(samples.map((item) => String(item.id)));
+          db.opportunities = db.opportunities.filter((item) => !isSampleOpportunity(item));
+          if (Array.isArray(db.applications))
+            db.applications = db.applications.filter(
+              (app) => !sampleIds.has(String(app.opportunity ?? app.opportunity_id ?? "")),
+            );
           changed = true;
-        } else {
-          const existingIds = new Set(db.opportunities.map((item) => String(item.id)));
-          const missingSamples = MOCK_TRAINING_OPPORTUNITIES.filter(
-            (item) => !existingIds.has(String(item.id)) && !(db.deletedOpportunityIds || []).includes(String(item.id)),
-          );
-          if (missingSamples.length) {
-            db.opportunities.push(...missingSamples.map((item) => ({ ...item })));
-            changed = true;
-          }
         }
         db.opportunities = db.opportunities.map((item) => {
           const normalized = {

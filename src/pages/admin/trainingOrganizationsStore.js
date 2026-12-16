@@ -9,38 +9,19 @@ let cachedProviders = [];
 let hasFetched = false;
 let isFetching = false;
 
-const demoSeed = () => [
-  {
-    id: "1",
-    name: "شركة القدس للاتصالات",
-    type: "شركة",
-    sector: "تقنية المعلومات",
-    specializations: ["البرمجيات وقواعد البيانات"],
-    location: "غزة",
-    city: "غزة",
-    address: "",
-    students: 5,
-    capacity: 5,
-    seats: 5,
-    status: "approved",
-    approvalStatus: "معتمدة",
-    phone: "0599000000",
-    email: "demo_provider@demo.tadreeb.local",
-    supervisor: "مشرف الجهة التجريبية",
-    contact_name: "مشرف الجهة التجريبية",
-    contact_phone: "0599000000",
-    requestDate: "2026/12/01",
-    source: "demo-seed",
-  },
-];
+// No ready-made organization: providers register themselves and the administration approves them.
+const isDemoSeed = (row) => row?.source === "demo-seed";
 
 function readDemoOrganizations() {
   if (typeof window === "undefined") return cachedProviders;
   const stored = readJson(DEMO_ORGANIZATIONS_KEY, null, { accept: isList });
-  if (stored) return stored;
-  const seeded = demoSeed();
-  writeDemoOrganizations(seeded);
-  return seeded;
+  if (stored) {
+    const kept = stored.filter((row) => !isDemoSeed(row));
+    if (kept.length !== stored.length) writeDemoOrganizations(kept);
+    return kept;
+  }
+  writeDemoOrganizations([]);
+  return [];
 }
 
 function writeDemoOrganizations(rows) {
@@ -105,8 +86,12 @@ export function getOrganization(id) {
   return cachedProviders.find((item) => String(item.id) === String(id)) || null;
 }
 
+// Opportunities point to their organization by id, so a new organization must not reuse an id
+// that the sample opportunities already use.
 function nextLocalId(rows) {
-  return String(Math.max(0, ...rows.map((row) => Number(row.id) || 0)) + 1);
+  const db = readJson("tadreeb-demo-db-v1", null);
+  const usedByOpportunities = (db?.opportunities || []).map((o) => Number(o.provider || o.organization_id) || 0);
+  return String(Math.max(0, ...rows.map((row) => Number(row.id) || 0), ...usedByOpportunities) + 1);
 }
 
 function normalizeLocalOrganization(data, id) {

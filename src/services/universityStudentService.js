@@ -1,97 +1,18 @@
 // University course-registration adapter for the frontend demo environment.
-// Nine demo students are registered in the training course; Yazan is a valid
-// student account but is intentionally NOT registered in the course.
 import { isRecord, readJson, writeJson } from "./storage";
 const STORAGE_KEY = "tadreeb-university-students-v1";
 export const UNIVERSITY_COURSES = Object.freeze(["تدريب ميداني", "تدريب ميداني 1", "تدريب ميداني 2", "ورشة هندسية"]);
 
-const DEFAULT_STUDENTS = {
-  202600101: {
-    studentId: "202600101",
-    fullName: "محمد الكفارنة",
-    specialization: "برمجيات وقواعد البيانات",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "تدريب ميداني",
-  },
-  202600102: {
-    studentId: "202600102",
-    fullName: "هبة مطر",
-    specialization: "تصميم ومونتاج",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "تدريب ميداني 2",
-  },
-  202600103: {
-    studentId: "202600103",
-    fullName: "حسين الكفارنة",
-    specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "تدريب ميداني",
-  },
-  202600104: {
-    studentId: "202600104",
-    fullName: "معزوزة حسين",
-    specialization: "تصميم ومونتاج",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "تدريب ميداني 1",
-  },
-  202600105: {
-    studentId: "202600105",
-    fullName: "أمل أبو زيد",
-    specialization: "التصميم الجرافيكي للفضائيات",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "تدريب ميداني",
-  },
-  202600106: {
-    studentId: "202600106",
-    fullName: "حلا أبو سيدو",
-    specialization: "إلكترونيات صناعية",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "ورشة هندسية",
-  },
-  202600107: {
-    studentId: "202600107",
-    fullName: "مريم ساق الله",
-    specialization: "برمجيات وقواعد البيانات",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "تدريب ميداني",
-  },
-  202600108: {
-    studentId: "202600108",
-    fullName: "وفاء الحايك",
-    specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "ورشة هندسية",
-  },
-  202600111: {
-    studentId: "202600111",
-    fullName: "أحمد سالم",
-    specialization: "الهيدروليك والنيوماتيك",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "ورشة هندسية",
-  },
-  202600109: {
-    studentId: "202600109",
-    fullName: "لامز مهاني",
-    specialization: "إلكترونيات صناعية",
-    isTrainingCourseRegistered: true,
-    registeredCourse: "ورشة هندسية",
-  },
-  202600110: {
-    studentId: "202600110",
-    fullName: "يزن خالد",
-    specialization: "",
-    isTrainingCourseRegistered: false,
-    registeredCourse: "",
-  },
-};
+// Students are added here when the supervisor approves their registration.
+// Records of the old ready-made demo students are removed.
+const LEGACY_DEMO_IDS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"].map((n) => `2026001${n}`);
 
 function readRecords() {
   const saved = readJson(STORAGE_KEY, null, { accept: isRecord });
-  // Defaults take precedence so the intended demo course-registration states
-  // remain consistent even if an older local snapshot contains stale values.
-  const merged = { ...(saved || {}), ...DEFAULT_STUDENTS };
-  if (!saved || JSON.stringify(merged) !== JSON.stringify(saved)) writeJson(STORAGE_KEY, merged);
-  return merged;
+  const records = { ...(saved || {}) };
+  LEGACY_DEMO_IDS.forEach((id) => delete records[id]);
+  if (!saved || Object.keys(records).length !== Object.keys(saved).length) writeJson(STORAGE_KEY, records);
+  return records;
 }
 
 export async function getUniversityStudentRecord(studentId) {
