@@ -7,6 +7,7 @@ import {
   setActiveProviderOrganization,
 } from "../services/providerOrganization";
 import { isRecord, readJson, removeKey, writeJson } from "../services/storage";
+import { approvedStudentUser, findStudentRegistration } from "../services/studentRegistrations";
 
 const USER_KEY = "tadreeb-user-v1";
 
@@ -38,6 +39,25 @@ export async function login(username, password) {
     writeJson(USER_KEY, user);
     if (user.role === "provider") setActiveProviderOrganization("1");
     return user;
+  }
+
+  // A student who registered through the form: allowed in only after the supervisor approves.
+  const studentRegistration = findStudentRegistration(identifier, password);
+  if (studentRegistration) {
+    if (studentRegistration.status === "pending") {
+      throw new Error("طلب تسجيلك قيد المراجعة عند المشرف الأكاديمي. ستتمكن من الدخول بعد قبول الطلب.");
+    }
+    if (studentRegistration.status === "rejected") {
+      throw new Error(
+        `تم رفض طلب تسجيلك. ${studentRegistration.reviewNote || "يرجى التواصل مع إدارة التدريب الميداني."}`,
+      );
+    }
+    const studentUser = approvedStudentUser(studentRegistration);
+    if (studentUser) {
+      setTokens({ demo: true, access: `demo-student-${studentUser.id}` });
+      writeJson(USER_KEY, studentUser);
+      return studentUser;
+    }
   }
 
   const registeredAccount = findRegisteredProviderAccount(identifier);

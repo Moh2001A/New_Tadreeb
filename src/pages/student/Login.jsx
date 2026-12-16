@@ -134,6 +134,18 @@ export default function Login() {
             <ArrowLeft size={17} />
           </button>
 
+          {/* Same as the training-provider login: new students send a registration request first. */}
+          <p className="text-center text-[12px] text-[#64748B]">
+            طالب جديد؟{" "}
+            <button
+              type="button"
+              onClick={() => navigate("/student/register")}
+              className="font-bold text-[#103B9B] transition hover:underline"
+            >
+              تسجيل طالب جديد
+            </button>
+          </p>
+
           {error && (
             <div
               role="alert"

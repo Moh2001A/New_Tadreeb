@@ -13,6 +13,7 @@ import WorkshopsAnnouncements from "./pages/public/WorkshopsAnnouncements";
 // ========================================
 
 const Login = lazy(() => import("./pages/student/Login"));
+const StudentRegister = lazy(() => import("./pages/student/Register"));
 const ForgotPassword = lazy(() => import("./pages/student/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/student/ResetPassword"));
 
@@ -35,6 +36,7 @@ const Students = lazy(() => import("./pages/admin/Students"));
 const StudentDetails = lazy(() => import("./pages/admin/StudentDetails"));
 const IncomingForms = lazy(() => import("./pages/admin/IncomingForms"));
 const ExternalTrainingRequests = lazy(() => import("./pages/admin/ExternalTrainingRequests"));
+const StudentRegistrations = lazy(() => import("./pages/admin/StudentRegistrations"));
 
 const TrainingOrganizations = lazy(() => import("./pages/admin/TrainingOrganizations"));
 const TrainingOrganizationDetails = lazy(() => import("./pages/admin/TrainingOrganizationDetails"));
@@ -79,6 +81,7 @@ function App() {
             <Route path="/login" element={<Navigate to="/student/login" replace />} />
 
             <Route path="/student/login" element={<Login />} />
+            <Route path="/student/register" element={<StudentRegister />} />
 
             <Route path="/forgot-password" element={<ForgotPassword />} />
 
@@ -135,6 +138,7 @@ function App() {
             {/* Training Requests */}
 
             <Route path="/admin/external-training-requests" element={<ExternalTrainingRequests />} />
+            <Route path="/admin/student-registrations" element={<StudentRegistrations />} />
 
             {/* Training Organizations */}
 

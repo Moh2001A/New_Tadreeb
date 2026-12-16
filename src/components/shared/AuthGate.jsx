@@ -6,6 +6,7 @@ import { getCurrentUser, HOME_BY_ROLE, logout } from "../../api/auth";
 const PUBLIC_PATHS = [
   /^\/$/,
   /^\/(student\/)?login$/,
+  /^\/student\/register$/,
   /^\/(forgot|reset)-password/,
   /^\/admin\/(login|forgot-password|reset-password)/,
   /^\/training-provider\/(login|register|forgot-password|reset-password)/,

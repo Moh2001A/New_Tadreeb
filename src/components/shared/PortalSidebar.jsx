@@ -3,6 +3,7 @@ import {
   EXTERNAL_TRAINING_REQUESTS_EVENT,
 } from "../../services/externalTrainingRequestsStore";
 import { pendingFormsCount } from "../../services/externalFormsQueue";
+import { STUDENT_REGISTRATIONS_EVENT, pendingStudentRegistrationsCount } from "../../services/studentRegistrations";
 import { FORMS_EVENT } from "../../services/trainingEvaluation";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -30,6 +31,7 @@ import {
   ClipboardCheck,
   House,
   Settings,
+  UserPlus,
 } from "lucide-react";
 
 const menus = {
@@ -45,6 +47,7 @@ const menus = {
     ["لوحة التحكم", "/admin/dashboard", LayoutDashboard],
     ["جهات التدريب", "/admin/training-organizations", Building2],
     ["الطلاب", "/admin/students", Users],
+    ["طلبات تسجيل الطلاب", "/admin/student-registrations", UserPlus],
     ["طلبات اعتماد الفرص", "/admin/external-training-requests", ClipboardList],
     ["الاستمارات", "/admin/incoming-forms", Star],
     ["الورشات", "/admin/announcements", CalendarDays],
@@ -82,6 +85,18 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
   const [unreadMessages, setUnreadMessages] = useState(() => getUnreadMessageCount());
   const [newRequests, setNewRequests] = useState(0);
   const [pendingForms, setPendingForms] = useState(0);
+  const [newRegistrations, setNewRegistrations] = useState(0);
+  useEffect(() => {
+    if (role !== "admin") return undefined;
+    const refresh = () => setNewRegistrations(pendingStudentRegistrationsCount());
+    refresh();
+    window.addEventListener(STUDENT_REGISTRATIONS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(STUDENT_REGISTRATIONS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [role]);
   useEffect(() => {
     if (role !== "admin") return undefined;
     const refresh = () => setPendingForms(pendingFormsCount());
@@ -290,6 +305,14 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
                     {role === "admin" && path === "/admin/external-training-requests" && newRequests > 0 && (
                       <span className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">
                         {newRequests}
+                      </span>
+                    )}
+                    {role === "admin" && path === "/admin/student-registrations" && newRegistrations > 0 && (
+                      <span
+                        title="طلبات تسجيل بانتظار القبول"
+                        className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white"
+                      >
+                        {newRegistrations}
                       </span>
                     )}
                     {role === "admin" && path === "/admin/incoming-forms" && pendingForms > 0 && (
