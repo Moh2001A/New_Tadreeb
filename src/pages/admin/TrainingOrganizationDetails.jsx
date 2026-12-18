@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Building2,
   Check,
+  Tag,
   X,
   Clock3,
   CalendarDays,
@@ -90,12 +91,14 @@ export default function TrainingOrganizationDetails() {
 
   const details = useMemo(() => {
     if (!organization) return [];
+    const seats = Number(organization.seats ?? organization.capacity) || 0;
+    // The registration form only asks for the name, type, location, description and contact details.
+    // Anything else (added later from the provider's profile) is shown only once it has a value.
     return [
+      { label: "نوع الجهة", value: valueOrDash(organization.type || organization.sector), Icon: Tag },
       {
         label: "التخصصات المقدمة",
-        value: joinValues(
-          organization.specializations || organization.specialization || organization.type || organization.sector,
-        ),
+        value: joinValues(organization.specializations || organization.specialization),
         Icon: BookOpen,
       },
       {
@@ -128,13 +131,13 @@ export default function TrainingOrganizationDetails() {
         ),
         Icon: Clock3,
       },
-      { label: "عدد المقاعد", value: valueOrDash(organization.seats ?? organization.capacity), Icon: Users },
+      { label: "عدد المقاعد", value: seats > 0 ? seats : "—", Icon: Users },
       {
         label: "تاريخ الطلب",
         value: valueOrDash(organization.requestDate || organization.created_at?.slice?.(0, 10)),
         Icon: CalendarDays,
       },
-    ];
+    ].filter((item) => item.value !== "—");
   }, [organization]);
 
   const decide = async () => {
@@ -275,71 +278,80 @@ export default function TrainingOrganizationDetails() {
                 ))}
               </div>
 
+              {organization.description && (
+                <div className="mt-6 border-t border-[#EEF2F7] pt-5">
+                  <p className="m-0 mb-2 text-[11px] text-[#64748B]">نبذة عن الجهة</p>
+                  <p className="m-0 whitespace-pre-line text-[13px] leading-7 text-[#172033]">
+                    {organization.description}
+                  </p>
+                </div>
+              )}
+
               <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#EEF2F7] pt-5 sm:grid-cols-2">
-                <Info
-                  label="اسم المسؤول"
-                  value={organization.contact_name || organization.supervisor}
-                  Icon={UserRound}
-                />
-                <Info label="الموقع" value={organization.address || organization.location} Icon={MapPin} />
-                <Info label="رقم التواصل" value={organization.contact_phone || organization.phone} Icon={Phone} />
-                <Info label="البريد الإلكتروني" value={organization.contact_email || organization.email} Icon={Mail} />
+                {[
+                  ["اسم المسؤول", organization.contact_name || organization.supervisor, UserRound],
+                  ["الموقع", organization.address || organization.location, MapPin],
+                  ["رقم التواصل", organization.contact_phone || organization.phone, Phone],
+                  ["البريد الإلكتروني", organization.contact_email || organization.email, Mail],
+                ]
+                  .filter(([, value]) => value && value !== "—")
+                  .map(([label, value, Icon]) => (
+                    <Info key={label} label={label} value={value} Icon={Icon} />
+                  ))}
               </div>
 
-              <div className="mt-6 border-t border-[#EEF2F7] pt-5">
-                <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold text-[#172033]">
-                  <BookOpen size={16} className="text-[#103B9B}" /> وثيقة إثبات نشاط الجهة
-                </h3>
-                {documentLoading ? (
-                  <p className="text-[12px] text-[#64748B]">جارٍ تحميل الوثيقة...</p>
-                ) : registrationDocument?.url ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#DCE5F2] bg-[#F8FAFC] p-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]">
-                        <FileCheck2 size={20} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="m-0 break-all text-[12px] font-semibold text-[#172033]">
-                          {registrationDocument.name}
-                        </p>
-                        <p className="m-0 mt-1 text-[11px] text-[#64748B]">
-                          PDF · {(registrationDocument.size / (1024 * 1024)).toFixed(2)} MB
-                        </p>
+              {(organization.documentId || organization.documentName) && (
+                <div className="mt-6 border-t border-[#EEF2F7] pt-5">
+                  <h3 className="mb-3 flex items-center gap-2 text-[13px] font-bold text-[#172033]">
+                    <BookOpen size={16} className="text-[#103B9B}" /> وثيقة إثبات نشاط الجهة
+                  </h3>
+                  {documentLoading ? (
+                    <p className="text-[12px] text-[#64748B]">جارٍ تحميل الوثيقة...</p>
+                  ) : registrationDocument?.url ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#DCE5F2] bg-[#F8FAFC] p-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#103B9B]">
+                          <FileCheck2 size={20} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="m-0 break-all text-[12px] font-semibold text-[#172033]">
+                            {registrationDocument.name}
+                          </p>
+                          <p className="m-0 mt-1 text-[11px] text-[#64748B]">
+                            PDF · {(registrationDocument.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 gap-2">
+                        <a
+                          href={registrationDocument.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex h-9 items-center rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] hover:bg-[#EEF4FF]"
+                        >
+                          عرض الوثيقة
+                        </a>
+                        <a
+                          href={registrationDocument.url}
+                          download={registrationDocument.name}
+                          className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+                        >
+                          تحميل
+                        </a>
                       </div>
                     </div>
-                    <div className="flex shrink-0 gap-2">
-                      <a
-                        href={registrationDocument.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex h-9 items-center rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] hover:bg-[#EEF4FF]"
-                      >
-                        عرض الوثيقة
-                      </a>
-                      <a
-                        href={registrationDocument.url}
-                        download={registrationDocument.name}
-                        className="inline-flex h-9 items-center rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
-                      >
-                        تحميل
-                      </a>
-                    </div>
-                  </div>
-                ) : registrationDocument?.unavailable ? (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
-                    تعذر العثور على الملف الفعلي. اسم الملف المسجل: {registrationDocument.name}
-                  </p>
-                ) : organization.documentName ? (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
-                    الوثيقة المسجلة ({organization.documentName}) أُضيفت قبل تفعيل حفظ الملفات الفعلية؛ يرجى إعادة رفعها
-                    من طلب تسجيل جديد.
-                  </p>
-                ) : (
-                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12px] text-[#64748B]">
-                    لم تُرفق وثيقة مع طلب التسجيل.
-                  </p>
-                )}
-              </div>
+                  ) : registrationDocument?.unavailable ? (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
+                      تعذر العثور على الملف الفعلي. اسم الملف المسجل: {registrationDocument.name}
+                    </p>
+                  ) : organization.documentName ? (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
+                      الوثيقة المسجلة ({organization.documentName}) أُضيفت قبل تفعيل حفظ الملفات الفعلية؛ يرجى إعادة
+                      رفعها من طلب تسجيل جديد.
+                    </p>
+                  ) : null}
+                </div>
+              )}
 
               {organization.rejection_reason || organization.reviewNote ? (
                 <div className="mt-5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-4">
