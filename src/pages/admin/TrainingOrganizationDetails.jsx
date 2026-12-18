@@ -248,7 +248,7 @@ export default function TrainingOrganizationDetails() {
                   <div>
                     <h2 className="m-0 text-[18px] font-bold">{organization.name || "جهة التدريب"}</h2>
                     <p className="m-0 mt-1 text-[12px] text-[#64748B]">
-                      {valueOrDash(organization.city || organization.location)}
+                      {valueOrDash(organization.location || organization.city)}
                     </p>
                   </div>
                 </div>
@@ -290,7 +290,7 @@ export default function TrainingOrganizationDetails() {
               <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#EEF2F7] pt-5 sm:grid-cols-2">
                 {[
                   ["اسم المسؤول", organization.contact_name || organization.supervisor, UserRound],
-                  ["الموقع", organization.address || organization.location, MapPin],
+                  ["الموقع", organization.location || organization.address, MapPin],
                   ["رقم التواصل", organization.contact_phone || organization.phone, Phone],
                   ["البريد الإلكتروني", organization.contact_email || organization.email, Mail],
                 ]

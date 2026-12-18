@@ -74,6 +74,8 @@ export async function saveProviderProfile(patch) {
     name: next.name,
     type: next.activity,
     location: next.location,
+    city: next.location,
+    address: "",
     email: next.email,
     phone: next.phone,
     contact_phone: next.phone,
