@@ -3,11 +3,77 @@ import { getWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, CalendarDays, MapPin, Globe2, UserRound,
-  Star, X
+  Star, X, UserPlus, ChevronDown, GraduationCap, Building2
 } from "lucide-react";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 
 const dateLabel = (value) => new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(`${value}T12:00:00`));
+
+/** "إنشاء حساب جديد": opens a small menu to register as a student or as a training provider. */
+function RegisterMenu({ onPick }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => {
+      if (event.type === "keydown" ? event.key === "Escape" : !box.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("touchstart", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("touchstart", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  const items = [
+    { label: "طالب", hint: "تسجيل طالب جديد", path: "/student/register", Icon: GraduationCap },
+    { label: "جهة تدريب", hint: "تسجيل جهة تدريب جديدة", path: "/training-provider/register", Icon: Building2 },
+  ];
+  return (
+    <div ref={box} className="relative w-full sm:w-auto">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[11px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:gap-2 sm:px-4 sm:text-xs"
+      >
+        <UserPlus size={15} className="shrink-0" />
+        <span className="whitespace-nowrap">إنشاء حساب جديد</span>
+        <ChevronDown size={14} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute left-0 top-full z-50 mt-2 w-full min-w-[200px] overflow-hidden rounded-xl border border-[#E0E7F2] bg-white p-1.5 text-right shadow-[0_12px_30px_rgba(15,23,42,0.18)]"
+        >
+          {items.map(({ label, hint, path, Icon }) => (
+            <button
+              key={path}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onPick(path);
+              }}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right transition hover:bg-[#EEF3FF] focus:bg-[#EEF3FF] focus:outline-none"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#103B9B]">
+                <Icon size={18} />
+              </span>
+              <span className="min-w-0">
+                <b className="block text-[13px] text-[#172033]">{label}</b>
+                <small className="block text-[11px] text-[#64748B]">{hint}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** True once the element has scrolled into view (then stays true), to start its entrance animation. */
 function useInView(threshold = 0.2) {
@@ -100,12 +166,7 @@ export default function WorkshopsAnnouncements() {
               <UserRound size={15} className="shrink-0" />
               <span className="whitespace-nowrap">تسجيل الدخول</span>
             </button>
-            <button
-              onClick={() => navigate("/training-provider/register")}
-              className="inline-flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-white/70 px-2 py-2 text-[11px] font-bold leading-tight text-white transition hover:bg-white/10 sm:w-auto sm:px-4 sm:text-xs"
-            >
-              <span className="whitespace-nowrap">سجّل جهة جديدة</span>
-            </button>
+            <RegisterMenu onPick={(path) => navigate(path)} />
           </div>
         </div>
       </header>
