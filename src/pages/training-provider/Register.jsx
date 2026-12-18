@@ -14,6 +14,7 @@ import {
   Tag,
 } from "lucide-react";
 import ProviderRegisterLayout from "./ProviderRegisterLayout";
+import { ORGANIZATION_TYPES, OTHER_ORGANIZATION_TYPE } from "../../constants/organizationTypes";
 import { registerProviderOrganization } from "../../services/providerOrganization";
 import { findOrganizationByEmail } from "../admin/trainingOrganizationsStore";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
@@ -24,8 +25,8 @@ const STEPS = [
   { key: "contact", label: "بيانات التواصل" },
 ];
 
-const OTHER_TYPE = "أخرى";
-const ENTITY_TYPES = ["شركة", "مؤسسة", "جهة حكومية", "مستشفى أو مركز صحي", "جمعية أو مؤسسة أهلية", "مصنع", OTHER_TYPE];
+const OTHER_TYPE = OTHER_ORGANIZATION_TYPE;
+const ENTITY_TYPES = ORGANIZATION_TYPES;
 
 const initialForm = {
   name: "",
