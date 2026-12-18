@@ -5,48 +5,35 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
-  FileCheck2,
-  FileUp,
   LockKeyhole,
   MapPin,
   Phone,
-  UserRound,
-  Users,
-  BriefcaseBusiness,
   Mail,
   Eye,
   EyeOff,
-  X,
+  Tag,
 } from "lucide-react";
 import ProviderRegisterLayout from "./ProviderRegisterLayout";
 import { registerProviderOrganization } from "../../services/providerOrganization";
 import { findOrganizationByEmail } from "../admin/trainingOrganizationsStore";
-import SpecialtyChips from "../../components/shared/SpecialtyChips";
-import FileDropZone from "../../components/shared/FileDropZone";
-import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 
-const SPECIALTIES = PROVIDER_SPECIALTIES;
-
-// The four data-entry sections of the first step, in page order.
+// The data-entry sections of the first step, in page order.
 const STEPS = [
   { key: "organization", label: "بيانات الجهة" },
-  { key: "contact", label: "المشرف والتواصل" },
-  { key: "specialties", label: "التخصصات" },
-  { key: "documents", label: "الوثائق" },
+  { key: "contact", label: "بيانات التواصل" },
 ];
 
-const ENTITY_TYPES = ["شركة", "مؤسسة", "جهة حكومية", "مستشفى أو مركز صحي", "جمعية أو مؤسسة أهلية", "مصنع", "أخرى"];
+const OTHER_TYPE = "أخرى";
+const ENTITY_TYPES = ["شركة", "مؤسسة", "جهة حكومية", "مستشفى أو مركز صحي", "جمعية أو مؤسسة أهلية", "مصنع", OTHER_TYPE];
 
 const initialForm = {
   name: "",
   type: "",
+  typeOther: "",
   city: "",
   address: "",
-  registrationNumber: "",
-  seats: "",
   description: "",
-  supervisor: "",
   supervisorPhone: "",
   supervisorEmail: "",
   email: "",
@@ -60,8 +47,6 @@ const control =
 export default function Register() {
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
-  const [specializations, setSpecializations] = useState([]);
-  const [document, setDocument] = useState(null);
   const [errors, setErrors] = useState({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -74,41 +59,14 @@ export default function Register() {
 
   const stepDone = {
     organization: Boolean(
-      form.name.trim() &&
-      form.type &&
-      form.city.trim() &&
-      Number.isInteger(Number(form.seats)) &&
-      Number(form.seats) >= 1,
+      form.name.trim() && form.type && (form.type !== OTHER_TYPE || form.typeOther.trim()) && form.city.trim(),
     ),
-    contact: Boolean(form.supervisor.trim()) && !mobileError(form.supervisorPhone),
-    specialties: specializations.length > 0,
-    documents: Boolean(document),
+    contact: !mobileError(form.supervisorPhone),
   };
 
   const updateField = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "", general: "" }));
-  };
-
-  const changeSpecialties = (next) => {
-    setSpecializations(next);
-    setErrors((current) => ({ ...current, specializations: "" }));
-  };
-
-  const handleDocument = (file) => {
-    if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setErrors((current) => ({ ...current, document: "يرجى اختيار ملف بصيغة PDF فقط." }));
-      setDocument(null);
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrors((current) => ({ ...current, document: "حجم الملف يجب ألا يتجاوز 5 ميجابايت." }));
-      setDocument(null);
-      return;
-    }
-    setDocument(file);
-    setErrors((current) => ({ ...current, document: "" }));
   };
 
   const validate = (includeAccount = true) => {
@@ -117,10 +75,8 @@ export default function Register() {
 
     if (!form.name.trim()) next.name = "اسم الجهة مطلوب.";
     if (!form.type) next.type = "يرجى تحديد نوع الجهة.";
+    else if (form.type === OTHER_TYPE && !form.typeOther.trim()) next.typeOther = "اكتب نوع الجهة.";
     if (!form.city.trim()) next.city = "المدينة أو المنطقة مطلوبة.";
-    if (!form.seats || !Number.isInteger(Number(form.seats)) || Number(form.seats) < 1)
-      next.seats = "أدخل عدداً صحيحاً للمقاعد المتاحة.";
-    if (!form.supervisor.trim()) next.supervisor = "اسم المشرف الميداني مطلوب.";
     const phoneProblem = mobileError(form.supervisorPhone);
     if (phoneProblem) next.supervisorPhone = phoneProblem;
     if (includeAccount) {
@@ -132,8 +88,6 @@ export default function Register() {
       if (!form.confirmPassword) next.confirmPassword = "يرجى تأكيد كلمة المرور.";
       else if (form.password !== form.confirmPassword) next.confirmPassword = "كلمتا المرور غير متطابقتين.";
     }
-    if (!specializations.length) next.specializations = "اختر تخصصاً واحداً على الأقل.";
-    if (!document) next.document = "يرجى إرفاق وثيقة تثبت نشاط الجهة.";
     if (!acceptedTerms) next.terms = "يجب الموافقة على شروط استقبال المتدربين وسياسة حماية البيانات.";
 
     setErrors(next);
@@ -158,26 +112,16 @@ export default function Register() {
     try {
       const organization = await registerProviderOrganization({
         name: form.name.trim(),
-        type: form.type,
+        type: form.type === OTHER_TYPE ? form.typeOther.trim() : form.type,
         city: form.city.trim(),
         address: form.address.trim(),
         location: [form.city.trim(), form.address.trim()].filter(Boolean).join(" - "),
-        registrationNumber: form.registrationNumber.trim(),
         description: form.description.trim(),
-        seats: Number(form.seats),
-        capacity: Number(form.seats),
-        supervisor: form.supervisor.trim(),
-        contact_name: form.supervisor.trim(),
         phone: sanitizeMobile(form.supervisorPhone),
         contact_phone: sanitizeMobile(form.supervisorPhone),
         supervisorEmail: form.supervisorEmail.trim().toLowerCase(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
-        specializations,
-        documentName: document?.name || "",
-        documentType: document?.type || "application/pdf",
-        documentSize: document?.size || 0,
-        documentFile: document || null,
         status: "pending",
         approvalStatus: "بانتظار الاعتماد",
         source: "self-registration",
@@ -292,6 +236,17 @@ export default function Register() {
                     ))}
                   </select>
                 </Field>
+                {form.type === OTHER_TYPE && (
+                  <Field name="typeOther" label="اكتب نوع الجهة" required error={errors.typeOther}>
+                    <IconInput
+                      icon={Tag}
+                      value={form.typeOther}
+                      onChange={(v) => updateField("typeOther", v)}
+                      placeholder="مثال: نقابة، جامعة، بلدية..."
+                      error={errors.typeOther}
+                    />
+                  </Field>
+                )}
                 <Field name="city" label="الموقع" required error={errors.city}>
                   <IconInput
                     icon={MapPin}
@@ -299,24 +254,6 @@ export default function Register() {
                     onChange={(v) => updateField("city", v)}
                     placeholder="المدينة / المنطقة"
                     error={errors.city}
-                  />
-                </Field>
-                <Field name="seats" label="عدد المقاعد المتاحة للطلبة" required error={errors.seats}>
-                  <IconInput
-                    icon={Users}
-                    type="number"
-                    value={form.seats}
-                    onChange={(v) => updateField("seats", v)}
-                    placeholder="0"
-                    error={errors.seats}
-                  />
-                </Field>
-                <Field label="رقم السجل التجاري أو الترخيص">
-                  <IconInput
-                    icon={BriefcaseBusiness}
-                    value={form.registrationNumber}
-                    onChange={(v) => updateField("registrationNumber", v)}
-                    placeholder="اختياري"
                   />
                 </Field>
                 <Field label="نبذة عن الجهة" className="sm:col-span-2">
@@ -330,21 +267,12 @@ export default function Register() {
               </div>
             </FormSection>
             <FormSection
-              title="المشرف الميداني وبيانات التواصل"
+              title="بيانات التواصل"
               step={2}
               done={stepDone.contact}
               onFocus={() => setActiveStep("contact")}
             >
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field name="supervisor" label="اسم المشرف الميداني" required error={errors.supervisor}>
-                  <IconInput
-                    icon={UserRound}
-                    value={form.supervisor}
-                    onChange={(v) => updateField("supervisor", v)}
-                    placeholder="الاسم"
-                    error={errors.supervisor}
-                  />
-                </Field>
+              <div className="grid grid-cols-1 gap-4">
                 <Field
                   label="رقم الجوال"
                   required
@@ -370,61 +298,6 @@ export default function Register() {
                   />
                 </Field>
               </div>
-            </FormSection>
-            <FormSection
-              title="التخصصات المقبولة"
-              step={3}
-              done={stepDone.specialties}
-              onFocus={() => setActiveStep("specialties")}
-            >
-              <div data-field="specializations">
-                <SpecialtyChips
-                  options={SPECIALTIES}
-                  value={specializations}
-                  onChange={changeSpecialties}
-                  error={errors.specializations}
-                  ariaLabel="التخصصات المقبولة"
-                />
-              </div>
-              <p className="mt-3 text-[12px] text-[#64748B]">
-                {specializations.length
-                  ? `تم اختيار ${specializations.length} من ${SPECIALTIES.length} تخصصات.`
-                  : "يمكنك اختيار أكثر من تخصص."}
-              </p>
-              {errors.specializations && <ErrorText>{errors.specializations}</ErrorText>}
-            </FormSection>
-            <FormSection title="الوثائق" step={4} done={stepDone.documents} onFocus={() => setActiveStep("documents")}>
-              <div data-field="document" onFocusCapture={() => setActiveStep("documents")}>
-                <FileDropZone
-                  accept="application/pdf,.pdf"
-                  onFile={handleDocument}
-                  icon={FileUp}
-                  title="رفع وثيقة تثبت نشاط الجهة (سجل أو ترخيص)"
-                  hint="PDF حتى 5 MB"
-                  buttonLabel={document ? "استبدال الملف" : "اختيار ملف"}
-                  error={errors.document}
-                />
-              </div>
-              {document && (
-                <div className="mt-2 flex items-center gap-2 rounded-lg border border-[#B9E7C8] bg-[#F0FDF4] px-3 py-2 text-[12px] text-[#166534]">
-                  <FileCheck2 size={16} />
-                  <span className="min-w-0 flex-1 truncate" dir="auto">
-                    {document.name}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-[#15803D]">
-                    {(document.size / 1024 / 1024).toFixed(2)} MB
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="إزالة الملف"
-                    onClick={() => setDocument(null)}
-                    className="rounded p-1 hover:bg-white"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              )}
-              {errors.document && <ErrorText>{errors.document}</ErrorText>}
             </FormSection>
             <label className="flex items-start gap-2 text-[12px] text-[#334155]">
               <input
@@ -522,7 +395,7 @@ function StepProgress({ steps, done, active, accountStep }) {
       aria-valuemax={steps.length}
       aria-valuenow={completed}
     >
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         {steps.map((step, index) => {
           const isDone = done[step.key];
           const isActive = active === step.key;
