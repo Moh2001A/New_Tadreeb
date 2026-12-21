@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { UserRound, ArrowLeft, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mail, ArrowLeft, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
 import { requestPasswordReset } from "../../api/auth";
 import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
-import { UNIVERSITY_ID_PATTERN } from "../../services/studentRegistrations";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
-  const [studentId, setStudentId] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -15,15 +14,15 @@ export default function ForgotPassword() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const id = studentId.trim();
-    if (!id) return setError("هذا الحقل مطلوب");
-    if (!UNIVERSITY_ID_PATTERN.test(id)) return setError("يرجى إدخال رقم جامعي صحيح (أرقام فقط)");
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return setError("هذا الحقل مطلوب");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return setError("يرجى إدخال بريد إلكتروني صحيح");
 
     setError("");
     setSubmitting(true);
     try {
-      await requestPasswordReset(id);
-      setStudentId(id);
+      await requestPasswordReset(normalizedEmail);
+      setEmail(normalizedEmail);
       setSent(true);
     } catch (requestError) {
       setError(requestError.message || "تعذر إرسال رابط إعادة التعيين. حاول مرة أخرى.");
@@ -35,7 +34,7 @@ export default function ForgotPassword() {
   const resend = async () => {
     setResendMessage("");
     try {
-      await requestPasswordReset(studentId);
+      await requestPasswordReset(email);
       setResendMessage("تمت إعادة طلب إرسال الرابط في الوضع التجريبي.");
     } catch (requestError) {
       setResendMessage(requestError.message || "تعذرت إعادة المحاولة حالياً.");
@@ -49,33 +48,32 @@ export default function ForgotPassword() {
           <header className="mb-7 text-right">
             <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[32px]">نسيت كلمة المرور؟</h1>
             <p className="mt-2 text-[13px] leading-6 text-[#64748B]">
-              أدخل رقمك الجامعي وسنرسل رابط إعادة التعيين إلى بريدك المسجل.
+              أدخل البريد الذي سجّلت به وسنرسل لك رابطاً لإعادة التعيين.
             </p>
           </header>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div>
-              <label htmlFor="student-reset-id" className="mb-2 block text-[13px] font-semibold text-[#172338]">
-                الرقم الجامعي <span className="mr-1 text-red-600">*</span>
+              <label htmlFor="student-reset-email" className="mb-2 block text-[13px] font-semibold text-[#172338]">
+                البريد الإلكتروني <span className="mr-1 text-red-600">*</span>
               </label>
               <div className="relative">
                 <input
-                  id="student-reset-id"
-                  type="text"
-                  inputMode="numeric"
+                  id="student-reset-email"
+                  type="email"
                   dir="ltr"
-                  value={studentId}
+                  value={email}
                   onChange={(event) => {
-                    setStudentId(event.target.value);
+                    setEmail(event.target.value);
                     setError("");
                   }}
-                  placeholder="أدخل رقمك الجامعي"
-                  autoComplete="username"
-                  className={`h-11 w-full rounded-lg border bg-white pl-4 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+                  placeholder="name@gmail.com"
+                  autoComplete="email"
+                  className={`h-11 w-full rounded-lg border bg-white pl-11 pr-4 text-left text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
                 />
-                <UserRound
+                <Mail
                   size={19}
-                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
                 />
               </div>
               {error && <ErrorMessage>{error}</ErrorMessage>}
@@ -105,10 +103,10 @@ export default function ForgotPassword() {
           </div>
           <h1 className="mt-6 text-[28px] font-bold text-[#172338] sm:text-[32px]">تحقق من بريدك</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-            إذا كان رقمك الجامعي مسجلاً لدينا، فسيتم إرسال رابط إعادة التعيين إلى البريد الذي سجّلت به.
+            إذا كان البريد مسجلاً لدينا، فسيتم إرسال رابط إعادة التعيين إليه.
           </p>
           <p className="mt-3 break-all text-[13px] font-semibold text-[#103B9B]" dir="ltr">
-            {studentId}
+            {email}
           </p>
           <div className="mt-6 rounded-lg border border-[#E1E7F0] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#64748B]">
             هذه محاكاة لواجهة استعادة كلمة المرور؛ لن يصل بريد فعلي قبل ربط خدمة إرسال البريد.
