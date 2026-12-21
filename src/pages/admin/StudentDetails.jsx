@@ -27,6 +27,8 @@ export default function StudentDetails() {
   const { id } = useParams(),
     navigate = useNavigate(),
     location = useLocation();
+  // A student registered in several courses has one record per course.
+  const course = new URLSearchParams(location.search).get("course");
   const [student, setStudent] = useState(location.state?.student || null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
@@ -35,7 +37,9 @@ export default function StudentDetails() {
     const load = () =>
       loadStudentRows()
         .then((r) => {
-          if (alive) setStudent(r.rows.find((s) => String(s.id) === String(id)) || null);
+          if (!alive) return;
+          const records = r.rows.filter((s) => String(s.id) === String(id));
+          setStudent(records.find((s) => s.courseName === course) || records[0] || null);
         })
         .catch(() => {
           if (alive) setError("تعذر تحديث بيانات الطالب.");
@@ -53,7 +57,7 @@ export default function StudentDetails() {
       window.removeEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, load);
       window.removeEventListener("storage", load);
     };
-  }, [id]);
+  }, [id, course]);
   const card = "rounded-xl border border-[#E0E7F2] bg-white p-5";
   const s = student;
   const ev = s?.evaluation;
@@ -119,6 +123,27 @@ export default function StudentDetails() {
             <span className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${stageColor(s)}`}>{stageLabel(s)}</span>
           </section>
 
+          {s.courses?.length > 1 && (
+            <div role="group" aria-label="مساقات الطالب" className="mb-6 flex flex-wrap items-center gap-2">
+              <span className="text-[13px] text-slate-500">المساق:</span>
+              {s.courses.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={item === s.courseName}
+                  onClick={() =>
+                    navigate(`/admin/students/${encodeURIComponent(s.id)}?course=${encodeURIComponent(item)}`, {
+                      replace: true,
+                    })
+                  }
+                  className={`h-9 rounded-lg border border-[#103B9B] px-4 text-[13px] font-semibold ${item === s.courseName ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#EEF4FF]"}`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
+
           {s.stage !== "none" && (
             <section className={card + " mb-6"}>
               <ol className="grid grid-cols-4 gap-2">
@@ -148,8 +173,8 @@ export default function StudentDetails() {
               <h2 className="mb-4 text-[18px] font-bold">بيانات التدريب</h2>
               {s.stage === "none" ? (
                 <p className="text-sm text-slate-500">
-                  {/ورشة هندسية/.test(s.course)
-                    ? "الطالب مسجل في مساق الورشة الهندسية، ولم تُنشر ورشة لتخصصه بعد."
+                  {s.kind === "workshop"
+                    ? "لم يتقدم الطالب لأي ورشة ولم يقترح ورشة بعد."
                     : "لم يتقدم الطالب لأي فرصة تدريب ولم يقترح فرصة خارجية بعد."}
                 </p>
               ) : (
@@ -157,20 +182,19 @@ export default function StudentDetails() {
                   <Row
                     label="نوع التدريب"
                     value={
-                      s.source === "workshop"
-                        ? "ورشة هندسية تنظمها الكلية"
-                        : external
-                          ? "فرصة خارجية اقترحها الطالب"
+                      external
+                        ? s.kind === "workshop"
+                          ? "ورشة اقترحها الطالب"
+                          : "فرصة خارجية اقترحها الطالب"
+                        : s.kind === "workshop"
+                          ? "ورشة من جهة تدريب معتمدة"
                           : "فرصة من جهة تدريب معتمدة"
                     }
                   />
                   <Row label="جهة التدريب" value={s.organization} />
-                  <Row label="الفرصة" value={s.opportunityTitle} />
+                  <Row label={s.kind === "workshop" ? "الورشة" : "الفرصة"} value={s.opportunityTitle} />
                   <Row label="المادة" value={s.plan?.codes?.join(" / ")} />
-                  <Row
-                    label={s.source === "workshop" ? "مدرب الورشة" : external ? "مسؤول التواصل" : "المشرف الميداني"}
-                    value={s.supervisor}
-                  />
+                  <Row label={external ? "مسؤول التواصل" : "المشرف الميداني"} value={s.supervisor} />
                   <Row label="فترة التدريب" value={s.startDate ? `${s.startDate} — ${s.endDate || "—"}` : ""} />
                 </dl>
               )}
@@ -187,23 +211,6 @@ export default function StudentDetails() {
               <h2 className="mb-4 text-[18px] font-bold">التقييم النهائي</h2>
               {s.stage === "none" || s.stage === "pending" ? (
                 <p className="text-sm text-slate-500">يظهر التقييم بعد قبول الطالب وبدء تدريبه.</p>
-              ) : !ev && s.source === "workshop" ? (
-                <div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4">
-                  <Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]" />
-                  <div>
-                    <p className="text-sm font-bold">بانتظار تقييمك في نهاية الورشة</p>
-                    <p className="mt-1 text-xs leading-6 text-slate-500">
-                      {s.stage === "accepted"
-                        ? "لم تبدأ الورشة بعد."
-                        : "يقيّم المشرف الأكاديمي طلاب الورشة من صفحة الورشات ← الطلاب والتقييم."}
-                    </p>
-                    {s.stage === "active" && (
-                      <button className={buttonClass + " mt-3"} onClick={() => navigate("/admin/announcements")}>
-                        فتح صفحة الورشات
-                      </button>
-                    )}
-                  </div>
-                </div>
               ) : !ev ? (
                 <div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4">
                   <Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]" />

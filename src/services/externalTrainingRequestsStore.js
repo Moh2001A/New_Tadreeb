@@ -1,5 +1,6 @@
 import { evaluationPassed, markStudentFormsApproved, notifyStudent, returnStudentForms } from "./trainingEvaluation";
 import { pushRoleNotification } from "./roleNotifications";
+import { coursesOfStudent, courseKind, courseOfRecord, formOwner, withCourse } from "./studentCourses";
 import { isList, readJson, writeJson } from "./storage";
 
 const STORAGE_KEY = "tadreeb-external-training-approval-requests-v1";
@@ -21,21 +22,41 @@ export function getExternalTrainingRequests() {
   return readAll();
 }
 
-export function getStudentExternalTrainingRequest(studentId) {
+export const courseOfRequest = (request) => courseOfRecord(request, coursesOfStudent(request?.studentId));
+
+/** Save the course on the student's older proposals, before the student's list of courses changes. */
+export function stampRequestCourses(studentId, courses) {
+  const items = readAll();
+  const old = items.filter((item) => String(item.studentId) === String(studentId) && !item.course);
+  if (!old.length) return;
+  old.forEach((item) => (item.course = courseOfRecord(item, courses)));
+  writeAll(items);
+}
+
+/** The student's proposal for one course (a workshop proposal and a training one are separate). */
+export function getStudentExternalTrainingRequest(studentId, course) {
   const id = String(studentId || "");
-  return readAll().find((item) => String(item.studentId) === id) || null;
+  const courses = coursesOfStudent(id);
+  return (
+    readAll().find((item) => String(item.studentId) === id && (!course || courseOfRecord(item, courses) === course)) ||
+    null
+  );
 }
 
 export function createExternalTrainingRequest(request) {
   const items = readAll();
   const existing = items.find(
-    (item) => String(item.studentId) === String(request.studentId) && item.status !== "rejected",
+    (item) =>
+      String(item.studentId) === String(request.studentId) &&
+      item.status !== "rejected" &&
+      (!request.course || courseOfRequest(item) === request.course),
   );
   if (existing && existing.status !== "needs_changes") {
-    throw new Error("لديك طلب اعتماد تدريب خارجي قيد المراجعة بالفعل.");
+    throw new Error("لديك اقتراح قائم لهذا المساق بالفعل.");
   }
   const saved = {
     ...request,
+    kind: courseKind(request.course),
     id: existing?.id || `EXT-${Date.now()}`,
     status: "pending",
     statusLabel: "جديد",
@@ -47,7 +68,11 @@ export function createExternalTrainingRequest(request) {
   pushRoleNotification({
     audience: "admin",
     kind: "review",
-    title: existing ? "أعاد طالب إرسال اقتراح فرصة بعد التعديل" : "طلب اعتماد فرصة خارجية جديد",
+    title: existing
+      ? `أعاد طالب إرسال اقتراح ${saved.kind === "workshop" ? "ورشة" : "فرصة"} بعد التعديل`
+      : saved.kind === "workshop"
+        ? "طلب اعتماد ورشة جديد"
+        : "طلب اعتماد فرصة خارجية جديد",
     message: `${saved.studentName || "طالب"} — ${saved.organizationName || "جهة تدريب"}. راجع الطلب واتخذ قرارك.`,
     target: "/admin/external-training-requests",
   });
@@ -97,7 +122,8 @@ export function completeExternalTraining(id, evaluation) {
     updatedAt: now,
   };
   writeAll(items);
-  markStudentFormsApproved(items[index].studentId);
+  const course = courseOfRequest(items[index]);
+  markStudentFormsApproved(formOwner(items[index].studentId, course));
   const passed = evaluationPassed(evaluation);
   notifyStudent(
     items[index].studentId,
@@ -105,11 +131,12 @@ export function completeExternalTraining(id, evaluation) {
       ? {
           title: "اكتمل تدريبك — شهادتك جاهزة",
           message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. يمكنك الآن تحميل شهادة إنجاز التدريب.`,
-          target_path: "/student/certificate",
+          target_path: withCourse("/student/certificate", course),
         }
       : {
           title: "صدرت نتيجة تدريبك",
           message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. اطّلع على التفاصيل في صفحة تدريبي.`,
+          target_path: withCourse("/student/training-profile", course),
         },
   );
   return items[index];
@@ -131,7 +158,10 @@ export function updateExternalEvaluation(id, evaluation) {
   notifyStudent(items[index].studentId, {
     title: "تم تعديل نتيجة تدريبك",
     message: `عدّل المشرف الأكاديمي نتيجة تدريبك لدى ${items[index].organizationName}: النتيجة الآن ${resultLabel(evaluation)}.`,
-    target_path: evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile",
+    target_path: withCourse(
+      evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile",
+      courseOfRequest(items[index]),
+    ),
   });
   return items[index];
 }
@@ -146,10 +176,12 @@ export function returnExternalForm(id, note) {
   const now = new Date().toISOString();
   items[index] = { ...items[index], formReturn: { note: note.trim(), at: now }, updatedAt: now };
   writeAll(items);
-  returnStudentForms(items[index].studentId, note.trim());
+  const course = courseOfRequest(items[index]);
+  returnStudentForms(formOwner(items[index].studentId, course), note.trim());
   notifyStudent(items[index].studentId, {
     title: "أُعيدت استمارة التقييم للتعديل",
     message: `أعاد المشرف الأكاديمي استمارة تدريبك: ${note.trim()} — ارفع نسخة صحيحة من صفحة تدريبي.`,
+    target_path: withCourse("/student/training-profile", course),
   });
   return items[index];
 }

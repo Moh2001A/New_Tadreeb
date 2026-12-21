@@ -1,5 +1,6 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useNavigate } from "react-router-dom";
+import { browsePath, tx } from "../../services/studentCourses";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { getCurrentUser } from "../../api/auth";
@@ -481,13 +482,13 @@ export default function Dashboard() {
                       xl:leading-[26px]
                     "
                   >
-                    فرص تدريب مقترحة لك
+                    {tx("فرص تدريب مقترحة لك ")}
                   </h2>
 
                   <button
                     data-tadreeb-motion="button"
                     type="button"
-                    onClick={() => navigate("/student/opportunities")}
+                    onClick={() => navigate(browsePath())}
                     className="
                       flex
                       h-[34px]
@@ -532,7 +533,7 @@ export default function Dashboard() {
                         key={opportunity.title}
                         onClick={() => {
                           selectOpportunity(opportunity.id);
-                          navigate("/student/opportunities/details");
+                          navigate(`${browsePath()}/details`);
                         }}
                         className={`
                             flex

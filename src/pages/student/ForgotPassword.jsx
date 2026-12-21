@@ -1,724 +1,149 @@
-import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CheckCircle2, Mail, Star } from "lucide-react";
+import { UserRound, ArrowLeft, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
+import { requestPasswordReset } from "../../api/auth";
+import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
+import { UNIVERSITY_ID_PATTERN } from "../../services/studentRegistrations";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
-
-  const [email, setEmail] = useState("samer@alazhar.edu.ps");
-  const [submitted, setSubmitted] = useState(false);
+  const [studentId, setStudentId] = useState("");
   const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-
-    if (!email.trim()) {
-      setError("يرجى إدخال البريد الإلكتروني.");
-      return;
-    }
-
-    if (!email.includes("@")) {
-      setError("يرجى إدخال بريد إلكتروني صحيح.");
-      return;
-    }
+    const id = studentId.trim();
+    if (!id) return setError("هذا الحقل مطلوب");
+    if (!UNIVERSITY_ID_PATTERN.test(id)) return setError("يرجى إدخال رقم جامعي صحيح (أرقام فقط)");
 
     setError("");
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      await requestPasswordReset(id);
+      setStudentId(id);
+      setSent(true);
+    } catch (requestError) {
+      setError(requestError.message || "تعذر إرسال رابط إعادة التعيين. حاول مرة أخرى.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resend = async () => {
+    setResendMessage("");
+    try {
+      await requestPasswordReset(studentId);
+      setResendMessage("تمت إعادة طلب إرسال الرابط في الوضع التجريبي.");
+    } catch (requestError) {
+      setResendMessage(requestError.message || "تعذرت إعادة المحاولة حالياً.");
+    }
   };
 
   return (
-    <div
-      dir="ltr"
-      className="
-        min-h-dvh
-        w-full
-        bg-[#F8FAFC]
-        font-['Cairo']
-        text-[#172033]
-      "
-    >
-      <div
-        className="
-          min-h-dvh
-          w-full
-
-          lg:grid
-          lg:h-dvh
-          lg:min-h-0
-          lg:grid-cols-2
-          lg:overflow-hidden
-        "
-      >
-        {/* =====================================================
-            LEFT / BRAND SIDE - DESKTOP
-        ====================================================== */}
-
-        <section
-          dir="rtl"
-          className="
-            hidden
-            bg-[#103B9B]
-            text-white
-
-            lg:grid
-            lg:h-dvh
-            lg:grid-rows-[minmax(0,1fr)_130px]
-            lg:overflow-hidden
-          "
-        >
-          {/* MAIN BRAND AREA */}
-
-          <div
-            className="
-              flex
-              min-h-0
-              items-center
-              justify-center
-              px-8
-            "
-          >
-            <div
-              className="
-                flex
-                flex-col
-                items-center
-                text-center
-
-                lg:-translate-y-[42px]
-                xl:-translate-y-[48px]
-              "
-            >
-              <img
-                src="/logo.svg"
-                alt="شعار بوابة التدريب الميداني"
-                className="
-                  block
-                  h-[120px]
-                  w-[120px]
-                  shrink-0
-                  object-contain
-                "
-              />
-
-              <h2
-                className="
-                  mb-0
-                  mt-[18px]
-                  whitespace-nowrap
-                  text-[28px]
-                  font-bold
-                  leading-[1.35]
-                  text-white
-
-                  xl:text-[32px]
-                "
-              >
-                بوابة التدريب الميداني
-              </h2>
-
-              <p
-                className="
-                  mb-0
-                  mt-[5px]
-                  whitespace-nowrap
-                  text-[18px]
-                  font-medium
-                  leading-[1.7]
-                  text-white/95
-
-                  xl:text-[20px]
-                "
-              >
-                كلية الدراسات المتوسطة - الأزهر
-              </p>
-
-              <p
-                className="
-                  mb-0
-                  mt-[7px]
-                  text-[14px]
-                  font-normal
-                  leading-[24px]
-                  text-white/90
-
-                  xl:text-[16px]
-                "
-              >
-                “معاً نحو مستقبل مهني أفضل”
-              </p>
-            </div>
-          </div>
-
-          {/* FEATURES AREA */}
-
-          <div
-            className="
-              px-[54px]
-              pb-[20px]
-            "
-          >
-            <div
-              className="
-                h-full
-                border-t
-                border-white/15
-                pt-[20px]
-              "
-            >
-              <div
-                className="
-                  grid
-                  grid-cols-3
-                  gap-4
-                "
-              >
-                <Feature icon={<CheckCircle2 size={24} strokeWidth={1.8} />} text="متابعة مستمرة لحالة طلبك" />
-
-                <Feature icon={<BriefcaseBusiness size={24} strokeWidth={1.8} />} text="فرص تدريبية متنوعة" />
-
-                <Feature icon={<Star size={24} strokeWidth={1.8} />} text="تجربة تدريبية متميزة" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            RIGHT / FORGOT PASSWORD SIDE
-        ====================================================== */}
-
-        <section
-          dir="rtl"
-          className="
-            min-h-dvh
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            lg:grid
-            lg:h-dvh
-            lg:min-h-0
-            lg:grid-rows-[minmax(0,1fr)_130px]
-            lg:overflow-hidden
-          "
-        >
-          {/* =====================================================
-              MOBILE / TABLET BRAND
-          ====================================================== */}
-
-          <div
-            className="
-              flex
-              flex-col
-              items-center
-              justify-center
-              px-4
-              pt-6
-              text-center
-
-              sm:pt-8
-
-              lg:hidden
-            "
-          >
-            <img
-              src="/logo-colored.svg"
-              alt="شعار بوابة التدريب الميداني"
-              className="
-                h-[110px]
-                w-[110px]
-                shrink-0
-                object-contain
-
-                sm:h-[125px]
-                sm:w-[125px]
-              "
-            />
-
-            <h2
-              className="
-                m-0
-                mt-[10px]
-                text-[20px]
-                font-bold
-                leading-[30px]
-                text-[#103B9B]
-
-                sm:mt-[12px]
-                sm:text-[24px]
-                sm:leading-[34px]
-              "
-            >
-              بوابة التدريب الميداني
-            </h2>
-
-            <p
-              className="
-                m-0
-                mt-[2px]
-                text-[13px]
-                font-medium
-                leading-[22px]
-                text-[#64748B]
-
-                sm:text-[16px]
-                sm:leading-[25px]
-              "
-            >
-              كلية الدراسات المتوسطة - الأزهر
+    <UnifiedAuthLayout activeRole="student" mode="recovery">
+      {!sent ? (
+        <>
+          <header className="mb-7 text-right">
+            <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[32px]">نسيت كلمة المرور؟</h1>
+            <p className="mt-2 text-[13px] leading-6 text-[#64748B]">
+              أدخل رقمك الجامعي وسنرسل رابط إعادة التعيين إلى بريدك المسجل.
             </p>
-          </div>
+          </header>
 
-          {/* =====================================================
-              MAIN FORM AREA
-          ====================================================== */}
-
-          <div
-            className="
-              flex
-              min-h-0
-              items-start
-              justify-center
-
-              px-5
-              pb-10
-              pt-8
-
-              sm:px-6
-              sm:pt-10
-
-              md:px-8
-
-              lg:items-center
-              lg:justify-end
-              lg:px-10
-              lg:py-0
-
-              xl:px-[80px]
-            "
-          >
-            {!submitted ? (
-              <form
-                onSubmit={handleSubmit}
-                className="
-                  w-full
-                  max-w-[420px]
-
-                  sm:max-w-[430px]
-
-                  lg:max-w-[440px]
-                "
-              >
-                {/* TITLE */}
-
-                <div className="text-right">
-                  <h1
-                    className="
-                      m-0
-                      text-[24px]
-                      font-semibold
-                      leading-[38px]
-                      text-black
-
-                      sm:text-[28px]
-
-                      lg:text-[28px]
-
-                      xl:text-[32px]
-                    "
-                  >
-                    نسيت كلمة المرور؟
-                  </h1>
-
-                  <p
-                    className="
-                      m-0
-                      mt-[4px]
-                      text-[14px]
-                      font-normal
-                      leading-[26px]
-                      text-[#A1A1A1]
-
-                      lg:text-[16px]
-
-                      xl:text-[16px]
-                    "
-                  >
-                    أدخل بريدك الجامعي وسنرسل لك رابط إعادة التعيين
-                  </p>
-                </div>
-
-                {/* EMAIL */}
-
-                <div className="mt-[24px]">
-                  <label
-                    htmlFor="email"
-                    className="
-                      flex
-                      items-center
-                      gap-[3px]
-                      text-[14px]
-                      font-bold
-                      text-black
-
-                      sm:text-[16px]
-
-                      xl:text-[16px]
-                    "
-                  >
-                    <span>البريد الإلكتروني</span>
-                    <span className="text-[#EB0909]">*</span>
-                  </label>
-
-                  <div className="relative mt-[9px]">
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={email}
-                      onChange={(event) => {
-                        setEmail(event.target.value);
-                        setError("");
-                      }}
-                      autoComplete="email"
-                      className="
-                        h-[48px]
-                        w-full
-                        rounded-lg
-                        border
-                        border-[#103B9B]
-                        bg-white
-                        pl-[17px]
-                        pr-[45px]
-                        text-right
-                        text-[14px]
-                        font-medium
-                        text-[#172033]
-                        outline-none
-                        transition-all
-                        duration-200
-
-                        focus:ring-[3px]
-                        focus:ring-[#103B9B]/10
-                      "
-                    />
-
-                    <span
-                      className="
-                        pointer-events-none
-                        absolute
-                        right-[14px]
-                        top-1/2
-                        flex
-                        -translate-y-1/2
-                        items-center
-                        justify-center
-                        text-[#64748B]
-                      "
-                    >
-                      <Mail size={20} strokeWidth={1.8} />
-                    </span>
-                  </div>
-                </div>
-
-                {/* ERROR */}
-
-                {error && (
-                  <p
-                    className="
-                      m-0
-                      mt-[8px]
-                      text-[12px]
-                      font-medium
-                      text-[#DC2626]
-                    "
-                  >
-                    {error}
-                  </p>
-                )}
-
-                {/* SEND BUTTON */}
-
-                <button
-                  data-tadreeb-motion="button"
-                  type="submit"
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <div>
+              <label htmlFor="student-reset-id" className="mb-2 block text-[13px] font-semibold text-[#172338]">
+                الرقم الجامعي <span className="mr-1 text-red-600">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="student-reset-id"
+                  type="text"
+                  inputMode="numeric"
                   dir="ltr"
-                  className="
-                    mt-[24px]
-                    flex
-                    h-[48px]
-                    w-full
-                    cursor-pointer
-                    items-center
-                    justify-center
-                    gap-[8px]
-                    rounded-lg
-                    border-0
-                    bg-[#103B9B]
-                    text-[14px]
-                    font-bold
-                    text-white
-                    shadow-[0_1px_2px_rgba(0,0,0,0.08)]
-                    transition-all
-                    duration-200
-
-                    hover:bg-[#072F86]
-                    hover:shadow-[0_5px_15px_rgba(9,55,154,0.16)]
-
-                    active:scale-[0.995]
-
-                    focus-visible:outline-none
-                    focus-visible:ring-4
-                    focus-visible:ring-[#103B9B]/15
-                  "
-                >
-                  <ArrowLeft size={16} strokeWidth={2} />
-
-                  <span dir="rtl">إرسال رابط إعادة التعيين</span>
-                </button>
-
-                {/* BACK TO LOGIN */}
-
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  dir="ltr"
-                  onClick={() => navigate("/")}
-                  className="
-                    mt-[24px]
-                    flex
-                    h-[48px]
-                    w-full
-                    cursor-pointer
-                    items-center
-                    justify-center
-                    gap-[8px]
-                    rounded-lg
-                    border
-                    border-[#103B9B]
-                    bg-transparent
-                    text-[14px]
-                    font-medium
-                    text-[#103B9B]
-                    transition-all
-                    duration-200
-
-                    hover:bg-[#103B9B]/5
-
-                    active:scale-[0.995]
-
-                    focus-visible:outline-none
-                    focus-visible:ring-4
-                    focus-visible:ring-[#103B9B]/10
-                  "
-                >
-                  <ArrowRight size={16} strokeWidth={2} />
-
-                  <span dir="rtl">العودة إلى تسجيل الدخول</span>
-                </button>
-              </form>
-            ) : (
-              /* =================================================
-                  SUCCESS STATE
-              ================================================== */
-
-              <div
-                className="
-                  w-full
-                  max-w-[420px]
-
-                  text-right
-
-                  sm:max-w-[430px]
-
-                  lg:max-w-[440px]
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-[58px]
-                    w-[58px]
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-[#DCFCE7]
-                    text-[#15803D]
-                  "
-                >
-                  <CheckCircle2 size={29} strokeWidth={1.8} />
-                </div>
-
-                <h1
-                  className="
-                    m-0
-                    mt-[20px]
-                    text-[24px]
-                    font-semibold
-                    leading-[38px]
-                    text-black
-
-                    sm:text-[28px]
-
-                    lg:text-[28px]
-
-                    xl:text-[32px]
-                  "
-                >
-                  تحقق من بريدك
-                </h1>
-
-                <p
-                  className="
-                    m-0
-                    mt-[4px]
-                    text-[14px]
-                    font-normal
-                    leading-[26px]
-                    text-[#A1A1A1]
-
-                    lg:text-[16px]
-
-                    xl:text-[16px]
-                  "
-                >
-                  تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الجامعي
-                </p>
-
-                <div
-                  dir="ltr"
-                  className="
-                    mt-[20px]
-                    rounded-lg
-                    border
-                    border-[#E2E8F0]
-                    bg-white
-                    px-4
-                    py-3
-                    text-center
-                    text-[14px]
-                    font-medium
-                    text-[#172033]
-                  "
-                >
-                  {email}
-                </div>
-
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  dir="ltr"
-                  onClick={() => navigate("/")}
-                  className="
-                    mt-[24px]
-                    flex
-                    h-[48px]
-                    w-full
-                    cursor-pointer
-                    items-center
-                    justify-center
-                    gap-[8px]
-                    rounded-lg
-                    border-0
-                    bg-[#103B9B]
-                    text-[14px]
-                    font-bold
-                    text-white
-                    shadow-[0_1px_2px_rgba(0,0,0,0.08)]
-                    transition-all
-                    duration-200
-
-                    hover:bg-[#072F86]
-
-                    active:scale-[0.995]
-                  "
-                >
-                  <ArrowLeft size={16} strokeWidth={2} />
-
-                  <span dir="rtl">العودة إلى تسجيل الدخول</span>
-                </button>
+                  value={studentId}
+                  onChange={(event) => {
+                    setStudentId(event.target.value);
+                    setError("");
+                  }}
+                  placeholder="أدخل رقمك الجامعي"
+                  autoComplete="username"
+                  className={`h-11 w-full rounded-lg border bg-white pl-4 pr-11 text-right text-[14px] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+                />
+                <UserRound
+                  size={19}
+                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+                />
               </div>
-            )}
+              {error && <ErrorMessage>{error}</ErrorMessage>}
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              data-tadreeb-motion="button"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
+            >
+              {submitting ? "جارٍ إرسال الرابط..." : "إرسال الرابط"}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/student/login")}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D7DFEB] bg-white text-[13px] font-semibold text-[#334155] transition hover:border-[#AFC1E2] hover:bg-[#F8FAFC]"
+            >
+              العودة لتسجيل الدخول <ArrowLeft size={16} />
+            </button>
+          </form>
+        </>
+      ) : (
+        <div className="text-center">
+          <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
+            <CheckCircle2 size={37} />
           </div>
-
-          {/* =====================================================
-              COPYRIGHT AREA
-          ====================================================== */}
-
-          <div
-            className="
-              flex
-              items-center
-              justify-center
-              px-5
-              pb-6
-              text-center
-
-              sm:px-6
-
-              md:px-8
-
-              lg:px-10
-              lg:pb-0
-
-              xl:px-[80px]
-            "
+          <h1 className="mt-6 text-[28px] font-bold text-[#172338] sm:text-[32px]">تحقق من بريدك</h1>
+          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
+            إذا كان رقمك الجامعي مسجلاً لدينا، فسيتم إرسال رابط إعادة التعيين إلى البريد الذي سجّلت به.
+          </p>
+          <p className="mt-3 break-all text-[13px] font-semibold text-[#103B9B]" dir="ltr">
+            {studentId}
+          </p>
+          <div className="mt-6 rounded-lg border border-[#E1E7F0] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#64748B]">
+            هذه محاكاة لواجهة استعادة كلمة المرور؛ لن يصل بريد فعلي قبل ربط خدمة إرسال البريد.
+          </div>
+          <button
+            type="button"
+            onClick={resend}
+            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D7DFEB] text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F8FAFC]"
           >
-            <AcademicFooter audience="student" compact />
-          </div>
-        </section>
-      </div>
-    </div>
+            <RefreshCw size={16} />
+            إعادة إرسال الرابط
+          </button>
+          {resendMessage && (
+            <p role="status" className="mt-2 text-[11px] leading-5 text-[#64748B]">
+              {resendMessage}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate("/student/login")}
+            className="mt-5 text-[13px] font-semibold text-[#103B9B] hover:underline"
+          >
+            العودة لتسجيل الدخول
+          </button>
+        </div>
+      )}
+    </UnifiedAuthLayout>
   );
 }
 
-/* =========================================================
-   FEATURE
-========================================================= */
-
-function Feature({ icon, text }) {
+function ErrorMessage({ children }) {
   return (
-    <div
-      className="
-        flex
-        min-w-0
-        flex-col
-        items-center
-        gap-[8px]
-        text-center
-      "
-    >
-      <div
-        className="
-          flex
-          h-[44px]
-          w-[44px]
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          bg-white/10
-          text-white
-        "
-      >
-        {icon}
-      </div>
-
-      <p
-        className="
-          m-0
-          text-[11px]
-          font-medium
-          leading-[15px]
-          text-white/95
-
-          xl:text-[12px]
-          xl:whitespace-nowrap
-        "
-      >
-        {text}
-      </p>
-    </div>
+    <p className="mt-2 flex items-center gap-1 text-[12px] text-red-600">
+      <AlertCircle size={13} />
+      {children}
+    </p>
   );
 }

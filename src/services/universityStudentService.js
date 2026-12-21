@@ -15,6 +15,14 @@ function readRecords() {
   return records;
 }
 
+/** Save the student's registered course(s) in the university record. */
+export function updateUniversityCourse(studentId, registeredCourse) {
+  const records = readRecords();
+  const id = String(studentId);
+  records[id] = { ...records[id], studentId: id, isTrainingCourseRegistered: true, registeredCourse };
+  writeJson(STORAGE_KEY, records, { events: ["tadreeb-university-student-updated"] });
+}
+
 export async function getUniversityStudentRecord(studentId) {
   const id = String(studentId || "").trim();
   if (!id) throw new Error("الرقم الجامعي غير متوفر للتحقق من تسجيل المساق.");
@@ -27,6 +35,8 @@ export async function getUniversityStudentRecord(studentId) {
     record.course?.name ??
     (typeof record.course === "string" ? record.course : "");
   const registeredCourse = String(rawCourse || "").trim();
+  // A student registered in several courses has them joined with " + ".
+  const allKnown = registeredCourse.split(" + ").every((course) => UNIVERSITY_COURSES.includes(course));
   const specialization = String(
     record.specialization ?? record.specialty ?? record.major ?? record.program_name ?? "",
   ).trim();
@@ -35,7 +45,7 @@ export async function getUniversityStudentRecord(studentId) {
     ...record,
     studentId: record.studentId || id,
     isTrainingCourseRegistered: isRegistered,
-    registeredCourse: isRegistered && UNIVERSITY_COURSES.includes(registeredCourse) ? registeredCourse : "",
+    registeredCourse: isRegistered && allKnown ? registeredCourse : "",
     specialization,
   };
 }

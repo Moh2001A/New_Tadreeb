@@ -4,7 +4,9 @@ import { DEMO_USERS } from "./demoMode";
 import { api, apiList } from "./client";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
 import { getStudentExternalTrainingRequest } from "../services/externalTrainingRequestsStore";
-import { getWorkshopEvaluation, studentWorkshopProfile, workshopForStudent } from "../services/engineeringWorkshops";
+import { activeKind, courseKind, courseOfRecord, getActiveCourse, myCourses, tx } from "../services/studentCourses";
+import { isOffered } from "../services/providerOffers";
+import { kindOf } from "../constants/trainingKinds";
 
 // A student-proposed (external) training is handled exactly like an application:
 // pending/under review -> the request is open; approved -> accepted, and the training
@@ -15,7 +17,7 @@ function externalApplicationRaw(request) {
   const status =
     request?.status === "approved" && request.trainingCompleted ? "completed" : EXTERNAL_STATUS[request?.status];
   if (!status) return null; // needs_changes / rejected: no open request
-  const title = `تدريب خارجي${request.department ? ` — ${request.department}` : ""}`;
+  const title = `${kindOf(request) === "workshop" ? "ورشة مقترحة" : "تدريب خارجي"}${request.department ? ` — ${request.department}` : ""}`;
   const target = {
     opportunity: request.id,
     opportunity_title: title,
@@ -27,6 +29,8 @@ function externalApplicationRaw(request) {
   return {
     id: request.id,
     is_external: true,
+    kind: request.kind,
+    course: request.course,
     status,
     status_display: request.statusLabel || (status === "accepted" ? "معتمد من الإدارة" : "قيد المراجعة"),
     status_reason: request.adminNote || "",
@@ -43,44 +47,11 @@ function externalApplicationRaw(request) {
   };
 }
 
-// A student registered in the engineering-workshop course trains in the college's workshop, not at
-// a provider: the workshop is shown as the student's training, and the admin's grade ends it.
-function currentWorkshopApplication(universityId) {
-  const workshop = workshopForStudent(universityId);
-  if (!workshop) return null;
-  const now = new Date();
-  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const evaluation = getWorkshopEvaluation(workshop.id, universityId);
-  const status = evaluation ? "completed" : String(workshop.date || "") <= today ? "in_training" : "accepted";
-  const target = {
-    opportunity: workshop.id,
-    opportunity_title: workshop.title,
-    provider_name: "كلية الدراسات المتوسطة — ورشة هندسية",
-    location: workshop.location,
-    required_hours: workshop.hours,
-  };
-  return toApplication({
-    id: `WS-${workshop.id}`,
-    is_workshop: true,
-    status,
-    status_display: { completed: "مكتمل", in_training: "قيد الورشة", accepted: "مسجل في الورشة" }[status],
-    created_at: workshop.date,
-    supervisor_name: workshop.trainer || "",
-    preferences: [{ rank: 1, ...target }],
-    placement: { ...target, start_date: workshop.date, end_date: workshop.endDate || "" },
-    evaluation,
-    completed_at: evaluation?.at || "",
-    completed_hours: evaluation ? Number(workshop.hours) || 120 : 0,
-    workshop_schedule: workshop.time || "",
-    workshop_description: workshop.description || "",
-  });
-}
-
 function currentExternalApplication() {
   const user = getCurrentUser();
   const studentId = user?.university_id || user?.username;
   if (!studentId) return null;
-  const raw = externalApplicationRaw(getStudentExternalTrainingRequest(studentId));
+  const raw = externalApplicationRaw(getStudentExternalTrainingRequest(studentId, getActiveCourse()));
   return raw ? toApplication(raw) : null;
 }
 
@@ -205,40 +176,37 @@ export function toApplication(a) {
     reportsSubmitted: a.reports_submitted ?? a.weekly_reports,
     completedAt: a.completed_at || "",
     isExternal: Boolean(a.is_external),
-    isWorkshopCourse: Boolean(a.is_workshop),
-    workshopSchedule: a.workshop_schedule || "",
-    workshopDescription: a.workshop_description || "",
+    isWorkshop: courseKind(courseOfRecord(a, myCourses())) === "workshop",
     academicDecision: status === "accepted" ? "approved" : status,
     note: a.status_reason || a.status_display,
   };
 }
 
+/** The student's applications in the active course; each course has its own request and training. */
 export async function fetchMyApplications() {
-  const rows = await apiList("/applications/");
-  const applications = (rows || []).map((row) =>
-    toApplication({
-      ...row,
-      status_display:
-        row.status_display ||
-        {
-          draft: "مسودة",
-          submitted: "قيد المراجعة",
-          under_review: "قيد المراجعة",
-          accepted: "مقبول من الإدارة",
-          rejected: "مرفوض",
-          in_training: "قيد التدريب",
-          completed: "مكتمل",
-          withdrawn: "تم سحب الطلب",
-        }[row.status] ||
-        "قيد المراجعة",
-    }),
-  );
-  const user = getCurrentUser();
-  const universityId = user?.university_id || user?.username;
-  if (studentWorkshopProfile(universityId)) {
-    const workshop = currentWorkshopApplication(universityId);
-    return workshop ? [workshop] : [];
-  }
+  const active = getActiveCourse();
+  const courses = myCourses();
+  const rows = (await apiList("/applications/")) || [];
+  const applications = rows
+    .filter((row) => courseOfRecord(row, courses) === active)
+    .map((row) =>
+      toApplication({
+        ...row,
+        status_display:
+          row.status_display ||
+          {
+            draft: "مسودة",
+            submitted: "قيد المراجعة",
+            under_review: "قيد المراجعة",
+            accepted: "مقبول من الإدارة",
+            rejected: "مرفوض",
+            in_training: "قيد التدريب",
+            completed: "مكتمل",
+            withdrawn: "تم سحب الطلب",
+          }[row.status] ||
+          "قيد المراجعة",
+      }),
+    );
   const external = currentExternalApplication();
   return external ? [external, ...applications] : applications;
 }
@@ -350,12 +318,17 @@ function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
   );
 }
 
-/** FR-07: only return opportunities belonging to the current student's specialization. */
+/** FR-07: the opportunities (or workshops, in a workshop course) of the student's specialization. */
 export async function fetchOpportunities() {
   const studentSpecialization = await getCurrentStudentSpecialization();
   const rows = await apiList("/opportunities/");
   return (rows || [])
-    .filter((item) => opportunityMatchesSpecialization(item, studentSpecialization))
+    .filter(
+      (item) =>
+        kindOf(item) === activeKind() &&
+        isOffered(item) &&
+        opportunityMatchesSpecialization(item, studentSpecialization),
+    )
     .map(toOpportunity);
 }
 
@@ -364,50 +337,105 @@ export async function fetchOpportunity(id) {
   const row = await api(`/opportunities/${id}/`);
   if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization))
     return toOpportunity(row);
-  throw new Error("هذه الفرصة غير متاحة لتخصصك.");
+  throw new Error(tx("هذه الفرصة غير متاحة لتخصصك."));
 }
 
-/** FR-06 + one open application at a time: {canApply, reason, application}. */
+const opportunityIdOf = (item) => String(item.placement?.opportunity ?? item.preferences?.[0]?.opportunity);
+
+/** The student's open or finished applications in the courses other than the active one. */
+function applicationsOfOtherCourses(applications) {
+  const course = getActiveCourse();
+  const courses = myCourses();
+  return applications.filter(
+    (item) =>
+      courseOfRecord(item, courses) !== course &&
+      courses.includes(courseOfRecord(item, courses)) &&
+      !["rejected", "withdrawn", "draft"].includes(item.status),
+  );
+}
+
+/**
+ * FR-06 + one open application at a time in each course: {canApply, reason, application, takenIn}.
+ * takenIn: the opportunities chosen in another course, {opportunity id: course}; they are closed in this one.
+ */
 export async function fetchApplyEligibility() {
-  const me = getCurrentUser();
-  if (studentWorkshopProfile(me?.university_id || me?.username)) {
-    return {
-      canApply: false,
-      reason: "مساقك هذا الفصل «ورشة هندسية» تقدمها الكلية، ولا يتطلب التقديم على فرص تدريب.",
-      application: null,
-      workshopCourse: true,
-    };
-  }
   const applications = await fetchMyApplications();
+  const courses = myCourses();
+  const takenIn = Object.fromEntries(
+    applicationsOfOtherCourses((await apiList("/applications/")) || []).map((item) => [
+      opportunityIdOf(item),
+      courseOfRecord(item, courses),
+    ]),
+  );
   const open = applications.find((item) => !["rejected", "withdrawn", "draft"].includes(item.backendStatus));
   return open
     ? {
         canApply: false,
         reason: open.isExternal
-          ? `لديك اقتراح تدريب خارجي لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.`
-          : "لديك طلب تدريب قائم، ولا يمكنك التقديم على جهة أخرى.",
+          ? tx(`لديك اقتراح قائم لدى ${open.organizationName}، ولا يمكنك التقديم على فرصة أخرى.`)
+          : "لديك طلب قائم في هذا المساق، ولا يمكنك التقديم على جهة أخرى.",
         application: open,
+        takenIn,
       }
-    : { canApply: true, reason: "", application: null };
+    : { canApply: true, reason: "", application: null, takenIn };
 }
 
 export function fetchProfile() {
   return api("/students/me/");
 }
 
+/** "13:30" → "1:30 م" */
+function clock(time) {
+  const [hours, minutes] = String(time).split(":");
+  return `${hours % 12 || 12}:${minutes || "00"} ${hours < 12 ? "ص" : "م"}`;
+}
+
+/** Two opportunities the student cannot attend together: their dates and their daily hours overlap. */
+function schedulesOverlap(a, b) {
+  // Without complete dates and hours there is nothing to compare.
+  const known = (item) => item.start_date && item.end_date && item.start_time && item.end_time;
+  if (!known(a) || !known(b)) return false;
+  return (
+    a.start_date <= b.end_date && b.start_date <= a.end_date && a.start_time < b.end_time && b.start_time < a.end_time
+  );
+}
+
 /** Create the draft with up to 3 ranked opportunities, then submit it (FR-08, FR-09). */
 export async function applyForTraining(opportunityIds, { submit = true } = {}) {
   const studentSpecialization = await getCurrentStudentSpecialization();
   const selectedIds = (opportunityIds || []).slice(0, 3);
-  if (!selectedIds.length) throw new Error("اختر فرصة تدريب واحدة على الأقل.");
+  if (!selectedIds.length) throw new Error(tx("اختر فرصة تدريب واحدة على الأقل."));
 
   const opportunities = await apiList("/opportunities/");
   const selected = selectedIds.map((id) => opportunities.find((item) => String(item.id) === String(id)));
   if (selected.some((item) => !item || !opportunityMatchesSpecialization(item, studentSpecialization))) {
     throw new Error("إحدى الفرص المختارة غير متاحة لتخصصك.");
   }
-  const existing = (await apiList("/applications/")).find((item) => ["draft", "needs_changes"].includes(item.status));
-  const payload = { opportunity_ids: selectedIds.map(Number) };
+  if (!selected.every(isOffered)) throw new Error(tx("لم تعد الجهة تقدّم هذه الفرصة."));
+  const course = getActiveCourse();
+  const courses = myCourses();
+  const mine = await apiList("/applications/");
+  const others = applicationsOfOtherCourses(mine);
+  if (others.some((item) => selectedIds.map(String).includes(opportunityIdOf(item))))
+    throw new Error("قدّمت على هذه الفرصة في مساقك الآخر. اختر فرصة مختلفة لهذا المساق.");
+  for (const item of others) {
+    if (["completed", "certified"].includes(item.status)) continue;
+    const other = opportunities.find((row) => String(row.id) === opportunityIdOf(item));
+    // An accepted application keeps its own dates (the provider may have started it early).
+    const booked = other && {
+      ...other,
+      start_date: item.placement?.start_date || other.start_date,
+      end_date: item.placement?.end_date || other.end_date,
+    };
+    if (booked && selected.some((row) => schedulesOverlap(row, booked)))
+      throw new Error(
+        `مواعيدها تتعارض مع «${other.title}» في مساق ${courseOfRecord(item, courses)} (من ${clock(other.start_time)} إلى ${clock(other.end_time)}). اختر دواماً أو فترة مختلفة.`,
+      );
+  }
+  const existing = mine.find(
+    (item) => ["draft", "needs_changes"].includes(item.status) && courseOfRecord(item, courses) === course,
+  );
+  const payload = { opportunity_ids: selectedIds.map(Number), course };
   const application = existing
     ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: payload })
     : await api("/applications/", { method: "POST", body: payload });
@@ -447,9 +475,7 @@ export async function fetchCurrentTraining() {
     status,
     backendStatus: backend,
     isExternal: Boolean(application.isExternal),
-    isWorkshopCourse: Boolean(application.isWorkshopCourse),
-    workshopSchedule: application.workshopSchedule,
-    workshopDescription: application.workshopDescription,
+    isWorkshop: Boolean(application.isWorkshop),
     organization: application.organizationName,
     location: application.location,
     providerId: application.placement?.provider ?? application.preferences?.[0]?.provider ?? "",

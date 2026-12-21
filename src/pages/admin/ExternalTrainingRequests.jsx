@@ -3,12 +3,15 @@ import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { FileText, Eye, CheckCircle2, XCircle, Clock3, RefreshCw, Download, X, AlertTriangle } from "lucide-react";
 import {
+  courseOfRequest,
   getExternalTrainingRequests,
   updateExternalTrainingRequest,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
 } from "../../services/externalTrainingRequestsStore";
-import { getCoursePlan, registeredCourseOf } from "../student/trainingCoursePlan";
+import { formOwner } from "../../services/studentCourses";
+import { getCoursePlan } from "../student/trainingCoursePlan";
 import { evaluationPassed, getStudentForms, localDate, localToday } from "../../services/trainingEvaluation";
+import { isRegisteredOrganization, suggestFromRequest } from "../../services/suggestedOrganizations";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 
 function trainingPhase(item) {
@@ -59,6 +62,8 @@ export default function ExternalTrainingRequests() {
   const [selected, setSelected] = useState(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  // On approval: also show the organization to the other students ("جهات مقترحة").
+  const [suggest, setSuggest] = useState(true);
   // Confirmation shown after each decision, so the admin sees that it was saved.
   const [done, setDone] = useState(null);
 
@@ -107,9 +112,13 @@ export default function ExternalTrainingRequests() {
     }
     try {
       const updated = updateExternalTrainingRequest(selected.id, status, note.trim());
+      const suggested = status === "approved" && suggest && !isRegisteredOrganization(updated.organizationName);
+      if (suggested) suggestFromRequest(updated);
       setSelected(null);
       setDone({
+        suggested,
         status,
+        kind: updated.kind,
         student: updated.studentName,
         organization: updated.organizationName,
         note: updated.adminNote,
@@ -124,6 +133,7 @@ export default function ExternalTrainingRequests() {
   const openRequest = (item) => {
     setSelected(item);
     setNote(item.adminNote || "");
+    setSuggest(true);
     setError("");
   };
 
@@ -136,7 +146,7 @@ export default function ExternalTrainingRequests() {
               طلبات اعتماد الفرص
             </h1>
             <p className="mt-[6px] text-[12px] text-[#64748B]">
-              مراجعة طلبات الطلاب للتدريب لدى جهات خارج البوابة والموافقة عليها أو إعادتها للتعديل.
+              مراجعة طلبات الطلاب للتدريب أو الورشات لدى جهات خارج البوابة والموافقة عليها أو إعادتها للتعديل.
             </p>
           </div>
           <button
@@ -179,6 +189,9 @@ export default function ExternalTrainingRequests() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="m-0 text-[14px] font-bold text-[#172033]">{item.organizationName}</h2>
+                      <span className="rounded-full bg-[#EAF0FC] px-2.5 py-1 text-[11px] font-semibold text-[#103B9B]">
+                        {item.kind === "workshop" ? "ورشة" : "فرصة تدريب"}
+                      </span>
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusStyles[item.status] || statusStyles.pending}`}
                       >
@@ -229,7 +242,9 @@ export default function ExternalTrainingRequests() {
           >
             <header className="sticky top-0 flex items-center justify-between border-b border-[#E8EDF4] bg-white px-5 py-4">
               <div>
-                <h2 className="text-[18px] font-bold text-[#172033]">مراجعة طلب اعتماد فرصة خارجية</h2>
+                <h2 className="text-[18px] font-bold text-[#172033]">
+                  {selected.kind === "workshop" ? "مراجعة طلب اعتماد ورشة" : "مراجعة طلب اعتماد فرصة خارجية"}
+                </h2>
                 <p className="mt-1 text-[11px] text-[#94A3B8]">{selected.id}</p>
               </div>
               <button
@@ -246,6 +261,7 @@ export default function ExternalTrainingRequests() {
                   ["اسم الطالب", selected.studentName],
                   ["الرقم الجامعي", selected.studentId],
                   ["التخصص", selected.specialization],
+                  ["المساق", courseOfRequest(selected)],
                   ["جهة التدريب", selected.organizationName],
                   ["نوع الجهة", selected.organizationType],
                   ["القسم / المجال", selected.department],
@@ -300,9 +316,9 @@ export default function ExternalTrainingRequests() {
               </div>
               {selected.status === "approved" &&
                 (() => {
-                  const plan = getCoursePlan(selected.specialization, registeredCourseOf(selected.studentId));
+                  const plan = getCoursePlan(selected.specialization, courseOfRequest(selected));
                   const phase = trainingPhase(selected);
-                  const forms = getStudentForms(selected.studentId, plan.codes);
+                  const forms = getStudentForms(formOwner(selected.studentId, courseOfRequest(selected)), plan.codes);
                   const current = forms.filter((f) => f.status !== "returned");
                   const missing = plan.stages
                     ? plan.stages.filter(({ code }) => !current.some((f) => f.code === code)).map((s) => s.code)
@@ -408,6 +424,23 @@ export default function ExternalTrainingRequests() {
                   {error}
                 </p>
               )}
+              {!["approved", "rejected"].includes(selected.status) &&
+                !isRegisteredOrganization(selected.organizationName) && (
+                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#C9D7F2] bg-[#F8FAFF] p-4">
+                    <input
+                      type="checkbox"
+                      checked={suggest}
+                      onChange={(e) => setSuggest(e.target.checked)}
+                      className="mt-1 h-4 w-4 shrink-0 accent-[#103B9B]"
+                    />
+                    <span>
+                      <b className="text-[12px] text-[#172033]">عند الاعتماد، أضف الجهة إلى «جهات مقترحة»</b>
+                      <span className="mt-1 block text-[11px] leading-6 text-[#64748B]">
+                        تظهر لطلاب التخصص بيانات الجهة والتواصل معها فقط، بدون اسم الطالب.
+                      </span>
+                    </span>
+                  </label>
+                )}
               {!["approved", "rejected"].includes(selected.status) && (
                 <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
                   <button
@@ -429,7 +462,7 @@ export default function ExternalTrainingRequests() {
                     onClick={() => act("approved")}
                     className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#07865B] px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"
                   >
-                    <CheckCircle2 size={14} /> اعتماد التدريب
+                    <CheckCircle2 size={14} /> {selected.kind === "workshop" ? "اعتماد الورشة" : "اعتماد التدريب"}
                   </button>
                   <button
                     type="button"
@@ -467,7 +500,7 @@ export default function ExternalTrainingRequests() {
             approved: {
               tone: "bg-[#DCFCE7] text-[#15803D]",
               Icon: CheckCircle2,
-              title: "تم اعتماد التدريب",
+              title: done.kind === "workshop" ? "تم اعتماد الورشة" : "تم اعتماد التدريب",
               text: "يبدأ تدريب الطالب في الموعد الذي حدده، ويرفع استمارة التقييم من صفحة تدريبي.",
             },
             rejected: {
@@ -499,6 +532,9 @@ export default function ExternalTrainingRequests() {
                   {done.student} — {done.organization}
                 </p>
                 <p className="mt-1 text-[12px] leading-6 text-[#64748B]">{info.text}</p>
+                {done.suggested && (
+                  <p className="mt-1 text-[12px] leading-6 text-[#64748B]">أُضيفت الجهة إلى «جهات مقترحة» للطلاب.</p>
+                )}
                 {done.note && (
                   <p className="mt-3 rounded-lg bg-[#F8FAFC] p-3 text-[12px] text-[#334155]">ملاحظتك: {done.note}</p>
                 )}

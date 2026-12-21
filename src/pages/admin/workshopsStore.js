@@ -1,4 +1,4 @@
-import { isList, readJson, readText, writeJson, writeText } from "../../services/storage";
+import { isList, readJson, writeJson } from "../../services/storage";
 const STORAGE_KEY = "tadreeb_workshops_announcements_v1";
 export const WORKSHOPS_EVENT = "tadreeb-workshops-updated";
 
@@ -79,35 +79,9 @@ const SEED_EVENTS = [
   },
 ];
 
-// A hydraulics engineering workshop that is already running, to test grading and ending a workshop.
-const SEED_COURSE_WORKSHOP = {
-  id: "seed-course-hydraulics",
-  type: "workshop",
-  scope: "course",
-  specialty: "hydraulics",
-  title: "ورشة صيانة الأنظمة الهيدروليكية",
-  date: "2026-12-01",
-  endDate: "2027-01-15",
-  time: "السبت–الأربعاء 8:00 ص",
-  location: "مختبر الهيدروليك - مبنى الهندسة",
-  trainer: "م. خالد أبو شعبان",
-  hours: "120",
-  audience: "طلبة ورشة هندسية — الهيدروليك والنيوماتيك",
-  tag: "ورشة هندسية",
-  description: "ورشة عملية في مختبر الهيدروليك على دوائر التحكم الهيدروليكية والنيوماتيكية وصيانتها.",
-  status: "published",
-};
-const SEED_COURSE_FLAG = "tadreeb-seed-course-workshop-v1";
-
-function readStored() {
-  let events = readJson(STORAGE_KEY, null, { accept: isList }) || [...SEED_EVENTS];
-  // Add the running workshop once to existing browsers too; if the admin deletes it, it stays deleted.
-  if (readText(SEED_COURSE_FLAG) !== "done") {
-    if (!events.some((event) => event.id === SEED_COURSE_WORKSHOP.id)) events = [SEED_COURSE_WORKSHOP, ...events];
-    if (writeJson(STORAGE_KEY, events)) writeText(SEED_COURSE_FLAG, "done");
-  }
-  return events;
-}
+// Workshops the college used to run for a course (scope "course") are gone: drop any saved ones.
+const readStored = () =>
+  (readJson(STORAGE_KEY, null, { accept: isList }) || SEED_EVENTS).filter((event) => event.scope !== "course");
 
 // Throws a clear message if the browser storage is full, so the page can stop and show it.
 const writeEvents = (events) => writeJson(STORAGE_KEY, events, { events: [WORKSHOPS_EVENT], required: true });

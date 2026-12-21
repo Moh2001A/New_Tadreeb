@@ -3,6 +3,7 @@
 // The provider never grades the student and never changes the student's pages by itself.
 import { readDemoDb, writeDemoDb } from "../api/demoMode";
 import { evaluationPassed } from "./trainingEvaluation";
+import { withCourse } from "./studentCourses";
 import { pushRoleNotification } from "./roleNotifications";
 
 const opportunityOf = (db, a) =>
@@ -115,7 +116,7 @@ export function completeInternalTraining(applicationId, evaluation) {
       a.student,
       passed ? "اكتمل تدريبك — شهادتك جاهزة" : "صدرت نتيجة تدريبك",
       `راجع المشرف الأكاديمي استمارة تقييمك من ${o?.provider_name || "جهة التدريب"}: النتيجة ${resultLabel(evaluation)}.${passed ? " يمكنك الآن تحميل شهادة إنجاز التدريب." : ""}`,
-      passed ? "/student/certificate" : "/student/training-profile",
+      withCourse(passed ? "/student/certificate" : "/student/training-profile", a.course),
     );
   });
 }
@@ -130,7 +131,7 @@ export function updateInternalEvaluation(applicationId, evaluation) {
       a.student,
       "تم تعديل نتيجة تدريبك",
       `عدّل المشرف الأكاديمي نتيجة تدريبك: النتيجة الآن ${resultLabel(evaluation)}.`,
-      evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile",
+      withCourse(evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile", a.course),
     );
   });
 }

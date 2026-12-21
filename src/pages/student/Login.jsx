@@ -22,6 +22,11 @@ export default function Login() {
       setError("يرجى إدخال الرقم الجامعي وكلمة المرور.");
       return;
     }
+    // Students sign in with the university ID only, never with the email.
+    if (!/^\d+$/.test(id)) {
+      setError("أدخل رقمك الجامعي (أرقام فقط)، فلا يمكن الدخول بالبريد الإلكتروني.");
+      return;
+    }
 
     setSubmitting(true);
     setError("");
@@ -122,6 +127,16 @@ export default function Login() {
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
+          </div>
+
+          <div className="flex justify-end text-[12px]">
+            <button
+              type="button"
+              onClick={() => navigate("/forgot-password")}
+              className="font-semibold text-[#103B9B] transition hover:underline"
+            >
+              نسيت كلمة المرور؟
+            </button>
           </div>
 
           <button

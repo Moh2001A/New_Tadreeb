@@ -1,3 +1,4 @@
+import { browsePath, tx } from "../../services/studentCourses";
 import { getSelectedOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { applyForTraining, fetchApplyEligibility, fetchOpportunity } from "../../api/student";
@@ -63,7 +64,7 @@ export default function TrainingDetails() {
 
   const applicationState = {
     available: {
-      text: "التقديم على التدريب",
+      text: tx("التقديم على التدريب"),
       disabled: false,
       icon: Send,
       className: `
@@ -76,7 +77,7 @@ export default function TrainingDetails() {
     },
 
     applied: {
-      text: "تم التقديم على التدريب",
+      text: tx("تم التقديم على التدريب"),
       disabled: true,
       icon: CheckCircle2,
       className: `
@@ -94,7 +95,7 @@ export default function TrainingDetails() {
       className: `bg-[#F8FAFC] text-[#94A3B8] border-[#E2E8F0] cursor-not-allowed`,
     },
     closed: {
-      text: "الفرصة مغلقة",
+      text: tx("الفرصة مغلقة"),
       disabled: true,
       icon: XCircle,
       className: `
@@ -139,22 +140,26 @@ export default function TrainingDetails() {
     selectedOpportunity?.is_closed === "true" ||
     selectedOpportunity?.closed === true ||
     selectedOpportunity?.closed === "true";
+  // Chosen in the student's other course: closed in this one.
+  const takenIn = trainingEligibility.takenIn?.[String(selectedOpportunity?.id)];
   const isClosed = Boolean(
+    takenIn ||
     explicitClosed ||
     ["closed", "full", "archived", "inactive", "unavailable", "cancelled", "expired"].includes(statusValue) ||
     seatsFull ||
     deadlinePassed,
   );
   const closedReason =
+    (takenIn && tx(`اخترت هذه الفرصة في مساق ${takenIn}. اختر فرصة أخرى لهذا المساق.`)) ||
     selectedOpportunity?.closure_reason ||
     selectedOpportunity?.closed_reason ||
     selectedOpportunity?.closureReason ||
     selectedOpportunity?.close_reason ||
     selectedOpportunity?.status_reason ||
     selectedOpportunity?.reason ||
-    (seatsFull ? "اكتمل عدد المقاعد المتاحة لهذه الفرصة." : "") ||
-    (deadlinePassed ? "انتهى موعد التقديم على هذه الفرصة." : "") ||
-    "هذه الفرصة مغلقة حالياً ولا يمكن التقديم عليها الآن.";
+    (seatsFull ? tx("اكتمل عدد المقاعد المتاحة لهذه الفرصة.") : "") ||
+    (deadlinePassed ? tx("انتهى موعد التقديم على هذه الفرصة.") : "") ||
+    tx("هذه الفرصة مغلقة حالياً ولا يمكن التقديم عليها الآن.");
 
   const currentApplicationState = alreadyApplied
     ? applicationState.applied
@@ -224,21 +229,21 @@ export default function TrainingDetails() {
               <button
                 data-tadreeb-motion="button"
                 type="button"
-                onClick={() => navigate("/student/opportunities")}
+                onClick={() => navigate(browsePath())}
                 className="bg-transparent p-0 hover:text-[#103B9B]"
               >
-                فرص التدريب
+                {tx("فرص التدريب ")}
               </button>
               <span>›</span>
-              <span className="font-semibold text-[#64748B]">تفاصيل الفرصة</span>
+              <span className="font-semibold text-[#64748B]">{tx("تفاصيل الفرصة")}</span>
             </nav>
 
             <div className="mb-5 flex flex-col gap-1 text-right">
               <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
-                تفاصيل فرصة التدريب
+                {tx("تفاصيل فرصة التدريب ")}
               </h1>
               <p className="m-0 text-[12px] leading-6 text-[#64748B] sm:text-[13px]">
-                استعراض متطلبات البرنامج التدريبي وتفاصيل الجهة
+                {tx("استعراض متطلبات البرنامج التدريبي وتفاصيل الجهة")}
               </p>
             </div>
 
@@ -262,7 +267,7 @@ export default function TrainingDetails() {
               />
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="m-0 text-[17px] font-bold leading-7 text-[#172033] sm:text-[20px] sm:leading-8">
-                  {selectedOpportunity?.title || "فرصة التدريب"}
+                  {selectedOpportunity?.title || tx("فرصة التدريب")}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="rounded-lg bg-[#E8EEFF] px-3 py-1.5 text-[11px] font-medium text-[#31569C]">
@@ -312,7 +317,7 @@ export default function TrainingDetails() {
               <div className="mb-3 flex items-start gap-3 rounded-xl border border-[#F4D98B] bg-[#FFF4C7] px-4 py-3 text-right">
                 <Info size={19} className="mt-0.5 shrink-0 text-[#A66A13]" />
                 <div>
-                  <h2 className="m-0 text-[13px] font-bold text-[#8A5710]">هذه الفرصة مغلقة</h2>
+                  <h2 className="m-0 text-[13px] font-bold text-[#8A5710]">{tx("هذه الفرصة مغلقة")}</h2>
                   <p className="m-0 mt-1 text-[11px] leading-6 text-[#8A5710]">{closedReason}</p>
                 </div>
               </div>
@@ -355,7 +360,7 @@ export default function TrainingDetails() {
 
                 {!trainingEligibility.canApply && !alreadyApplied && !isClosed && (
                   <div className="rounded-lg border border-[#F4D98B] bg-[#FFF4C7] px-3 py-2.5 text-right text-[11px] leading-5 text-[#92400E]">
-                    لديك طلب قائم لدى جهة تدريب أخرى، ولا يمكنك التقديم على فرصة إضافية حاليًا.
+                    {tx("لديك طلب قائم لدى جهة تدريب أخرى، ولا يمكنك التقديم على فرصة إضافية حاليًا. ")}
                     <button
                       data-tadreeb-motion="button"
                       type="button"
@@ -368,7 +373,7 @@ export default function TrainingDetails() {
                 )}
                 {alreadyApplied && (
                   <div className="rounded-lg border border-[#BBE8C9] bg-[#ECFDF3] px-3 py-2.5 text-right text-[11px] leading-5 text-[#16844C]">
-                    سبق لك التقديم على هذه الفرصة. يمكنك متابعة حالة الطلب من صفحة طلباتي.
+                    {tx("سبق لك التقديم على هذه الفرصة. يمكنك متابعة حالة الطلب من صفحة طلباتي. ")}
                     <button
                       data-tadreeb-motion="button"
                       type="button"
@@ -382,7 +387,7 @@ export default function TrainingDetails() {
                 <button
                   data-tadreeb-motion="button"
                   type="button"
-                  onClick={() => navigate("/student/opportunities")}
+                  onClick={() => navigate(browsePath())}
                   className="flex h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F1F5FF]"
                 >
                   <ArrowRight size={17} /> العودة إلى القائمة
@@ -465,7 +470,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
         </p>
         <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#244A9B]">
           <Info size={17} className="shrink-0" />
-          يمكنك التقديم على جهة تدريب واحدة فقط.
+          يمكنك التقديم على جهة تدريب واحدة فقط لكل مساق.
         </div>
         <section className="mt-5 rounded-2xl border border-[#E1E6ED] p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">

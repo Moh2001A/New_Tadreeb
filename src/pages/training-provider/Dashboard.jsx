@@ -8,6 +8,7 @@ import { getOpportunities, getProviderApplications, getTrainees, subscribeProvid
 import { subscribeSupervisors } from "./supervisorsStore";
 import { getProviderNotifications, subscribeProviderNotifications } from "./providerNotificationsStore";
 import { getCurrentUser } from "../../api/auth";
+import { myOffers } from "../../services/providerOffers";
 import { getActiveProviderOrganization } from "../../services/providerOrganization";
 import { btnSm } from "./ProviderPageUI";
 import MobileRows from "../../components/shared/MobileRows";
@@ -24,7 +25,11 @@ export default function Dashboard() {
     return () => stops.forEach((stop) => stop?.());
   }, []);
   const name = getCurrentUser()?.full_name || getActiveProviderOrganization()?.name || "جهة التدريب";
-  const opportunities = getOpportunities(),
+  const offers = myOffers();
+  const only = offers.length === 1 ? offers[0] : "";
+  // The wording for what the organization offers: opportunities, workshops or both.
+  const pick = (training, workshop, both) => (only ? (only === "workshop" ? workshop : training) : both);
+  const opportunities = getOpportunities().filter((x) => offers.includes(x.kind)),
     requests = getProviderApplications(),
     trainees = getTrainees(),
     notifications = getProviderNotifications();
@@ -36,14 +41,14 @@ export default function Dashboard() {
   const stats = [
     ["طلبات طلاب جديدة", byStage("new"), Inbox],
     ["مقبولون لم يبدأوا", byStage("accepted"), Users],
-    ["قيد التدريب", byStage("active"), Activity],
-    ["أنهوا التدريب", byStage("completed"), Award],
+    [pick("قيد التدريب", "قيد الورشة", "قيد التدريب"), byStage("active"), Activity],
+    [pick("أنهوا التدريب", "أنهوا الورشة", "أنهوا التدريب"), byStage("completed"), Award],
   ];
   const stageChip = {
     new: ["جديد", "bg-[#E7EDF8] text-[#103B9B]"],
     accepted: ["مقبول — لم يبدأ", "bg-sky-100 text-sky-700"],
-    active: ["قيد التدريب", "bg-[#E7EDF8] text-[#103B9B]"],
-    completed: ["أنهى التدريب", "bg-green-100 text-green-700"],
+    active: [pick("قيد التدريب", "قيد الورشة", "قيد التدريب"), "bg-[#E7EDF8] text-[#103B9B]"],
+    completed: [pick("أنهى التدريب", "أنهى الورشة", "أنهى التدريب"), "bg-green-100 text-green-700"],
     rejected: ["مرفوض", "bg-red-100 text-red-700"],
   };
   return (
@@ -56,7 +61,7 @@ export default function Dashboard() {
             <div className="rounded-xl bg-[#103B9B] px-5 py-6 text-white sm:px-7">
               <h1 className="m-0 text-[20px] font-bold leading-[1.5] sm:text-[28px]">مرحباً بكم، {name}</h1>
               <p className="m-0 mt-[6px] text-[12px] leading-6 text-white/90 sm:text-[13px]">
-                إدارة فرص التدريب وطلبات الطلاب والمشرفين من مكان واحد.
+                إدارة {pick("فرص التدريب", "الورشات", "فرص التدريب والورشات")} وطلبات الطلاب والمشرفين من مكان واحد.
               </p>
             </div>
             {/* Right (first in RTL): the large published-opportunities card. Left: the four student stages stacked. */}
@@ -66,19 +71,29 @@ export default function Dashboard() {
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0FC]">
                     <BriefcaseBusiness size={26} className="text-[#103B9B]" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-[15px] font-bold text-[#172033] sm:text-[17px]">فرص تدريب منشورة</h2>
+                  <h2 className="mt-4 text-[15px] font-bold text-[#172033] sm:text-[17px]">
+                    {pick("فرص منشورة", "ورشات منشورة", "فرص وورشات منشورة")}
+                  </h2>
                   <strong className="mt-1 block text-[40px] font-bold leading-none text-[#0A2C78] sm:text-[56px]">
                     {published}
                   </strong>
                   <p className="mt-3 text-[14px] leading-6 text-[#64748B]">
                     {opportunities.length
-                      ? `من أصل ${opportunities.length} ${opportunities.length === 1 ? "فرصة" : "فرص"}${drafts ? ` · ${drafts} ${drafts === 1 ? "مسودة" : "مسودات"}` : ""}`
-                      : "لم تُضف أي فرصة تدريب بعد."}
+                      ? `من أصل ${opportunities.length}${drafts ? ` · ${drafts} ${drafts === 1 ? "مسودة" : "مسودات"}` : ""}`
+                      : `لم تُضف أي ${pick("فرصة تدريب", "ورشة", "فرصة تدريب أو ورشة")} بعد.`}
                   </p>
                 </div>
-                <button className={button} onClick={() => navigate(base + "/opportunities")}>
-                  إدارة الفرص
-                </button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {offers.map((kind) => (
+                    <button
+                      key={kind}
+                      className={button}
+                      onClick={() => navigate(base + (kind === "workshop" ? "/workshops" : "/opportunities"))}
+                    >
+                      {kind === "workshop" ? "إدارة الورشات" : "إدارة الفرص"}
+                    </button>
+                  ))}
+                </div>
               </article>
               <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-1">
                 {stats.map(([label, value, Icon]) => (
@@ -129,7 +144,13 @@ export default function Dashboard() {
                   <table className="rt w-full min-w-[620px] text-right text-[13px]">
                     <thead className="bg-[#F0F4F9] text-[#64748B]">
                       <tr>
-                        {["الطالب", "فرصة التدريب", "تاريخ الطلب", "الحالة", "إجراءات"].map((x) => (
+                        {[
+                          "الطالب",
+                          pick("فرصة التدريب", "الورشة", "الفرصة / الورشة"),
+                          "تاريخ الطلب",
+                          "الحالة",
+                          "إجراءات",
+                        ].map((x) => (
                           <th key={x} className="px-4 py-3 font-medium">
                             {x}
                           </th>
@@ -196,15 +217,20 @@ export default function Dashboard() {
               </section>
               <section className={`${panel} p-5`}>
                 <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">إجراءات سريعة</h2>
-                <p className="my-3 text-[13px] text-[#64748B]">أنشئ فرصة جديدة أو انتقل إلى إدارة الطلاب والمشرفين.</p>
+                <p className="my-3 text-[13px] text-[#64748B]">
+                  أنشئ {pick("فرصة", "ورشة", "فرصة أو ورشة")} جديدة أو انتقل إلى إدارة الطلاب والمشرفين.
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    className={`${button} !bg-[#103B9B] !text-white`}
-                    onClick={() => navigate(base + "/opportunities/add")}
-                  >
-                    <Plus size={16} />
-                    إضافة فرصة تدريب
-                  </button>
+                  {offers.map((kind) => (
+                    <button
+                      key={kind}
+                      className={`${button} !bg-[#103B9B] !text-white`}
+                      onClick={() => navigate(base + (kind === "workshop" ? "/workshops/add" : "/opportunities/add"))}
+                    >
+                      <Plus size={16} />
+                      {kind === "workshop" ? "إضافة ورشة" : "إضافة فرصة تدريب"}
+                    </button>
+                  ))}
                   <button className={button} onClick={() => navigate(base + "/supervisors")}>
                     المشرفون
                   </button>

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import AuthGate from "./components/shared/AuthGate";
+import CourseScope from "./components/student/CourseScope";
 import PageLoader from "./components/shared/PageLoader";
 import Toaster from "./components/shared/Toaster";
 
@@ -23,6 +24,8 @@ const TrainingDetails = lazy(() => import("./pages/student/TrainingDetails"));
 const Applications = lazy(() => import("./pages/student/Applications"));
 const TrainingProfile = lazy(() => import("./pages/student/TrainingProfile"));
 const Certificate = lazy(() => import("./pages/student/Certificate"));
+const SuggestedOrganizations = lazy(() => import("./pages/student/SuggestedOrganizations"));
+const Courses = lazy(() => import("./pages/student/Courses"));
 const Notifications = lazy(() => import("./pages/student/Notifications"));
 const Messages = lazy(() => import("./pages/student/Messages"));
 // ========================================
@@ -90,22 +93,103 @@ function App() {
             STUDENT ROUTES
         ================================= */}
 
-            <Route path="/student/dashboard" element={<Dashboard />} />
+            <Route
+              path="/student/dashboard"
+              element={
+                <CourseScope>
+                  <Dashboard />
+                </CourseScope>
+              }
+            />
 
-            <Route path="/student/opportunities" element={<TrainingOpportunities />} />
+            <Route
+              path="/student/opportunities"
+              element={
+                <CourseScope kind="training">
+                  <TrainingOpportunities />
+                </CourseScope>
+              }
+            />
 
-            <Route path="/student/opportunities/details" element={<TrainingDetails />} />
+            <Route
+              path="/student/opportunities/details"
+              element={
+                <CourseScope kind="training">
+                  <TrainingDetails />
+                </CourseScope>
+              }
+            />
 
-            <Route path="/student/applications" element={<Applications />} />
+            {/* Workshops: the same pages, showing workshops, for students in a workshop course. */}
+            <Route
+              path="/student/workshops"
+              element={
+                <CourseScope kind="workshop">
+                  <TrainingOpportunities />
+                </CourseScope>
+              }
+            />
+
+            <Route
+              path="/student/workshops/details"
+              element={
+                <CourseScope kind="workshop">
+                  <TrainingDetails />
+                </CourseScope>
+              }
+            />
+
+            <Route
+              path="/student/applications"
+              element={
+                <CourseScope>
+                  <Applications />
+                </CourseScope>
+              }
+            />
 
             <Route
               path="/student/applications/:id/accepted"
               element={<Navigate to="/student/training-profile" replace />}
             />
 
-            <Route path="/student/training-profile" element={<TrainingProfile />} />
+            <Route
+              path="/student/training-profile"
+              element={
+                <CourseScope>
+                  <TrainingProfile />
+                </CourseScope>
+              }
+            />
 
-            <Route path="/student/certificate" element={<Certificate />} />
+            <Route
+              path="/student/certificate"
+              element={
+                <CourseScope>
+                  <Certificate />
+                </CourseScope>
+              }
+            />
+
+            <Route
+              path="/student/opportunities/suggested"
+              element={
+                <CourseScope kind="training">
+                  <SuggestedOrganizations />
+                </CourseScope>
+              }
+            />
+
+            <Route
+              path="/student/workshops/suggested"
+              element={
+                <CourseScope kind="workshop">
+                  <SuggestedOrganizations />
+                </CourseScope>
+              }
+            />
+
+            <Route path="/student/courses" element={<Courses />} />
 
             <Route path="/student/notifications" element={<Notifications />} />
 
@@ -176,6 +260,14 @@ function App() {
             <Route path="/training-provider/opportunities/:id/edit" element={<TrainingProviderOpportunities />} />
 
             <Route path="/training-provider/opportunities/:id" element={<TrainingProviderOpportunities />} />
+
+            {["", "/add", "/:id/edit", "/:id"].map((suffix) => (
+              <Route
+                key={suffix}
+                path={`/training-provider/workshops${suffix}`}
+                element={<TrainingProviderOpportunities key="workshops" kind="workshop" />}
+              />
+            ))}
 
             <Route path="/training-provider/requests" element={<TrainingProviderRequests />} />
 

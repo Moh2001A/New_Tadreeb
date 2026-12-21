@@ -15,8 +15,7 @@ import {
 } from "lucide-react";
 import { subscribeChat, unreadChatCount } from "../../services/chatStore";
 import { evaluationPassed } from "../../services/trainingEvaluation";
-import { studentWorkshopProfile } from "../../services/engineeringWorkshops";
-import { getCurrentUser } from "../../api/auth";
+import { browsePath, tx } from "../../services/studentCourses";
 
 const TONES = {
   success: { text: "#047857", soft: "#ECFDF3" },
@@ -31,7 +30,7 @@ const where = (item) => [item?.organization || item?.organizationName, item?.opp
 const joinLine = (parts) => parts.filter(Boolean).join(" · ");
 
 /** Where the student is in their training, and the one thing to do next. */
-function stageOf(training, application, workshopStudent) {
+function stageOf(training, application) {
   if (training?.status === "completed") {
     const passed = evaluationPassed(training.evaluation);
     if (passed === false)
@@ -74,16 +73,6 @@ function stageOf(training, application, workshopStudent) {
       action: ["تدريبي", "/student/training-profile", BriefcaseBusiness],
     };
   }
-  // Engineering-workshop students are enrolled by the college and never apply: until the workshop of
-  // their specialty is published they wait for its schedule.
-  if (workshopStudent)
-    return {
-      label: "مسجّل في الورشة الهندسية",
-      tone: "sky",
-      Icon: CalendarClock,
-      hint: "سيظهر موعد ورشتك هنا فور إعلانه من الكلية.",
-      action: ["تدريبي", "/student/training-profile", BriefcaseBusiness],
-    };
   if (application?.overallStatus === "pending")
     return {
       label: "طلبك قيد المراجعة",
@@ -96,20 +85,19 @@ function stageOf(training, application, workshopStudent) {
       label: "لم يُقبل طلبك",
       tone: "danger",
       Icon: XCircle,
-      hint: "يمكنك التقديم على فرصة أخرى في تخصصك.",
-      action: ["تصفح الفرص", "/student/opportunities", Search],
+      hint: tx("يمكنك التقديم على فرصة أخرى في تخصصك."),
+      action: [tx("تصفح الفرص"), browsePath(), Search],
     };
   return {
     label: "لم تبدأ بعد",
     tone: "neutral",
     Icon: Compass,
-    hint: "اختر فرصة تدريب في تخصصك وقدّم عليها.",
-    action: ["تصفح الفرص", "/student/opportunities", Search],
+    hint: tx("اختر فرصة تدريب في تخصصك وقدّم عليها."),
+    action: [tx("تصفح الفرص"), browsePath(), Search],
   };
 }
 
-function applicationChip(training, application, workshopStudent) {
-  if (workshopStudent || training?.isWorkshopCourse) return ["مسجّل", "success"];
+function applicationChip(application) {
   if (!application) return ["لم تقدّم", "neutral"];
   if (application.overallStatus === "accepted") return ["مقبول", "success"];
   if (application.overallStatus === "rejected") return ["مرفوض", "danger"];
@@ -117,7 +105,7 @@ function applicationChip(training, application, workshopStudent) {
 }
 
 function certificateChip(training) {
-  if (training?.status !== "completed") return ["بعد انتهاء التدريب", "neutral"];
+  if (training?.status !== "completed") return [tx("بعد انتهاء التدريب"), "neutral"];
   const passed = evaluationPassed(training.evaluation);
   if (passed) return ["جاهزة", "success"];
   if (passed === false) return ["لا تصدر", "danger"];
@@ -169,16 +157,14 @@ export default function DashboardStatusCards({ training, application, opportunit
   const [unread, setUnread] = useState(() => unreadChatCount());
   useEffect(() => subscribeChat(() => setUnread(unreadChatCount())), []);
 
-  const user = getCurrentUser();
-  const workshopStudent = Boolean(studentWorkshopProfile(user?.university_id || user?.username));
-  const stage = stageOf(training, application, workshopStudent);
+  const stage = stageOf(training, application);
   const tone = TONES[stage.tone];
   const [actionLabel, actionPath, ActionIcon] = stage.action;
   const source = training || application;
-  const [appLabel, appTone] = applicationChip(training, application, workshopStudent);
+  const [appLabel, appTone] = applicationChip(application);
   // Before the student has an application (or after a rejection) the third card points at
   // the open opportunities; once they have one it becomes the certificate.
-  const beforeApplying = !workshopStudent && !training && (!application || application.overallStatus === "rejected");
+  const beforeApplying = !training && (!application || application.overallStatus === "rejected");
   const [certLabel, certTone] = certificateChip(training);
 
   return (
@@ -197,9 +183,7 @@ export default function DashboardStatusCards({ training, application, opportunit
               {joinLine(where(source))}
             </p>
             {source.supervisor && (
-              <p className="m-0 text-[12px] text-[#64748B] sm:text-[14px]">
-                {source.isWorkshopCourse ? "المدرب" : "المشرف الميداني"}: {source.supervisor}
-              </p>
+              <p className="m-0 text-[12px] text-[#64748B] sm:text-[14px]">المشرف الميداني: {source.supervisor}</p>
             )}
           </>
         ) : null}
@@ -217,13 +201,7 @@ export default function DashboardStatusCards({ training, application, opportunit
         <SideCard
           icon={ClipboardList}
           title="طلبي"
-          detail={
-            source
-              ? joinLine(where(source))
-              : workshopStudent
-                ? "ورشة هندسية — تسجيل تلقائي من الكلية"
-                : "لا يوجد طلب حالياً"
-          }
+          detail={source ? joinLine(where(source)) : "لا يوجد طلب حالياً"}
           end={<Chip label={appLabel} tone={appTone} />}
           onClick={() => navigate("/student/applications")}
         />
@@ -241,20 +219,20 @@ export default function DashboardStatusCards({ training, application, opportunit
         {beforeApplying ? (
           <SideCard
             icon={BriefcaseBusiness}
-            title="فرص متاحة لتخصصك"
+            title={tx("فرص متاحة لتخصصك")}
             detail={specialization || "حسب تخصصك"}
             end={
               <strong className="min-w-[36px] text-left text-[20px] font-bold leading-7 text-[#0A2C78] sm:text-[26px] sm:leading-8">
                 {opportunitiesCount}
               </strong>
             }
-            onClick={() => navigate("/student/opportunities")}
+            onClick={() => navigate(browsePath())}
           />
         ) : (
           <SideCard
             icon={Award}
             title="الشهادة"
-            detail={certTone === "success" ? "صدرت بعد اعتماد نتيجتك" : "تصدر بعد اعتماد نتيجة التدريب"}
+            detail={certTone === "success" ? "صدرت بعد اعتماد نتيجتك" : tx("تصدر بعد اعتماد نتيجة التدريب")}
             end={<Chip label={certLabel} tone={certTone} />}
             onClick={() => navigate("/student/certificate")}
           />

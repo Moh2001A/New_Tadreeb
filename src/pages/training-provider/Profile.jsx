@@ -17,6 +17,8 @@ import { SPECIALTIES, PROFILE_EVENT, getProviderProfile, saveProviderProfile } f
 import { getActiveProviderOrganization, PROVIDER_ORGANIZATION_EVENT } from "../../services/providerOrganization";
 import { ORGANIZATION_TYPES, OTHER_ORGANIZATION_TYPE } from "../../constants/organizationTypes";
 import { ORGANIZATIONS_EVENT } from "../admin/trainingOrganizationsStore";
+import OffersPicker from "../../components/shared/OffersPicker";
+import { OFFERS, offerLock, offersText } from "../../services/providerOffers";
 import SpecialtyChips from "../../components/shared/SpecialtyChips";
 import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
@@ -132,10 +134,17 @@ function EditModal({ profile, onClose, onSaved }) {
       activityOther: listed ? "" : profile.activity,
       capacity: profile.capacity || "",
       specialties: [...profile.specialties],
+      offers: [...profile.offers],
     };
   });
   const [errors, setErrors] = useState({});
   const [cropSrc, setCropSrc] = useState("");
+  const offerLocks = Object.fromEntries(
+    OFFERS.map(({ kind }) => [
+      kind,
+      profile.offers.includes(kind) ? offerLock(getActiveProviderOrganization()?.id, kind) : "",
+    ]),
+  );
   const update = (key, value) => {
     const next = key === "phone" ? sanitizeMobile(value) : key === "email" ? value.trim() : value;
     setDraft((p) => ({ ...p, [key]: next }));
@@ -165,6 +174,7 @@ function EditModal({ profile, onClose, onSaved }) {
     if (!draft.activityType) next.activityType = "هذا الحقل مطلوب";
     else if (draft.activityType === OTHER_ORGANIZATION_TYPE && !draft.activityOther.trim())
       next.activityOther = "اكتب نوع النشاط";
+    if (!draft.offers.length) next.offers = "اختر واحداً على الأقل";
     if (!draft.location.trim()) next.location = "هذا الحقل مطلوب";
     const emailProblem = emailError(draft.email);
     if (emailProblem) next.email = emailProblem;
@@ -291,6 +301,26 @@ function EditModal({ profile, onClose, onSaved }) {
             onChange={update}
             error={errors.capacity}
           />
+        </div>
+        <div id="profile-offers">
+          <p className="mb-2 block text-[13px] font-semibold">
+            ماذا تقدّم الجهة للطلبة؟ <span className="text-red-600">*</span>
+          </p>
+          <OffersPicker
+            value={draft.offers}
+            onChange={(next) => update("offers", next)}
+            error={errors.offers}
+            locks={offerLocks}
+          />
+          <p className="mt-2 text-[11px] text-[#64748B]">
+            تتغير القائمة الجانبية والصفحات حسب اختياركم. ما تلغونه يختفي عن الطلاب، ويعود كما كان إذا اخترتموه مجدداً.
+          </p>
+          {errors.offers && (
+            <p role="alert" className="mt-1 flex items-center gap-1 text-[11px] text-red-600">
+              <AlertCircle size={13} />
+              {errors.offers}
+            </p>
+          )}
         </div>
         <div>
           <p className="mb-2 block text-[13px] font-semibold">شعار الجهة</p>
@@ -533,6 +563,7 @@ export default function Profile() {
             </div>
             <Info label="رقم التواصل" value={profile.phone} ltr />
             <Info label="المقاعد المتاحة" value={profile.capacity > 0 ? profile.capacity : ""} />
+            <Info label="ما تقدّمه الجهة" value={offersText(profile.offers)} />
           </div>
           {profile.bio && (
             <div className="mt-5 border-t border-[#E0E7F2] pt-4">

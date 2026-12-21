@@ -29,14 +29,16 @@ function requestState(item) {
 const SOURCES = [
   ["internal", "عبر جهات التدريب", "#103B9B"],
   ["external", "فرص خارجية مقترحة", "#F97316"],
-  ["workshop", "ورشة هندسية", "#0F9F6E"],
+  ["workshop", "ورشات هندسية", "#0F9F6E"],
 ];
 
 /** The large card: students registered in training, split by the route they came through. */
 function RegisteredCard({ students, onOpen }) {
   const registered = students.filter((row) => ["accepted", "active", "completed"].includes(row.stage));
-  const notRegistered = students.filter((row) => row.stage === "none").length;
-  const underReview = students.filter((row) => row.stage === "pending").length;
+  // A student in two courses has two rows; count the student once.
+  const countStudents = (rows) => new Set(rows.map((row) => row.id)).size;
+  const notRegistered = countStudents(students.filter((row) => row.stage === "none"));
+  const underReview = countStudents(students.filter((row) => row.stage === "pending"));
   return (
     <article className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0] bg-white p-6 text-right">
       <div className="flex flex-col items-center text-center">
@@ -45,14 +47,14 @@ function RegisteredCard({ students, onOpen }) {
         </span>
         <h2 className="m-0 mt-3 text-[15px] font-bold text-[#172033] sm:text-[17px]">الطلاب المسجلون في التدريب</h2>
         <strong className="mt-1 block text-[36px] font-bold leading-none text-[#0A2C78] sm:text-[48px]">
-          {registered.length}
+          {countStudents(registered)}
         </strong>
-        <p className="m-0 mt-2 text-[14px] text-[#64748B]">من أصل {students.length} طالب</p>
+        <p className="m-0 mt-2 text-[14px] text-[#64748B]">من أصل {countStudents(students)} طالب</p>
       </div>
 
       <ul className="m-0 list-none space-y-3 p-0" aria-label="توزيع المسجلين حسب مسار التدريب">
         {SOURCES.map(([key, label, color]) => {
-          const value = registered.filter((row) => row.source === key).length;
+          const value = registered.filter((row) => (row.kind === "workshop" ? "workshop" : row.source) === key).length;
           const share = registered.length ? Math.round((value / registered.length) * 100) : 0;
           return (
             <li key={key}>
@@ -238,7 +240,7 @@ export default function AdminDashboard() {
           <StatRow
             title="طلبات بانتظار قرارك"
             value={awaitingDecision}
-            detail="فرص تدريب خارجية اقترحها الطلبة"
+            detail="فرص وورشات اقترحها الطلبة"
             icon={ClipboardList}
             onClick={() => navigate("/admin/external-training-requests")}
           />

@@ -76,6 +76,23 @@ export function getStudentForms(studentId, codes = []) {
   return list;
 }
 
+/** Move uploaded forms from one owner key to another: [[from, to], …]. */
+export function moveStudentForms(moves) {
+  const all = readForms();
+  const moved = {};
+  moves
+    .filter(([from, to]) => from !== to)
+    .forEach(([from, to]) =>
+      Object.keys(all)
+        .filter((key) => key === from || key.startsWith(`${from}:`))
+        .forEach((key) => {
+          moved[to + key.slice(from.length)] = all[key];
+          delete all[key];
+        }),
+    );
+  if (Object.keys(moved).length) writeForms({ ...all, ...moved });
+}
+
 export const FORMS_EVENT = "tadreeb-student-forms-updated";
 
 /** The academic supervisor sends the uploaded form(s) back to the student with a reason. */

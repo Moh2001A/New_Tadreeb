@@ -2,6 +2,7 @@
 // provider pages used with their browser stores. Getters read a cache that loads from the
 // API on first use; subscribe() re-renders the page when fresh data arrives.
 import { api, apiList } from "./client";
+import { kindOf } from "../constants/trainingKinds";
 import { getActiveProviderOrganizationId } from "../services/providerOrganization";
 import { evaluationPassed, localToday } from "../services/trainingEvaluation";
 
@@ -63,6 +64,7 @@ function toRequest(a) {
 function toOpportunity(o) {
   return {
     id: String(o.id),
+    kind: kindOf(o),
     organizationId: String(o.provider),
     title: o.title,
     specialty: o.specialization_name,

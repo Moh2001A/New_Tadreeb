@@ -23,10 +23,15 @@ import { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import { submitProviderForm } from "../../services/internalTrainingForms";
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import { getCoursePlan } from "../student/trainingCoursePlan";
+import { myOffers } from "../../services/providerOffers";
+import { kindOf, textFor } from "../../constants/trainingKinds";
+import { courseOfRecord, splitCourses } from "../../services/studentCourses";
 import { evaluationPassed, localDate, localToday } from "../../services/trainingEvaluation";
 import { STORAGE_FULL_MESSAGE } from "../../services/storage";
 // "Request more information" was removed, so a pending request is simply "new" until the
 // provider accepts or rejects it. Older records marked "review" are treated as new.
+// Used by an organization that offers workshops only.
+const WORKSHOP_LABELS = { active: "قيد الورشة", completed: "أنهى الورشة" };
 const labels = { new: "جديد", accepted: "مقبول", rejected: "مرفوض", active: "قيد التدريب", completed: "أنهى التدريب" };
 const tones = { new: "blue", accepted: "green", rejected: "red", active: "blue", completed: "green" };
 // An accepted student whose start date has arrived is already training.
@@ -58,6 +63,7 @@ function DemoRequests() {
   const navigate = useNavigate();
   const [rows, R] = useState([]),
     [tab, T] = useState("all"),
+    [kindTab, setKindTab] = useState("all"),
     [q, Q] = useState(""),
     [selected, S] = useState(null),
     [modal, M] = useState(""),
@@ -82,6 +88,7 @@ function DemoRequests() {
             studentId: a.student_university_id || student?.university_id,
             email: student?.email,
             phone: student?.phone,
+            kind: kindOf(o || a),
             opportunityTitle: o?.title || a.placement?.opportunity_title,
             date: (a.submitted_at || a.created_at || "").slice(0, 10),
             state: state(a),
@@ -193,7 +200,10 @@ function DemoRequests() {
     const student = readDemoDb().students.find(
       (x) => String(x.user) === String(a.student) || String(x.university_id) === String(a.studentId),
     );
-    return getCoursePlan(a.major || student?.specialization_name, student?.registered_course || student?.training_type);
+    return getCoursePlan(
+      a.major || student?.specialization_name,
+      courseOfRecord(a, splitCourses(student?.registered_course || student?.training_type)),
+    );
   };
   const resultText = (ev) => {
     if (!ev) return null;
@@ -205,14 +215,33 @@ function DemoRequests() {
     if (ev.score != null) return `${ev.score} / 100 (${p ? "ناجح" : "راسب"})`;
     return p ? "ناجح" : "راسب";
   };
-  const shown = rows.filter(
+  // With both kinds there is a filter between them; with one, the page speaks about that kind only.
+  // Earlier records of a kind the organization stopped offering stay reachable through the filter.
+  const offers = myOffers();
+  const kinds = ["training", "workshop"].filter((k) => offers.includes(k) || rows.some((a) => a.kind === k));
+  const only = kinds.length === 1 ? kinds[0] : "";
+  const tx = textFor(only);
+  const kindFilter = kinds.includes(kindTab) ? kindTab : "all";
+  const ofKind = rows.filter((a) => kindFilter === "all" || a.kind === kindFilter);
+  const count = (k) => ofKind.filter((a) => a.state === k).length;
+  const shown = ofKind.filter(
     (a) =>
       (tab === "all" || a.state === tab) &&
       [a.name, a.studentId, a.id, a.opportunityTitle].join(" ").includes(q.trim()),
   );
-  const badge = (a) => <Badge label={labels[a.state]} tone={tones[a.state]} />;
+  const workshopTag = (
+    <span className="mr-2 inline-block rounded-lg bg-[#EAF0FC] px-2 py-0.5 text-[11px] font-semibold text-[#103B9B]">
+      ورشة
+    </span>
+  );
+  const badge = (a) => (
+    <Badge label={(only === "workshop" && WORKSHOP_LABELS[a.state]) || labels[a.state]} tone={tones[a.state]} />
+  );
   return (
-    <Page title="الطلاب" subtitle="تابع طلبات التدريب وحالات الطلاب واتخذ القرارات المناسبة.">
+    <Page
+      title="الطلاب"
+      subtitle={`تابع طلبات ${only === "workshop" ? "الورشات" : "التدريب"} وحالات الطلاب واتخذ القرارات المناسبة.`}
+    >
       <SearchFilterBox
         query={q}
         onQuery={Q}
@@ -220,14 +249,36 @@ function DemoRequests() {
         value={tab}
         onChange={T}
         items={[
-          ["all", `جميع الطلاب (${rows.length})`],
-          ["new", `طلبات جديدة (${rows.filter((a) => a.state === "new").length})`],
-          ["accepted", `مقبولون (${rows.filter((a) => a.state === "accepted").length})`],
-          ["active", `قيد التدريب (${rows.filter((a) => a.state === "active").length})`],
-          ["completed", `أنهوا التدريب (${rows.filter((a) => a.state === "completed").length})`],
-          ["rejected", `مرفوضون (${rows.filter((a) => a.state === "rejected").length})`],
+          ["all", `جميع الطلاب (${ofKind.length})`],
+          ["new", `طلبات جديدة (${count("new")})`],
+          ["accepted", `مقبولون (${count("accepted")})`],
+          ["active", `${only === "workshop" ? "قيد الورشة" : "قيد التدريب"} (${count("active")})`],
+          ["completed", `${only === "workshop" ? "أنهوا الورشة" : "أنهوا التدريب"} (${count("completed")})`],
+          ["rejected", `مرفوضون (${count("rejected")})`],
         ]}
       />
+      {kinds.length > 1 && (
+        <div role="group" aria-label="نوع الطلبات" className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-[12px] text-[#64748B]">النوع:</span>
+          {[
+            ["all", "الكل"],
+            ["training", "فرص التدريب"],
+            ["workshop", "الورشات"],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={kindFilter === k}
+              onClick={() => setKindTab(k)}
+              className={`h-9 rounded-full border border-[#103B9B] px-4 text-[12px] font-semibold transition ${
+                kindFilter === k ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#EEF3FF]"
+              }`}
+            >
+              {label} ({k === "all" ? rows.length : rows.filter((a) => a.kind === k).length})
+            </button>
+          ))}
+        </div>
+      )}
       <section className={panel + " overflow-hidden"}>
         <MobileRows
           rows={shown.map((a) => ({
@@ -235,7 +286,10 @@ function DemoRequests() {
             title: a.name,
             badge: badge(a),
             // Arabic date ("10 ديسمبر 2026"): an ISO date inside Arabic text shows reversed.
-            details: [a.opportunityTitle, formatArabicDate(a.date, { weekday: false }) || a.date],
+            details: [
+              !only && a.kind === "workshop" ? `ورشة: ${a.opportunityTitle}` : a.opportunityTitle,
+              formatArabicDate(a.date, { weekday: false }) || a.date,
+            ],
             onClick: () => {
               S(a);
               M("student");
@@ -246,7 +300,7 @@ function DemoRequests() {
           <table className="rt w-full min-w-[650px] text-right text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
-                {["الطالب", "فرصة التدريب", "تاريخ الطلب", "الحالة", "إجراءات"].map((x) => (
+                {["الطالب", only ? tx("الفرصة") : "الفرصة / الورشة", "تاريخ الطلب", "الحالة", "إجراءات"].map((x) => (
                   <th className="px-4 py-3 font-medium" key={x}>
                     {x}
                   </th>
@@ -260,7 +314,10 @@ function DemoRequests() {
                     <b>{a.name}</b>
                     <p className="m-0 text-[12px] text-slate-500">{a.major}</p>
                   </td>
-                  <td className="p-4">{a.opportunityTitle || "—"}</td>
+                  <td className="p-4">
+                    {a.opportunityTitle || "—"}
+                    {!only && a.kind === "workshop" && workshopTag}
+                  </td>
                   <td className="p-4">{a.date || "—"}</td>
                   <td className="p-4">{badge(a)}</td>
                   <td className="p-4">
@@ -308,7 +365,7 @@ function DemoRequests() {
               <h3 className="mb-4 font-bold text-[#103B9B]">بيانات الطلب</h3>
               <Info
                 items={[
-                  ["فرصة التدريب", selected.opportunityTitle],
+                  [selected.kind === "workshop" ? "الورشة" : "فرصة التدريب", selected.opportunityTitle],
                   ["تاريخ التقديم", selected.date],
                   ["المشرف الميداني", selected.supervisor_name],
                   [
@@ -397,7 +454,7 @@ function DemoRequests() {
               ) : null}
               {selected.state === "accepted" ? (
                 <p className="w-full rounded-lg bg-[#F5F8FF] p-3 text-[12px] text-[#334155]">
-                  يبدأ تدريب الطالب عند الضغط على «بدء التدريب» من تفاصيل الفرصة، أو تلقائياً في موعد البدء.
+                  يبدأ تدريب الطالب عند الضغط على «بدء التدريب» من تفاصيل الفرصة أو الورشة، أو تلقائياً في موعد البدء.
                 </p>
               ) : null}
               {selected.studentId && (
@@ -447,8 +504,8 @@ function DemoRequests() {
               return (
                 <div className="space-y-3 text-sm text-slate-600">
                   <p>
-                    هل أنت متأكد من قبول طلب الطالب <strong>{selected.name}</strong> للتدريب في فرصة «
-                    {selected.opportunityTitle}»؟
+                    هل أنت متأكد من قبول طلب الطالب <strong>{selected.name}</strong> في{" "}
+                    {selected.kind === "workshop" ? "ورشة" : "فرصة"} «{selected.opportunityTitle}»؟
                   </p>
                   <p className="text-xs text-slate-500">سيتم اعتماد تواريخ التدريب المحددة في الفرصة تلقائياً.</p>
                   <p

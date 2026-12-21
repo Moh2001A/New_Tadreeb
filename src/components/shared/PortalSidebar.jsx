@@ -1,3 +1,5 @@
+import { myOffers } from "../../services/providerOffers";
+import { courseKind, myCourses } from "../../services/studentCourses";
 import {
   getExternalTrainingRequests,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
@@ -15,6 +17,7 @@ import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount 
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import {
+  BookOpen,
   LayoutDashboard,
   BriefcaseBusiness,
   Users,
@@ -31,12 +34,15 @@ import {
   ClipboardCheck,
   House,
   Settings,
+  Wrench,
 } from "lucide-react";
 
 const menus = {
   student: [
     ["الرئيسية", "/student/dashboard", House],
+    ["المساقات المسجلة", "/student/courses", BookOpen],
     ["فرص التدريب", "/student/opportunities", BriefcaseBusiness],
+    ["الورشات", "/student/workshops", Wrench],
     ["طلبي", "/student/applications", FileCheck],
     ["تدريبي", "/student/training-profile", ClipboardCheck],
     ["الشهادة", "/student/certificate", GraduationCap],
@@ -54,6 +60,7 @@ const menus = {
   provider: [
     ["لوحة التحكم", "/training-provider/dashboard", LayoutDashboard],
     ["فرص التدريب", "/training-provider/opportunities", BriefcaseBusiness],
+    ["الورشات", "/training-provider/workshops", Wrench],
     ["الطلاب", "/training-provider/requests", Users],
     ["المشرفون", "/training-provider/supervisors", UserRoundCog],
     ["الرسائل", "/training-provider/messages", Mail],
@@ -67,6 +74,7 @@ const providerImplemented = new Set([
   "/training-provider/settings",
   "/training-provider/dashboard",
   "/training-provider/opportunities",
+  "/training-provider/workshops",
   "/training-provider/requests",
   "/training-provider/notifications",
   "/training-provider/profile",
@@ -79,7 +87,17 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
   const [internalOpen, setInternalOpen] = useState(false);
   const controlled = typeof open === "boolean";
   const isOpen = controlled ? open : internalOpen;
-  const items = menus[role] || menus.student;
+  // A student sees "فرص التدريب", "الورشات" or both, depending on the registered courses.
+  // A provider sees them depending on what the organization offers.
+  const kinds =
+    role === "student" ? new Set(myCourses().map(courseKind)) : role === "provider" ? new Set(myOffers()) : null;
+  const items = (menus[role] || menus.student).filter(
+    ([, path]) =>
+      !kinds ||
+      (path.endsWith("/workshops")
+        ? kinds.has("workshop")
+        : !path.endsWith("/opportunities") || kinds.has("training") || !kinds.size),
+  );
   const [unreadMessages, setUnreadMessages] = useState(() => getUnreadMessageCount());
   const [newRequests, setNewRequests] = useState(0);
   const [pendingForms, setPendingForms] = useState(0);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useParams, useLocation, useNavigate } from "react-router-dom";
 import { Plus, BriefcaseBusiness, Eye, Image as ImageIcon } from "lucide-react";
 import {
   Page,
@@ -24,6 +24,10 @@ import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
 import { getProviderProfile } from "./providerProfileStore";
+import { myOffers } from "../../services/providerOffers";
+import { kindOf, textFor } from "../../constants/trainingKinds";
+import { coursesForSpecialty } from "../../services/studentRegistrations";
+import { courseKind, withCourse } from "../../services/studentCourses";
 import { STORAGE_FULL_MESSAGE, isRecord, readJson, removeKey, writeJson } from "../../services/storage";
 
 const NOTICE_KEY = "tadreeb-opp-notice";
@@ -85,7 +89,10 @@ const displayValue = (o, k, t) =>
       : t === "time"
         ? timeLabel(o[k])
         : o[k];
-function DemoOpportunities() {
+/** The provider's opportunities page; with kind "workshop" it is the workshops page (same steps). */
+function DemoOpportunities({ kind }) {
+  const tx = textFor(kind);
+  const basePath = kind === "workshop" ? "/training-provider/workshops" : "/training-provider/opportunities";
   const id = getActiveProviderOrganizationId(),
     org = getActiveProviderOrganization(),
     navigate = useNavigate(),
@@ -110,7 +117,9 @@ function DemoOpportunities() {
   // earlier under another specialty keeps it as an option so editing it does not silently change it.
   const profileSpecialties = (getProviderProfile().specialties || [])
     .map(canonicalSpecialty)
-    .filter((x) => OPPORTUNITY_SPECIALTIES.includes(x));
+    .filter((x) => OPPORTUNITY_SPECIALTIES.includes(x))
+    // Workshops are only for the specialties that have a workshop course.
+    .filter((x) => kind !== "workshop" || coursesForSpecialty(x).some((course) => courseKind(course) === "workshop"));
   const specialtyChoices =
     form.specialization_name && !profileSpecialties.includes(form.specialization_name)
       ? [...profileSpecialties, form.specialization_name]
@@ -157,7 +166,8 @@ function DemoOpportunities() {
     const timer = setTimeout(() => N(""), 4500);
     return () => clearTimeout(timer);
   }, [notice]);
-  const reload = () => setItems(readDemoDb().opportunities.filter((o) => String(o.provider) === String(id)));
+  const reload = () =>
+    setItems(readDemoDb().opportunities.filter((o) => String(o.provider) === String(id) && kindOf(o) === kind));
   useEffect(() => {
     reload();
     window.addEventListener("tadreeb-demo-data-changed", reload);
@@ -188,8 +198,7 @@ function DemoOpportunities() {
   const close = () => {
     M("");
     E("");
-    if (route.pathname != "/training-provider/opportunities")
-      navigate("/training-provider/opportunities", { replace: true });
+    if (route.pathname != basePath) navigate(basePath, { replace: true });
   };
   const requiredKeys = [
     "title",
@@ -208,15 +217,15 @@ function DemoOpportunities() {
   const valid = () => {
     const errors = {};
     const text = (k) => String(form[k] ?? "").trim();
-    if (!text("title")) errors.title = "أدخل عنوان الفرصة.";
+    if (!text("title")) errors.title = tx("أدخل عنوان الفرصة.");
     if (!specialtyChoices.includes(form.specialization_name)) errors.specialization_name = "اختر التخصص.";
     else if (!supervisorChoices.some((x) => String(x.id) === String(form.supervisor_id)))
       errors.supervisor_id = supervisorChoices.length
-        ? "اختر المشرف الميداني للفرصة."
+        ? tx("اختر المشرف الميداني للفرصة.")
         : "لا يوجد مشرف نشط لهذا التخصص. أضف مشرفاً من صفحة المشرفين أولاً.";
-    if (!TRAINING_MODES.includes(form.mode)) errors.mode = "اختر نمط التدريب.";
-    if (form.mode === "حضوري" && !text("location")) errors.location = "أدخل موقع التدريب للتدريب الحضوري.";
-    if (!TRAINING_PERIODS.includes(form.period)) errors.period = "اختر فترة التدريب.";
+    if (!TRAINING_MODES.includes(form.mode)) errors.mode = tx("اختر نمط التدريب.");
+    if (form.mode === "حضوري" && !text("location")) errors.location = tx("أدخل موقع التدريب للتدريب الحضوري.");
+    if (!TRAINING_PERIODS.includes(form.period)) errors.period = tx("اختر فترة التدريب.");
     if (!text("start_time")) errors.start_time = "حدد بداية الدوام.";
     if (!text("end_time")) errors.end_time = "حدد نهاية الدوام.";
     else if (text("start_time") && form.end_time <= form.start_time) errors.end_time = "يجب أن تكون بعد بداية الدوام.";
@@ -254,7 +263,7 @@ function DemoOpportunities() {
     const db = readDemoDb();
     const students = linkedStudents(db, form.id);
     if (!students.length) {
-      E("لا يوجد طلاب مقبولون بانتظار البدء في هذه الفرصة.");
+      E(tx("لا يوجد طلاب مقبولون بانتظار البدء في هذه الفرصة."));
       return;
     }
     const now = new Date();
@@ -271,10 +280,12 @@ function DemoOpportunities() {
         {
           id: nextId,
           student: a.student,
-          title: "بدأ تدريبك الميداني",
-          message: `أعلنت ${form.provider_name || "جهة التدريب"} بدء التدريب في «${form.title}». يمكنك الآن متابعة تدريبك ورفع الاستمارة.`,
+          title: kind === "workshop" ? "بدأت ورشتك" : "بدأ تدريبك الميداني",
+          message: tx(
+            `أعلنت ${form.provider_name || "جهة التدريب"} بدء التدريب في «${form.title}». يمكنك الآن متابعة تدريبك ورفع الاستمارة.`,
+          ),
           kind: "training",
-          target_path: "/student/training-profile",
+          target_path: withCourse("/student/training-profile", a.course),
           is_read: false,
           created_at: now.toISOString(),
         },
@@ -291,7 +302,7 @@ function DemoOpportunities() {
       return;
     }
     close();
-    N(`بدأ التدريب لـ ${students.length} ${students.length === 1 ? "طالب" : "طلاب"} في «${form.title}»`);
+    N(`${tx("بدأ التدريب")} لـ ${students.length} ${students.length === 1 ? "طالب" : "طلاب"} في «${form.title}»`);
   };
   const save = (s, confirmDates = false) => {
     if (s === "published" && !valid()) return;
@@ -330,6 +341,7 @@ function DemoOpportunities() {
       status: s,
       status_display: statuses[s],
       mode: form.mode || "حضوري",
+      kind,
     };
     n.freeSeats = n.free_seats;
     const datesChanged =
@@ -360,10 +372,10 @@ function DemoOpportunities() {
           {
             id: nextId,
             student: a.student,
-            title: "تعديل موعد تدريبك",
-            message: `عدّلت ${n.provider_name} موعد تدريبك في «${n.title}»: يبدأ ${formatArabicDate(n.start_date)} وينتهي ${formatArabicDate(n.end_date)}.`,
+            title: tx("تعديل موعد تدريبك"),
+            message: `عدّلت ${n.provider_name} ${tx("موعد تدريبك")} في «${n.title}»: يبدأ ${formatArabicDate(n.start_date)} وينتهي ${formatArabicDate(n.end_date)}.`,
             kind: "training",
-            target_path: "/student/training-profile",
+            target_path: withCourse("/student/training-profile", a.course),
             is_read: false,
             created_at: now,
           },
@@ -373,17 +385,19 @@ function DemoOpportunities() {
     }
     db.opportunities = old ? db.opportunities.map((x) => (x === old ? n : x)) : [n, ...db.opportunities];
     if (!writeDemoDb(db)) {
-      E("تعذر حفظ الفرصة. مساحة التخزين ممتلئة؛ جرّب صورة أصغر أو أزل الصورة.");
+      E(tx("تعذر حفظ الفرصة. مساحة التخزين ممتلئة؛ جرّب صورة أصغر أو أزل الصورة."));
       return;
     }
     close();
     setDateImpact(null);
     N(
       affected.length
-        ? `تم حفظ الفرصة وتحديث موعد ${affected.length} ${affected.length === 1 ? "طالب مقبول" : "طلاب مقبولين"} وإشعارهم`
+        ? tx(
+            `تم حفظ الفرصة وتحديث موعد ${affected.length} ${affected.length === 1 ? "طالب مقبول" : "طلاب مقبولين"} وإشعارهم`,
+          )
         : s === "draft"
-          ? "تم حفظ الفرصة كمسودة"
-          : "تم نشر الفرصة بنجاح",
+          ? tx("تم حفظ الفرصة كمسودة")
+          : tx("تم نشر الفرصة بنجاح"),
     );
   };
   const remove = () => {
@@ -393,7 +407,7 @@ function DemoOpportunities() {
         (a) => String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity) === String(form.id),
       )
     ) {
-      E("لا يمكن حذف فرصة مرتبطة بطلبات طلاب.");
+      E(tx("لا يمكن حذف فرصة مرتبطة بطلبات طلاب."));
       return;
     }
     db.deletedOpportunityIds = [...(db.deletedOpportunityIds || []), String(form.id)];
@@ -405,7 +419,7 @@ function DemoOpportunities() {
       return;
     }
     close();
-    N("تم حذف الفرصة");
+    N(tx("تم حذف الفرصة"));
   };
   const shown = items.filter(
     (o) => (tab === "all" || status(o) === tab) && `${o.title} ${o.specialization_name}`.includes(q.trim()),
@@ -425,7 +439,7 @@ function DemoOpportunities() {
             label={statuses[status(form)] || "مسودة"}
             tone={status(form) === "published" ? "green" : status(form) === "closed" ? "red" : "gray"}
           />
-          <h3 className="mt-3 text-[18px] font-bold text-[#172338]">{form.title || "فرصة بدون عنوان"}</h3>
+          <h3 className="mt-3 text-[18px] font-bold text-[#172338]">{form.title || tx("فرصة بدون عنوان")}</h3>
           <p className="mt-1 text-[13px] text-slate-500">
             {form.specialization_name || "—"}
             {displayValue(form, "supervisor_id") ? ` · المشرف: ${displayValue(form, "supervisor_id")}` : ""}
@@ -433,11 +447,11 @@ function DemoOpportunities() {
         </div>
       </section>
       <section className={panel + " p-4"}>
-        <h3 className="mb-4 font-bold text-[#103B9B]">معلومات التدريب</h3>
-        <Info items={fields.map(([k, l, t]) => [l, displayValue(form, k, t)])} />
+        <h3 className="mb-4 font-bold text-[#103B9B]">{tx("معلومات التدريب")}</h3>
+        <Info items={fields.map(([k, l, t]) => [tx(l), displayValue(form, k, t)])} />
       </section>
       <section className={panel + " mt-4 space-y-3 p-4"}>
-        {[["description", "وصف التدريب"]].map(([k, l]) => (
+        {[["description", tx("وصف التدريب")]].map(([k, l]) => (
           <div key={k}>
             <h3 className="font-bold text-[#103B9B]">{l}</h3>
             <p className="whitespace-pre-wrap text-[13px]">{form[k] || "—"}</p>
@@ -448,19 +462,19 @@ function DemoOpportunities() {
   );
   return (
     <Page
-      title="فرص التدريب"
-      subtitle="أدر فرص التدريب وتابع حالة النشر والمقاعد المتاحة."
+      title={tx("فرص التدريب")}
+      subtitle={tx("أدر فرص التدريب وتابع حالة النشر والمقاعد المتاحة.")}
       action={
         <button className={primary} onClick={() => open("edit")}>
           <Plus size={17} />
-          إضافة فرصة
+          {tx("إضافة فرصة ")}
         </button>
       }
     >
       <SearchFilterBox
         query={q}
         onQuery={Q}
-        placeholder="ابحث باسم الفرصة أو التخصص..."
+        placeholder={tx("ابحث باسم الفرصة أو التخصص...")}
         value={tab}
         onChange={T}
         items={[
@@ -515,7 +529,7 @@ function DemoOpportunities() {
           <table className="rt w-full min-w-[680px] text-right text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
-                {["الفرصة", "المدة", "المقاعد المتاحة", "آخر موعد", "الحالة", "إجراءات"].map((x) => (
+                {[tx("الفرصة"), "المدة", "المقاعد المتاحة", "آخر موعد", "الحالة", "إجراءات"].map((x) => (
                   <th className="px-4 py-3 font-medium" key={x}>
                     {x}
                   </th>
@@ -577,13 +591,13 @@ function DemoOpportunities() {
         <Modal
           title={
             {
-              edit: form.id ? "تعديل فرصة تدريب" : "إضافة فرصة تدريب",
+              edit: form.id ? tx("تعديل فرصة تدريب") : tx("إضافة فرصة تدريب"),
               detail: form.title,
               preview: "معاينة قبل النشر",
-              publish: "تأكيد نشر الفرصة",
-              delete: "حذف فرصة التدريب",
-              dates: "تعديل موعد التدريب",
-              start: "بدء التدريب",
+              publish: tx("تأكيد نشر الفرصة"),
+              delete: tx("حذف فرصة التدريب"),
+              dates: tx("تعديل موعد التدريب"),
+              start: tx("بدء التدريب"),
             }[modal]
           }
           onClose={close}
@@ -595,7 +609,7 @@ function DemoOpportunities() {
                 {fields.map(([k, l, t]) => (
                   <div key={k} className="text-[13px]">
                     <label htmlFor={"opp-" + k} className="block">
-                      {l}
+                      {tx(l)}
                       {requiredKeys.includes(k) || (k === "location" && form.mode === "حضوري") ? " *" : " (اختياري)"}
                     </label>
                     <div className="mt-2">
@@ -607,8 +621,8 @@ function DemoOpportunities() {
                           error={fieldErrors[k]}
                           placeholder={
                             {
-                              start_date: "اختر تاريخ بدء التدريب",
-                              end_date: "اختر تاريخ انتهاء التدريب",
+                              start_date: tx("اختر تاريخ بدء التدريب"),
+                              end_date: tx("اختر تاريخ انتهاء التدريب"),
                               application_deadline: "اختر آخر موعد للتقديم",
                             }[k]
                           }
@@ -650,7 +664,7 @@ function DemoOpportunities() {
                           onChange={(e) => setField(k, e.target.value)}
                         >
                           <option value="">
-                            {k === "mode" ? "اختر نمط التدريب" : k === "period" ? "اختر الفترة" : "اختر التخصص"}
+                            {k === "mode" ? tx("اختر نمط التدريب") : k === "period" ? "اختر الفترة" : "اختر التخصص"}
                           </option>
                           {(k === "mode" ? TRAINING_MODES : k === "period" ? TRAINING_PERIODS : specialtyChoices).map(
                             (x) => (
@@ -674,6 +688,12 @@ function DemoOpportunities() {
                         />
                       )}
                     </div>
+                    {k === "specialization_name" && kind === "workshop" && !specialtyChoices.length && (
+                      <span className="mt-1 block text-[11px] text-amber-700">
+                        الورشات لتخصصي «الهيدروليك والنيوماتيك» و«إلكترونيات صناعية وتحكم». أضف أحدهما إلى تخصصات جهتكم
+                        من «ملف الجهة» أولاً.
+                      </span>
+                    )}
                     {k === "supervisor_id" && !fieldErrors[k] && (
                       <span className="mt-1 block text-[11px] text-slate-500">
                         {form.specialization_name
@@ -685,12 +705,12 @@ function DemoOpportunities() {
                   </div>
                 ))}
                 <div className="sm:col-span-2">
-                  <p className="mb-2 text-[13px] font-semibold">صورة الفرصة التدريبية (اختياري)</p>
+                  <p className="mb-2 text-[13px] font-semibold">{tx("صورة الفرصة التدريبية (اختياري)")}</p>
                   {form.image ? (
                     <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#DCE3ED] bg-[#F8FAFC] p-3">
                       <img
                         src={form.image}
-                        alt="معاينة صورة الفرصة"
+                        alt={tx("معاينة صورة الفرصة")}
                         className="h-24 w-24 rounded-lg object-cover shadow-sm"
                       />
                       <div className="min-w-0 flex-1">
@@ -700,7 +720,7 @@ function DemoOpportunities() {
                           <span dir="ltr">
                             {IMAGE_SIZE} × {IMAGE_SIZE}
                           </span>{" "}
-                          بكسل — تظهر بشكل مناسب في تفاصيل الفرصة وبطاقات الطلاب.
+                          {tx("بكسل — تظهر بشكل مناسب في تفاصيل الفرصة وبطاقات الطلاب. ")}
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           <button
@@ -731,7 +751,7 @@ function DemoOpportunities() {
                     />
                   )}
                 </div>
-                {[["description", "وصف التدريب"]].map(([k, l]) => (
+                {[["description", tx("وصف التدريب")]].map(([k, l]) => (
                   <label key={k} className="sm:col-span-2 text-[13px]">
                     {l}
                     <textarea
@@ -751,7 +771,7 @@ function DemoOpportunities() {
                     if (valid()) M("publish");
                   }}
                 >
-                  نشر الفرصة
+                  {tx("نشر الفرصة ")}
                 </button>
                 <button
                   className={btn}
@@ -781,7 +801,7 @@ function DemoOpportunities() {
                         if (valid()) M("publish");
                       }}
                     >
-                      نشر الفرصة
+                      {tx("نشر الفرصة ")}
                     </button>
                     <button className={btn} onClick={() => M("edit")}>
                       العودة للتعديل
@@ -799,15 +819,15 @@ function DemoOpportunities() {
                             M("start");
                           }}
                         >
-                          بدء التدريب ({waiting})
+                          {tx("بدء التدريب")} ({waiting})
                         </button>
                       ) : null;
                     })()}
                     <button className={btn} onClick={() => M("edit")}>
-                      تعديل الفرصة
+                      {tx("تعديل الفرصة ")}
                     </button>
                     <button className={danger} onClick={() => M("delete")}>
-                      حذف الفرصة
+                      {tx("حذف الفرصة ")}
                     </button>
                   </>
                 )}
@@ -821,7 +841,7 @@ function DemoOpportunities() {
               return (
                 <div className="space-y-4 text-[13px] text-slate-600">
                   <p>
-                    سيبدأ التدريب الآن لجميع الطلاب المقبولين في «
+                    {kind === "workshop" ? "ستبدأ الورشة" : "سيبدأ التدريب"} الآن لجميع الطلاب المقبولين في «
                     <strong className="text-[#103B9B]">{form.title}</strong>» (<strong>{students.length}</strong>{" "}
                     {students.length === 1 ? "طالب" : "طلاب"}).
                   </p>
@@ -839,7 +859,7 @@ function DemoOpportunities() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button className={primary} onClick={startTraining}>
-                      تأكيد بدء التدريب
+                      {tx("تأكيد بدء التدريب ")}
                     </button>
                     <button className={btn} onClick={() => M("detail")}>
                       إلغاء
@@ -853,8 +873,12 @@ function DemoOpportunities() {
               <p>
                 يوجد <strong className="text-[#103B9B]">{dateImpact.count}</strong>{" "}
                 {dateImpact.count === 1
-                  ? "طالب مقبول على هذه الفرصة لم يبدأ تدريبه بعد. سيتغيّر موعد تدريبه تلقائياً ويصله إشعار بالموعد الجديد."
-                  : "طلاب مقبولين على هذه الفرصة لم يبدأ تدريبهم بعد. سيتغيّر موعد تدريبهم تلقائياً ويصلهم إشعار بالموعد الجديد."}
+                  ? tx(
+                      "طالب مقبول على هذه الفرصة لم يبدأ تدريبه بعد. سيتغيّر موعد تدريبه تلقائياً ويصله إشعار بالموعد الجديد.",
+                    )
+                  : tx(
+                      "طلاب مقبولين على هذه الفرصة لم يبدأ تدريبهم بعد. سيتغيّر موعد تدريبهم تلقائياً ويصلهم إشعار بالموعد الجديد.",
+                    )}
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg bg-slate-50 p-3">
@@ -891,15 +915,15 @@ function DemoOpportunities() {
             <>
               <p className="text-[14px] text-slate-600">
                 {modal === "delete"
-                  ? "هل تريد حذف الفرصة؟ لا يمكن التراجع عن الحذف."
-                  : "ستصبح الفرصة متاحة للطلاب للتقديم عليها."}
+                  ? tx("هل تريد حذف الفرصة؟ لا يمكن التراجع عن الحذف.")
+                  : tx("ستصبح الفرصة متاحة للطلاب للتقديم عليها.")}
               </p>
               <div className="mt-5 flex gap-2">
                 <button
                   className={modal === "delete" ? danger : primary}
                   onClick={() => (modal === "delete" ? remove() : save("published"))}
                 >
-                  {modal === "delete" ? "حذف الفرصة" : "تأكيد النشر"}
+                  {modal === "delete" ? tx("حذف الفرصة") : "تأكيد النشر"}
                 </button>
                 <button className={btn} onClick={() => M(modal === "delete" ? "detail" : "edit")}>
                   إلغاء
@@ -919,7 +943,7 @@ function DemoOpportunities() {
           src={cropSrc}
           aspect={IMAGE_ASPECT}
           outputWidth={IMAGE_SIZE}
-          title="اقتصاص صورة الفرصة"
+          title={tx("اقتصاص صورة الفرصة")}
           onCancel={() => setCropSrc("")}
           onConfirm={(data) => {
             F((prev) => ({ ...prev, image: data }));
@@ -942,6 +966,9 @@ function DemoOpportunities() {
   );
 }
 
-export default function Opportunities() {
-  return <DemoOpportunities />;
+export default function Opportunities({ kind = "training" }) {
+  // The organization offers only the other kind: its page is the one to show.
+  if (!myOffers().includes(kind))
+    return <Navigate to={`/training-provider/${kind === "workshop" ? "opportunities" : "workshops"}`} replace />;
+  return <DemoOpportunities kind={kind} />;
 }

@@ -5,13 +5,15 @@
 import { readDemoDb } from "../api/demoMode";
 import {
   completeExternalTraining,
+  courseOfRequest,
   getExternalTrainingRequests,
   returnExternalForm,
   updateExternalEvaluation,
 } from "./externalTrainingRequestsStore";
 import { completeInternalTraining, returnProviderForm, updateInternalEvaluation } from "./internalTrainingForms";
 import { evaluationPassed, getStudentForms, localToday } from "./trainingEvaluation";
-import { getCoursePlan, registeredCourseOf } from "../pages/student/trainingCoursePlan";
+import { getCoursePlan } from "../pages/student/trainingCoursePlan";
+import { courseOfRecord, formOwner, splitCourses } from "./studentCourses";
 
 export const FORM_STATES = ["pending", "returned", "missing", "passed", "failed"];
 
@@ -25,8 +27,9 @@ function externalRows() {
   return getExternalTrainingRequests()
     .filter((item) => item.status === "approved" && String(item.startDate || "") <= localToday())
     .map((item) => {
-      const plan = getCoursePlan(item.specialization, registeredCourseOf(item.studentId));
-      const forms = getStudentForms(item.studentId, plan.codes);
+      const course = courseOfRequest(item);
+      const plan = getCoursePlan(item.specialization, course);
+      const forms = getStudentForms(formOwner(item.studentId, course), plan.codes);
       const current = forms.filter((form) => form.status !== "returned");
       const missing = plan.stages
         ? plan.stages.filter(({ code }) => !current.some((form) => form.code === code)).map((stage) => stage.code)
@@ -37,6 +40,7 @@ function externalRows() {
       return {
         key: `EXT:${item.id}`,
         kind: "external",
+        course,
         sourceId: item.id,
         studentName: item.studentName,
         studentId: item.studentId,
@@ -88,8 +92,9 @@ function internalRows() {
       const o = db.opportunities.find(
         (x) => String(x.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
       );
+      const course = courseOfRecord(a, splitCourses(student?.registered_course));
       const specialization = a.specialization_name || student?.specialization_name || o?.specialization_name || "";
-      const plan = getCoursePlan(specialization, student?.registered_course);
+      const plan = getCoursePlan(specialization, course);
       const form = a.provider_form;
       const forms = form ? [{ key: `APP:${a.id}`, code: "", ...form }] : [];
       const missing = !form || form.status === "returned";
@@ -98,6 +103,7 @@ function internalRows() {
       return {
         key: `APP:${a.id}`,
         kind: "internal",
+        course,
         sourceId: a.id,
         studentName: a.student_name || student?.full_name || "طالب",
         studentId: a.student_university_id || student?.university_id,

@@ -2,6 +2,7 @@ import {
   getActiveProviderOrganization,
   updateActiveProviderOrganization,
 } from "../../services/providerOrganization.js";
+import { offerLock, offersOf } from "../../services/providerOffers";
 import { isRecord, readJson, writeJson } from "../../services/storage";
 export const PROFILE_KEY = "cis-provider-profile-v1";
 export const PROFILE_EVENT = "cis-provider-profile-updated";
@@ -30,6 +31,7 @@ const EMPTY_PROFILE = {
   capacity: 0,
   bio: "",
   specialties: [],
+  offers: offersOf(null),
   logoName: "",
 };
 
@@ -44,6 +46,7 @@ export function getProviderProfile() {
         organizationId: organization.id,
         name: organization.name || "",
         activity: organization.type || "",
+        offers: offersOf(organization),
         location: organization.location || organization.city || "",
         email: organization.email || "",
         phone: organization.phone || organization.contact_phone || "",
@@ -70,9 +73,12 @@ export function getProviderProfile() {
 export async function saveProviderProfile(patch) {
   const next = { ...getProviderProfile(), ...patch };
   if (!canStore()) throw Error("storage-unavailable");
+  const removed = getProviderProfile().offers.filter((kind) => !next.offers.includes(kind));
+  if (removed.some((kind) => offerLock(activeId(), kind))) throw Error("offer-locked");
   await updateActiveProviderOrganization({
     name: next.name,
     type: next.activity,
+    offers: next.offers,
     location: next.location,
     city: next.location,
     address: "",

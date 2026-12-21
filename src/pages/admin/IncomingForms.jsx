@@ -183,6 +183,7 @@ export default function IncomingForms() {
                   {[
                     ["الرقم الجامعي", row.studentId],
                     ["التخصص", row.specialization],
+                    ["المساق", row.course],
                     ["المادة", row.plan.codes.join(" / ")],
                     ["جهة التدريب", row.organizationName],
                     ["القسم", row.department],
@@ -272,7 +273,11 @@ export default function IncomingForms() {
                 ) : (
                   <button
                     className={`${button} mt-5 border-[#103B9B] text-[#103B9B]`}
-                    onClick={() => navigate(`/admin/students/${encodeURIComponent(row.studentId)}`)}
+                    onClick={() =>
+                      navigate(
+                        `/admin/students/${encodeURIComponent(row.studentId)}?course=${encodeURIComponent(row.course)}`,
+                      )
+                    }
                   >
                     <ExternalLink size={14} /> تفاصيل الطالب
                   </button>
@@ -444,9 +449,9 @@ export default function IncomingForms() {
                             )}
                           </div>
                           <p className="mt-1.5 text-xs text-slate-500">
-                            {item.studentId} · {item.specialization} · {item.plan.codes.join(" / ")} ·{" "}
+                            {item.studentId} · {item.specialization} · {item.course} · {item.plan.codes.join(" / ")} ·{" "}
                             <span className={item.kind === "internal" ? "text-[#103B9B]" : "text-[#B45309]"}>
-                              {item.kind === "internal" ? "ترفعها جهة التدريب" : "تدريب خارجي — يرفعها الطالب"}
+                              {item.kind === "internal" ? "ترفعها جهة التدريب" : "جهة خارجية — يرفعها الطالب"}
                             </span>
                           </p>
                           <p className="mt-1 text-xs text-slate-400">

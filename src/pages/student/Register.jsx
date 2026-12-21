@@ -25,6 +25,7 @@ import {
   isUniversityIdTaken,
   registerStudent,
 } from "../../services/studentRegistrations";
+import { joinCourses, splitCourses } from "../../services/studentCourses";
 
 // Same layout as the training-provider registration: data sections first, then the login account.
 const STEPS = [
@@ -84,6 +85,15 @@ export default function StudentRegister() {
     const options = coursesForSpecialty(specialty);
     setForm((current) => ({ ...current, specialty, course: options.length === 1 ? options[0] : "" }));
     setErrors((current) => ({ ...current, specialty: "", course: "", general: "" }));
+  };
+
+  // Several courses can be taken in the same semester; they are kept in the list's order.
+  const toggleCourse = (course) => {
+    const chosen = splitCourses(form.course);
+    updateField(
+      "course",
+      joinCourses(courses.filter((item) => (item === course ? !chosen.includes(item) : chosen.includes(item)))),
+    );
   };
 
   // Changing the university re-checks the ID, since IDs are unique per university.
@@ -302,17 +312,53 @@ export default function StudentRegister() {
                   label="المساق"
                   required
                   error={errors.course}
-                  hint={!errors.course && !form.specialty ? "اختر التخصص أولاً لتظهر مساقاته." : ""}
+                  hint={
+                    errors.course
+                      ? ""
+                      : !form.specialty
+                        ? "اختر التخصص أولاً لتظهر مساقاته."
+                        : courses.length > 1
+                          ? "يمكنك اختيار أكثر من مساق في نفس الفصل."
+                          : ""
+                  }
                 >
-                  <IconSelect
-                    icon={BookOpen}
-                    value={form.course}
-                    onChange={(v) => updateField("course", v)}
-                    placeholder={form.specialty ? "اختر المساق" : "اختر التخصص أولاً"}
-                    options={courses}
-                    disabled={!form.specialty}
-                    error={errors.course}
-                  />
+                  {courses.length > 1 ? (
+                    <div role="group" aria-label="المساق" className="flex flex-wrap gap-2">
+                      {courses.map((course) => {
+                        const checked = splitCourses(form.course).includes(course);
+                        return (
+                          <label
+                            key={course}
+                            className={`flex h-11 flex-auto cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 text-[13px] transition ${
+                              checked
+                                ? "border-[#103B9B] bg-[#EEF3FF] font-semibold text-[#103B9B]"
+                                : errors.course
+                                  ? "border-red-400 bg-white text-[#172338]"
+                                  : "border-[#D7DFEB] bg-white text-[#172338] hover:border-[#103B9B]"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleCourse(course)}
+                              className="h-4 w-4 shrink-0 accent-[#103B9B]"
+                            />
+                            {course}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <IconSelect
+                      icon={BookOpen}
+                      value={form.course}
+                      onChange={(v) => updateField("course", v)}
+                      placeholder={form.specialty ? "اختر المساق" : "اختر التخصص أولاً"}
+                      options={courses}
+                      disabled={!form.specialty}
+                      error={errors.course}
+                    />
+                  )}
                 </Field>
               </div>
             </FormSection>

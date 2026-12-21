@@ -1,3 +1,4 @@
+import { activeKind, browsePath, formOwner, getActiveCourse, tx } from "../../services/studentCourses";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -106,6 +107,8 @@ export default function Certificate() {
   const liveTraining = useApi(fetchCurrentTraining, [], null);
   const profile = useApi(fetchProfile, [], null).data;
   const { user, studentId } = snapshot;
+  const activeCourse = getActiveCourse();
+  const inWorkshop = activeKind() === "workshop";
   // The live request first (training / accepted / under review), newest first — never an older closed one.
   const rankOf = (row) => {
     const st = String(row.backendStatus || "");
@@ -165,36 +168,23 @@ export default function Certificate() {
     progress && progress.trainingCompleted && progress.evaluationCompleted && passed === true,
   );
   const failedTraining = Boolean(progress && progress.trainingCompleted && passed === false);
-  const workshopReports = /ورشة هندسية/.test(String(profile?.registered_course || "")) && !isExternal;
   const formUploaded =
     isExternal &&
     getStudentForms(
-      String(profile?.university_id || studentId),
-      getCoursePlan(progress?.major, profile?.registered_course || profile?.training_type || user?.registered_course)
-        .codes,
+      formOwner(profile?.university_id || studentId, activeCourse),
+      getCoursePlan(progress?.major, activeCourse || profile?.training_type || user?.registered_course).codes,
     ).length > 0;
 
   const requirements = progress
     ? [
-        ...(workshopReports
-          ? [
-              {
-                label: `تقديم ${progress.requiredReports} تقارير أسبوعية على الأقل`,
-                completed: progress.weeklyReports >= progress.requiredReports || progress.trainingCompleted,
-              },
-            ]
-          : []),
-        training?.isWorkshopCourse
-          ? { label: "حضور الورشة الهندسية", completed: training.status !== "not_started" }
-          : isExternal
-            ? { label: "رفع استمارة التقييم الموقّعة والمختومة", completed: formUploaded || progress.trainingCompleted }
-            : {
-                label: "استلام استمارة التقييم من جهة التدريب",
-                completed:
-                  ["submitted", "approved"].includes(training?.providerFormStatus) || progress.trainingCompleted,
-              },
+        isExternal
+          ? { label: "رفع استمارة التقييم الموقّعة والمختومة", completed: formUploaded || progress.trainingCompleted }
+          : {
+              label: "استلام استمارة التقييم من جهة التدريب",
+              completed: ["submitted", "approved"].includes(training?.providerFormStatus) || progress.trainingCompleted,
+            },
         { label: "مراجعة المشرف الأكاديمي واعتماد النتيجة", completed: progress.evaluationCompleted },
-        { label: "إنهاء التدريب", completed: progress.trainingCompleted },
+        { label: tx("إنهاء التدريب"), completed: progress.trainingCompleted },
       ]
     : [];
 
@@ -210,7 +200,10 @@ export default function Certificate() {
     if (!isCertificateReady || !certificate || downloading) return;
     setDownloading(true);
     try {
-      await downloadElementAsPdf(certificate, `شهادة التدريب الميداني - ${studentName}.pdf`);
+      await downloadElementAsPdf(
+        certificate,
+        `${inWorkshop ? "شهادة الورشة الهندسية" : "شهادة التدريب الميداني"} - ${studentName}.pdf`,
+      );
     } catch (error) {
       console.error("Certificate PDF failed", error);
     } finally {
@@ -219,7 +212,7 @@ export default function Certificate() {
   };
   const plan = getCoursePlan(
     progress?.major || user?.specialization_name,
-    profile?.registered_course || profile?.training_type || user?.registered_course,
+    activeCourse || profile?.training_type || user?.registered_course,
   );
   const evaluation = training?.evaluation || training?.finalEvaluation || null;
   const rawResult = String(evaluation?.result || evaluation?.decision || "").toLowerCase();
@@ -264,24 +257,26 @@ export default function Certificate() {
                 الشهادة
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
-                شهادة إنجاز التدريب الميداني الصادرة عن جهة التدريب
+                {inWorkshop ? "شهادة إنجاز الورشة الهندسية" : "شهادة إنجاز التدريب الميداني"} الصادرة عن جهة التدريب
               </p>
             </header>
 
             {applicationState === "not_applied" && (
               <EmptyState
                 icon={FileText}
-                title="لم تقدّم طلب تدريب بعد"
-                description="بعد تقديم طلب التدريب والحصول على الموافقات اللازمة، ستظهر هنا حالة تدريبك ومتطلبات إصدار الشهادة."
-                action="استكشاف فرص التدريب"
-                onAction={() => navigate("/student/opportunities")}
+                title={tx("لم تقدّم طلب تدريب بعد")}
+                description={tx(
+                  "بعد تقديم طلب التدريب والحصول على الموافقات اللازمة، ستظهر هنا حالة تدريبك ومتطلبات إصدار الشهادة.",
+                )}
+                action={tx("استكشاف فرص التدريب")}
+                onAction={() => navigate(browsePath())}
               />
             )}
 
             {applicationState === "pending" && (
               <EmptyState
                 icon={Clock3}
-                title="طلب التدريب قيد المراجعة"
+                title={tx("طلب التدريب قيد المراجعة")}
                 description="لا يمكن إصدار شهادة التدريب في هذه المرحلة. ستظهر تفاصيل التدريب ومتطلبات الشهادة بعد صدور قرار القبول."
                 action="متابعة حالة طلبي"
                 onAction={() => navigate("/student/applications")}
@@ -291,7 +286,7 @@ export default function Certificate() {
             {applicationState === "rejected" && (
               <EmptyState
                 icon={XCircle}
-                title="لم تتم الموافقة على طلب التدريب"
+                title={tx("لم تتم الموافقة على طلب التدريب")}
                 description="لا يوجد تدريب معتمد مرتبط بطلبك حاليًا، لذلك لا تتوفر شهادة تدريب. يمكنك مراجعة تفاصيل الطلب لمعرفة القرار."
                 action="عرض تفاصيل الطلب"
                 onAction={() => navigate("/student/applications")}
@@ -301,8 +296,10 @@ export default function Certificate() {
             {applicationState === "accepted" && !training && (
               <EmptyState
                 icon={GraduationCap}
-                title="تم قبول طلب التدريب"
-                description="تمت الموافقة على طلبك، لكن لم يتم إنشاء سجل التدريب أو تسجيل بدء التدريب بعد. ستظهر متطلبات الشهادة عند تفعيل سجل التدريب."
+                title={tx("تم قبول طلب التدريب")}
+                description={tx(
+                  "تمت الموافقة على طلبك، لكن لم يتم إنشاء سجل التدريب أو تسجيل بدء التدريب بعد. ستظهر متطلبات الشهادة عند تفعيل سجل التدريب.",
+                )}
                 action="عرض حالة طلبي"
                 onAction={() => navigate("/student/applications")}
               />
@@ -311,8 +308,10 @@ export default function Certificate() {
             {applicationState === "accepted" && failedTraining && (
               <EmptyState
                 icon={XCircle}
-                title="لم تجتز تقييم التدريب"
-                description={`انتهى تدريبك لدى ${progress.organization}، لكن نتيجة التقييم لم تستوفِ شرط النجاح، لذلك لم تصدر شهادة إنجاز التدريب. راجع ملاحظات المشرف الأكاديمي في صفحة تدريبي.`}
+                title={tx("لم تجتز تقييم التدريب")}
+                description={tx(
+                  `انتهى تدريبك لدى ${progress.organization}، لكن نتيجة التقييم لم تستوفِ شرط النجاح، لذلك لم تصدر شهادة إنجاز التدريب. راجع ملاحظات المشرف الأكاديمي في صفحة تدريبي.`,
+                )}
                 action="عرض النتيجة في تدريبي"
                 onAction={() => navigate("/student/training-profile")}
               />
@@ -321,9 +320,10 @@ export default function Certificate() {
             {applicationState === "accepted" && training && !isCertificateReady && !failedTraining && progress && (
               <section className="rounded-xl border border-[#E0E5EC] bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-[18px] font-bold text-[#172033]">شهادة إنجاز التدريب</h2>
+                  <h2 className="text-[18px] font-bold text-[#172033]">{tx("شهادة إنجاز التدريب")}</h2>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 py-1.5 text-[11px] font-semibold text-[#64748B]">
-                    <LockKeyhole size={14} /> {training.status === "not_started" ? "لم يبدأ التدريب" : "غير متاحة بعد"}
+                    <LockKeyhole size={14} />{" "}
+                    {training.status === "not_started" ? tx("لم يبدأ التدريب") : "غير متاحة بعد"}
                   </span>
                 </div>
 
@@ -339,7 +339,7 @@ export default function Certificate() {
                   <Info size={19} className="mt-0.5 shrink-0" />
                   <p className="text-[12px] leading-6">
                     {training.status === "not_started"
-                      ? "يبدأ تدريبك في موعده، وتصدر الشهادة بعد اعتماد نتيجة استمارة التقييم في نهاية التدريب."
+                      ? tx("يبدأ تدريبك في موعده، وتصدر الشهادة بعد اعتماد نتيجة استمارة التقييم في نهاية التدريب.")
                       : "تصبح الشهادة متاحة للتحميل فور اعتماد المشرف الأكاديمي لنتيجة استمارة التقييم."}
                   </p>
                 </div>
@@ -381,17 +381,15 @@ export default function Certificate() {
                     </div>
                     <p className="mt-5 text-[13px] text-[#64748B]">جامعة الأزهر - كلية الدراسات المتوسطة</p>
                     <h2 className="mt-6 text-[24px] font-bold leading-relaxed text-[#103B9B] sm:text-[32px]">
-                      شهادة إنجاز التدريب الميداني
+                      {inWorkshop ? "شهادة إنجاز الورشة الهندسية" : "شهادة إنجاز التدريب الميداني"}
                     </h2>
                     <p className="mx-auto mt-5 max-w-[660px] text-[16px] leading-9 text-[#172033] sm:text-[18px]">
-                      تشهد{" "}
-                      <strong className="text-[#103B9B]">
-                        {training?.isWorkshopCourse ? "كلية الدراسات المتوسطة" : progress.organization}
-                      </strong>{" "}
-                      أن الطالب/ة <strong className="text-[#103B9B]">{studentName}</strong>{" "}
-                      {training?.isWorkshopCourse ? (
+                      تشهد <strong className="text-[#103B9B]">{progress.organization}</strong> أن الطالب/ة{" "}
+                      <strong className="text-[#103B9B]">{studentName}</strong>{" "}
+                      {inWorkshop ? (
                         <>
-                          أتمّ/ت الورشة الهندسية «{training.opportunity}» في تخصص {progress.major}
+                          أتمّ/ت الورشة «{String(training.opportunity || "").replace("ورشة مقترحة — ", "")}» في تخصص{" "}
+                          {progress.major}
                         </>
                       ) : (
                         <>أتمّ/ت التدريب في تخصص {progress.major}</>
@@ -400,7 +398,7 @@ export default function Certificate() {
                     </p>
                     <div className="mx-auto mt-12 grid max-w-[640px] grid-cols-2 gap-5 text-[12px] text-[#64748B]">
                       <div className="text-right">
-                        <p>{training?.isWorkshopCourse ? "ختم الكلية" : "ختم جهة التدريب"}</p>
+                        <p>ختم جهة التدريب</p>
                         <p className="mt-5 tracking-[3px] text-[#94A3B8]">---------------</p>
                       </div>
                       <div className="text-left">
@@ -419,9 +417,7 @@ export default function Certificate() {
                     <CheckCircle2 size={16} /> جاهزة للتحميل
                   </span>
                   <p className="mt-4 text-[12px] leading-7 text-[#64748B]">
-                    {training?.isWorkshopCourse
-                      ? "أُصدرت الشهادة بعد تقييم المشرف الأكاديمي في الورشة الهندسية."
-                      : "أُصدرت الشهادة بعد اعتماد المشرف الأكاديمي لاستمارة التقييم والنتيجة."}
+                    أُصدرت الشهادة بعد اعتماد المشرف الأكاديمي لاستمارة التقييم والنتيجة.
                   </p>
                   <button
                     data-tadreeb-motion="button"

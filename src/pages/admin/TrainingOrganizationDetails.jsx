@@ -1,3 +1,4 @@
+import { offersOf, offersText } from "../../services/providerOffers";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -96,6 +97,7 @@ export default function TrainingOrganizationDetails() {
     // Anything else (added later from the provider's profile) is shown only once it has a value.
     return [
       { label: "نوع الجهة", value: valueOrDash(organization.type || organization.sector), Icon: Tag },
+      { label: "ما تقدّمه الجهة", value: offersText(offersOf(organization)), Icon: BriefcaseBusiness },
       {
         label: "التخصصات المقدمة",
         value: joinValues(organization.specializations || organization.specialization),

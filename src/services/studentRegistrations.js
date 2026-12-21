@@ -4,6 +4,7 @@
 import { DEMO_USERS, readDemoDb, writeDemoDb } from "../api/demoMode";
 import { PROVIDER_SPECIALTIES, sameSpecialty } from "../constants/providerSpecialties";
 import { pushRoleNotification } from "./roleNotifications";
+import { courseKind, splitCourses, withCourse } from "./studentCourses";
 import { isList, isRecord, readJson, writeJson } from "./storage";
 
 const KEY = "tadreeb-student-registrations-v1";
@@ -17,7 +18,7 @@ const DEFAULT_UNIVERSITY = UNIVERSITIES[0];
 
 export const STUDENT_SPECIALTIES = PROVIDER_SPECIALTIES;
 
-/** The training course(s) a specialty can register in; the form asks for the course after the specialty. */
+/** The course(s) a specialty can register in. A student may take several of them in the same semester. */
 export function coursesForSpecialty(specialty) {
   if (!specialty) return [];
   if (sameSpecialty(specialty, "التصميم والمونتاج")) return ["تدريب ميداني 1", "تدريب ميداني 2"];
@@ -145,15 +146,20 @@ export function approveStudentRegistration(id) {
       status: "active",
     },
   ];
+  const courses = splitCourses(item.course);
+  const kinds = new Set(courses.map(courseKind));
   // Welcome notice in the student's own notifications (the demo shows it to this student only).
   db.notifications = [
     {
       id: (db.notifications || []).reduce((max, n) => Math.max(max, Number(n.id) || 0), 0) + 1,
       student: userId,
       title: "تم قبول طلب تسجيلك في بوابة التدريب الميداني",
-      message: `مرحباً ${item.fullName}، تم تفعيل حسابك في مساق ${item.course}. يمكنك الآن تصفح فرص التدريب والتقديم عليها.`,
+      message: `مرحباً ${item.fullName}، تم تفعيل حسابك في ${courses.length > 1 ? "المساقات" : "مساق"}: ${courses.join(" و")}. يمكنك الآن تصفح ${[kinds.has("training") && "فرص التدريب", kinds.has("workshop") && "الورشات"].filter(Boolean).join(" و")} والتقديم عليها.`,
       kind: "announcement",
-      target_path: "/student/opportunities",
+      target_path: withCourse(
+        courseKind(courses[0]) === "workshop" ? "/student/workshops" : "/student/opportunities",
+        courses[0],
+      ),
       is_read: false,
       created_at: new Date().toISOString(),
     },
@@ -192,17 +198,13 @@ export function rejectStudentRegistration(id, reviewNote) {
 }
 
 /**
- * The newest registration matching this university ID (or email) and password, if any.
+ * The newest registration matching this university ID and password, if any.
  * Login uses it to let approved students in and to explain a pending or rejected request.
  */
-export function findStudentRegistration(identifier, password) {
-  const value = String(identifier || "")
-    .trim()
-    .toLowerCase();
+export function findStudentRegistration(universityId, password) {
   return (
-    getStudentRegistrations().find(
-      (item) => (sameId(item.universityId, value) || item.email === value) && item.password === password,
-    ) || null
+    getStudentRegistrations().find((item) => sameId(item.universityId, universityId) && item.password === password) ||
+    null
   );
 }
 

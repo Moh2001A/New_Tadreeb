@@ -13,6 +13,7 @@ import RegistrationReviewModal, { RegistrationStatusBadge, formatRegistrationDat
 import { STUDENT_REGISTRATIONS_EVENT, getStudentRegistrations } from "../../services/studentRegistrations";
 
 const pendingRegistrations = () => getStudentRegistrations().filter((item) => item.status === "pending");
+const studentPath = (s) => `/admin/students/${encodeURIComponent(s.id)}?course=${encodeURIComponent(s.courseName)}`;
 export default function Students() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -171,15 +172,15 @@ export default function Students() {
         <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
           <MobileRows
             rows={filtered.map((s) => ({
-              key: s.id,
+              key: s.rowKey,
               title: s.name,
               badge: (
                 <span className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] ${stageColor(s)}`}>
                   {stageLabel(s)}
                 </span>
               ),
-              details: [s.id, s.major, s.organization],
-              onClick: () => navigate(`/admin/students/${encodeURIComponent(s.id)}`, { state: { student: s } }),
+              details: [s.id, s.major, s.course, s.organization],
+              onClick: () => navigate(studentPath(s), { state: { student: s } }),
             }))}
           />
           <div className="hidden overflow-x-auto md:block">
@@ -195,7 +196,7 @@ export default function Students() {
               </thead>
               <tbody>
                 {filtered.map((s) => (
-                  <tr key={s.id} className="border-t border-[#E0E7F2] hover:bg-slate-50">
+                  <tr key={s.rowKey} className="border-t border-[#E0E7F2] hover:bg-slate-50">
                     <td className="px-4 py-4">
                       {s.name}
                       <div className="mt-1 text-xs text-slate-500">{s.id}</div>
@@ -207,7 +208,11 @@ export default function Students() {
                     ))}
                     <td className="px-4 py-4">
                       {s.organization}
-                      {s.source === "external" && <div className="mt-1 text-[11px] text-[#B45309]">تدريب خارجي</div>}
+                      {s.source === "external" && (
+                        <div className="mt-1 text-[11px] text-[#B45309]">
+                          {s.kind === "workshop" ? "ورشة مقترحة" : "تدريب خارجي"}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-4">
                       <span
@@ -225,9 +230,7 @@ export default function Students() {
                       <button
                         type="button"
                         className={viewButtonClass}
-                        onClick={() =>
-                          navigate(`/admin/students/${encodeURIComponent(s.id)}`, { state: { student: s } })
-                        }
+                        onClick={() => navigate(studentPath(s), { state: { student: s } })}
                       >
                         <Eye size={15} aria-hidden="true" /> عرض
                       </button>

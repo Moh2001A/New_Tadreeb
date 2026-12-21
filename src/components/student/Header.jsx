@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PortalHeader from "../shared/PortalHeader";
+import { CourseSwitch } from "./CourseScope";
 import { useNavigate } from "react-router-dom";
 import { clearActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getCurrentUser } from "../../api/auth";
@@ -48,19 +49,22 @@ export default function Header() {
   }, [userKey]);
 
   return (
-    <PortalHeader
-      role="student"
-      name={displayName}
-      subtitle="طالب"
-      initials={initials || "ط"}
-      avatar={avatar}
-      toggleEvent="toggle-student-sidebar"
-      logoutPath="/student/login"
-      onLogout={() => {
-        clearActiveStudentId();
-        navigate("/student/login");
-      }}
-      onUnavailable={(name) => window.dispatchEvent(new CustomEvent("portal-unavailable", { detail: name }))}
-    />
+    <>
+      <PortalHeader
+        role="student"
+        name={displayName}
+        subtitle="طالب"
+        initials={initials || "ط"}
+        avatar={avatar}
+        toggleEvent="toggle-student-sidebar"
+        logoutPath="/student/login"
+        onLogout={() => {
+          clearActiveStudentId();
+          navigate("/student/login");
+        }}
+        onUnavailable={(name) => window.dispatchEvent(new CustomEvent("portal-unavailable", { detail: name }))}
+      />
+      <CourseSwitch />
+    </>
   );
 }

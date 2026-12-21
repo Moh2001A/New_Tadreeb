@@ -23,7 +23,7 @@ export function getCurrentUser() {
   return getTokens()?.demo ? readJson(USER_KEY, null, { accept: isRecord }) : null;
 }
 
-/** FR-01: log in with the university ID / username or the email. */
+/** FR-01: log in with the university ID (students), the employee number (supervisor) or the email (providers). */
 export async function login(username, password) {
   const identifier = String(username).trim().toLowerCase();
   const demoAccount = DEMO_USERS.find(
@@ -62,7 +62,9 @@ export async function login(username, password) {
 
   const registeredAccount = findRegisteredProviderAccount(identifier);
   if (!registeredAccount || registeredAccount.password !== password) {
-    throw new Error("بيانات الدخول غير صحيحة. تحقق من البريد الإلكتروني وكلمة المرور.");
+    throw new Error(
+      `بيانات الدخول غير صحيحة. تحقق من ${identifier.includes("@") ? "البريد الإلكتروني" : "الرقم الجامعي"} وكلمة المرور.`,
+    );
   }
 
   const organization = getOrganization(registeredAccount.organizationId);

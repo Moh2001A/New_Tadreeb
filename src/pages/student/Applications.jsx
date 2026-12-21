@@ -4,6 +4,8 @@ import {
   getStudentExternalTrainingRequest,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
 } from "../../services/externalTrainingRequestsStore";
+import { browsePath, getActiveCourse, tx } from "../../services/studentCourses";
+import { selectOpportunity } from "./studentApplicationDraft";
 import { useNavigate } from "react-router-dom";
 import { useApi } from "../../api/useApi";
 import { fetchMyApplications, withdrawApplication } from "../../api/student";
@@ -83,9 +85,12 @@ export default function Applications() {
   const navigate = useNavigate();
   const user = getCurrentUser() || {};
   const studentId = user.university_id || user.username || user.student_id || user.studentId;
-  const [external, setExternal] = useState(() => (studentId ? getStudentExternalTrainingRequest(studentId) : null));
+  const [external, setExternal] = useState(() =>
+    studentId ? getStudentExternalTrainingRequest(studentId, getActiveCourse()) : null,
+  );
   useEffect(() => {
-    const refresh = () => setExternal(studentId ? getStudentExternalTrainingRequest(studentId) : null);
+    const refresh = () =>
+      setExternal(studentId ? getStudentExternalTrainingRequest(studentId, getActiveCourse()) : null);
     refresh();
     window.addEventListener(EXTERNAL_TRAINING_REQUESTS_EVENT, refresh);
     window.addEventListener("storage", refresh);
@@ -166,13 +171,13 @@ export default function Applications() {
             </nav>
             <header className="mb-6 text-right">
               <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">طلبي</h1>
-              <p className="mt-2 text-[14px] text-[#94A3B8]">تابع حالة طلب التدريب الحالي.</p>
+              <p className="mt-2 text-[14px] text-[#94A3B8]">{tx("تابع حالة طلب التدريب الحالي.")}</p>
             </header>
 
             {external && (
               <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold">طلب اعتماد فرصة خارجية</h2>
+                  <h2 className="text-lg font-bold">{tx("طلب اعتماد فرصة خارجية")}</h2>
                   <span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#103B9B]">
                     {external.statusLabel}
                   </span>
@@ -188,11 +193,11 @@ export default function Applications() {
                 {external.status === "approved" && (
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-4">
                     <p className="text-sm text-emerald-700">
-                      تم اعتماد الفرصة.{" "}
+                      {tx("تم اعتماد الفرصة.")}{" "}
                       {String(external.startDate || "") <=
                       new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-                        ? "بدأ تدريبك بتاريخ"
-                        : "يبدأ تدريبك بتاريخ"}{" "}
+                        ? tx("بدأ تدريبك بتاريخ")
+                        : tx("يبدأ تدريبك بتاريخ")}{" "}
                       <b dir="ltr">{external.startDate}</b> لدى {external.organizationName}.
                     </p>
                     <button
@@ -205,20 +210,22 @@ export default function Applications() {
                   </div>
                 )}
                 {["pending", "under_review"].includes(external.status) && (
-                  <p className="mt-4 text-sm text-[#64748B]">لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.</p>
+                  <p className="mt-4 text-sm text-[#64748B]">
+                    {tx("لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.")}
+                  </p>
                 )}
                 {["needs_changes", "rejected"].includes(external.status) && (
                   <button
                     onClick={() =>
                       navigate(
                         external.status === "needs_changes"
-                          ? "/student/opportunities?propose=edit"
-                          : "/student/opportunities?propose=new",
+                          ? `${browsePath()}?propose=edit`
+                          : `${browsePath()}?propose=new`,
                       )
                     }
                     className="mt-4 rounded-lg border border-[#103B9B] px-4 py-2 text-sm text-[#103B9B]"
                   >
-                    {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : "اقتراح فرصة أخرى"}
+                    {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : tx("اقتراح فرصة أخرى")}
                   </button>
                 )}
               </section>
@@ -239,25 +246,27 @@ export default function Applications() {
                   <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#103B9B]">
                     <FileText size={24} />
                   </span>
-                  <h2 className="m-0 text-[20px] font-bold text-[#172033]">لم تقدّمي طلب تدريب بعد</h2>
+                  <h2 className="m-0 text-[20px] font-bold text-[#172033]">{tx("لم تقدّمي طلب تدريب بعد")}</h2>
                   <p className="mt-4 text-[14px] text-[#94A3B8]">
-                    ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا.
+                    {tx("ابدئي باختيار فرصة تناسب تخصصك، ثم أرسلي طلبك وتابعيه من هنا. ")}
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
                     <button
                       data-tadreeb-motion="button"
                       type="button"
-                      onClick={() => navigate("/student/opportunities")}
+                      onClick={() => navigate(browsePath())}
                       className="inline-flex h-[44px] items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] active:translate-y-0 motion-reduce:transform-none"
                     >
-                      استكشاف فرص التدريب
+                      {tx("استكشاف فرص التدريب ")}
                     </button>
                   </div>
                 </section>
                 <section className="mt-5 rounded-xl bg-[#EAF0FF] p-5 text-right">
                   <h3 className="mb-2 text-sm font-bold text-[#103B9B]">طلب واحد في كل مرة</h3>
                   <p className="m-0 text-[13px] leading-7 text-[#52627B]">
-                    يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. استكشفي الفرص المتاحة واختاري الفرصة الأنسب
+                    {tx(
+                      "يمكنك التقديم على فرصة واحدة فقط حتى يصدر القرار بشأنها. استكشفي الفرص المتاحة واختاري الفرصة الأنسب ",
+                    )}
                     لتخصصك.
                   </p>
                 </section>
@@ -266,7 +275,7 @@ export default function Applications() {
               <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="m-0 text-[18px] font-bold text-[#172033]">
-                    {application.opportunityTitle || application.organizationName || "طلب التدريب"}
+                    {application.opportunityTitle || application.organizationName || tx("طلب التدريب")}
                   </h2>
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold ${
@@ -298,7 +307,7 @@ export default function Applications() {
                     <div className="text-[13px] leading-6">
                       <p className="m-0 font-bold">تهانينا، تم قبول طلبك</p>
                       <p className="m-0">
-                        تبدأ فترة التدريب بتاريخ {formatDate(startDate)}، تواصلي مع المشرف قبل اليوم الأول.
+                        {tx("تبدأ فترة التدريب بتاريخ")} {formatDate(startDate)}، تواصلي مع المشرف قبل اليوم الأول.
                       </p>
                     </div>
                   </div>
@@ -322,9 +331,9 @@ export default function Applications() {
                 <div className="grid grid-cols-1 gap-x-8 gap-y-6 py-1 sm:grid-cols-3">
                   <Detail label="جهة التدريب" value={application.organizationName} />
                   <Detail label="التخصص" value={application.specialization || "برمجيات وقواعد بيانات"} />
-                  <Detail label="ساعات التدريب" value={typeof hours === "number" ? `${hours} ساعة` : hours} />
+                  <Detail label={tx("ساعات التدريب")} value={typeof hours === "number" ? `${hours} ساعة` : hours} />
                   <Detail label="تاريخ التقديم" value={formatDate(submitted)} />
-                  <Detail label="بداية التدريب" value={startDate ? formatDate(startDate) : "تُحدد عند القبول"} />
+                  <Detail label={tx("بداية التدريب")} value={startDate ? formatDate(startDate) : "تُحدد عند القبول"} />
                   <Detail label="الموقع" value={application.location || "غزة - الرمال"} />
                 </div>
 
@@ -341,10 +350,10 @@ export default function Applications() {
                   {rejected && (
                     <button
                       data-tadreeb-motion="button"
-                      onClick={() => navigate("/student/opportunities")}
+                      onClick={() => navigate(browsePath())}
                       className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-md motion-reduce:transform-none"
                     >
-                      استعراض فرص أخرى <ArrowLeft size={16} />
+                      {tx("استعراض فرص أخرى")} <ArrowLeft size={16} />
                     </button>
                   )}
                   {canWithdraw && (
@@ -363,14 +372,13 @@ export default function Applications() {
                   <button
                     data-tadreeb-motion="button"
                     type="button"
-                    onClick={() =>
-                      navigate("/student/opportunities/details", {
-                        state: { opportunityId: application.opportunityId },
-                      })
-                    }
+                    onClick={() => {
+                      selectOpportunity(application.opportunityId);
+                      navigate(`${browsePath()}/details`);
+                    }}
                     className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-5 py-3 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none"
                   >
-                    عرض تفاصيل الفرصة
+                    {tx("عرض تفاصيل الفرصة ")}
                   </button>
                 </div>
               </section>

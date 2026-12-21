@@ -1,9 +1,10 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useEffect, useMemo, useState } from "react";
+import { activeKind, browsePath, getActiveCourse, tx } from "../../services/studentCourses";
 import { selectOpportunity } from "./studentApplicationDraft";
 import { useApi } from "../../api/useApi";
 import { fetchApplyEligibility, fetchOpportunities } from "../../api/student";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import {
@@ -58,11 +59,12 @@ function OpportunityImage({ src, title }) {
   );
 }
 
-function ProposalModal({ onClose }) {
+/** `organization`: a suggested organization the student chose, to start the form with its details. */
+function ProposalModal({ onClose, organization }) {
   const user = getCurrentUser() || {};
   const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
-  const previous = studentId ? getStudentExternalTrainingRequest(studentId) : null;
-  const editing = previous?.status === "needs_changes" ? previous : null;
+  const previous = studentId ? getStudentExternalTrainingRequest(studentId, getActiveCourse()) : null;
+  const editing = !organization && previous?.status === "needs_changes" ? previous : null;
   const [form, setForm] = useState(
     editing
       ? {
@@ -78,12 +80,12 @@ function ProposalModal({ onClose }) {
           notes: editing.notes || "",
         }
       : {
-          organizationName: "",
-          organizationType: "مستشفى",
-          department: "",
-          location: "",
-          contactPerson: "",
-          contactPhone: "",
+          organizationName: organization?.name || "",
+          organizationType: organization?.type || "مستشفى",
+          department: organization?.field || "",
+          location: organization?.location || "",
+          contactPerson: organization?.contactPerson || "",
+          contactPhone: sanitizeMobile(organization?.phone),
           startDate: "",
           endDate: "",
           requiredHours: "120",
@@ -100,7 +102,7 @@ function ProposalModal({ onClose }) {
   const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [sentRequest, setSentRequest] = useState(null);
-  const existingRequest = studentId ? getStudentExternalTrainingRequest(studentId) : null;
+  const existingRequest = studentId ? getStudentExternalTrainingRequest(studentId, getActiveCourse()) : null;
 
   useEffect(() => {
     let active = true;
@@ -182,6 +184,7 @@ function ProposalModal({ onClose }) {
         location: form.location.trim(),
         studentName: studentInfo.studentName || user.username || "طالب",
         studentId,
+        course: getActiveCourse(),
         specialization: studentInfo.specialization || "غير محدد",
         questionnaire: questionnaire
           ? {
@@ -216,9 +219,11 @@ function ProposalModal({ onClose }) {
             <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
               <CheckCircle2 size={40} />
             </div>
-            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">تم إرسال طلب اعتماد فرصة التدريب</h2>
+            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">{tx("تم إرسال طلب اعتماد فرصة التدريب")}</h2>
             <p className="mx-auto mt-3 max-w-[500px] text-[12px] leading-7 text-[#64748B]">
-              وصل طلبك إلى الإدارة للمراجعة. لا يعتبر التدريب معتمداً إلا بعد صدور قرار الإدارة.
+              وصل طلبك إلى الإدارة للمراجعة.{" "}
+              {activeKind() === "workshop" ? "لا تعتبر الورشة معتمدة" : "لا يعتبر التدريب معتمداً"} إلا بعد صدور قرار
+              الإدارة.
             </p>
             <div className="mx-auto mt-5 max-w-[500px] rounded-lg bg-[#F8FAFC] p-4 text-right text-[12px]">
               <div className="flex justify-between gap-3 py-2">
@@ -245,7 +250,7 @@ function ProposalModal({ onClose }) {
               onClick={onClose}
               className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
             >
-              <ArrowLeft size={16} /> العودة إلى فرص التدريب
+              <ArrowLeft size={16} /> {tx("العودة إلى فرص التدريب")}
             </button>
           </div>
         ) : existingRequest && !["needs_changes", "rejected"].includes(existingRequest.status) ? (
@@ -253,7 +258,9 @@ function ProposalModal({ onClose }) {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
               <FileText size={28} />
             </div>
-            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">لديك طلب تدريب خارجي قائم</h2>
+            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">
+              {activeKind() === "workshop" ? "لديك اقتراح ورشة قائم" : "لديك طلب تدريب خارجي قائم"}
+            </h2>
             <p className="mt-3 text-[12px] leading-7 text-[#64748B]">
               طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.
             </p>
@@ -270,7 +277,7 @@ function ProposalModal({ onClose }) {
             <header className="flex items-start justify-between gap-4 border-b border-[#EDF0F5] px-5 py-5 sm:px-8">
               <div>
                 <h2 className="text-[20px] font-bold text-[#202B3C]">
-                  {editing ? "تعديل طلب اعتماد الفرصة الخارجية" : "طلب اعتماد فرصة تدريب خارجية"}
+                  {editing ? tx("تعديل طلب اعتماد الفرصة الخارجية") : tx("طلب اعتماد فرصة تدريب خارجية")}
                 </h2>
                 {editing?.adminNote && (
                   <p className="mt-2 rounded-lg bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">
@@ -278,7 +285,8 @@ function ProposalModal({ onClose }) {
                   </p>
                 )}
                 <p className="mt-2 text-[11px] leading-6 text-[#7A8493]">
-                  إذا اتفقت مع جهة تدريب خارجية، أرسل بيانات التدريب وأرفق الاستبيان المختوم لمراجعته من قبل الإدارة.
+                  إذا اتفقت مع جهة تدريب خارجية، أرسل {activeKind() === "workshop" ? "بيانات الورشة" : "بيانات التدريب"}{" "}
+                  وأرفق الاستبيان المختوم لمراجعته من قبل الإدارة.
                 </p>
               </div>
               <button
@@ -326,7 +334,18 @@ function ProposalModal({ onClose }) {
                     onChange={(e) => setForm({ ...form, organizationType: e.target.value })}
                     className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   >
-                    {["مستشفى", "شركة", "مؤسسة", "مركز تدريبي", "مصنع", "جهة حكومية", "أخرى"].map((type) => (
+                    {[
+                      ...new Set([
+                        form.organizationType,
+                        "مستشفى",
+                        "شركة",
+                        "مؤسسة",
+                        "مركز تدريبي",
+                        "مصنع",
+                        "جهة حكومية",
+                        "أخرى",
+                      ]),
+                    ].map((type) => (
                       <option key={type} value={type}>
                         {type}
                       </option>
@@ -334,12 +353,14 @@ function ProposalModal({ onClose }) {
                   </select>
                 </label>
                 <label className="block text-[12px] font-semibold text-[#172033]">
-                  القسم أو مجال التدريب *
+                  {activeKind() === "workshop" ? "اسم الورشة أو مجالها *" : "القسم أو مجال التدريب *"}
                   <input
                     required
                     value={form.department}
                     onChange={(e) => setForm({ ...form, department: e.target.value })}
-                    placeholder="مثال: قسم تكنولوجيا المعلومات"
+                    placeholder={
+                      activeKind() === "workshop" ? "مثال: ورشة الدوائر الهيدروليكية" : "مثال: قسم تكنولوجيا المعلومات"
+                    }
                     className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   />
                 </label>
@@ -384,7 +405,7 @@ function ProposalModal({ onClose }) {
                 </label>
               </div>
 
-              <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">بيانات فترة التدريب</h3>
+              <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">{tx("بيانات فترة التدريب")}</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="block text-[12px] font-semibold text-[#172033]">
                   تاريخ البداية *
@@ -471,7 +492,9 @@ function ProposalModal({ onClose }) {
 
               <div className="flex items-start gap-2 rounded-lg bg-[#FFF7DF] p-3 text-[11px] leading-6 text-[#916314]">
                 <Info size={16} className="mt-1 shrink-0" />
-                إرسال الطلب لا يعني اعتماد التدريب. يجب انتظار موافقة الإدارة قبل بدء التدريب واحتساب ساعاته.
+                {activeKind() === "workshop"
+                  ? "إرسال الطلب لا يعني اعتماد الورشة. يجب انتظار موافقة الإدارة قبل بدء الورشة واحتساب ساعاتها."
+                  : "إرسال الطلب لا يعني اعتماد التدريب. يجب انتظار موافقة الإدارة قبل بدء التدريب واحتساب ساعاته."}
               </div>
               {error && (
                 <p role="alert" className="text-[12px] text-red-600">
@@ -527,7 +550,8 @@ function normalizeTrainingSpecialty(value) {
 
 export default function TrainingOpportunities() {
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState("");
+  const proposeTo = useLocation().state?.proposeTo;
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
   const [activeType, setActiveType] = useState("الكل");
   const [activePeriod, setActivePeriod] = useState("");
   const chooseType = (type) => {
@@ -535,7 +559,14 @@ export default function TrainingOpportunities() {
     if (type === "الكل") setActivePeriod("");
   };
   const [showFilters, setShowFilters] = useState(false);
-  const [showProposal, setShowProposal] = useState(() => new URLSearchParams(window.location.search).has("propose"));
+  const [showProposal, setShowProposal] = useState(
+    () => Boolean(proposeTo) || new URLSearchParams(window.location.search).has("propose"),
+  );
+  const closeProposal = () => {
+    setShowProposal(false);
+    // Forget the suggested organization, so the form does not reopen with it.
+    if (proposeTo) navigate(browsePath(), { replace: true });
+  };
 
   const { data: providerOpportunities, error: loadError, loading } = useApi(fetchOpportunities, [], []);
 
@@ -556,7 +587,7 @@ export default function TrainingOpportunities() {
     .map((opportunity) => ({
       ...opportunity,
       id: String(opportunity.id),
-      title: opportunity.title || "فرصة تدريبية",
+      title: opportunity.title || tx("فرصة تدريبية"),
       organization:
         opportunity.organizationName || opportunity.organization || opportunity.provider_name || "جهة التدريب",
       category: opportunity.specialty || opportunity.specialization_name || "تخصص عام",
@@ -597,7 +628,7 @@ export default function TrainingOpportunities() {
 
   const openDetails = (opportunity) => {
     selectOpportunity(opportunity.id);
-    navigate("/student/opportunities/details");
+    navigate(`${browsePath()}/details`);
   };
 
   return (
@@ -623,15 +654,15 @@ export default function TrainingOpportunities() {
                 الرئيسية
               </button>
               <span className="text-[#94A3B8]">›</span>
-              <span className="font-bold text-[#103B9B]">فرص التدريب</span>
+              <span className="font-bold text-[#103B9B]">{tx("فرص التدريب")}</span>
             </nav>
 
             <header className="mb-5 text-right">
               <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
-                فرص التدريب
+                {tx("فرص التدريب ")}
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
-                اكتشف الفرص التدريبية المناسبة لتخصصك وابدأ رحلتك المهنية
+                {tx("اكتشف الفرص التدريبية المناسبة لتخصصك وابدأ رحلتك المهنية ")}
               </p>
             </header>
 
@@ -641,14 +672,14 @@ export default function TrainingOpportunities() {
                   <Info size={19} className="mt-1 shrink-0 text-[#103B9B]" />
                   <div>
                     <h2 className="text-[13px] font-bold text-[#103B9B]">
-                      {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي لدى" : "لديك طلب قائم لدى"}{" "}
+                      {currentApplication?.isExternal ? "لديك اقتراح قائم لدى" : "لديك طلب قائم لدى"}{" "}
                       {currentOrganization}
                     </h2>
                     <p className="mt-1 text-[11px] leading-6 text-[#64748B]">
                       {currentApplication?.isExternal
                         ? currentApplication.backendStatus === "accepted"
-                          ? "اعتمدت الإدارة اقتراحك، ولا يمكن التقديم على فرص أخرى. تابع تدريبك من صفحة تدريبي."
-                          : "اقتراحك قيد مراجعة الإدارة، ولا يمكن التقديم على فرص أخرى حتى يصدر القرار."
+                          ? tx("اعتمدت الإدارة اقتراحك، ولا يمكن التقديم على فرص أخرى. تابع تدريبك من صفحة تدريبي.")
+                          : tx("اقتراحك قيد مراجعة الإدارة، ولا يمكن التقديم على فرص أخرى حتى يصدر القرار.")
                         : "يمكنك التقديم لدى جهة واحدة فقط. يمكنك متابعة حالة طلبك من صفحة طلباتي."}
                     </p>
                   </div>
@@ -688,7 +719,7 @@ export default function TrainingOpportunities() {
                     type="text"
                     value={searchTerm}
                     onChange={(event) => setSearchTerm(event.target.value)}
-                    placeholder="ابحث عن فرصة تدريب..."
+                    placeholder={tx("ابحث عن فرصة تدريب...")}
                     className="h-full min-h-0 w-full min-w-0 border-0 bg-transparent py-0 text-[12px] leading-normal outline-none placeholder:text-[#A0AAB8]"
                   />
                   {searchTerm && (
@@ -793,182 +824,184 @@ export default function TrainingOpportunities() {
               )}
             </section>
 
-            {eligibility?.workshopCourse ? (
-              <section className="mt-4 flex flex-col items-center rounded-xl border border-[#C9D7F2] bg-[#F5F8FF] px-6 py-10 text-center">
-                <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#103B9B] text-white">
-                  <Building2 size={26} />
-                </span>
-                <h2 className="text-[18px] font-bold text-[#172033]">مساقك هذا الفصل «ورشة هندسية»</h2>
-                <p className="mt-2 max-w-lg text-[13px] leading-7 text-[#475569]">
-                  الورشة الهندسية تنظّمها الكلية لتخصصك، ويُسجَّل فيها طلاب المساق تلقائياً، لذلك لا تحتاج للتقدم على فرص
-                  التدريب أو اقتراح فرصة خارجية. تابع ورشتك من صفحة «تدريبي».
+            <>
+              <div className="mb-3 mt-4 flex items-center justify-between">
+                <p className="text-[11px] text-[#64748B]">
+                  {tx("الفرص المتاحة:")} <strong className="text-[#172033]">{filteredOpportunities.length}</strong>
                 </p>
-                <button
-                  type="button"
-                  onClick={() => navigate("/student/training-profile")}
-                  className="mt-5 inline-flex h-[42px] items-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white hover:bg-[#0A2C78]"
-                >
-                  الذهاب إلى تدريبي
-                </button>
-              </section>
-            ) : (
-              <>
-                <div className="mb-3 mt-4 flex items-center justify-between">
-                  <p className="text-[11px] text-[#64748B]">
-                    الفرص المتاحة: <strong className="text-[#172033]">{filteredOpportunities.length}</strong>
-                  </p>
-                </div>
+              </div>
 
-                <section className="flex flex-col gap-3 xl:gap-[14px]">
-                  {loading ? (
-                    <div className="rounded-xl border border-[#E1E7EF] bg-white px-5 py-12 text-center text-[12px] text-[#64748B]">
-                      جارٍ تحميل فرص التدريب...
-                    </div>
-                  ) : filteredOpportunities.length > 0 ? (
-                    filteredOpportunities.map((opportunity, index) => {
-                      const currentOpportunity = currentOpportunityIds.includes(String(opportunity.id));
-                      const blockedByApplication = Boolean(currentApplication) && !currentOpportunity;
-                      const [chipBg, chipText] = SPECIALTY_COLOR;
+              <section className="flex flex-col gap-3 xl:gap-[14px]">
+                {loading ? (
+                  <div className="rounded-xl border border-[#E1E7EF] bg-white px-5 py-12 text-center text-[12px] text-[#64748B]">
+                    {tx("جارٍ تحميل فرص التدريب... ")}
+                  </div>
+                ) : filteredOpportunities.length > 0 ? (
+                  filteredOpportunities.map((opportunity, index) => {
+                    const currentOpportunity = currentOpportunityIds.includes(String(opportunity.id));
+                    const blockedByApplication = Boolean(currentApplication) && !currentOpportunity;
+                    // Chosen in the student's other course: closed in this one.
+                    const takenIn = eligibility?.takenIn?.[String(opportunity.id)];
+                    const [chipBg, chipText] = SPECIALTY_COLOR;
 
-                      return (
-                        <article
-                          key={opportunity.id}
-                          className={`group flex w-full flex-col gap-4 rounded-xl border bg-white p-4 transition-all duration-200 hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)] sm:p-5 md:flex-row md:items-center md:justify-between xl:min-h-[118px] xl:px-[18px] xl:py-[17px] ${
-                            currentOpportunity ? "border-[#39BFA0]" : "border-[#E1E7EF] hover:border-[#B9C9EA]"
-                          }`}
-                        >
-                          <div className="flex min-w-0 flex-1 items-start sm:items-center">
-                            <div className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-lg bg-[#F0F4FA] sm:h-[76px] sm:w-[76px]">
-                              <OpportunityImage src={opportunity.image} title={opportunity.title} />
-                            </div>
-
-                            <div className="mr-3 min-w-0 flex-1 text-right sm:mr-4">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="m-0 text-[14px] font-bold leading-[24px] text-[#202B3C] sm:text-[16px]">
-                                  {opportunity.title}
-                                </h2>
-                                {currentOpportunity && (
-                                  <span className="rounded-lg bg-[#DDF8EC] px-2 py-1 text-[11px] font-semibold text-[#087B58]">
-                                    طلبك القائم
-                                  </span>
-                                )}
-                                {opportunity.status === "closed" && (
-                                  <span className="rounded-lg bg-[#F1F4F8] px-2 py-1 text-[11px] font-semibold text-[#64748B]">
-                                    مغلقة
-                                  </span>
-                                )}
-                              </div>
-
-                              <p className="mt-0.5 text-[11px] text-[#64748B]">
-                                <span className="font-semibold text-[#103B9B]">جهة التدريب:</span>{" "}
-                                {opportunity.organization}
-                              </p>
-
-                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                <span
-                                  style={{ backgroundColor: chipBg, color: chipText }}
-                                  className="flex min-h-[25px] items-center rounded-lg px-2.5 text-[11px] font-medium"
-                                >
-                                  {opportunity.category}
-                                </span>
-                                <span className="flex min-h-[25px] items-center rounded-lg bg-[#F1F4F8] px-2.5 text-[11px] text-[#64748B]">
-                                  {opportunity.mode}
-                                </span>
-                              </div>
-
-                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#7B8492] sm:text-[11px]">
-                                <span className="flex items-center gap-1">
-                                  <MapPin size={13} />
-                                  {opportunity.location}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <CalendarDays size={13} />
-                                  <span dir="ltr">{opportunity.date}</span>
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Clock3 size={13} />
-                                  {opportunity.hours} ساعة تدريبية
-                                </span>
-                                {opportunity.freeSeats !== undefined && opportunity.freeSeats !== null && (
-                                  <span className="flex items-center gap-1">
-                                    <Building2 size={13} />
-                                    {opportunity.freeSeats} مقاعد متاحة
-                                  </span>
-                                )}
-                              </div>
-                            </div>
+                    return (
+                      <article
+                        key={opportunity.id}
+                        className={`group flex w-full flex-col gap-4 rounded-xl border bg-white p-4 transition-all duration-200 hover:shadow-[0_5px_18px_rgba(15,23,42,0.05)] sm:p-5 md:flex-row md:items-center md:justify-between xl:min-h-[118px] xl:px-[18px] xl:py-[17px] ${
+                          currentOpportunity ? "border-[#39BFA0]" : "border-[#E1E7EF] hover:border-[#B9C9EA]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 flex-1 items-start sm:items-center">
+                          <div className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-lg bg-[#F0F4FA] sm:h-[76px] sm:w-[76px]">
+                            <OpportunityImage src={opportunity.image} title={opportunity.title} />
                           </div>
 
-                          <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-center">
-                            {blockedByApplication ? (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="h-[39px] min-w-[130px] cursor-not-allowed rounded-lg bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]"
-                                >
-                                  التقديم غير متاح
-                                </button>
-                                <span className="text-[11px] text-[#9AA3AF]">
-                                  {currentApplication?.isExternal ? "لديك اقتراح تدريب خارجي" : "لديك طلب قائم"}
+                          <div className="mr-3 min-w-0 flex-1 text-right sm:mr-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h2 className="m-0 text-[14px] font-bold leading-[24px] text-[#202B3C] sm:text-[16px]">
+                                {opportunity.title}
+                              </h2>
+                              {currentOpportunity && (
+                                <span className="rounded-lg bg-[#DDF8EC] px-2 py-1 text-[11px] font-semibold text-[#087B58]">
+                                  طلبك القائم
                                 </span>
-                              </>
-                            ) : (
+                              )}
+                              {(opportunity.status === "closed" || takenIn) && (
+                                <span className="rounded-lg bg-[#F1F4F8] px-2 py-1 text-[11px] font-semibold text-[#64748B]">
+                                  مغلقة
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="mt-0.5 text-[11px] text-[#64748B]">
+                              <span className="font-semibold text-[#103B9B]">جهة التدريب:</span>{" "}
+                              {opportunity.organization}
+                            </p>
+
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              <span
+                                style={{ backgroundColor: chipBg, color: chipText }}
+                                className="flex min-h-[25px] items-center rounded-lg px-2.5 text-[11px] font-medium"
+                              >
+                                {opportunity.category}
+                              </span>
+                              <span className="flex min-h-[25px] items-center rounded-lg bg-[#F1F4F8] px-2.5 text-[11px] text-[#64748B]">
+                                {opportunity.mode}
+                              </span>
+                            </div>
+
+                            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#7B8492] sm:text-[11px]">
+                              <span className="flex items-center gap-1">
+                                <MapPin size={13} />
+                                {opportunity.location}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <CalendarDays size={13} />
+                                <span dir="ltr">{opportunity.date}</span>
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock3 size={13} />
+                                {opportunity.hours} ساعة تدريبية
+                              </span>
+                              {opportunity.freeSeats !== undefined && opportunity.freeSeats !== null && (
+                                <span className="flex items-center gap-1">
+                                  <Building2 size={13} />
+                                  {opportunity.freeSeats} مقاعد متاحة
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-center">
+                          {takenIn ? (
+                            <>
                               <button
                                 type="button"
-                                onClick={() => openDetails(opportunity)}
-                                className="flex h-[39px] min-w-[130px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
+                                disabled
+                                className="h-[39px] min-w-[130px] cursor-not-allowed rounded-lg bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]"
                               >
-                                {currentOpportunity ? "عرض طلبي" : "عرض التفاصيل"}
-                                <ArrowLeft size={16} />
+                                {tx("الفرصة مغلقة")}
                               </button>
-                            )}
-                          </div>
-                        </article>
-                      );
-                    })
-                  ) : (
-                    <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-5 py-8 text-center">
-                      <div className="flex h-[48px] w-[48px] items-center justify-center rounded-xl bg-[#F5F7FB] text-[#103B9B]">
-                        <Search size={23} />
-                      </div>
-                      <h3 className="mt-3 text-[16px] font-bold text-[#172033]">
-                        {loadError ? "تعذر تحميل فرص التدريب" : "لا توجد فرص تدريب مطابقة"}
-                      </h3>
-                      <p className="mt-1 text-[12px] leading-6 text-[#64748B]">
-                        {loadError
-                          ? loadError.message || "تحقق من بيانات الحساب ثم حاول مرة أخرى."
-                          : "جرّب تغيير كلمة البحث أو اختيار تصنيف آخر."}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchTerm("");
-                          setActiveType("الكل");
-                          setActivePeriod("");
-                        }}
-                        className="mt-4 h-[36px] rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
-                      >
-                        إعادة ضبط البحث
-                      </button>
+                              <span className="text-[11px] text-[#64748B]">اخترتها في {takenIn}</span>
+                            </>
+                          ) : blockedByApplication ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled
+                                className="h-[39px] min-w-[130px] cursor-not-allowed rounded-lg bg-[#E5EAF1] px-4 text-[11px] font-semibold text-[#98A2B1]"
+                              >
+                                التقديم غير متاح
+                              </button>
+                              <span className="text-[11px] text-[#9AA3AF]">
+                                {currentApplication?.isExternal ? "لديك اقتراح قائم" : "لديك طلب قائم"}
+                              </span>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openDetails(opportunity)}
+                              className="flex h-[39px] min-w-[130px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] transition hover:bg-[#103B9B] hover:text-white"
+                            >
+                              {currentOpportunity ? "عرض طلبي" : "عرض التفاصيل"}
+                              <ArrowLeft size={16} />
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })
+                ) : (
+                  <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-5 py-8 text-center">
+                    <div className="flex h-[48px] w-[48px] items-center justify-center rounded-xl bg-[#F5F7FB] text-[#103B9B]">
+                      <Search size={23} />
                     </div>
-                  )}
-                </section>
-
-                <section className="mt-4 flex flex-col justify-between gap-3 rounded-xl bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
-                  <div className="flex items-center gap-3 text-[#103B9B]">
-                    <Building2 size={19} />
-                    <div>
-                      <span className="block text-[13px] font-bold">لم تجد فرصة مناسبة لتخصصك؟</span>
-                      {currentApplication && (
-                        <span className="mt-0.5 block text-[11px] text-[#64748B]">
-                          {currentApplication.isExternal
-                            ? "لديك اقتراح تدريب خارجي قائم، تابع حالته من صفحة طلبي."
-                            : "لديك طلب قائم على فرصة تدريب، ولا يمكن اقتراح فرصة خارجية معه."}
-                        </span>
-                      )}
-                    </div>
+                    <h3 className="mt-3 text-[16px] font-bold text-[#172033]">
+                      {loadError ? tx("تعذر تحميل فرص التدريب") : tx("لا توجد فرص تدريب مطابقة")}
+                    </h3>
+                    <p className="mt-1 text-[12px] leading-6 text-[#64748B]">
+                      {loadError
+                        ? loadError.message || "تحقق من بيانات الحساب ثم حاول مرة أخرى."
+                        : "جرّب تغيير كلمة البحث أو اختيار تصنيف آخر."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchTerm("");
+                        setActiveType("الكل");
+                        setActivePeriod("");
+                      }}
+                      className="mt-4 h-[36px] rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-medium text-[#103B9B] hover:bg-[#103B9B] hover:text-white"
+                    >
+                      إعادة ضبط البحث
+                    </button>
                   </div>
+                )}
+              </section>
+
+              <section className="mt-4 flex flex-col justify-between gap-3 rounded-xl bg-[#EEF1FF] p-4 sm:flex-row sm:items-center sm:px-5">
+                <div className="flex items-center gap-3 text-[#103B9B]">
+                  <Building2 size={19} />
+                  <div>
+                    <span className="block text-[13px] font-bold">{tx("لم تجد فرصة مناسبة لتخصصك؟")}</span>
+                    {currentApplication && (
+                      <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                        {currentApplication.isExternal
+                          ? "لديك اقتراح قائم، تابع حالته من صفحة طلبي."
+                          : tx("لديك طلب قائم على فرصة تدريب، ولا يمكن اقتراح فرصة خارجية معه.")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`${browsePath()}/suggested`)}
+                    className="flex h-[38px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                  >
+                    <Search size={15} /> تصفّح الجهات المقترحة
+                  </button>
                   {/* A student may hold one open request only: a provider opportunity or an external proposal. */}
                   <button
                     type="button"
@@ -977,18 +1010,22 @@ export default function TrainingOpportunities() {
                     className="flex h-[38px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
                   >
                     <span className="text-[18px] leading-none">+</span>
-                    {currentApplication ? "الاقتراح غير متاح" : "طلب اعتماد فرصة تدريب خارجية"}
+                    {currentApplication
+                      ? "الاقتراح غير متاح"
+                      : activeKind() === "workshop"
+                        ? "اقتراح ورشة"
+                        : "طلب اعتماد فرصة تدريب خارجية"}
                   </button>
-                </section>
-              </>
-            )}
+                </div>
+              </section>
+            </>
           </div>
 
           <AcademicFooter audience="student" />
         </main>
       </div>
 
-      {showProposal && <ProposalModal onClose={() => setShowProposal(false)} />}
+      {showProposal && <ProposalModal onClose={closeProposal} organization={proposeTo} />}
     </div>
   );
 }

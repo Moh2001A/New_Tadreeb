@@ -14,6 +14,7 @@ import {
   Tag,
 } from "lucide-react";
 import ProviderRegisterLayout from "./ProviderRegisterLayout";
+import OffersPicker from "../../components/shared/OffersPicker";
 import { ORGANIZATION_TYPES, OTHER_ORGANIZATION_TYPE } from "../../constants/organizationTypes";
 import { registerProviderOrganization } from "../../services/providerOrganization";
 import { findOrganizationByEmail } from "../admin/trainingOrganizationsStore";
@@ -32,6 +33,7 @@ const initialForm = {
   name: "",
   type: "",
   typeOther: "",
+  offers: [],
   city: "",
   address: "",
   description: "",
@@ -60,7 +62,11 @@ export default function Register() {
 
   const stepDone = {
     organization: Boolean(
-      form.name.trim() && form.type && (form.type !== OTHER_TYPE || form.typeOther.trim()) && form.city.trim(),
+      form.name.trim() &&
+      form.type &&
+      (form.type !== OTHER_TYPE || form.typeOther.trim()) &&
+      form.city.trim() &&
+      form.offers.length,
     ),
     contact: !mobileError(form.supervisorPhone),
   };
@@ -78,6 +84,7 @@ export default function Register() {
     if (!form.type) next.type = "يرجى تحديد نوع الجهة.";
     else if (form.type === OTHER_TYPE && !form.typeOther.trim()) next.typeOther = "اكتب نوع الجهة.";
     if (!form.city.trim()) next.city = "المدينة أو المنطقة مطلوبة.";
+    if (!form.offers.length) next.offers = "اختر واحداً على الأقل.";
     const phoneProblem = mobileError(form.supervisorPhone);
     if (phoneProblem) next.supervisorPhone = phoneProblem;
     if (includeAccount) {
@@ -114,6 +121,7 @@ export default function Register() {
       const organization = await registerProviderOrganization({
         name: form.name.trim(),
         type: form.type === OTHER_TYPE ? form.typeOther.trim() : form.type,
+        offers: form.offers,
         city: form.city.trim(),
         address: form.address.trim(),
         location: [form.city.trim(), form.address.trim()].filter(Boolean).join(" - "),
@@ -256,6 +264,16 @@ export default function Register() {
                     placeholder="المدينة / المنطقة"
                     error={errors.city}
                   />
+                </Field>
+                <Field
+                  name="offers"
+                  label="ماذا تقدّم الجهة للطلبة؟"
+                  required
+                  error={errors.offers}
+                  hint="يمكنك اختيار الاثنين معاً، وتعديل الاختيار لاحقاً من ملف الجهة."
+                  className="sm:col-span-2"
+                >
+                  <OffersPicker value={form.offers} onChange={(v) => updateField("offers", v)} error={errors.offers} />
                 </Field>
                 <Field label="نبذة عن الجهة" className="sm:col-span-2">
                   <textarea

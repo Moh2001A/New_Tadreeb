@@ -1,4 +1,5 @@
 import { pushRoleNotification } from "../services/roleNotifications";
+import { kindOf } from "../constants/trainingKinds";
 import { isList, isRecord, readJson, readText, writeJson, writeText } from "../services/storage";
 // The portal runs on this local demo database (localStorage) only.
 
@@ -443,6 +444,8 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
       const created = {
         id: Math.max(0, ...rows.map((row) => Number(row.id) || 0)) + 1,
         student: currentUser?.id,
+        course: payload.course || "",
+        kind: kindOf(opportunity),
         student_university_id: currentUser?.university_id || currentUser?.username || student.university_id,
         university_id: currentUser?.university_id || currentUser?.username || student.university_id,
         student_name: currentUser?.full_name || student.full_name || "طالب",
@@ -499,7 +502,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
           audience: "provider",
           organizationId: providerId,
           kind: "request",
-          title: "طلب تدريب جديد",
+          title: kindOf(row) === "workshop" ? "طلب ورشة جديد" : "طلب تدريب جديد",
           message: `قدّم ${row.student_name || "طالب"} طلباً على «${title}». راجع الطلب واتخذ قرارك.`,
           target: "/training-provider/requests",
         });
