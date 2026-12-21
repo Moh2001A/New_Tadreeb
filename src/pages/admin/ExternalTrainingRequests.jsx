@@ -279,11 +279,12 @@ export default function ExternalTrainingRequests() {
                   <p className="mt-2 whitespace-pre-wrap text-[12px] leading-6 text-[#64748B]">{selected.notes}</p>
                 </div>
               )}
-              <div className="rounded-lg border border-[#E0E7F2] p-4">
-                <h3 className="mb-3 flex items-center gap-2 text-[12px] font-bold text-[#172033]">
-                  <FileText size={16} /> الاستبيان المختوم
-                </h3>
-                {selected.questionnaire?.dataUrl ? (
+              {/* Older proposals carry the stamped questionnaire; the form no longer asks for it. */}
+              {selected.questionnaire?.dataUrl && (
+                <div className="rounded-lg border border-[#E0E7F2] p-4">
+                  <h3 className="mb-3 flex items-center gap-2 text-[12px] font-bold text-[#172033]">
+                    <FileText size={16} /> الاستبيان المختوم
+                  </h3>
                   <a
                     href={selected.questionnaire.dataUrl}
                     download={selected.questionnaire.name}
@@ -293,10 +294,8 @@ export default function ExternalTrainingRequests() {
                   >
                     <Download size={15} /> {selected.questionnaire.name}
                   </a>
-                ) : (
-                  <p className="text-[11px] text-red-600">لم يتم العثور على ملف الاستبيان.</p>
-                )}
-              </div>
+                </div>
+              )}
               <div>
                 <label className="mb-2 block text-[12px] font-semibold text-[#172033]">
                   ملاحظة الإدارة / سبب الرفض

@@ -1,11 +1,12 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
+import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
 import { ACADEMIC_PROGRAMS } from "../../constants/academicPrograms";
 import { getOrganization as getSharedOrganization, saveOrganization } from "./trainingOrganizationsStore";
 import AdminHeader from "../../components/admin/Header";
 
 import { useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { ChevronLeft, ArrowRight, MapPin, Phone, Mail, CalendarDays, Upload, Save, X, AlertCircle } from "lucide-react";
+import { ChevronLeft, ArrowRight, MapPin, Phone, Mail, Upload, Save, X, AlertCircle } from "lucide-react";
 
 import Sidebar from "../../components/admin/Sidebar";
 
@@ -356,14 +357,17 @@ export default function EditTrainingOrganization() {
                   required
                 />
 
-                <TextField
-                  label="تاريخ انتهاء الاتفاقية"
-                  name="agreementEndDate"
-                  type="date"
-                  value={form.agreementEndDate}
-                  onChange={handleChange}
-                  icon={CalendarDays}
-                />
+                <div className="min-w-0">
+                  <label htmlFor="agreement-end-date" className="mb-2 block text-[11px] font-medium text-[#334155]">
+                    تاريخ انتهاء الاتفاقية
+                  </label>
+                  <ArabicDatePicker
+                    id="agreement-end-date"
+                    value={form.agreementEndDate}
+                    onChange={(value) => setForm((previous) => ({ ...previous, agreementEndDate: value }))}
+                    placeholder="اختر تاريخ انتهاء الاتفاقية"
+                  />
+                </div>
               </div>
 
               {/* SPECIALIZATIONS */}

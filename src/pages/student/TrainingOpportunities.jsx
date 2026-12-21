@@ -1,4 +1,5 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
+import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
 import { useEffect, useMemo, useState } from "react";
 import { activeKind, browsePath, getActiveCourse, tx } from "../../services/studentCourses";
 import { selectOpportunity } from "./studentApplicationDraft";
@@ -27,7 +28,6 @@ import {
   X,
   Send,
   ChevronDown,
-  UploadCloud,
   FileText,
 } from "lucide-react";
 
@@ -92,7 +92,6 @@ function ProposalModal({ onClose, organization }) {
           notes: "",
         },
   );
-  const [questionnaire, setQuestionnaire] = useState(null);
   const [studentInfo, setStudentInfo] = useState({
     studentName: user.full_name || user.fullName || user.name || "",
     studentId,
@@ -100,7 +99,6 @@ function ProposalModal({ onClose, organization }) {
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const [sentRequest, setSentRequest] = useState(null);
   const existingRequest = studentId ? getStudentExternalTrainingRequest(studentId, getActiveCourse()) : null;
 
@@ -123,32 +121,6 @@ function ProposalModal({ onClose, organization }) {
     };
   }, [studentId]);
 
-  const handleFile = (file) => {
-    setError("");
-    if (!file) {
-      setQuestionnaire(null);
-      return;
-    }
-    const allowed = ["application/pdf", "image/jpeg", "image/png"];
-    if (!allowed.includes(file.type)) {
-      setError("يرجى إرفاق الاستبيان بصيغة PDF أو JPG أو PNG.");
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setError("حجم الاستبيان يجب ألا يتجاوز 2 ميجابايت.");
-      return;
-    }
-    setQuestionnaire(file);
-  };
-
-  const readFileAsDataUrl = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error("تعذر قراءة ملف الاستبيان."));
-      reader.readAsDataURL(file);
-    });
-
   const submit = async (event) => {
     event.preventDefault();
     setError("");
@@ -169,14 +141,9 @@ function ProposalModal({ onClose, organization }) {
       setError("يرجى إدخال فترة تدريب صحيحة.");
       return;
     }
-    if (!questionnaire && !editing?.questionnaire) {
-      setError("إرفاق الاستبيان المختوم من جهة التدريب إلزامي.");
-      return;
-    }
 
     setSaving(true);
     try {
-      const fileData = questionnaire ? await readFileAsDataUrl(questionnaire) : editing.questionnaire.dataUrl;
       const saved = createExternalTrainingRequest({
         ...form,
         organizationName: form.organizationName.trim(),
@@ -186,14 +153,8 @@ function ProposalModal({ onClose, organization }) {
         studentId,
         course: getActiveCourse(),
         specialization: studentInfo.specialization || "غير محدد",
-        questionnaire: questionnaire
-          ? {
-              name: questionnaire.name,
-              type: questionnaire.type,
-              size: questionnaire.size,
-              dataUrl: fileData,
-            }
-          : editing.questionnaire,
+        // A resubmitted proposal keeps the file attached before the form stopped asking for it.
+        ...(editing?.questionnaire ? { questionnaire: editing.questionnaire } : {}),
       });
       setSentRequest(saved);
     } catch (err) {
@@ -233,10 +194,6 @@ function ProposalModal({ onClose, organization }) {
               <div className="flex justify-between gap-3 py-2">
                 <span className="text-[#64748B]">جهة التدريب</span>
                 <strong>{sentRequest.organizationName}</strong>
-              </div>
-              <div className="flex justify-between gap-3 py-2">
-                <span className="text-[#64748B]">المرفق</span>
-                <strong className="max-w-[60%] break-all">{sentRequest.questionnaire.name}</strong>
               </div>
               <div className="flex justify-between gap-3 py-2">
                 <span className="text-[#64748B]">الحالة</span>
@@ -286,7 +243,7 @@ function ProposalModal({ onClose, organization }) {
                 )}
                 <p className="mt-2 text-[11px] leading-6 text-[#7A8493]">
                   إذا اتفقت مع جهة تدريب خارجية، أرسل {activeKind() === "workshop" ? "بيانات الورشة" : "بيانات التدريب"}{" "}
-                  وأرفق الاستبيان المختوم لمراجعته من قبل الإدارة.
+                  لمراجعتها من قبل الإدارة.
                 </p>
               </div>
               <button
@@ -406,77 +363,30 @@ function ProposalModal({ onClose, organization }) {
               </div>
 
               <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">{tx("بيانات فترة التدريب")}</h3>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-[12px] font-semibold text-[#172033]">
-                  تاريخ البداية *
-                  <input
-                    required
-                    type="date"
-                    value={form.startDate}
-                    onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-3 text-[12px] font-normal"
-                  />
-                </label>
-                <label className="block text-[12px] font-semibold text-[#172033]">
-                  تاريخ النهاية *
-                  <input
-                    required
-                    type="date"
-                    min={form.startDate || undefined}
-                    value={form.endDate}
-                    onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-3 text-[12px] font-normal"
-                  />
-                </label>
-                <label className="block text-[12px] font-semibold text-[#172033]">
-                  الساعات المطلوبة *
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    max="1000"
-                    value={form.requiredHours}
-                    onChange={(e) => setForm({ ...form, requiredHours: e.target.value })}
-                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-3 text-[12px] font-normal"
-                  />
-                </label>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#172033]">
-                  الاستبيان المختوم من جهة التدريب *
-                </label>
-                <label
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragging(false);
-                    handleFile(e.dataTransfer.files?.[0]);
-                  }}
-                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CB1D8] bg-[#F8FAFF] hover:border-[#103B9B] hover:bg-[#F0F4FF]"}`}
-                >
-                  <UploadCloud size={25} className="text-[#103B9B]" />
-                  <span className="text-[12px] font-semibold text-[#103B9B]">
-                    {dragging
-                      ? "أفلت الملف هنا"
-                      : questionnaire
-                        ? questionnaire.name
-                        : editing?.questionnaire
-                          ? `${editing.questionnaire.name} (المرفق الحالي — اضغط أو اسحب للاستبدال)`
-                          : "اسحب الاستبيان المختوم هنا أو اضغط للاختيار"}
-                  </span>
-                  <span className="text-[11px] text-[#64748B]">PDF أو JPG أو PNG — بحد أقصى 2 ميجابايت</span>
-                  <input
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                    className="sr-only"
-                    onChange={(e) => handleFile(e.target.files?.[0])}
-                  />
-                </label>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="text-[12px] font-semibold text-[#172033]">
+                  <label htmlFor="proposal-start-date">تاريخ البداية *</label>
+                  <div className="mt-2 font-normal">
+                    <ArabicDatePicker
+                      id="proposal-start-date"
+                      value={form.startDate}
+                      onChange={(startDate) => setForm({ ...form, startDate })}
+                      placeholder="اختر تاريخ البداية"
+                    />
+                  </div>
+                </div>
+                <div className="text-[12px] font-semibold text-[#172033]">
+                  <label htmlFor="proposal-end-date">تاريخ النهاية *</label>
+                  <div className="mt-2 font-normal">
+                    <ArabicDatePicker
+                      id="proposal-end-date"
+                      value={form.endDate}
+                      min={form.startDate || undefined}
+                      onChange={(endDate) => setForm({ ...form, endDate })}
+                      placeholder="اختر تاريخ النهاية"
+                    />
+                  </div>
+                </div>
               </div>
 
               <label className="block text-[12px] font-semibold text-[#172033]">
