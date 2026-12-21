@@ -59,6 +59,16 @@ function OpportunityImage({ src, title }) {
 }
 
 /** `organization`: a suggested organization the student chose, to start the form with its details. */
+const PROPOSAL_ORGANIZATION_TYPES = ["مستشفى", "شركة", "مؤسسة", "مركز تدريبي", "مصنع", "جهة حكومية", "أخرى"];
+
+// A type outside the list (written under "أخرى") opens on "أخرى" with the text box filled.
+function splitOrganizationType(value) {
+  const type = String(value || "").trim() || "مستشفى";
+  return PROPOSAL_ORGANIZATION_TYPES.includes(type)
+    ? { organizationType: type, organizationTypeOther: "" }
+    : { organizationType: "أخرى", organizationTypeOther: type };
+}
+
 function ProposalModal({ onClose, organization }) {
   const user = getCurrentUser() || {};
   const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
@@ -68,7 +78,7 @@ function ProposalModal({ onClose, organization }) {
     editing
       ? {
           organizationName: editing.organizationName || "",
-          organizationType: editing.organizationType || "مستشفى",
+          ...splitOrganizationType(editing.organizationType),
           department: editing.department || "",
           location: editing.location || "",
           contactPerson: editing.contactPerson || "",
@@ -80,7 +90,7 @@ function ProposalModal({ onClose, organization }) {
         }
       : {
           organizationName: organization?.name || "",
-          organizationType: organization?.type || "مستشفى",
+          ...splitOrganizationType(organization?.type),
           department: organization?.field || "",
           location: organization?.location || "",
           contactPerson: organization?.contactPerson || "",
@@ -131,6 +141,10 @@ function ProposalModal({ onClose, organization }) {
       setError("يرجى استكمال اسم الجهة والقسم وموقع الجهة.");
       return;
     }
+    if (form.organizationType === "أخرى" && !form.organizationTypeOther.trim()) {
+      setError("يرجى كتابة نوع الجهة.");
+      return;
+    }
     const phoneProblem = mobileError(form.contactPhone, { required: false });
     if (phoneProblem) {
       setError(`رقم التواصل: ${phoneProblem}`);
@@ -139,8 +153,10 @@ function ProposalModal({ onClose, organization }) {
 
     setSaving(true);
     try {
+      const { organizationTypeOther, ...fields } = form;
       const saved = createExternalTrainingRequest({
-        ...form,
+        ...fields,
+        organizationType: fields.organizationType === "أخرى" ? organizationTypeOther.trim() : fields.organizationType,
         organizationName: form.organizationName.trim(),
         department: form.department.trim(),
         location: form.location.trim(),
@@ -286,24 +302,26 @@ function ProposalModal({ onClose, organization }) {
                     onChange={(e) => setForm({ ...form, organizationType: e.target.value })}
                     className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   >
-                    {[
-                      ...new Set([
-                        form.organizationType,
-                        "مستشفى",
-                        "شركة",
-                        "مؤسسة",
-                        "مركز تدريبي",
-                        "مصنع",
-                        "جهة حكومية",
-                        "أخرى",
-                      ]),
-                    ].map((type) => (
+                    {PROPOSAL_ORGANIZATION_TYPES.map((type) => (
                       <option key={type} value={type}>
                         {type}
                       </option>
                     ))}
                   </select>
                 </label>
+                {form.organizationType === "أخرى" && (
+                  <label className="block text-[12px] font-semibold text-[#172033]">
+                    اكتب نوع الجهة *
+                    <input
+                      required
+                      autoFocus
+                      value={form.organizationTypeOther}
+                      onChange={(e) => setForm({ ...form, organizationTypeOther: e.target.value })}
+                      placeholder="مثال: جمعية خيرية"
+                      className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    />
+                  </label>
+                )}
                 <label className="block text-[12px] font-semibold text-[#172033]">
                   {activeKind() === "workshop" ? "اسم الورشة أو مجالها *" : "القسم أو مجال التدريب *"}
                   <input

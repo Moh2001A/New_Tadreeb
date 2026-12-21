@@ -1,8 +1,11 @@
 import { BriefcaseBusiness, Lock, Wrench } from "lucide-react";
 import { OFFERS } from "../../services/providerOffers";
 
-/** Checkbox cards: field training opportunities, workshops or both. `locks` holds why a kind cannot be removed. */
-export default function OffersPicker({ value, onChange, error, locks = {} }) {
+/**
+ * Checkbox cards: field training opportunities, workshops or both. `locks` holds why a kind cannot be removed;
+ * `unavailable` holds why a kind cannot be chosen.
+ */
+export default function OffersPicker({ value, onChange, error, locks = {}, unavailable = {} }) {
   const toggle = (kind) => onChange(value.includes(kind) ? value.filter((entry) => entry !== kind) : [...value, kind]);
 
   return (
@@ -10,6 +13,7 @@ export default function OffersPicker({ value, onChange, error, locks = {} }) {
       {OFFERS.map(({ kind, label }) => {
         const checked = value.includes(kind);
         const lock = checked ? locks[kind] : "";
+        const off = checked ? "" : unavailable[kind] || "";
         const Icon = kind === "workshop" ? Wrench : BriefcaseBusiness;
         return (
           <label
@@ -17,16 +21,18 @@ export default function OffersPicker({ value, onChange, error, locks = {} }) {
             className={`rounded-lg border p-3 transition ${
               checked
                 ? "border-[#103B9B] bg-[#F5F8FF]"
-                : error
-                  ? "border-red-400 bg-white"
-                  : "border-[#D7DFEB] bg-white"
-            } ${lock ? "" : "cursor-pointer hover:border-[#103B9B]"}`}
+                : off
+                  ? "border-[#E2E8F0] bg-[#F8FAFC] opacity-70"
+                  : error
+                    ? "border-red-400 bg-white"
+                    : "border-[#D7DFEB] bg-white"
+            } ${lock || off ? "cursor-not-allowed" : "cursor-pointer hover:border-[#103B9B]"}`}
           >
             <span className="flex items-center gap-3">
               <input
                 type="checkbox"
                 checked={checked}
-                disabled={Boolean(lock)}
+                disabled={Boolean(lock || off)}
                 onChange={() => toggle(kind)}
                 className="h-4 w-4 shrink-0 accent-[#103B9B]"
               />
@@ -39,6 +45,7 @@ export default function OffersPicker({ value, onChange, error, locks = {} }) {
                 لا يمكن إلغاؤها الآن: {lock}
               </span>
             )}
+            {off && <span className="mt-2 block text-[11px] leading-6 text-[#64748B]">{off}</span>}
           </label>
         );
       })}

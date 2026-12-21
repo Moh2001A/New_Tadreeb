@@ -2,6 +2,7 @@ import { readDemoDb } from "../api/demoMode";
 import { getOrganization } from "../pages/admin/trainingOrganizationsStore.js";
 import { kindOf } from "../constants/trainingKinds";
 import { getActiveProviderOrganization } from "./providerOrganization";
+import { sameSpecialty } from "../constants/providerSpecialties";
 
 // What a training organization offers the students: field training opportunities, workshops or both.
 // Chosen at registration and changed from the organization's profile. The provider's portal
@@ -12,6 +13,13 @@ export const OFFERS = [
 ];
 
 const KINDS = OFFERS.map((item) => item.kind);
+
+// Workshops belong to the engineering specialties only.
+export const WORKSHOP_SPECIALTIES = ["الهيدروليك والنيوماتيك", "إلكترونيات صناعية وتحكم"];
+export const WORKSHOP_SPECIALTIES_HINT = "تتفعّل عند اختيار تخصص «الهيدروليك والنيوماتيك» أو «إلكترونيات صناعية وتحكم».";
+
+export const workshopAllowed = (specialties = []) =>
+  specialties.some((value) => WORKSHOP_SPECIALTIES.some((item) => sameSpecialty(item, value)));
 
 /** An organization registered before this choice existed offers both. */
 export function offersOf(organization) {

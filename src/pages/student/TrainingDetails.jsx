@@ -465,20 +465,12 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
           <X size={18} />
         </button>
         <h2 className="m-0 text-[20px] font-bold text-[#202B3C] sm:text-[24px]">تأكيد التقديم</h2>
-        <p className="mt-2 text-[12px] leading-6 text-[#7A8493]">
-          بياناتك مرتبطة ببوابة الجامعة، ولا حاجة لتعبئة أو رفع أي مستندات في هذه الخطوة.
-        </p>
         <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#244A9B]">
           <Info size={17} className="shrink-0" />
           يمكنك التقديم على جهة تدريب واحدة فقط لكل مساق.
         </div>
         <section className="mt-5 rounded-2xl border border-[#E1E6ED] p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="m-0 text-[18px] font-bold text-[#202B3C] sm:text-[20px]">{opportunity?.title}</h3>
-            <span className="rounded-full bg-[#DDF8EC] px-3 py-1.5 text-[11px] font-semibold text-[#087B58]">
-              بيانات موثقة من بوابة الجامعة
-            </span>
-          </div>
+          <h3 className="m-0 text-[18px] font-bold text-[#202B3C] sm:text-[20px]">{opportunity?.title}</h3>
           <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             <ConfirmField label="الاسم الرباعي" value={student.studentName} />
             <ConfirmField label="رقم الطالب" value={student.studentNumber} />

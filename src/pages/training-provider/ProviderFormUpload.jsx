@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { AlertCircle, Download, FileText, Printer, Send, UploadCloud, X } from "lucide-react";
-import { HIRING_OPTIONS, downloadEvaluationForm, printEvaluationForm } from "../../services/evaluationFormTemplate";
+import { downloadEvaluationForm, printEvaluationForm } from "../../services/evaluationFormTemplate";
 
 const field =
   "min-h-[44px] w-full rounded-lg border border-[#E0E7F2] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#103B9B]";
@@ -12,7 +12,6 @@ const field =
 export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }) {
   const input = useRef(null);
   const [file, setFile] = useState(null);
-  const [hiring, setHiring] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -57,7 +56,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
           })
         : "";
     setBusy(false);
-    onSubmit({ name: file.name, size: file.size, dataUrl, hiring, note: note.trim() });
+    onSubmit({ name: file.name, size: file.size, dataUrl, note: note.trim() });
   };
 
   return (
@@ -140,22 +139,6 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
         </div>
       )}
 
-      <div>
-        <p className="mb-2 font-semibold">توصية الجهة بتوظيف الطالب (كما في الاستمارة)</p>
-        <div className="flex flex-wrap gap-2">
-          {HIRING_OPTIONS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={hiring === key}
-              onClick={() => setHiring(hiring === key ? "" : key)}
-              className={`h-9 rounded-lg border px-4 text-[12px] font-semibold transition ${hiring === key ? "border-[#103B9B] bg-[#103B9B] text-white" : "border-[#DCE3EC] bg-white text-[#475569] hover:bg-slate-50"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
       <label className="block">
         ملاحظة للمشرف الأكاديمي (اختياري)
         <textarea

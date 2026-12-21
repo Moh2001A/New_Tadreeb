@@ -18,7 +18,13 @@ import { getActiveProviderOrganization, PROVIDER_ORGANIZATION_EVENT } from "../.
 import { ORGANIZATION_TYPES, OTHER_ORGANIZATION_TYPE } from "../../constants/organizationTypes";
 import { ORGANIZATIONS_EVENT } from "../admin/trainingOrganizationsStore";
 import OffersPicker from "../../components/shared/OffersPicker";
-import { OFFERS, offerLock, offersText } from "../../services/providerOffers";
+import {
+  OFFERS,
+  offerLock,
+  offersText,
+  workshopAllowed,
+  WORKSHOP_SPECIALTIES_HINT,
+} from "../../services/providerOffers";
 import SpecialtyChips from "../../components/shared/SpecialtyChips";
 import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
@@ -134,7 +140,13 @@ function EditModal({ profile, onClose, onSaved }) {
       activityOther: listed ? "" : profile.activity,
       capacity: profile.capacity || "",
       specialties: [...profile.specialties],
-      offers: [...profile.offers],
+      // Workshops need an engineering specialty; an older choice without one opens unticked.
+      offers: profile.offers.filter(
+        (kind) =>
+          kind !== "workshop" ||
+          workshopAllowed(profile.specialties) ||
+          offerLock(getActiveProviderOrganization()?.id, kind),
+      ),
     };
   });
   const [errors, setErrors] = useState({});
@@ -175,6 +187,8 @@ function EditModal({ profile, onClose, onSaved }) {
     else if (draft.activityType === OTHER_ORGANIZATION_TYPE && !draft.activityOther.trim())
       next.activityOther = "اكتب نوع النشاط";
     if (!draft.offers.length) next.offers = "اختر واحداً على الأقل";
+    else if (draft.offers.includes("workshop") && !workshopAllowed(draft.specialties))
+      next.offers = "الورشات تتطلب اختيار تخصص «الهيدروليك والنيوماتيك» أو «إلكترونيات صناعية وتحكم».";
     if (!draft.location.trim()) next.location = "هذا الحقل مطلوب";
     const emailProblem = emailError(draft.email);
     if (emailProblem) next.email = emailProblem;
@@ -311,6 +325,7 @@ function EditModal({ profile, onClose, onSaved }) {
             onChange={(next) => update("offers", next)}
             error={errors.offers}
             locks={offerLocks}
+            unavailable={workshopAllowed(draft.specialties) ? {} : { workshop: WORKSHOP_SPECIALTIES_HINT }}
           />
           <p className="mt-2 text-[11px] text-[#64748B]">
             تتغير القائمة الجانبية والصفحات حسب اختياركم. ما تلغونه يختفي عن الطلاب، ويعود كما كان إذا اخترتموه مجدداً.
@@ -375,8 +390,14 @@ function EditModal({ profile, onClose, onSaved }) {
             options={SPECIALTIES}
             value={draft.specialties}
             onChange={(next) => {
-              setDraft((p) => ({ ...p, specialties: next }));
-              setErrors((p) => ({ ...p, specialties: "" }));
+              // Dropping the last engineering specialty also drops workshops, unless they cannot stop yet.
+              setDraft((p) => ({
+                ...p,
+                specialties: next,
+                offers:
+                  workshopAllowed(next) || offerLocks.workshop ? p.offers : p.offers.filter((k) => k !== "workshop"),
+              }));
+              setErrors((p) => ({ ...p, specialties: "", offers: "" }));
             }}
             error={errors.specialties}
             ariaLabel="التخصصات"
