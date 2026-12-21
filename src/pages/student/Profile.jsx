@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, Camera, CheckCircle2, Eye, EyeOff, Info, Settings, Trash2, UserRound } from "lucide-react";
-import { getCurrentUser } from "../../api/auth";
+import { getCurrentUser, updateMyPhone } from "../../api/auth";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
@@ -10,6 +10,7 @@ import { coursesOfStudent } from "../../services/studentCourses";
 import { initialsOf, saveStudentPhoto, useStudentPhoto } from "../../services/studentPhoto";
 import { changeStudentPassword } from "../../services/studentRegistrations";
 import { toast } from "../../services/toast";
+import { MOBILE_HINT, MOBILE_PLACEHOLDER, mobileError, sanitizeMobile } from "../../utils/formValidation";
 import RegisteredCourses from "./Courses";
 
 const TABS = [
@@ -207,8 +208,97 @@ function PersonalInfo({ user }) {
             <dd className="m-0 mt-1 text-[14px] font-semibold [overflow-wrap:anywhere]">{value || "—"}</dd>
           </div>
         ))}
+        <PhoneField user={user} />
       </dl>
     </section>
+  );
+}
+
+function PhoneField({ user }) {
+  const [phone, setPhone] = useState(user?.phone || "");
+  // null = showing the number; a string = the number being typed.
+  const [draft, setDraft] = useState(null);
+  const [error, setError] = useState("");
+
+  const submit = (event) => {
+    event.preventDefault();
+    const problem = mobileError(draft);
+    if (problem) return setError(problem);
+    try {
+      updateMyPhone(draft);
+      setPhone(draft);
+      setDraft(null);
+      toast({ title: "تم حفظ رقم الهاتف", tone: "success" });
+    } catch (failure) {
+      setError(failure.message);
+    }
+  };
+
+  return (
+    <div className="min-w-0">
+      <dt className="text-[12px] text-[#64748B]">رقم الهاتف</dt>
+      <dd className="m-0 mt-1 text-[14px]">
+        {draft === null ? (
+          <span className="flex flex-wrap items-center gap-3">
+            <b dir="ltr" className="font-semibold">
+              {phone || "—"}
+            </b>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(phone);
+                setError("");
+              }}
+              className="text-[12px] font-semibold text-[#103B9B] hover:underline"
+            >
+              {phone ? "تعديل" : "إضافة رقم"}
+            </button>
+          </span>
+        ) : (
+          <form onSubmit={submit} noValidate>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                autoFocus
+                type="tel"
+                inputMode="numeric"
+                dir="ltr"
+                maxLength={10}
+                aria-label="رقم الهاتف"
+                aria-invalid={Boolean(error)}
+                placeholder={MOBILE_PLACEHOLDER}
+                value={draft}
+                onChange={(event) => {
+                  setDraft(sanitizeMobile(event.target.value));
+                  setError("");
+                }}
+                className={`h-10 w-[150px] rounded-lg border bg-white px-3 text-right text-[14px] outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
+                  error ? "border-red-500" : "border-[#CBD5E1]"
+                }`}
+              />
+              <button
+                type="submit"
+                className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+              >
+                حفظ
+              </button>
+              <button
+                type="button"
+                onClick={() => setDraft(null)}
+                className="h-10 rounded-lg border border-[#D7DFEB] bg-white px-4 text-[12px] text-[#334155] hover:bg-[#F8FAFC]"
+              >
+                إلغاء
+              </button>
+            </div>
+            <p
+              role={error ? "alert" : undefined}
+              className={`m-0 mt-1.5 text-[12px] ${error ? "text-red-600" : "text-[#64748B]"}`}
+            >
+              {error || MOBILE_HINT}
+            </p>
+          </form>
+        )}
+      </dd>
+    </div>
   );
 }
 

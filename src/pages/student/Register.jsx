@@ -11,11 +11,12 @@ import {
   Hash,
   LockKeyhole,
   Mail,
+  Phone,
   School,
   UserRound,
 } from "lucide-react";
 import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
-import { emailError } from "../../utils/formValidation";
+import { MOBILE_HINT, MOBILE_PLACEHOLDER, emailError, mobileError, sanitizeMobile } from "../../utils/formValidation";
 import {
   STUDENT_SPECIALTIES,
   UNIVERSITIES,
@@ -40,6 +41,7 @@ const initialForm = {
   specialty: "",
   course: "",
   email: "",
+  phone: "",
   password: "",
   confirmPassword: "",
 };
@@ -122,6 +124,8 @@ export default function StudentRegister() {
       const emailProblem = emailError(email);
       if (emailProblem) next.email = emailProblem;
       else if (isStudentEmailTaken(email)) next.email = "هذا البريد الإلكتروني مستخدم في حساب آخر.";
+      const phoneProblem = mobileError(form.phone);
+      if (phoneProblem) next.phone = phoneProblem;
       if (!form.password) next.password = "كلمة المرور مطلوبة.";
       else if (form.password.length < 8) next.password = "يجب ألا تقل كلمة المرور عن 8 أحرف.";
       if (!form.confirmPassword) next.confirmPassword = "يرجى تأكيد كلمة المرور.";
@@ -153,6 +157,7 @@ export default function StudentRegister() {
           specialty: form.specialty,
           course: form.course,
           email: form.email,
+          phone: form.phone,
           password: form.password,
         }),
       );
@@ -400,6 +405,30 @@ export default function StudentRegister() {
                   onChange={(v) => updateField("email", v)}
                   placeholder="name@gmail.com"
                   error={errors.email}
+                />
+              </Field>
+              <Field
+                name="phone"
+                label="رقم الهاتف"
+                required
+                error={errors.phone}
+                hint={!errors.phone ? MOBILE_HINT : ""}
+              >
+                <IconInput
+                  icon={Phone}
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  dir="ltr"
+                  value={form.phone}
+                  onChange={(v) => updateField("phone", sanitizeMobile(v))}
+                  onBlur={() => {
+                    const problem = form.phone ? mobileError(form.phone) : "";
+                    setErrors((c) => ({ ...c, phone: problem }));
+                  }}
+                  placeholder={MOBILE_PLACEHOLDER}
+                  error={errors.phone}
+                  valid={!mobileError(form.phone)}
                 />
               </Field>
               <Field name="password" label="كلمة المرور" required error={errors.password}>

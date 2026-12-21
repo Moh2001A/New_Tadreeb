@@ -75,7 +75,7 @@ export function isStudentEmailTaken(email) {
   );
 }
 
-export function registerStudent({ fullName, university, universityId, specialty, course, email, password }) {
+export function registerStudent({ fullName, university, universityId, specialty, course, email, phone, password }) {
   if (isUniversityIdTaken(university, universityId)) throw new Error("هذا الرقم الجامعي مسجل مسبقاً في هذه الجامعة.");
   if (isStudentEmailTaken(email)) throw new Error("هذا البريد الإلكتروني مستخدم في حساب آخر.");
   const item = {
@@ -86,6 +86,7 @@ export function registerStudent({ fullName, university, universityId, specialty,
     specialty,
     course,
     email: String(email).trim().toLowerCase(),
+    phone,
     password,
     status: "pending",
     reviewNote: "",
@@ -119,6 +120,7 @@ export function approveStudentRegistration(id) {
     full_name: item.fullName,
     role: "student",
     email: item.email,
+    phone: item.phone || "",
     university_id: item.universityId,
     university: item.university,
     specialization_name: item.specialty,
@@ -142,7 +144,7 @@ export function approveStudentRegistration(id) {
       registered_course: item.course,
       training_type: item.course,
       email: item.email,
-      phone: "",
+      phone: item.phone || "",
       status: "active",
     },
   ];
@@ -205,6 +207,19 @@ export function findStudentRegistration(universityId, password) {
   return (
     getStudentRegistrations().find((item) => sameId(item.universityId, universityId) && item.password === password) ||
     null
+  );
+}
+
+/** Save a student's new phone number everywhere the account is kept. */
+export function changeStudentPhone(userId, phone) {
+  const db = readDemoDb();
+  const user = (db.users || []).find((entry) => String(entry.id) === String(userId));
+  const student = (db.students || []).find((entry) => String(entry.user) === String(userId));
+  if (!user && !student) throw new Error("تعذر العثور على بيانات حسابك.");
+  [user, student].filter(Boolean).forEach((entry) => Object.assign(entry, { phone }));
+  writeDemoDb(db, { required: true });
+  writeAll(
+    readAll().map((item) => (item.userId && String(item.userId) === String(userId) ? { ...item, phone } : item)),
   );
 }
 

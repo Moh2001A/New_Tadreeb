@@ -7,7 +7,7 @@ import {
   setActiveProviderOrganization,
 } from "../services/providerOrganization";
 import { isRecord, readJson, removeKey, writeJson } from "../services/storage";
-import { approvedStudentUser, findStudentRegistration } from "../services/studentRegistrations";
+import { approvedStudentUser, changeStudentPhone, findStudentRegistration } from "../services/studentRegistrations";
 
 const USER_KEY = "tadreeb-user-v1";
 
@@ -91,6 +91,13 @@ export async function login(username, password) {
   writeJson(USER_KEY, user);
   setActiveProviderOrganization(organization.id);
   return user;
+}
+
+/** Save the signed-in student's phone number, in the account and in the open session. */
+export function updateMyPhone(phone) {
+  const user = getCurrentUser();
+  changeStudentPhone(user?.id, phone);
+  writeJson(USER_KEY, { ...user, phone });
 }
 
 export function logout() {
