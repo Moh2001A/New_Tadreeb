@@ -1,5 +1,4 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
 import { useEffect, useMemo, useState } from "react";
 import { activeKind, browsePath, getActiveCourse, tx } from "../../services/studentCourses";
 import { selectOpportunity } from "./studentApplicationDraft";
@@ -135,10 +134,6 @@ function ProposalModal({ onClose, organization }) {
     const phoneProblem = mobileError(form.contactPhone, { required: false });
     if (phoneProblem) {
       setError(`رقم التواصل: ${phoneProblem}`);
-      return;
-    }
-    if (!form.startDate || !form.endDate || form.endDate < form.startDate) {
-      setError("يرجى إدخال فترة تدريب صحيحة.");
       return;
     }
 
@@ -360,33 +355,6 @@ function ProposalModal({ onClose, organization }) {
                       : MOBILE_HINT}
                   </span>
                 </label>
-              </div>
-
-              <h3 className="pt-1 text-[14px] font-bold text-[#103B9B]">{tx("بيانات فترة التدريب")}</h3>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="text-[12px] font-semibold text-[#172033]">
-                  <label htmlFor="proposal-start-date">تاريخ البداية *</label>
-                  <div className="mt-2 font-normal">
-                    <ArabicDatePicker
-                      id="proposal-start-date"
-                      value={form.startDate}
-                      onChange={(startDate) => setForm({ ...form, startDate })}
-                      placeholder="اختر تاريخ البداية"
-                    />
-                  </div>
-                </div>
-                <div className="text-[12px] font-semibold text-[#172033]">
-                  <label htmlFor="proposal-end-date">تاريخ النهاية *</label>
-                  <div className="mt-2 font-normal">
-                    <ArabicDatePicker
-                      id="proposal-end-date"
-                      value={form.endDate}
-                      min={form.startDate || undefined}
-                      onChange={(endDate) => setForm({ ...form, endDate })}
-                      placeholder="اختر تاريخ النهاية"
-                    />
-                  </div>
-                </div>
               </div>
 
               <label className="block text-[12px] font-semibold text-[#172033]">

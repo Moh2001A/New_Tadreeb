@@ -195,11 +195,18 @@ export default function Applications() {
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 p-4">
                     <p className="text-sm text-emerald-700">
                       {tx("تم اعتماد الفرصة.")}{" "}
-                      {String(external.startDate || "") <=
-                      new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-                        ? tx("بدأ تدريبك بتاريخ")
-                        : tx("يبدأ تدريبك بتاريخ")}{" "}
-                      <b dir="ltr">{external.startDate}</b> لدى {external.organizationName}.
+                      {/* Newer proposals carry no dates: the training starts once it is approved. */}
+                      {external.startDate ? (
+                        <>
+                          {String(external.startDate) <=
+                          new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+                            ? tx("بدأ تدريبك بتاريخ")
+                            : tx("يبدأ تدريبك بتاريخ")}{" "}
+                          <b dir="ltr">{external.startDate}</b> لدى {external.organizationName}.
+                        </>
+                      ) : (
+                        <>تدريبك لدى {external.organizationName}.</>
+                      )}
                     </p>
                     <button
                       data-tadreeb-motion="button"

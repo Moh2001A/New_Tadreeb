@@ -473,7 +473,10 @@ export async function fetchCurrentTraining() {
   const backend = String(application.backendStatus || "").toLowerCase();
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const started = Boolean(application.startDate) && String(application.startDate).slice(0, 10) <= today;
+  // An external proposal without dates starts as soon as the supervisor approves it.
+  const started = application.startDate
+    ? String(application.startDate).slice(0, 10) <= today
+    : Boolean(application.isExternal);
   const status = ["completed", "certified"].includes(backend)
     ? "completed"
     : backend === "in_training"
