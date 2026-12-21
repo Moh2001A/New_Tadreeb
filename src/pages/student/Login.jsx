@@ -5,10 +5,14 @@ import { setActiveStudentId } from "../../services/studentTrainingEligibility";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { HOME_BY_ROLE, login, logout } from "../../api/auth";
 import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
+import { readText, removeKey, writeText } from "../../services/storage";
+
+const REMEMBERED_ID_KEY = "tadreeb-student-remembered-id";
 
 export default function Login() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ studentId: "", password: "" });
+  const [form, setForm] = useState(() => ({ studentId: readText(REMEMBERED_ID_KEY) || "", password: "" }));
+  const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -49,6 +53,10 @@ export default function Login() {
         setShowNotRegistered(true);
         return;
       }
+
+      // Only the university ID is remembered, never the password.
+      if (remember) writeText(REMEMBERED_ID_KEY, id);
+      else removeKey(REMEMBERED_ID_KEY);
 
       setActiveStudentId(user.username || id);
       navigate(HOME_BY_ROLE.student);
@@ -129,7 +137,16 @@ export default function Login() {
             </div>
           </div>
 
-          <div className="flex justify-end text-[12px]">
+          <div className="flex items-center justify-between gap-3 text-[12px]">
+            <label className="flex cursor-pointer items-center gap-2 text-[#334155]">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+                className="h-4 w-4 accent-[#103B9B]"
+              />
+              تذكرني
+            </label>
             <button
               type="button"
               onClick={() => navigate("/forgot-password")}
