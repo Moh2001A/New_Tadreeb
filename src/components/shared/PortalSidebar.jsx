@@ -21,6 +21,7 @@ import {
   BriefcaseBusiness,
   Users,
   Star,
+  UserRound,
   UserRoundCog,
   Building2,
   LogOut,
@@ -45,6 +46,7 @@ const menus = {
     ["تدريبي", "/student/training-profile", ClipboardCheck],
     ["الشهادة", "/student/certificate", GraduationCap],
     ["الرسائل", "/student/messages", Mail],
+    ["الملف الشخصي", "/student/profile", UserRound],
   ],
   admin: [
     ["لوحة التحكم", "/admin/dashboard", LayoutDashboard],
