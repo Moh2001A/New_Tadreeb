@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Bell, Menu, Building2, LogOut, Mail, RotateCcw } from "lucide-react";
+import { Bell, Menu, Building2, LogOut, Mail, RotateCcw, UserRound } from "lucide-react";
 import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
 import { logout as endSession } from "../../api/auth";
 import { resetDemoData } from "../../services/storage";
@@ -93,6 +93,7 @@ export default function PortalHeader({
 
   const menuItems = [
     ...(role === "provider" ? [["ملف الجهة", Building2]] : []),
+    ...(role === "student" ? [["الملف الشخصي", UserRound]] : []),
     ["إعادة ضبط بيانات العرض", RotateCcw],
     ["تسجيل الخروج", LogOut],
   ];

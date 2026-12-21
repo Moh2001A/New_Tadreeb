@@ -17,7 +17,6 @@ import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount 
 import { getCurrentUser } from "../../api/auth";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import {
-  BookOpen,
   LayoutDashboard,
   BriefcaseBusiness,
   Users,
@@ -40,7 +39,6 @@ import {
 const menus = {
   student: [
     ["الرئيسية", "/student/dashboard", House],
-    ["المساقات المسجلة", "/student/courses", BookOpen],
     ["فرص التدريب", "/student/opportunities", BriefcaseBusiness],
     ["الورشات", "/student/workshops", Wrench],
     ["طلبي", "/student/applications", FileCheck],

@@ -208,6 +208,16 @@ export function findStudentRegistration(universityId, password) {
   );
 }
 
+/** Change the signed-in student's password. Throws a message; `error.field` names the wrong field. */
+export function changeStudentPassword(userId, current, next) {
+  const all = readAll();
+  const item = all.find((entry) => entry.status === "approved" && String(entry.userId) === String(userId));
+  if (!item) throw new Error("تعذر العثور على بيانات حسابك.");
+  if (item.password !== current) throw Object.assign(new Error("كلمة المرور الحالية غير صحيحة."), { field: "current" });
+  item.password = next;
+  writeAll(all, { required: true });
+}
+
 /** The account to sign in with once the registration is approved. */
 export function approvedStudentUser(registration) {
   if (!registration || registration.status !== "approved" || !registration.userId) return null;

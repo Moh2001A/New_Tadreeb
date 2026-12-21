@@ -25,7 +25,7 @@ const Applications = lazy(() => import("./pages/student/Applications"));
 const TrainingProfile = lazy(() => import("./pages/student/TrainingProfile"));
 const Certificate = lazy(() => import("./pages/student/Certificate"));
 const SuggestedOrganizations = lazy(() => import("./pages/student/SuggestedOrganizations"));
-const Courses = lazy(() => import("./pages/student/Courses"));
+const StudentProfile = lazy(() => import("./pages/student/Profile"));
 const Notifications = lazy(() => import("./pages/student/Notifications"));
 const Messages = lazy(() => import("./pages/student/Messages"));
 // ========================================
@@ -189,7 +189,8 @@ function App() {
               }
             />
 
-            <Route path="/student/courses" element={<Courses />} />
+            <Route path="/student/profile" element={<StudentProfile />} />
+            <Route path="/student/courses" element={<Navigate to="/student/profile?tab=courses" replace />} />
 
             <Route path="/student/notifications" element={<Notifications />} />
 
