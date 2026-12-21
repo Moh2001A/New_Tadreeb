@@ -64,14 +64,19 @@ export function isUniversityIdTaken(university, universityId) {
   }
 }
 
-export function isStudentEmailTaken(email) {
+/** `exceptUserId` skips that student's own account, when they edit their email. */
+export function isStudentEmailTaken(email, exceptUserId = null) {
   const value = String(email || "")
     .trim()
     .toLowerCase();
   if (!value) return false;
   return (
-    readAll().some((item) => item.status !== "rejected" && item.email === value) ||
-    DEMO_USERS.some((user) => String(user.email || "").toLowerCase() === value)
+    readAll().some(
+      (item) =>
+        item.status !== "rejected" &&
+        item.email === value &&
+        !(exceptUserId && String(item.userId) === String(exceptUserId)),
+    ) || DEMO_USERS.some((user) => String(user.email || "").toLowerCase() === value)
   );
 }
 
@@ -210,16 +215,16 @@ export function findStudentRegistration(universityId, password) {
   );
 }
 
-/** Save a student's new phone number everywhere the account is kept. */
-export function changeStudentPhone(userId, phone) {
+/** Save a student's new contact details ({ phone } or { email }) everywhere the account is kept. */
+export function changeStudentContact(userId, contact) {
   const db = readDemoDb();
   const user = (db.users || []).find((entry) => String(entry.id) === String(userId));
   const student = (db.students || []).find((entry) => String(entry.user) === String(userId));
   if (!user && !student) throw new Error("تعذر العثور على بيانات حسابك.");
-  [user, student].filter(Boolean).forEach((entry) => Object.assign(entry, { phone }));
+  [user, student].filter(Boolean).forEach((entry) => Object.assign(entry, contact));
   writeDemoDb(db, { required: true });
   writeAll(
-    readAll().map((item) => (item.userId && String(item.userId) === String(userId) ? { ...item, phone } : item)),
+    readAll().map((item) => (item.userId && String(item.userId) === String(userId) ? { ...item, ...contact } : item)),
   );
 }
 

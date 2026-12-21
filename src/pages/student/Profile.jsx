@@ -1,16 +1,16 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Camera, CheckCircle2, Eye, EyeOff, Info, Settings, Trash2, UserRound } from "lucide-react";
-import { getCurrentUser, updateMyPhone } from "../../api/auth";
+import { BookOpen, Camera, CheckCircle2, Eye, EyeOff, Info, Pencil, Settings, Trash2, UserRound } from "lucide-react";
+import { getCurrentUser, updateMyContact } from "../../api/auth";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { coursesOfStudent } from "../../services/studentCourses";
 import { initialsOf, saveStudentPhoto, useStudentPhoto } from "../../services/studentPhoto";
-import { changeStudentPassword } from "../../services/studentRegistrations";
+import { changeStudentPassword, isStudentEmailTaken } from "../../services/studentRegistrations";
 import { toast } from "../../services/toast";
-import { MOBILE_HINT, MOBILE_PLACEHOLDER, mobileError, sanitizeMobile } from "../../utils/formValidation";
+import { MOBILE_HINT, MOBILE_PLACEHOLDER, emailError, mobileError, sanitizeMobile } from "../../utils/formValidation";
 import RegisteredCourses from "./Courses";
 
 const TABS = [
@@ -191,111 +191,144 @@ function PhotoCard({ user }) {
 
 function PersonalInfo({ user }) {
   const id = String(user?.university_id || user?.username || "");
-  const rows = [
-    ["الاسم الكامل", user?.full_name],
-    ["الرقم الجامعي", id],
-    ["البريد الإلكتروني", user?.email],
-    ["الجامعة", user?.university],
-    ["التخصص", user?.specialization_name],
-    ["المساقات المسجلة", coursesOfStudent(id).join("، ")],
-  ];
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
       <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-        {rows.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-[12px] text-[#64748B]">{label}</dt>
-            <dd className="m-0 mt-1 text-[14px] font-semibold [overflow-wrap:anywhere]">{value || "—"}</dd>
-          </div>
-        ))}
-        <PhoneField user={user} />
+        <InfoRow label="الاسم الكامل" value={user?.full_name} />
+        <InfoRow label="الرقم الجامعي" value={id} />
+        <EditableRow
+          label="البريد الإلكتروني"
+          initial={user?.email}
+          type="email"
+          placeholder="name@gmail.com"
+          clean={(value) => value.trim().toLowerCase()}
+          check={(email) =>
+            emailError(email) ||
+            (isStudentEmailTaken(email, user?.id) ? "هذا البريد الإلكتروني مستخدم في حساب آخر." : "")
+          }
+          save={(email) => updateMyContact({ email })}
+          savedMessage="تم حفظ البريد الإلكتروني"
+        />
+        <InfoRow label="الجامعة" value={user?.university} />
+        <InfoRow label="التخصص" value={user?.specialization_name} />
+        <InfoRow label="المساقات المسجلة" value={coursesOfStudent(id).join("، ")} />
+        <EditableRow
+          label="رقم الهاتف"
+          initial={user?.phone}
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          placeholder={MOBILE_PLACEHOLDER}
+          hint={MOBILE_HINT}
+          clean={sanitizeMobile}
+          check={mobileError}
+          save={(phone) => updateMyContact({ phone })}
+          savedMessage="تم حفظ رقم الهاتف"
+        />
       </dl>
     </section>
   );
 }
 
-function PhoneField({ user }) {
-  const [phone, setPhone] = useState(user?.phone || "");
-  // null = showing the number; a string = the number being typed.
+function InfoRow({ label, value }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[12px] text-[#64748B]">{label}</dt>
+      <dd className="m-0 mt-1 text-[14px] font-semibold [overflow-wrap:anywhere]">{value || "—"}</dd>
+    </div>
+  );
+}
+
+/** A detail the student can change: the pencil turns it into an input with save and cancel. */
+function EditableRow({ label, initial, hint, clean, check, save, savedMessage, ...inputProps }) {
+  const [value, setValue] = useState(initial || "");
+  // null = showing the value; a string = the text being typed.
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
 
   const submit = (event) => {
     event.preventDefault();
-    const problem = mobileError(draft);
+    const next = clean(draft);
+    const problem = check(next);
     if (problem) return setError(problem);
     try {
-      updateMyPhone(draft);
-      setPhone(draft);
+      if (next !== value) {
+        save(next);
+        toast({ title: savedMessage, tone: "success" });
+      }
+      setValue(next);
       setDraft(null);
-      toast({ title: "تم حفظ رقم الهاتف", tone: "success" });
     } catch (failure) {
       setError(failure.message);
     }
   };
 
+  if (draft === null) {
+    return (
+      <div className="min-w-0">
+        <dt className="text-[12px] text-[#64748B]">{label}</dt>
+        <dd className="m-0 mt-1 flex items-center gap-1.5 text-[14px] font-semibold">
+          <span dir="ltr" className="min-w-0 [overflow-wrap:anywhere]">
+            {value || "—"}
+          </span>
+          <button
+            type="button"
+            aria-label={`تعديل ${label}`}
+            title={`تعديل ${label}`}
+            onClick={() => {
+              setDraft(value);
+              setError("");
+            }}
+            className="-my-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#103B9B] hover:bg-[#EAF0FC]"
+          >
+            <Pencil size={15} aria-hidden="true" />
+          </button>
+        </dd>
+      </div>
+    );
+  }
+
   return (
     <div className="min-w-0">
-      <dt className="text-[12px] text-[#64748B]">رقم الهاتف</dt>
-      <dd className="m-0 mt-1 text-[14px]">
-        {draft === null ? (
-          <span className="flex flex-wrap items-center gap-3">
-            <b dir="ltr" className="font-semibold">
-              {phone || "—"}
-            </b>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(phone);
-                setError("");
-              }}
-              className="text-[12px] font-semibold text-[#103B9B] hover:underline"
-            >
-              {phone ? "تعديل" : "إضافة رقم"}
-            </button>
-          </span>
-        ) : (
-          <form onSubmit={submit} noValidate>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                autoFocus
-                type="tel"
-                inputMode="numeric"
-                dir="ltr"
-                maxLength={10}
-                aria-label="رقم الهاتف"
-                aria-invalid={Boolean(error)}
-                placeholder={MOBILE_PLACEHOLDER}
-                value={draft}
-                onChange={(event) => {
-                  setDraft(sanitizeMobile(event.target.value));
-                  setError("");
-                }}
-                className={`h-10 w-[150px] rounded-lg border bg-white px-3 text-right text-[14px] outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
-                  error ? "border-red-500" : "border-[#CBD5E1]"
-                }`}
-              />
-              <button
-                type="submit"
-                className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
-              >
-                حفظ
-              </button>
-              <button
-                type="button"
-                onClick={() => setDraft(null)}
-                className="h-10 rounded-lg border border-[#D7DFEB] bg-white px-4 text-[12px] text-[#334155] hover:bg-[#F8FAFC]"
-              >
-                إلغاء
-              </button>
-            </div>
-            <p
-              role={error ? "alert" : undefined}
-              className={`m-0 mt-1.5 text-[12px] ${error ? "text-red-600" : "text-[#64748B]"}`}
-            >
-              {error || MOBILE_HINT}
-            </p>
-          </form>
+      <dt className="text-[12px] text-[#64748B]">{label}</dt>
+      <dd className="m-0 mt-1">
+        <form onSubmit={submit} noValidate className="flex flex-wrap items-center gap-2">
+          <input
+            {...inputProps}
+            autoFocus
+            dir="ltr"
+            aria-label={label}
+            aria-invalid={Boolean(error)}
+            value={draft}
+            onChange={(event) => {
+              setDraft(inputProps.type === "tel" ? clean(event.target.value) : event.target.value);
+              setError("");
+            }}
+            className={`h-10 min-w-0 rounded-lg border bg-white px-3 text-right text-[14px] outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 ${
+              inputProps.type === "tel" ? "w-[150px]" : "w-full max-w-[300px]"
+            } ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
+          />
+          <button
+            type="submit"
+            className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+          >
+            حفظ
+          </button>
+          <button
+            type="button"
+            onClick={() => setDraft(null)}
+            className="h-10 rounded-lg border border-[#D7DFEB] bg-white px-4 text-[12px] text-[#334155] hover:bg-[#F8FAFC]"
+          >
+            إلغاء
+          </button>
+        </form>
+        {(error || hint) && (
+          <p
+            role={error ? "alert" : undefined}
+            className={`m-0 mt-1.5 text-[12px] ${error ? "text-red-600" : "text-[#64748B]"}`}
+          >
+            {error || hint}
+          </p>
         )}
       </dd>
     </div>
