@@ -337,7 +337,7 @@ export default function Applications() {
                   <Detail label="الموقع" value={application.location || "غزة - الرمال"} />
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-start gap-3 border-t border-[#E2E8F0] pt-5">
+                <div className="mt-6 flex items-center justify-start gap-2 border-t border-[#E2E8F0] pt-5 sm:flex-wrap sm:gap-3 max-sm:[&>button]:flex-auto max-sm:[&>button]:justify-center max-sm:[&>button]:gap-1 max-sm:[&>button]:whitespace-nowrap max-sm:[&>button]:px-1.5 max-sm:[&>button]:text-[12px]">
                   {accepted && (
                     <button
                       data-tadreeb-motion="button"
