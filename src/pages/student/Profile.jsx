@@ -48,7 +48,7 @@ export default function Profile() {
 
             <PhotoCard user={user} />
 
-            <div role="tablist" aria-label="أقسام الملف الشخصي" className="mb-4 flex flex-wrap gap-2">
+            <div role="tablist" aria-label="أقسام الملف الشخصي" className="mb-4 flex gap-1.5 sm:gap-2">
               {TABS.map(([id, label, Icon]) => (
                 <button
                   key={id}
@@ -56,11 +56,11 @@ export default function Profile() {
                   role="tab"
                   aria-selected={tab === id}
                   onClick={() => setParams({ tab: id }, { replace: true })}
-                  className={`inline-flex h-10 items-center gap-2 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold ${
+                  className={`inline-flex h-9 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#103B9B] px-1.5 text-[11px] font-semibold sm:h-10 sm:flex-none sm:gap-2 sm:px-4 sm:text-[12px] ${
                     tab === id ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
                   }`}
                 >
-                  <Icon size={16} aria-hidden="true" />
+                  <Icon className="hidden h-3.5 w-3.5 shrink-0 min-[350px]:block sm:h-4 sm:w-4" aria-hidden="true" />
                   {label}
                 </button>
               ))}
@@ -124,20 +124,24 @@ function PhotoCard({ user }) {
     <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
       <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-right">
         <div className="relative shrink-0">
-          <span className="flex h-[104px] w-[104px] items-center justify-center overflow-hidden rounded-full border border-[#103B9B]/20 bg-[#EAF0FC] text-[32px] font-bold text-[#103B9B]">
-            {photo ? (
-              <img src={photo} alt="صورتك الشخصية" className="h-full w-full object-cover" />
-            ) : (
-              initialsOf(user?.full_name) || <UserRound size={40} />
-            )}
-          </span>
+          {/* The photo itself is the button; the camera only shows that it can be changed. */}
           <button
             type="button"
             onClick={() => input.current?.click()}
             aria-label={photo ? "تغيير الصورة الشخصية" : "إضافة صورة شخصية"}
-            className="absolute bottom-0 left-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#103B9B] text-white shadow hover:bg-[#0A2C78]"
+            title={photo ? "تغيير الصورة" : "إضافة صورة"}
+            className="group relative block rounded-full outline-none focus-visible:ring-4 focus-visible:ring-[#103B9B]/25"
           >
-            <Camera size={16} />
+            <span className="flex h-[104px] w-[104px] items-center justify-center overflow-hidden rounded-full border border-[#103B9B]/20 bg-[#EAF0FC] text-[32px] font-bold text-[#103B9B] transition group-hover:brightness-95">
+              {photo ? (
+                <img src={photo} alt="" className="h-full w-full object-cover" />
+              ) : (
+                initialsOf(user?.full_name) || <UserRound size={40} />
+              )}
+            </span>
+            <span className="absolute bottom-0 left-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#103B9B] text-white shadow group-hover:bg-[#0A2C78]">
+              <Camera size={16} aria-hidden="true" />
+            </span>
           </button>
           <input
             ref={input}
@@ -153,25 +157,15 @@ function PhotoCard({ user }) {
         <div className="min-w-0 flex-1">
           <h2 className="m-0 text-[18px] font-bold leading-7 [overflow-wrap:anywhere]">{user?.full_name || "طالب"}</h2>
           <p className="m-0 mt-1 text-[13px] text-[#64748B]">{user?.specialization_name || "—"}</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+          {photo && (
             <button
               type="button"
-              onClick={() => input.current?.click()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-semibold text-[#103B9B] hover:bg-[#F0F4FF]"
+              onClick={() => save("")}
+              className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-[#FECACA] bg-white px-4 text-[12px] text-[#B91C1C] hover:bg-[#FEF2F2]"
             >
-              <Camera size={15} />
-              {photo ? "تغيير الصورة" : "إضافة صورة"}
+              <Trash2 size={15} /> إزالة الصورة
             </button>
-            {photo && (
-              <button
-                type="button"
-                onClick={() => save("")}
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#FECACA] bg-white px-4 text-[12px] text-[#B91C1C] hover:bg-[#FEF2F2]"
-              >
-                <Trash2 size={15} /> إزالة الصورة
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
       {error && (
