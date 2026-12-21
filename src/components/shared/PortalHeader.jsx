@@ -146,7 +146,7 @@ export default function PortalHeader({
         >
           <Bell size={20} strokeWidth={1.8} />
           {unreadNotifications > 0 && (
-            <span className="absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white">
+            <span className="absolute left-[19px] top-[3px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white">
               {unreadNotifications > 99 ? "99+" : unreadNotifications}
             </span>
           )}
