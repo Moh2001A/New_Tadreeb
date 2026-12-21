@@ -188,8 +188,9 @@ export async function fetchMyApplications() {
   const active = getActiveCourse();
   const courses = myCourses();
   const rows = (await apiList("/applications/")) || [];
+  // A withdrawn request (or training) is gone for the student, as if they never applied.
   const applications = rows
-    .filter((row) => courseOfRecord(row, courses) === active)
+    .filter((row) => row.status !== "withdrawn" && courseOfRecord(row, courses) === active)
     .map((row) =>
       toApplication({
         ...row,

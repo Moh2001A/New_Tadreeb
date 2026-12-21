@@ -175,7 +175,7 @@ export default function Applications() {
               <p className="mt-2 text-[14px] text-[#94A3B8]">{tx("تابع حالة طلب التدريب الحالي.")}</p>
             </header>
 
-            {external && !(external.status === "withdrawn" && application) && (
+            {external && external.status !== "withdrawn" && (
               <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-lg font-bold">{tx("طلب اعتماد فرصة خارجية")}</h2>
@@ -231,7 +231,7 @@ export default function Applications() {
                 )}
               </section>
             )}
-            {external && !application ? null : loading ? (
+            {external && external.status !== "withdrawn" && !application ? null : loading ? (
               <section className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">
                 جارٍ تحميل طلبك...
               </section>
