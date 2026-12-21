@@ -41,7 +41,7 @@ export function courseLock(universityId, course) {
   }
 
   const proposal = getStudentExternalTrainingRequest(universityId, course);
-  if (!proposal || proposal.status === "rejected") return "";
+  if (!proposal || ["rejected", "withdrawn"].includes(proposal.status)) return "";
   if (proposal.trainingCompleted) return `أنهيت ${training} في هذا المساق.`;
   if (proposal.status === "approved") return "اعتمدت الإدارة اقتراحك في هذا المساق.";
   return "لديك اقتراح قائم في هذا المساق لدى الإدارة.";

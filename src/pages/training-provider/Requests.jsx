@@ -235,7 +235,16 @@ function DemoRequests() {
     </span>
   );
   const badge = (a) => (
-    <Badge label={(only === "workshop" && WORKSHOP_LABELS[a.state]) || labels[a.state]} tone={tones[a.state]} />
+    <Badge
+      label={
+        a.status === "withdrawn"
+          ? a.left_training
+            ? "انسحب الطالب"
+            : "سحب طلبه"
+          : (only === "workshop" && WORKSHOP_LABELS[a.state]) || labels[a.state]
+      }
+      tone={tones[a.state]}
+    />
   );
   return (
     <Page

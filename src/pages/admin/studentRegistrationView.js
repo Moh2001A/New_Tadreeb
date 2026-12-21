@@ -56,7 +56,10 @@ export async function loadStudentRows() {
           )[0];
         const external =
           externalRequests.find(
-            (item) => String(item.studentId) === String(student.id) && item.status !== "rejected" && inCourse(item),
+            (item) =>
+              String(item.studentId) === String(student.id) &&
+              !["rejected", "withdrawn"].includes(item.status) &&
+              inCourse(item),
           ) || null;
         const live =
           application && !["rejected", "withdrawn", "draft"].includes(application.status) ? application : null;

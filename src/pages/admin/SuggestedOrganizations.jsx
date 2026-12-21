@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
-import { Building2, Eye, EyeOff, Pencil, Trash2, X } from "lucide-react";
+import { Building2, Eye, EyeOff, Pencil, Plus, Trash2, X } from "lucide-react";
+import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import OffersPicker from "../../components/shared/OffersPicker";
+import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import SpecialtyChips from "../../components/shared/SpecialtyChips";
 import { ORGANIZATION_TYPES } from "../../constants/organizationTypes";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
+import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 import { offersText } from "../../services/providerOffers";
 import {
+  SUGGESTED_ORGANIZATIONS_EVENT,
   deleteSuggestedOrganization,
+  getSuggestedOrganizations,
+  hideSuggestedOrganization,
   saveSuggestedOrganization,
-  toggleSuggestedOrganization,
+  showSuggestedOrganization,
 } from "../../services/suggestedOrganizations";
 import { MOBILE_HINT, MOBILE_PLACEHOLDER, mobileError, sanitizeMobile } from "../../utils/formValidation";
 
@@ -86,7 +92,7 @@ function ErrorText({ children }) {
 }
 
 /** The supervisor's form: suggest an organization, or edit one from the list. */
-export function SuggestionEditor({ item, onClose, onSaved }) {
+function SuggestionEditor({ item, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
     ...BLANK,
     ...item,
@@ -117,23 +123,22 @@ export function SuggestionEditor({ item, onClose, onSaved }) {
       return;
     }
     try {
-      onSaved(
-        saveSuggestedOrganization({
-          ...form,
-          name: form.name.trim(),
-          location: form.location.trim(),
-          contactPerson: form.contactPerson.trim(),
-          field: form.field.trim(),
-          note: form.note.trim(),
-        }),
-      );
+      saveSuggestedOrganization({
+        ...form,
+        name: form.name.trim(),
+        location: form.location.trim(),
+        contactPerson: form.contactPerson.trim(),
+        field: form.field.trim(),
+        note: form.note.trim(),
+      });
+      onSaved();
     } catch (error) {
       setErrors({ general: error.message });
     }
   };
 
   return (
-    <Dialog title={item ? "تعديل جهة مقترحة" : "اقتراح جهة"} onClose={onClose}>
+    <Dialog title={item ? "تعديل جهة مقترحة" : "إضافة جهة مقترحة"} onClose={onClose}>
       <form onSubmit={submit} noValidate>
         <p className="m-0 mb-5 text-[12px] leading-6 text-[#64748B]">
           تظهر هذه البيانات لطلاب التخصصات المختارة في صفحة «جهات مقترحة»، ليتواصلوا مع الجهة ويقدّموا اقتراحهم.
@@ -222,7 +227,7 @@ export function SuggestionEditor({ item, onClose, onSaved }) {
             type="submit"
             className="h-[42px] rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
           >
-            {item ? "حفظ التعديل" : "إضافة الجهة"}
+            {!item ? "إضافة الجهة" : item.state === "pending" ? "حفظ وإظهار للطلاب" : "حفظ التعديل"}
           </button>
           <button
             type="button"
@@ -237,90 +242,199 @@ export function SuggestionEditor({ item, onClose, onSaved }) {
   );
 }
 
-/** The "جهات مقترحة" tab of the supervisor's organizations page. */
-export default function SuggestedOrganizations({ items, onEdit }) {
+const SOURCES = { admin: "من المشرف", student: "من طالب" };
+const STATES = {
+  pending: ["بانتظار قرارك", "bg-[#FFF3C4] text-[#A16207]"],
+  shown: ["ظاهرة للطلاب", "bg-[#D1FAE5] text-[#047857]"],
+  hidden: ["مخفية", "bg-slate-100 text-slate-600"],
+};
+const EMPTY = {
+  all: "لا توجد جهات مقترحة",
+  pending: "لا توجد جهات بانتظار قرارك",
+  shown: "لا توجد جهات ظاهرة للطلاب",
+  hidden: "لا توجد جهات مخفية",
+};
+
+function SuggestionRow({ item, onEdit, onRemove }) {
+  const [label, tone] = STATES[item.state];
+  const contact = [item.contactPerson, item.phone].filter(Boolean);
+  return (
+    <article className="flex flex-col gap-4 border-b border-[#EEF1F6] p-4 last:border-0 sm:p-5 md:flex-row md:items-center md:justify-between">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="m-0 text-[15px] font-bold text-[#172033]">{item.name}</h2>
+          <span className={`rounded-lg px-2 py-0.5 text-[11px] ${tone}`}>{label}</span>
+          <span className="rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F]">{SOURCES[item.source]}</span>
+        </div>
+        <p className="m-0 mt-1.5 text-[12px] leading-6 text-[#64748B]">
+          {[item.type, item.location, offersText(item.offers)].filter(Boolean).join(" · ")}
+        </p>
+        <p className="m-0 text-[12px] leading-6 text-[#64748B]">{item.specializations.join("، ") || "كل التخصصات"}</p>
+        {contact.length > 0 && (
+          <p className="m-0 text-[12px] leading-6 text-[#64748B]">
+            التواصل:{" "}
+            {contact.map((value, index) => (
+              <span key={value}>
+                {index > 0 && " · "}
+                <bdi>{value}</bdi>
+              </span>
+            ))}
+          </p>
+        )}
+        {item.students?.length > 0 && (
+          <p className="m-0 text-[12px] leading-6 text-[#64748B]">اقترحها: {item.students.join("، ")}</p>
+        )}
+        {item.knownId && (
+          <p className="m-0 text-[12px] leading-6 text-[#A16207]">
+            الجهة موجودة عندك، وهذا اقتراح لإضافة التخصص أو النوع المذكور إليها.
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {item.state === "shown" ? (
+          <button
+            type="button"
+            onClick={() => hideSuggestedOrganization(item.id)}
+            className={`${smallButton} border-[#DCE4F1] text-[#103B9B] hover:bg-[#F4F7FC]`}
+          >
+            <EyeOff size={15} /> إخفاء
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => showSuggestedOrganization(item)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
+          >
+            <Eye size={15} /> إظهار للطلاب
+          </button>
+        )}
+        {!item.knownId && (
+          <button
+            type="button"
+            onClick={() => onEdit(item)}
+            className={`${smallButton} border-[#DCE4F1] text-[#334155] hover:bg-slate-50`}
+          >
+            <Pencil size={15} /> تعديل
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => onRemove(item)}
+          className={`${smallButton} border-[#FECACA] text-[#B91C1C] hover:bg-[#FEF2F2]`}
+        >
+          <Trash2 size={15} /> حذف
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/** The supervisor's page: adds organizations and decides which ones the students see. */
+export default function SuggestedOrganizations() {
+  const [items, setItems] = useState(getSuggestedOrganizations);
+  const [query, setQuery] = useState("");
+  const [state, setState] = useState("all");
+  // The form: null = closed, {} = a new organization, {item} = editing one.
+  const [editor, setEditor] = useState(null);
   const [removing, setRemoving] = useState(null);
 
-  if (!items.length)
-    return (
-      <section className="rounded-xl border border-[#E0E7F2] bg-white px-5 py-16 text-center">
-        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#103B9B]">
-          <Building2 size={22} />
-        </span>
-        <p className="m-0 text-[14px] font-bold text-[#334155]">لا توجد جهات مقترحة</p>
-        <p className="mb-0 mt-1 text-[12px] leading-6 text-[#64748B]">
-          أضف جهة من زر «اقتراح جهة»، أو اعتمد اقتراح طالب وأضف جهته من صفحة «طلبات اعتماد الفرص».
-        </p>
-      </section>
-    );
+  useEffect(() => {
+    const refresh = () => setItems(getSuggestedOrganizations());
+    const names = [SUGGESTED_ORGANIZATIONS_EVENT, EXTERNAL_TRAINING_REQUESTS_EVENT, "storage"];
+    names.forEach((name) => window.addEventListener(name, refresh));
+    return () => names.forEach((name) => window.removeEventListener(name, refresh));
+  }, []);
+
+  const text = query.trim().toLocaleLowerCase();
+  const shown = items.filter(
+    (item) =>
+      (state === "all" || item.state === state) &&
+      [item.name, item.type, item.location, ...item.specializations].join(" ").toLocaleLowerCase().includes(text),
+  );
+  const count = (key) => items.filter((item) => item.state === key).length;
 
   return (
-    <>
-      <p className="m-0 mb-3 text-[12px] leading-6 text-[#64748B]">
-        تظهر هذه الجهات للطلاب، ومعها الجهات المعتمدة في البوابة تلقائياً.
-      </p>
-      <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
-        {items.map((item) => (
-          <article
-            key={item.id}
-            className="flex flex-col gap-4 border-b border-[#EEF1F6] p-4 last:border-0 sm:p-5 md:flex-row md:items-center md:justify-between"
-          >
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="m-0 text-[15px] font-bold text-[#172033]">{item.name}</h2>
-                <span className="rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F]">
-                  {item.source === "student" ? "من اقتراح طالب" : "من المشرف"}
-                </span>
-                {item.hidden && (
-                  <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
-                    مخفية عن الطلاب
-                  </span>
-                )}
-              </div>
-              <p className="m-0 mt-1.5 text-[12px] leading-6 text-[#64748B]">
-                {[item.type, item.location, offersText(item.offers)].filter(Boolean).join(" · ")}
-              </p>
-              <p className="m-0 text-[12px] leading-6 text-[#64748B]">
-                {item.specializations.join("، ") || "كل التخصصات"}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => toggleSuggestedOrganization(item.id)}
-                className={`${smallButton} border-[#DCE4F1] text-[#103B9B] hover:bg-[#F4F7FC]`}
-              >
-                {item.hidden ? <Eye size={15} /> : <EyeOff size={15} />}
-                {item.hidden ? "إظهار" : "إخفاء"}
-              </button>
-              <button
-                type="button"
-                onClick={() => onEdit(item)}
-                className={`${smallButton} border-[#DCE4F1] text-[#334155] hover:bg-slate-50`}
-              >
-                <Pencil size={15} /> تعديل
-              </button>
-              <button
-                type="button"
-                onClick={() => setRemoving(item)}
-                className={`${smallButton} border-[#FECACA] text-[#B91C1C] hover:bg-[#FEF2F2]`}
-              >
-                <Trash2 size={15} /> حذف
-              </button>
-            </div>
-          </article>
-        ))}
-      </section>
+    <AdminPageLayout breadcrumb="الجهات المقترحة">
+      <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">الجهات المقترحة</h1>
+          <p className="m-0 mt-[6px] text-[13px] leading-6 text-[#64748B]">
+            جهات أضفتها أنت، أو كتبها الطلاب في اقتراح فرصة خارجية. لا يرى الطلاب إلا ما تُظهره.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setEditor({})}
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78]"
+        >
+          <Plus size={17} /> إضافة جهة مقترحة
+        </button>
+      </header>
+
+      <SearchFilterBox
+        query={query}
+        onQuery={setQuery}
+        placeholder="ابحث باسم الجهة أو موقعها أو التخصص..."
+        value={state}
+        onChange={setState}
+        items={[
+          ["all", `الكل (${items.length})`],
+          ...Object.entries(STATES).map(([key, [label]]) => [key, `${label} (${count(key)})`]),
+        ]}
+      />
+
+      {shown.length ? (
+        <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
+          {shown.map((item) => (
+            <SuggestionRow
+              key={item.id}
+              item={item}
+              onEdit={(row) => setEditor({ item: row })}
+              onRemove={setRemoving}
+            />
+          ))}
+        </section>
+      ) : (
+        <section className="rounded-xl border border-[#E0E7F2] bg-white px-5 py-16 text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#103B9B]">
+            <Building2 size={22} />
+          </span>
+          <p className="m-0 text-[14px] font-bold text-[#334155]">
+            {text ? "لا توجد جهات مطابقة لبحثك" : EMPTY[state]}
+          </p>
+          {!text && state === "all" && (
+            <p className="mb-0 mt-1 text-[12px] leading-6 text-[#64748B]">
+              أضف جهة من الزر، وستظهر هنا أيضاً الجهات التي يكتبها الطلاب في اقتراح فرصة خارجية.
+            </p>
+          )}
+        </section>
+      )}
+
+      {editor && (
+        <SuggestionEditor
+          item={editor.item}
+          onClose={() => setEditor(null)}
+          onSaved={() => {
+            setEditor(null);
+            setQuery("");
+            setState("all");
+          }}
+        />
+      )}
+
       {removing && (
         <Dialog title="حذف جهة مقترحة" onClose={() => setRemoving(null)} width="max-w-[440px]">
           <p className="m-0 text-[13px] leading-7 text-[#64748B]">
-            هل تريد حذف «{removing.name}» من الجهات المقترحة؟ لا يمكن التراجع عن الحذف، ويمكنك إخفاؤها بدلاً منه.
+            {removing.knownId
+              ? `هل تريد حذف هذا الاقتراح؟ تبقى «${removing.name}» في القائمة كما هي بدون التخصص أو النوع الجديد.`
+              : `هل تريد حذف «${removing.name}» من الجهات المقترحة؟ لا يمكن التراجع عن الحذف.`}
+            {removing.source === "student" && " طلب الطالب نفسه لا يتأثر."}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => {
-                deleteSuggestedOrganization(removing.id);
+                deleteSuggestedOrganization(removing);
                 setRemoving(null);
               }}
               className="h-[42px] rounded-lg bg-[#B91C1C] px-5 text-[12px] font-semibold text-white hover:bg-[#991B1B]"
@@ -337,6 +451,6 @@ export default function SuggestedOrganizations({ items, onEdit }) {
           </div>
         </Dialog>
       )}
-    </>
+    </AdminPageLayout>
   );
 }

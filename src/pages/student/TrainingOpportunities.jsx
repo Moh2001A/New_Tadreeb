@@ -253,7 +253,7 @@ function ProposalModal({ onClose, organization }) {
               <ArrowLeft size={16} /> {tx("العودة إلى فرص التدريب")}
             </button>
           </div>
-        ) : existingRequest && !["needs_changes", "rejected"].includes(existingRequest.status) ? (
+        ) : existingRequest && !["needs_changes", "rejected", "withdrawn"].includes(existingRequest.status) ? (
           <div className="px-6 py-12 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
               <FileText size={28} />

@@ -536,14 +536,38 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
           };
       }
       if (action === "withdraw") {
-        row.status = "withdrawn";
         const { providerId, title } = providerOfApplication(row);
+        // Leaving a training (after the acceptance) also gives the seat back.
+        const leaving = row.providerDecision === "accepted" || ["accepted", "in_training"].includes(row.status);
+        row.status = "withdrawn";
+        row.status_display = leaving ? "انسحب من التدريب" : "تم سحب الطلب";
+        row.status_reason = "";
+        row.withdrawn_at = new Date().toISOString();
+        if (leaving) {
+          row.left_training = true;
+          row.providerDecision = "";
+          const opportunity = db.opportunities.find(
+            (item) => String(item.id) === String(row.placement?.opportunity ?? row.preferences?.[0]?.opportunity),
+          );
+          const seats = Number(opportunity?.free_seats ?? opportunity?.freeSeats);
+          if (row.seat_reserved && Number.isFinite(seats)) opportunity.free_seats = opportunity.freeSeats = seats + 1;
+          row.seat_reserved = false;
+          pushRoleNotification({
+            audience: "admin",
+            kind: "training",
+            title: "انسحب طالب من تدريبه",
+            message: `انسحب ${row.student_name || "طالب"} من «${title}» لدى ${row.placement?.provider_name || "جهة التدريب"}.`,
+            target: "/admin/students",
+          });
+        }
         pushRoleNotification({
           audience: "provider",
           organizationId: providerId,
           kind: "request",
-          title: "سحب طالب طلبه",
-          message: `سحب ${row.student_name || "طالب"} طلبه على «${title}».`,
+          title: leaving ? "انسحب طالب من التدريب" : "سحب طالب طلبه",
+          message: leaving
+            ? `انسحب ${row.student_name || "طالب"} من «${title}»، وعاد مقعده متاحاً.`
+            : `سحب ${row.student_name || "طالب"} طلبه على «${title}».`,
           target: "/training-provider/requests",
         });
       }

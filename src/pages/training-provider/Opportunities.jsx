@@ -19,6 +19,7 @@ import { getActiveProviderOrganizationId, getActiveProviderOrganization } from "
 import { getCurrentUser } from "../../api/auth";
 
 import { getSupervisorById, getSupervisorsForSpecialty, subscribeSupervisors } from "./supervisorsStore";
+import ClockTimePicker from "../../components/shared/ClockTimePicker";
 import ArabicDatePicker, { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
@@ -628,6 +629,16 @@ function DemoOpportunities({ kind }) {
                           }
                           min={k === "end_date" ? form.start_date || undefined : undefined}
                           max={k === "application_deadline" ? form.start_date || undefined : undefined}
+                        />
+                      ) : t === "time" ? (
+                        <ClockTimePicker
+                          id={"opp-" + k}
+                          value={form[k]}
+                          onChange={(v) => setField(k, v)}
+                          error={fieldErrors[k]}
+                          label={l}
+                          placeholder={k === "start_time" ? "اختر بداية الدوام" : "اختر نهاية الدوام"}
+                          initial={k === "start_time" ? "08:00" : "14:00"}
                         />
                       ) : k === "supervisor_id" ? (
                         <select

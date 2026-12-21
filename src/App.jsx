@@ -40,6 +40,7 @@ const StudentDetails = lazy(() => import("./pages/admin/StudentDetails"));
 const IncomingForms = lazy(() => import("./pages/admin/IncomingForms"));
 const ExternalTrainingRequests = lazy(() => import("./pages/admin/ExternalTrainingRequests"));
 
+const AdminSuggestedOrganizations = lazy(() => import("./pages/admin/SuggestedOrganizations"));
 const TrainingOrganizations = lazy(() => import("./pages/admin/TrainingOrganizations"));
 const TrainingOrganizationDetails = lazy(() => import("./pages/admin/TrainingOrganizationDetails"));
 
@@ -232,6 +233,8 @@ function App() {
             <Route path="/admin/training-organizations" element={<TrainingOrganizations />} />
 
             <Route path="/admin/training-organizations/:id" element={<TrainingOrganizationDetails />} />
+
+            <Route path="/admin/suggested-organizations" element={<AdminSuggestedOrganizations />} />
 
             {/* Announcements */}
 

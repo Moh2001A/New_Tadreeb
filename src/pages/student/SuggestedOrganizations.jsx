@@ -11,10 +11,9 @@ import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import { offersText } from "../../services/providerOffers";
 import { activeKind, browsePath, tx } from "../../services/studentCourses";
 import { SUGGESTED_ORGANIZATIONS_EVENT, suggestionsFor } from "../../services/suggestedOrganizations";
-import { ORGANIZATIONS_EVENT } from "../admin/trainingOrganizationsStore";
 
-const SOURCES = { registered: "مسجلة في البوابة", admin: "من المشرف", student: "من اقتراح طالب" };
-const REFRESH_EVENTS = [SUGGESTED_ORGANIZATIONS_EVENT, ORGANIZATIONS_EVENT, "tadreeb-demo-data-changed", "storage"];
+const SOURCES = { admin: "من المشرف", student: "من اقتراح طالب" };
+const REFRESH_EVENTS = [SUGGESTED_ORGANIZATIONS_EVENT, "tadreeb-demo-data-changed", "storage"];
 const button =
   "inline-flex h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:border-[#E5EAF1] disabled:bg-[#E5EAF1] disabled:text-[#98A2B1]";
 
@@ -103,11 +102,7 @@ export default function SuggestedOrganizations() {
                   <article key={item.id} className="flex flex-col rounded-xl border border-[#E1E7EF] bg-white p-5">
                     <div className="flex items-start gap-3">
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#EAF0FC] text-[#103B9B]">
-                        {item.logoData ? (
-                          <img src={item.logoData} alt="" className="h-full w-full object-contain" />
-                        ) : (
-                          <Building2 size={22} aria-hidden="true" />
-                        )}
+                        <Building2 size={22} aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <h2 className="m-0 text-[15px] font-bold leading-6 text-[#172033] [overflow-wrap:anywhere]">

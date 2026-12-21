@@ -40,7 +40,7 @@ function Progress({ status }) {
     { label: "تم التقديم", state: "done" },
     { label: "قيد المراجعة", state: "done" },
     {
-      label: accepted ? "تم القبول" : rejected ? "مرفوض" : "القرار",
+      label: accepted ? "تم القبول" : status === "withdrawn" ? "منسحب" : rejected ? "مرفوض" : "القرار",
       state: accepted ? "accepted" : rejected ? "rejected" : "pending",
     },
   ];
@@ -126,6 +126,7 @@ export default function Applications() {
   const status = String(application?.backendStatus || "").toLowerCase();
   const accepted = ACCEPTED.includes(status);
   const rejected = REJECTED.includes(status);
+  const withdrawn = status === "withdrawn";
   const pending = !!application && !accepted && !rejected;
   const submitted = application?.submittedAt || application?.date || application?.created_at;
   const startDate = application?.startDate || application?.placement?.start_date;
@@ -174,12 +175,12 @@ export default function Applications() {
               <p className="mt-2 text-[14px] text-[#94A3B8]">{tx("تابع حالة طلب التدريب الحالي.")}</p>
             </header>
 
-            {external && (
+            {external && !(external.status === "withdrawn" && application) && (
               <section className="mb-5 rounded-xl border border-[#E2E8F0] bg-white p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-lg font-bold">{tx("طلب اعتماد فرصة خارجية")}</h2>
                   <span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#103B9B]">
-                    {external.statusLabel}
+                    {external.status === "withdrawn" ? "منسحب" : external.statusLabel}
                   </span>
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-3">
@@ -214,7 +215,7 @@ export default function Applications() {
                     {tx("لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.")}
                   </p>
                 )}
-                {["needs_changes", "rejected"].includes(external.status) && (
+                {["needs_changes", "rejected", "withdrawn"].includes(external.status) && (
                   <button
                     onClick={() =>
                       navigate(
@@ -287,7 +288,7 @@ export default function Applications() {
                     }`}
                   >
                     {accepted ? <Check size={14} /> : rejected ? <X size={14} /> : <Hourglass size={14} />}
-                    {accepted ? "مقبول" : rejected ? "مرفوض" : "قيد المراجعة"}
+                    {accepted ? "مقبول" : withdrawn ? "منسحب" : rejected ? "مرفوض" : "قيد المراجعة"}
                   </span>
                 </div>
 
@@ -317,8 +318,16 @@ export default function Applications() {
                     <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-4 text-[#B91C1C]">
                       <AlertTriangle className="mt-0.5 shrink-0" size={19} />
                       <div className="text-[13px] leading-6">
-                        <p className="m-0 font-bold">لم يتم قبول طلبك</p>
-                        <p className="m-0">سبب الرفض: {reason || "لم يتم توضيح سبب الرفض."}</p>
+                        {withdrawn ? (
+                          <p className="m-0 font-bold">
+                            {application.leftTraining ? tx("انسحبت من هذا التدريب") : "سحبت هذا الطلب"}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="m-0 font-bold">لم يتم قبول طلبك</p>
+                            <p className="m-0">سبب الرفض: {reason || "لم يتم توضيح سبب الرفض."}</p>
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#D5D0F3] bg-[#F1F0FF] px-4 py-4 text-[#103B9B]">

@@ -48,7 +48,7 @@ export function createExternalTrainingRequest(request) {
   const existing = items.find(
     (item) =>
       String(item.studentId) === String(request.studentId) &&
-      item.status !== "rejected" &&
+      !["rejected", "withdrawn"].includes(item.status) &&
       (!request.course || courseOfRequest(item) === request.course),
   );
   if (existing && existing.status !== "needs_changes") {
@@ -83,7 +83,8 @@ export function updateExternalTrainingRequest(id, status, adminNote = "") {
   const items = readAll();
   const index = items.findIndex((item) => String(item.id) === String(id));
   if (index < 0) throw new Error("طلب التدريب غير موجود.");
-  if (["approved", "rejected"].includes(items[index].status)) throw new Error("تم اتخاذ قرار نهائي لهذا الطلب.");
+  if (["approved", "rejected", "withdrawn"].includes(items[index].status))
+    throw new Error("تم اتخاذ قرار نهائي لهذا الطلب.");
   if (!["under_review", "needs_changes", "approved", "rejected"].includes(status)) throw new Error("حالة غير صالحة.");
   if (["needs_changes", "rejected"].includes(status) && !adminNote.trim()) throw new Error("الملاحظة مطلوبة.");
   const labels = {
@@ -100,6 +101,32 @@ export function updateExternalTrainingRequest(id, status, adminNote = "") {
     updatedAt: new Date().toISOString(),
   };
   writeAll(items);
+  return items[index];
+}
+
+/** The student leaves an approved external training; the proposal stays in the administration's records. */
+export function withdrawExternalTraining(id) {
+  const items = readAll();
+  const index = items.findIndex((item) => String(item.id) === String(id));
+  if (index < 0) throw new Error("طلب التدريب غير موجود.");
+  if (items[index].status !== "approved" || items[index].trainingCompleted)
+    throw new Error("لا يمكن الانسحاب من هذا التدريب.");
+  const now = new Date().toISOString();
+  items[index] = {
+    ...items[index],
+    status: "withdrawn",
+    statusLabel: "انسحب الطالب",
+    withdrawnAt: now,
+    updatedAt: now,
+  };
+  writeAll(items);
+  pushRoleNotification({
+    audience: "admin",
+    kind: "training",
+    title: "انسحب طالب من تدريبه",
+    message: `انسحب ${items[index].studentName || "طالب"} من تدريبه الخارجي لدى ${items[index].organizationName}.`,
+    target: "/admin/external-training-requests",
+  });
   return items[index];
 }
 

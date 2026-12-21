@@ -21,6 +21,7 @@ function requestState(item) {
       : ["معتمد — لم يبدأ", "bg-[#E0F2FE] text-[#0369A1]"];
   }
   if (item.status === "rejected") return ["مرفوض", "bg-[#FEE2E2] text-[#B91C1C]"];
+  if (item.status === "withdrawn") return ["انسحب الطالب", "bg-[#F1F4F8] text-[#64748B]"];
   if (item.status === "needs_changes") return ["بحاجة إلى تعديل", "bg-[#FFF0E5] text-[#B45309]"];
   return ["بانتظار قرارك", "bg-[#FFF0D9] text-[#B54708]"];
 }

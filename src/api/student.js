@@ -3,7 +3,7 @@ import { DEMO_USERS } from "./demoMode";
 // Student data from the demo database, shaped like the fields the student pages use.
 import { api, apiList } from "./client";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
-import { getStudentExternalTrainingRequest } from "../services/externalTrainingRequestsStore";
+import { getStudentExternalTrainingRequest, withdrawExternalTraining } from "../services/externalTrainingRequestsStore";
 import { activeKind, courseKind, courseOfRecord, getActiveCourse, myCourses, tx } from "../services/studentCourses";
 import { isOffered } from "../services/providerOffers";
 import { kindOf } from "../constants/trainingKinds";
@@ -175,6 +175,7 @@ export function toApplication(a) {
     providerFormStatus: a.provider_form?.status || "",
     reportsSubmitted: a.reports_submitted ?? a.weekly_reports,
     completedAt: a.completed_at || "",
+    leftTraining: Boolean(a.left_training),
     isExternal: Boolean(a.is_external),
     isWorkshop: courseKind(courseOfRecord(a, myCourses())) === "workshop",
     academicDecision: status === "accepted" ? "approved" : status,
@@ -214,6 +215,16 @@ export async function fetchMyApplications() {
 /** Withdraw an application (clears only the current student's saved request). */
 export async function withdrawApplication(applicationId) {
   return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
+}
+
+/** Leave the current training; the student can then apply again in this course. */
+export async function withdrawFromTraining(training) {
+  const current = await fetchMyApplication();
+  if (String(current?.id) !== String(training.applicationId) || current.overallStatus !== "accepted")
+    throw new Error("تغيّرت حالة تدريبك. حدّث الصفحة وحاول مرة أخرى.");
+  if (["completed", "certified"].includes(current.backendStatus) || current.providerFormStatus)
+    throw new Error("أُرسلت استمارة تقييمك، ولا يمكنك الانسحاب الآن.");
+  return current.isExternal ? withdrawExternalTraining(current.id) : withdrawApplication(current.id);
 }
 
 /** The student's open application (one at a time), or null. */
@@ -454,7 +465,7 @@ export function uploadApplicationDocument(applicationId, title, file) {
 /** The current training, in the shape of the old trainee record. */
 export async function fetchCurrentTraining() {
   const application = await fetchMyApplication();
-  if (!application?.placement) return null;
+  if (!application?.placement || application.overallStatus === "rejected") return null;
   const progress = await api(`/daily-logs/progress/?application=${application.id}`).catch(() => null);
   // Lifecycle: accepted/assigned → not started until the start date; in_training → active;
   // completed/certified → finished. Anything else is treated as not started (never as finished).

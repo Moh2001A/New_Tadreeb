@@ -11,7 +11,6 @@ import {
 import { formOwner } from "../../services/studentCourses";
 import { getCoursePlan } from "../student/trainingCoursePlan";
 import { evaluationPassed, getStudentForms, localDate, localToday } from "../../services/trainingEvaluation";
-import { isRegisteredOrganization, suggestFromRequest } from "../../services/suggestedOrganizations";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 
 function trainingPhase(item) {
@@ -39,6 +38,7 @@ const FILTERS = [
   ["to_evaluate", "بانتظار التقييم"],
   ["completed", "منتهٍ"],
   ["rejected", "مرفوض"],
+  ["withdrawn", "انسحب الطالب"],
 ];
 
 const statusStyles = {
@@ -47,6 +47,7 @@ const statusStyles = {
   needs_changes: "bg-[#FFF0E5] text-[#B45309]",
   approved: "bg-[#DCFCE7] text-[#15803D]",
   rejected: "bg-[#FEE2E2] text-[#B91C1C]",
+  withdrawn: "bg-[#F1F4F8] text-[#64748B]",
 };
 
 function formatDate(value) {
@@ -62,8 +63,6 @@ export default function ExternalTrainingRequests() {
   const [selected, setSelected] = useState(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  // On approval: also show the organization to the other students ("جهات مقترحة").
-  const [suggest, setSuggest] = useState(true);
   // Confirmation shown after each decision, so the admin sees that it was saved.
   const [done, setDone] = useState(null);
 
@@ -112,11 +111,8 @@ export default function ExternalTrainingRequests() {
     }
     try {
       const updated = updateExternalTrainingRequest(selected.id, status, note.trim());
-      const suggested = status === "approved" && suggest && !isRegisteredOrganization(updated.organizationName);
-      if (suggested) suggestFromRequest(updated);
       setSelected(null);
       setDone({
-        suggested,
         status,
         kind: updated.kind,
         student: updated.studentName,
@@ -133,7 +129,6 @@ export default function ExternalTrainingRequests() {
   const openRequest = (item) => {
     setSelected(item);
     setNote(item.adminNote || "");
-    setSuggest(true);
     setError("");
   };
 
@@ -424,24 +419,7 @@ export default function ExternalTrainingRequests() {
                   {error}
                 </p>
               )}
-              {!["approved", "rejected"].includes(selected.status) &&
-                !isRegisteredOrganization(selected.organizationName) && (
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#C9D7F2] bg-[#F8FAFF] p-4">
-                    <input
-                      type="checkbox"
-                      checked={suggest}
-                      onChange={(e) => setSuggest(e.target.checked)}
-                      className="mt-1 h-4 w-4 shrink-0 accent-[#103B9B]"
-                    />
-                    <span>
-                      <b className="text-[12px] text-[#172033]">عند الاعتماد، أضف الجهة إلى «جهات مقترحة»</b>
-                      <span className="mt-1 block text-[11px] leading-6 text-[#64748B]">
-                        تظهر لطلاب التخصص بيانات الجهة والتواصل معها فقط، بدون اسم الطالب.
-                      </span>
-                    </span>
-                  </label>
-                )}
-              {!["approved", "rejected"].includes(selected.status) && (
+              {!["approved", "rejected", "withdrawn"].includes(selected.status) && (
                 <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
                   <button
                     type="button"
@@ -532,9 +510,6 @@ export default function ExternalTrainingRequests() {
                   {done.student} — {done.organization}
                 </p>
                 <p className="mt-1 text-[12px] leading-6 text-[#64748B]">{info.text}</p>
-                {done.suggested && (
-                  <p className="mt-1 text-[12px] leading-6 text-[#64748B]">أُضيفت الجهة إلى «جهات مقترحة» للطلاب.</p>
-                )}
                 {done.note && (
                   <p className="mt-3 rounded-lg bg-[#F8FAFC] p-3 text-[12px] text-[#334155]">ملاحظتك: {done.note}</p>
                 )}

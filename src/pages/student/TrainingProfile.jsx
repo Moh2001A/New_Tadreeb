@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import WithdrawTraining from "../../components/student/WithdrawTraining";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCoursePlan } from "./trainingCoursePlan";
 import { evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
@@ -238,8 +239,12 @@ export default function TrainingProfile() {
             : daysToStart <= 10
               ? `بعد ${daysToStart} أيام`
               : `بعد ${daysToStart} يوماً`;
+  // Set when the student leaves the training from this page.
+  const [leftOrganization, setLeftOrganization] = useState("");
   const requestStage = !myApplication
-    ? "none"
+    ? leftOrganization
+      ? "closed"
+      : "none"
     : ["rejected", "withdrawn"].includes(myApplication.backendStatus)
       ? "closed"
       : myApplication.backendStatus === "draft"
@@ -358,6 +363,13 @@ export default function TrainingProfile() {
     });
     setStageForms(next);
   }, [formsKey, plan.stages?.length]);
+  // Once an evaluation form is sent the training is being graded, so leaving it is closed.
+  const canLeave =
+    Boolean(training) &&
+    !finished &&
+    !evaluation &&
+    !training.providerFormStatus &&
+    !(isExternal && (questionnaire || Object.values(stageForms).some(Boolean)));
   const stageInput = useRef(null);
   const [stageTarget, setStageTarget] = useState("");
   const uploadStage = async (file) => {
@@ -614,7 +626,9 @@ export default function TrainingProfile() {
                   {requestStage === "review"
                     ? `قدّمت على «${myApplication.opportunityTitle}» لدى ${myApplication.organizationName}. ${tx("ستظهر هنا متابعة تدريبك فور قبول طلبك.")}`
                     : requestStage === "closed"
-                      ? tx("طلبك السابق لم يُقبل أو تم سحبه. تصفّح الفرص المتاحة لتخصصك وقدّم على فرصة جديدة.")
+                      ? leftOrganization
+                        ? tx(`انسحبت من تدريبك لدى ${leftOrganization}. تصفّح الفرص المتاحة لتخصصك وقدّم على فرصة جديدة.`)
+                        : tx("طلبك السابق لم يُقبل أو تم سحبه. تصفّح الفرص المتاحة لتخصصك وقدّم على فرصة جديدة.")
                       : tx(
                           "اختر فرصة تدريب تناسب تخصصك وقدّم عليها. بعد قبول طلبك ستتابع من هنا حضورك واستمارتك وتقييمك.",
                         )}
@@ -767,14 +781,23 @@ export default function TrainingProfile() {
                       ))}
                     </ol>
                     {!training.isExternal && (
-                      <button
-                        type="button"
-                        onClick={() => navigate(contactLink())}
-                        className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
-                      >
-                        <Mail size={15} />
-                        {contactLabel}
-                      </button>
+                      <div className="mt-5 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(contactLink())}
+                          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                        >
+                          <Mail size={15} />
+                          {contactLabel}
+                        </button>
+                        {canLeave && (
+                          <WithdrawTraining
+                            training={training}
+                            onDone={() => setLeftOrganization(organization)}
+                            className="h-[42px] px-4"
+                          />
+                        )}
+                      </div>
                     )}
                   </section>
                   {training.isExternal && (
@@ -811,14 +834,23 @@ export default function TrainingProfile() {
                           </div>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => navigate(contactLink())}
-                        className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
-                      >
-                        <Mail size={15} />
-                        {contactLabel}
-                      </button>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(contactLink())}
+                          className="inline-flex h-[42px] flex-auto items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                        >
+                          <Mail size={15} />
+                          {contactLabel}
+                        </button>
+                        {canLeave && (
+                          <WithdrawTraining
+                            training={training}
+                            onDone={() => setLeftOrganization(organization)}
+                            className="h-[42px] flex-auto px-3"
+                          />
+                        )}
+                      </div>
                     </section>
                   )}
                 </div>
@@ -893,14 +925,23 @@ export default function TrainingProfile() {
                       <p className="invisible mb-2 text-[11px]" aria-hidden="true">
                         .
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => navigate(contactLink())}
-                        className="inline-flex h-[33px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#103B9B] bg-white px-3.5 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
-                      >
-                        <Mail size={14} />
-                        {contactLabel}
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(contactLink())}
+                          className="inline-flex h-[33px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#103B9B] bg-white whitespace-nowrap px-3.5 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
+                        >
+                          <Mail size={14} />
+                          {contactLabel}
+                        </button>
+                        {canLeave && (
+                          <WithdrawTraining
+                            training={training}
+                            onDone={() => setLeftOrganization(organization)}
+                            className="h-[33px] px-3.5"
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                 </section>
