@@ -19,7 +19,7 @@ import { getActiveProviderOrganizationId, getActiveProviderOrganization } from "
 import { getCurrentUser } from "../../api/auth";
 
 import { getSupervisorById, getSupervisorsForSpecialty, subscribeSupervisors } from "./supervisorsStore";
-import ClockTimePicker from "../../components/shared/ClockTimePicker";
+import TimeWheelPicker from "../../components/shared/TimeWheelPicker";
 import ArabicDatePicker, { formatArabicDate } from "../../components/shared/ArabicDatePicker";
 import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
@@ -631,7 +631,7 @@ function DemoOpportunities({ kind }) {
                           max={k === "application_deadline" ? form.start_date || undefined : undefined}
                         />
                       ) : t === "time" ? (
-                        <ClockTimePicker
+                        <TimeWheelPicker
                           id={"opp-" + k}
                           value={form[k]}
                           onChange={(v) => setField(k, v)}

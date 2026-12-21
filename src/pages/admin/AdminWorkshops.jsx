@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Plus, Search, Pencil, Trash2, Eye, EyeOff, Megaphone } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
+import TimeWheelPicker from "../../components/shared/TimeWheelPicker";
 import { deleteWorkshopEvent, getWorkshopEvents, saveWorkshopEvent, WORKSHOPS_EVENT } from "./workshopsStore";
 
 // Workshops and announcements shown on the public home pages. The workshops students train in are
@@ -286,15 +287,20 @@ export default function AdminWorkshops() {
                   className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
                 />
               </label>
-              <label className="text-xs font-semibold text-[#475569]">
-                الوقت
-                <input
-                  value={draft.time}
-                  onChange={(e) => setDraft({ ...draft, time: e.target.value })}
-                  className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
-                  placeholder="مثال: 10:00 ص"
-                />
-              </label>
+              <div className="text-xs font-semibold text-[#475569]">
+                <label htmlFor="workshop-time">الوقت</label>
+                <div className="mt-2">
+                  <TimeWheelPicker
+                    id="workshop-time"
+                    value={draft.time}
+                    onChange={(time) => setDraft({ ...draft, time })}
+                    label="وقت الورشة"
+                    placeholder="اختر الوقت"
+                    initial="10:00"
+                    format="label"
+                  />
+                </div>
+              </div>
               <label className="sm:col-span-2 text-xs font-semibold text-[#475569]">
                 المكان
                 <input
