@@ -124,6 +124,8 @@ export async function refreshProviderData() {
     .then(([applications, opportunities, logs, stats]) => {
       const own = opportunities.filter((o) => String(o.provider) === String(getActiveProviderOrganizationId()));
       cache.applications = applications
+        // A student who withdrew is gone for the provider.
+        .filter((a) => a.status !== "withdrawn")
         .filter((a) =>
           own.some(
             (o) =>

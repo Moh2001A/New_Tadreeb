@@ -81,11 +81,12 @@ export function describe(participantId) {
   };
 }
 
-/** Applications that link a student and a provider (submitted, accepted, in training or done). */
-function links() {
+/** Applications that link a student and a provider (submitted, accepted, in training or done).
+ *  With left: true, the ones the student withdrew from instead. */
+function links({ left = false } = {}) {
   const data = db();
   return (data.applications || [])
-    .filter((a) => !["draft"].includes(a.status))
+    .filter((a) => a.status !== "draft" && (a.status === "withdrawn") === left)
     .map((a) => {
       const opportunityId = a.placement?.opportunity ?? a.preferences?.[0]?.opportunity;
       const opportunity = data.opportunities?.find((o) => String(o.id) === String(opportunityId));
@@ -181,11 +182,19 @@ export const messagePreview = (m) => {
   return files.length === 1 ? `مرفق: ${files[0].name}` : `${files.length} مرفقات`;
 };
 
+/** Conversations between a student and a provider they withdrew from; hidden unless they apply there again. */
+function hiddenConversationIds() {
+  const ids = (list) => list.map((l) => conversationId(l.student, l.provider));
+  const live = new Set(ids(links()));
+  return new Set(ids(links({ left: true })).filter((id) => !live.has(id)));
+}
+
 /** The current user's conversations, newest first. */
 export function getMyConversations(me = currentParticipant()) {
   const lastActivity = (c) => String(c.last?.at || c.createdAt);
+  const hidden = hiddenConversationIds();
   return readAll()
-    .filter((c) => c.participants.includes(me))
+    .filter((c) => c.participants.includes(me) && !hidden.has(c.id))
     .map((c) => {
       const other = c.participants.find((p) => p !== me);
       const last = c.messages[c.messages.length - 1];
@@ -196,7 +205,7 @@ export function getMyConversations(me = currentParticipant()) {
 }
 
 export function getConversation(id) {
-  return readAll().find((c) => c.id === id) || null;
+  return readAll().find((c) => c.id === id && !hiddenConversationIds().has(id)) || null;
 }
 
 /** Opens (or creates) the conversation with another participant. Returns its id. */

@@ -39,6 +39,18 @@ export function pushRoleNotification({
   return item;
 }
 
+/** Delete the notifications of one organization that match. */
+export function removeProviderNotifications(organizationId, matches) {
+  const all = readAll();
+  const kept = all.filter(
+    (item) => !(item.audience === "provider" && item.organizationId === String(organizationId) && matches(item)),
+  );
+  if (kept.length !== all.length) writeAll(kept);
+}
+
+// Providers are not told about withdrawals; notifications saved before that rule stay hidden.
+const WITHDRAWAL_TITLES = ["انسحب طالب من التدريب", "سحب طالب طلبه"];
+
 /** Replace the text of the notifications created with this `ref`. */
 export function updateRoleNotificationsByRef(ref, message) {
   const all = readAll();
@@ -50,7 +62,9 @@ export function getRoleNotifications(audience, organizationId = "") {
   return readAll().filter(
     (item) =>
       item.audience === audience &&
-      (audience !== "provider" || !item.organizationId || item.organizationId === String(organizationId)),
+      (audience !== "provider" ||
+        ((!item.organizationId || item.organizationId === String(organizationId)) &&
+          !WITHDRAWAL_TITLES.includes(item.title))),
   );
 }
 

@@ -423,7 +423,9 @@ function DemoOpportunities({ kind }) {
     const db = readDemoDb();
     if (
       db.applications.some(
-        (a) => String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity) === String(form.id),
+        (a) =>
+          a.status !== "withdrawn" &&
+          String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity) === String(form.id),
       )
     ) {
       E(tx("لا يمكن حذف فرصة مرتبطة بطلبات طلاب."));

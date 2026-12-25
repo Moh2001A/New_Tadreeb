@@ -1,4 +1,4 @@
-import { pushRoleNotification } from "../services/roleNotifications";
+import { pushRoleNotification, removeProviderNotifications } from "../services/roleNotifications";
 import { kindOf } from "../constants/trainingKinds";
 import { isList, isRecord, readJson, readText, writeJson, writeText } from "../services/storage";
 // The portal runs on this local demo database (localStorage) only.
@@ -560,16 +560,21 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
             target: "/admin/students",
           });
         }
-        pushRoleNotification({
-          audience: "provider",
-          organizationId: providerId,
-          kind: "request",
-          title: leaving ? "انسحب طالب من التدريب" : "سحب طالب طلبه",
-          message: leaving
-            ? `انسحب ${row.student_name || "طالب"} من «${title}»، وعاد مقعده متاحاً.`
-            : `سحب ${row.student_name || "طالب"} طلبه على «${title}».`,
-          target: "/training-provider/requests",
-        });
+        // For the provider the student is gone: no notice, and the earlier ones about them are removed.
+        const stillThere = rows.some(
+          (item) =>
+            item.id !== row.id &&
+            item.student === row.student &&
+            !["withdrawn", "draft"].includes(item.status) &&
+            String(providerOfApplication(item).providerId) === String(providerId),
+        );
+        const name = row.student_name || "طالب";
+        removeProviderNotifications(
+          providerId,
+          (item) =>
+            (item.message.includes(name) && item.message.includes(`«${title}»`)) ||
+            (!stillThere && item.title === `رسالة جديدة من ${name}`),
+        );
       }
       writeDemoDb(db);
       return row;

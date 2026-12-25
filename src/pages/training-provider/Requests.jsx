@@ -46,7 +46,7 @@ function state(a) {
       ? "active"
       : a.providerDecision === "accepted"
         ? "accepted"
-        : a.providerDecision === "rejected" || ["rejected", "withdrawn"].includes(a.status)
+        : a.providerDecision === "rejected" || a.status === "rejected"
           ? "rejected"
           : a.placement?.provider_confirmed_at
             ? "accepted"
@@ -74,6 +74,8 @@ function DemoRequests() {
     const db = readDemoDb();
     R(
       db.applications.flatMap((a) => {
+        // A student who withdrew is gone for the provider, with all their data.
+        if (a.status === "withdrawn") return [];
         const oid = a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity;
         const o = db.opportunities.find((x) => String(x.id) === String(oid));
         if (String(o?.provider ?? a.placement?.provider ?? a.provider ?? "") !== String(org)) return [];
@@ -123,7 +125,7 @@ function DemoRequests() {
     }
     const db = readDemoDb();
     const a = db.applications.find((x) => String(x.id) === String(selected.id));
-    if (!a) {
+    if (!a || a.status === "withdrawn") {
       E("الطلب غير موجود");
       return;
     }
@@ -235,16 +237,7 @@ function DemoRequests() {
     </span>
   );
   const badge = (a) => (
-    <Badge
-      label={
-        a.status === "withdrawn"
-          ? a.left_training
-            ? "انسحب الطالب"
-            : "سحب طلبه"
-          : (only === "workshop" && WORKSHOP_LABELS[a.state]) || labels[a.state]
-      }
-      tone={tones[a.state]}
-    />
+    <Badge label={(only === "workshop" && WORKSHOP_LABELS[a.state]) || labels[a.state]} tone={tones[a.state]} />
   );
   return (
     <Page
