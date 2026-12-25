@@ -235,8 +235,6 @@ function DemoOpportunities({ kind }) {
     if (!text("end_date") || form.end_date < form.start_date) errors.end_date = "حدد تاريخ انتهاء لا يسبق البدء.";
     if (!Number.isFinite(Number(form.required_hours)) || Number(form.required_hours) <= 0)
       errors.required_hours = "أدخل عدد ساعات أكبر من صفر.";
-    if (form.application_deadline && form.application_deadline > form.start_date)
-      errors.application_deadline = "آخر موعد للتقديم يجب ألا يتجاوز تاريخ البدء.";
     setFieldErrors(errors);
     const first = Object.keys(errors)[0];
     if (first) {
@@ -648,7 +646,6 @@ function DemoOpportunities({ kind }) {
                             }[k]
                           }
                           min={k === "end_date" ? form.start_date || undefined : undefined}
-                          max={k === "application_deadline" ? form.start_date || undefined : undefined}
                         />
                       ) : t === "time" ? (
                         <TimeWheelPicker
