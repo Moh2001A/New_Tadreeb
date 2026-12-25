@@ -26,7 +26,9 @@ export default function Header() {
           navigate("/student/login");
         }}
         onUnavailable={(name) => window.dispatchEvent(new CustomEvent("portal-unavailable", { detail: name }))}
-      />
+      >
+        <CourseSwitch inHeader />
+      </PortalHeader>
       <CourseSwitch />
     </>
   );

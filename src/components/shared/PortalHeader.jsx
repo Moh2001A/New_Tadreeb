@@ -18,6 +18,7 @@ export default function PortalHeader({
   onLogout,
   onUnavailable,
   onMenu,
+  children,
 }) {
   const navigate = useNavigate();
   const [panel, setPanel] = useState("");
@@ -211,6 +212,8 @@ export default function PortalHeader({
           </div>
         )}
       </div>
+      {/* Page-wide controls (the student's course switch), where the header has room for them. */}
+      {children && <div className="ml-auto hidden shrink-0 pl-6 xl:block">{children}</div>}
       <button
         type="button"
         aria-label="فتح القائمة"
