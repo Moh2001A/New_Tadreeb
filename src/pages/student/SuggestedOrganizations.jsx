@@ -6,6 +6,7 @@ import { fetchApplyEligibility } from "../../api/student";
 import { useApi } from "../../api/useApi";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import UniversityLetterCard from "../../components/student/UniversityLetterCard";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import { offersText } from "../../services/providerOffers";
@@ -79,6 +80,7 @@ export default function SuggestedOrganizations() {
                 جهات تناسب تخصصك. تواصل مع الجهة واتفق معها، ثم قدّم اقتراحك ليعتمده المشرف.
               </p>
             </header>
+            <UniversityLetterCard />
             <SearchFilterBox
               query={query}
               onQuery={setQuery}
