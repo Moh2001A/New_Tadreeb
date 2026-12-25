@@ -57,39 +57,26 @@ export function CourseSwitch({ inHeader = false }) {
       role="group"
       aria-label="المساق المعروض"
       dir="rtl"
-      className={
-        inHeader
-          ? "flex items-center gap-3 font-['Cairo']"
-          : "flex flex-wrap items-center gap-2 border-b border-[#E2E8F0] bg-white px-4 py-2 sm:px-6 xl:hidden"
-      }
+      className={`flex items-center gap-2 font-['Cairo'] ${
+        inHeader ? "" : "flex-wrap border-b border-[#E2E8F0] bg-white px-4 py-2 sm:px-6 xl:hidden"
+      }`}
     >
-      <span className="text-[12px] text-[#64748B]">المساق:</span>
-      <div
-        className={
-          inHeader ? "flex items-center gap-1 rounded-lg border border-[#D7DFEB] bg-[#F5F8FF] p-1" : "contents"
-        }
-      >
-        {courses.map((course) => (
-          <button
-            key={course}
-            type="button"
-            aria-pressed={course === active}
-            onClick={() => {
-              setActiveCourse(course);
-              navigate(pathname.replace(/\/details$/, ""), { replace: true });
-            }}
-            className={`h-[34px] whitespace-nowrap px-4 text-[12px] font-semibold transition ${
-              inHeader ? "rounded-md" : "rounded-lg border border-[#103B9B]"
-            } ${
-              course === active
-                ? "bg-[#103B9B] text-white"
-                : `text-[#103B9B] ${inHeader ? "hover:bg-[#E3EBFB]" : "bg-white hover:bg-[#F0F4FF]"}`
-            }`}
-          >
-            {course}
-          </button>
-        ))}
-      </div>
+      {courses.map((course) => (
+        <button
+          key={course}
+          type="button"
+          aria-pressed={course === active}
+          onClick={() => {
+            setActiveCourse(course);
+            navigate(pathname.replace(/\/details$/, ""), { replace: true });
+          }}
+          className={`h-[34px] whitespace-nowrap rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold transition ${
+            course === active ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+          }`}
+        >
+          {course}
+        </button>
+      ))}
     </div>
   );
 }
