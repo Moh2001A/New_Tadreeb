@@ -341,6 +341,7 @@ function DemoOpportunities({ kind }) {
       required_hours: Number(form.required_hours) || 0,
       status: s,
       status_display: statuses[s],
+      closure_reason: "",
       mode: form.mode || "حضوري",
       kind,
     };
@@ -400,6 +401,25 @@ function DemoOpportunities({ kind }) {
           ? tx("تم حفظ الفرصة كمسودة")
           : tx("تم نشر الفرصة بنجاح"),
     );
+  };
+  // Applications stay open, even after the training starts, until the seats are full or the provider closes them here.
+  const setApplicationsOpen = (openNow) => {
+    const db = readDemoDb();
+    const o = db.opportunities.find((x) => String(x.id) === String(form.id) && String(x.provider) === String(id));
+    if (!o) return;
+    if (openNow && Number(o.free_seats ?? o.seats) <= 0) {
+      E("المقاعد مكتملة. زد عدد المقاعد من التعديل ليُفتح التقديم.");
+      return;
+    }
+    o.status = openNow ? "published" : "closed";
+    o.status_display = statuses[o.status];
+    o.closure_reason = openNow ? "" : tx("أغلقت جهة التدريب التقديم على هذه الفرصة.");
+    if (!writeDemoDb(db)) {
+      E(STORAGE_FULL_MESSAGE);
+      return;
+    }
+    close();
+    N(`${openNow ? "تم فتح التقديم على" : "تم إغلاق التقديم على"} «${form.title}»`);
   };
   const remove = () => {
     const db = readDemoDb();
@@ -834,6 +854,11 @@ function DemoOpportunities({ kind }) {
                         </button>
                       ) : null;
                     })()}
+                    {["published", "closed"].includes(status(form)) && (
+                      <button className={btn} onClick={() => setApplicationsOpen(status(form) === "closed")}>
+                        {status(form) === "closed" ? "فتح التقديم" : "إغلاق التقديم"}
+                      </button>
+                    )}
                     <button className={btn} onClick={() => M("edit")}>
                       {tx("تعديل الفرصة ")}
                     </button>

@@ -424,6 +424,9 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
     throw new Error("إحدى الفرص المختارة غير متاحة لتخصصك.");
   }
   if (!selected.every(isOffered)) throw new Error(tx("لم تعد الجهة تقدّم هذه الفرصة."));
+  // It may have been closed, or its last seat taken, while the page was open.
+  if (selected.some((item) => toOpportunity(item).is_closed))
+    throw new Error(tx("أُغلق التقديم على هذه الفرصة. اختر فرصة أخرى."));
   const course = getActiveCourse();
   const courses = myCourses();
   const mine = await apiList("/applications/");

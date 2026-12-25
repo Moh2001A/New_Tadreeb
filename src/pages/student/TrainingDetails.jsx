@@ -29,7 +29,7 @@ export default function TrainingDetails() {
 
     available = التقديم متاح
     applied   = تم التقديم مسبقاً
-    closed    = انتهى موعد التقديم
+    closed    = اكتملت المقاعد أو أغلقت الجهة التقديم
   */
 
   const [showConfirm, setShowConfirm] = useState(false);
@@ -115,25 +115,10 @@ export default function TrainingDetails() {
       selectedOpportunity?.remainingSeats ??
       NaN,
   );
-  const applicationDeadline =
-    selectedOpportunity?.applicationDeadline ||
-    selectedOpportunity?.application_deadline ||
-    selectedOpportunity?.deadline ||
-    selectedOpportunity?.end_date ||
-    null;
   const statusValue = String(selectedOpportunity?.status || "")
     .trim()
     .toLowerCase();
-  const deadlineDate = applicationDeadline
-    ? new Date(
-        /^\d{4}-\d{2}-\d{2}$/.test(String(applicationDeadline))
-          ? `${applicationDeadline}T23:59:59`
-          : applicationDeadline,
-      )
-    : null;
-  const deadlinePassed = Boolean(
-    deadlineDate && !Number.isNaN(deadlineDate.getTime()) && deadlineDate.getTime() < Date.now(),
-  );
+  // Dates never close an opportunity: only full seats or the provider (its close button) do.
   const seatsFull = Number.isFinite(freeSeats) && freeSeats <= 0;
   const explicitClosed =
     selectedOpportunity?.is_closed === true ||
@@ -146,8 +131,7 @@ export default function TrainingDetails() {
     takenIn ||
     explicitClosed ||
     ["closed", "full", "archived", "inactive", "unavailable", "cancelled", "expired"].includes(statusValue) ||
-    seatsFull ||
-    deadlinePassed,
+    seatsFull,
   );
   const closedReason =
     (takenIn && tx(`اخترت هذه الفرصة في مساق ${takenIn}. اختر فرصة أخرى لهذا المساق.`)) ||
@@ -158,7 +142,6 @@ export default function TrainingDetails() {
     selectedOpportunity?.status_reason ||
     selectedOpportunity?.reason ||
     (seatsFull ? tx("اكتمل عدد المقاعد المتاحة لهذه الفرصة.") : "") ||
-    (deadlinePassed ? tx("انتهى موعد التقديم على هذه الفرصة.") : "") ||
     tx("هذه الفرصة مغلقة حالياً ولا يمكن التقديم عليها الآن.");
 
   const currentApplicationState = alreadyApplied
