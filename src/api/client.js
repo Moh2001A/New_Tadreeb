@@ -1,17 +1,7 @@
-// The one place pages get their data from. The portal runs on local demo data only:
-// every request is answered by the demo router in demoMode.js, kept in localStorage.
+// The one place pages get their data from. What is not moved to Supabase yet is answered by the
+// demo router in demoMode.js, kept in localStorage.
 
 import { demoRequest } from "./demoMode";
-import { isRecord, readJson, removeKey, writeJson } from "../services/storage";
-
-const TOKENS_KEY = "tadreeb-auth-v1";
-
-export const getTokens = () => readJson(TOKENS_KEY, null, { accept: isRecord });
-
-export function setTokens(tokens) {
-  if (tokens) writeJson(TOKENS_KEY, tokens);
-  else removeKey(TOKENS_KEY);
-}
 
 /** api("/applications/", {method: "POST", body: {...}}) → the demo answer. */
 export async function api(path, options = {}) {

@@ -4,10 +4,6 @@ import { ArrowLeft, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { HOME_BY_ROLE, login, logout } from "../../../api/auth";
 import UnifiedAuthLayout from "../../../components/auth/UnifiedAuthLayout";
 
-// بيانات حساب الأدمن التجريبي الوحيد.
-const ADMIN_EMPLOYEE_NUMBER = "20261001";
-const ADMIN_PASSWORD = "Admin@2026";
-
 export default function AdminLogin() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ identifier: "", password: "" });
@@ -24,28 +20,15 @@ export default function AdminLogin() {
     if (Object.keys(next).length) return;
     setSubmitting(true);
     try {
-      // قبول رقم وظيفي واحد فقط في واجهة الأدمن، سواء في وضع العرض أو عند ربط الخادم.
-      if (form.identifier.trim() !== ADMIN_EMPLOYEE_NUMBER || form.password !== ADMIN_PASSWORD) {
+      const user = await login(form.identifier, form.password);
+      if (user.role !== "coordinator") {
         logout();
-        setErrors({
-          form: "تعذر تسجيل الدخول. الرقم الوظيفي أو كلمة المرور غير صحيحة. تحقق من بياناتك ثم أعد المحاولة.",
-        });
-        return;
-      }
-      const user = await login(ADMIN_EMPLOYEE_NUMBER, ADMIN_PASSWORD);
-      if (user.role !== "coordinator" || String(user.username) !== ADMIN_EMPLOYEE_NUMBER) {
-        logout();
-        setErrors({
-          form: "تعذر تسجيل الدخول. الرقم الوظيفي أو كلمة المرور غير صحيحة. تحقق من بياناتك ثم أعد المحاولة.",
-        });
+        setErrors({ form: "هذا الحساب ليس حساب مشرف. استخدم بوابة الدخول الخاصة بدورك." });
         return;
       }
       navigate(HOME_BY_ROLE.coordinator, { replace: true });
-    } catch {
-      logout();
-      setErrors({
-        form: "تعذر تسجيل الدخول. الرقم الوظيفي أو كلمة المرور غير صحيحة. تحقق من بياناتك ثم أعد المحاولة.",
-      });
+    } catch (error) {
+      setErrors({ form: error.message || "تعذر تسجيل الدخول. تحقق من بياناتك ثم أعد المحاولة." });
     } finally {
       setSubmitting(false);
     }

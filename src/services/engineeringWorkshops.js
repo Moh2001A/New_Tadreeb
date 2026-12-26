@@ -2,7 +2,7 @@
 // hydraulics and industrial-electronics specialties. The administration creates the workshop,
 // every student registered in the course with that specialty is enrolled automatically, and the
 // academic supervisor grades each student (out of 100). The student never applies or uploads a form.
-import { DEMO_USERS, readDemoDb } from "../api/demoMode";
+import { readDemoDb } from "../api/demoMode";
 import { getWorkshopEvents } from "../pages/admin/workshopsStore";
 import { notifyStudent } from "./trainingEvaluation";
 import { isRecord, readJson, writeJson } from "./storage";
@@ -29,16 +29,13 @@ function workshopStudentRecords() {
     students = [];
   }
   return students
-    .map((s) => {
-      const user = DEMO_USERS.find((u) => String(u.university_id) === String(s.university_id));
-      return {
-        userId: s.user ?? user?.id,
-        universityId: String(s.university_id),
-        name: s.full_name || user?.full_name,
-        specialty: s.specialization_name || user?.specialization_name,
-        course: s.registered_course || user?.registered_course,
-      };
-    })
+    .map((s) => ({
+      userId: s.user,
+      universityId: String(s.university_id),
+      name: s.full_name,
+      specialty: s.specialization_name,
+      course: s.registered_course,
+    }))
     .filter((s) => isWorkshopCourse(s.course));
 }
 

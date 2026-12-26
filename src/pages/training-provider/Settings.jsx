@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { changeMyPassword } from "../../api/auth";
 import { Page, Modal, btn, primary, control, panel } from "./ProviderPageUI";
 import { getProviderProfile } from "./providerProfileStore";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
 import { isRecord, readJson, writeJson } from "../../services/storage";
+import { toast } from "../../services/toast";
 const defaults = { newRequests: true, messages: true, email: false };
 const key = () => `cis-provider-settings-v1:${getActiveProviderOrganizationId()}`;
 const read = () => ({ ...defaults, ...readJson(key(), {}, { accept: isRecord }) });
@@ -55,11 +57,17 @@ export default function Settings() {
     setPrefs(draft);
     setModal("saved");
   };
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (pw.next.length < 8) return setError("كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.");
     if (pw.next !== pw.confirm) return setError("كلمتا المرور غير متطابقتين.");
-    setError("تغيير كلمة المرور يتطلب ربط خدمة الحسابات بالخادم. لم تتغير كلمة المرور.");
+    try {
+      await changeMyPassword(pw.current, pw.next);
+      close();
+      toast({ title: "تم تغيير كلمة المرور", tone: "success" });
+    } catch (problem) {
+      setError(problem.message);
+    }
   };
   return (
     <>

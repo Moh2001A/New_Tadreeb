@@ -1,11 +1,12 @@
 // The student's registered courses after the account is approved: the student can change them when the
 // specialty has more than one course. A course with an open request or a training cannot be removed.
+import { syncAccount } from "../api/accountSync";
 import { readDemoDb, writeDemoDb } from "../api/demoMode";
+import { must, supabase } from "../api/supabase";
 import { getStudentExternalTrainingRequest, stampRequestCourses } from "./externalTrainingRequestsStore";
 import { coursesForSpecialty } from "./studentRegistrations";
 import { COURSE_EVENT, courseKind, courseOfRecord, coursesOfStudent, joinCourses, ownerKey } from "./studentCourses";
 import { moveStudentForms } from "./trainingEvaluation";
-import { updateUniversityCourse } from "./universityStudentService";
 
 const findStudent = (db, universityId) =>
   (db.students || []).find((student) => String(student.university_id) === String(universityId));
@@ -48,12 +49,14 @@ export function courseLock(universityId, course) {
 }
 
 /** Save the student's new list of courses; throws a message for the student when it is not allowed. */
-export function saveStudentCourses(universityId, chosen) {
+export async function saveStudentCourses(universityId, chosen) {
   const before = coursesOfStudent(universityId);
   const next = courseOptions(universityId).filter((course) => chosen.includes(course));
   if (!next.length) throw new Error("اختر مساقاً واحداً على الأقل.");
   const locked = before.find((course) => !next.includes(course) && courseLock(universityId, course));
   if (locked) throw new Error(`لا يمكن إلغاء «${locked}». ${courseLock(universityId, locked)}`);
+
+  await must(supabase.rpc("save_my_courses", { p_courses: next }));
 
   const value = joinCourses(next);
   const db = readDemoDb();
@@ -77,7 +80,7 @@ export function saveStudentCourses(universityId, chosen) {
   ]);
   writeDemoDb(db, { required: true });
   moveStudentForms(moves);
-  updateUniversityCourse(universityId, value);
+  await syncAccount({ fresh: true });
   window.dispatchEvent(new Event(COURSE_EVENT));
   return next;
 }

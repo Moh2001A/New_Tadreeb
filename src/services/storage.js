@@ -53,6 +53,17 @@ export function removeKey(key, { session = false } = {}) {
   }
 }
 
+/** Remove every key that starts with `prefix`. */
+export function removeKeysStarting(prefix) {
+  try {
+    Object.keys(window.localStorage)
+      .filter((key) => key.startsWith(prefix))
+      .forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    /* storage blocked */
+  }
+}
+
 export const isList = (value) => Array.isArray(value);
 export const isRecord = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 

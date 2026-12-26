@@ -3,13 +3,8 @@ import {
   updateActiveProviderOrganization,
 } from "../../services/providerOrganization.js";
 import { offerLock, offersOf } from "../../services/providerOffers";
-import { isRecord, readJson, writeJson } from "../../services/storage";
-export const PROFILE_KEY = "cis-provider-profile-v1";
 export const PROFILE_EVENT = "cis-provider-profile-updated";
 
-// Each organization keeps its own profile key in the demo browser.
-// The backend will replace these keys with authenticated organization-scoped APIs.
-const profileKey = (id) => `${PROFILE_KEY}:${String(id)}`;
 const activeId = () => String(getActiveProviderOrganization()?.id || "");
 
 export const SPECIALTIES = [
@@ -35,10 +30,6 @@ const EMPTY_PROFILE = {
   logoName: "",
 };
 
-function canStore() {
-  return typeof window !== "undefined" && !!window.localStorage;
-}
-
 export function getProviderProfile() {
   const organization = getActiveProviderOrganization();
   const organizationProfile = organization
@@ -60,9 +51,7 @@ export function getProviderProfile() {
           : [],
       }
     : {};
-  const localProfile =
-    canStore() && activeId() ? readJson(profileKey(activeId()), null, { accept: isRecord }) || {} : {};
-  const profile = { ...EMPTY_PROFILE, ...localProfile, ...organizationProfile };
+  const profile = { ...EMPTY_PROFILE, ...organizationProfile };
   return {
     ...profile,
     specialties: [...(profile.specialties || [])].filter((x) => SPECIALTIES.includes(x)),
@@ -72,7 +61,6 @@ export function getProviderProfile() {
 
 export async function saveProviderProfile(patch) {
   const next = { ...getProviderProfile(), ...patch };
-  if (!canStore()) throw Error("storage-unavailable");
   const removed = getProviderProfile().offers.filter((kind) => !next.offers.includes(kind));
   if (removed.some((kind) => offerLock(activeId(), kind))) throw Error("offer-locked");
   await updateActiveProviderOrganization({
@@ -95,6 +83,6 @@ export async function saveProviderProfile(patch) {
     logoData: next.logoData || "",
     logoName: next.logoName || "",
   });
-  writeJson(profileKey(activeId()), next, { events: [PROFILE_EVENT], required: true });
-  return next;
+  window.dispatchEvent(new Event(PROFILE_EVENT));
+  return getProviderProfile();
 }

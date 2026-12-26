@@ -20,9 +20,9 @@ export default function RegisteredCourses() {
       current.includes(course) ? current.filter((item) => item !== course) : [...current, course],
     );
   };
-  const save = () => {
+  const save = async () => {
     try {
-      setChosen(saveStudentCourses(studentId, chosen));
+      setChosen(await saveStudentCourses(studentId, chosen));
       setMessage({ ok: true, text: "تم حفظ مساقاتك، وتحدّثت القائمة الجانبية حسب اختيارك." });
     } catch (error) {
       setMessage({ ok: false, text: error.message });

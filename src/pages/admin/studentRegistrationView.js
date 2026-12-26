@@ -1,4 +1,4 @@
-import { readDemoDb, DEMO_USERS } from "../../api/demoMode";
+import { readDemoDb } from "../../api/demoMode";
 import { getUniversityStudentRecord } from "../../services/universityStudentService";
 import { normalizeStudent } from "../../api/studentsApi";
 import { getExternalTrainingRequests } from "../../services/externalTrainingRequestsStore";
@@ -22,10 +22,7 @@ export async function loadStudentRows() {
         raw.training_type ||
         "";
       const record = await getUniversityStudentRecord(universityId).catch(() => null);
-      const account = DEMO_USERS.find((user) => user.role === "student" && String(user.university_id) === universityId);
-      const courseName = record?.isTrainingCourseRegistered
-        ? record.registeredCourse || account?.registered_course || rawCourse
-        : account?.registered_course || "";
+      const courseName = record?.isTrainingCourseRegistered ? record.registeredCourse || rawCourse : "";
       return { ...student, courseName };
     }),
   );

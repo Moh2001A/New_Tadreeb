@@ -87,7 +87,8 @@ export default function PortalHeader({
 
   // Clears every demo change (applications, forms, messages, notifications, accounts) in this
   // browser and reloads from the home page, so the demo starts again from its initial data.
-  const resetDemo = () => {
+  const resetDemo = async () => {
+    await endSession();
     resetDemoData();
     window.location.assign("/");
   };

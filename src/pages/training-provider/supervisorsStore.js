@@ -7,44 +7,10 @@ import { STORAGE_FULL_MESSAGE, isList, readJson, writeJson } from "../../service
 
 const KEY = "cis-provider-supervisors-v1";
 const EVENT = "cis-provider-supervisors-updated";
-export const initialSupervisors = [
-  {
-    id: "sup-ahmad",
-    organizationId: "1",
-    name: "أحمد شحادة",
-    title: "رئيس قسم الدعم الفني",
-    department: "التصميم الجرافيكي للفضائيات",
-    capacity: 4,
-    email: "ahmad@alquds-tel.ps",
-    phone: "0599444555",
-  },
-  {
-    id: "sup-khaled",
-    organizationId: "1",
-    name: "خالد عودة",
-    title: "مسؤول التدريب",
-    department: "البرمجيات وقواعد البيانات",
-    capacity: 6,
-    email: "khaled@alquds-tel.ps",
-    phone: "0599000111",
-  },
-  {
-    id: "sup-rana",
-    organizationId: "1",
-    name: "رنا الحلو",
-    title: "مسؤولة تحليل البيانات",
-    department: "الهيدروليك والنيوماتك",
-    capacity: 8,
-    email: "rana@alquds-tel.ps",
-    phone: "0599222333",
-  },
-];
 const hasWindow = () => typeof window !== "undefined";
 // Older records may spell a specialty differently or carry a removed active/inactive status.
 const normalizeRow = ({ status: _status, ...row }) => ({ ...row, department: canonicalSpecialty(row.department) });
-function readAllSupervisors() {
-  return readJson(KEY, null, { accept: isList }) || initialSupervisors.map((x) => ({ ...x }));
-}
+const readAllSupervisors = () => readJson(KEY, [], { accept: isList });
 function getAllSupervisors() {
   return readAllSupervisors().map(normalizeRow);
 }

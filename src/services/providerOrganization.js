@@ -1,16 +1,10 @@
-import { pushRoleNotification } from "./roleNotifications";
-import {
-  createOrganization,
-  findOrganizationByEmail,
-  getOrganization,
-  getOrganizations,
-  saveOrganization,
-} from "../pages/admin/trainingOrganizationsStore.js";
-import { isList, readJson, readText, removeKey, writeJson, writeText } from "./storage";
+import { must, supabase } from "../api/supabase";
+import { getOrganization, saveOrganization } from "../pages/admin/trainingOrganizationsStore.js";
+import { readJson, readText, removeKey, writeText } from "./storage";
+import { createAccount } from "./studentRegistrations";
 
 export const ACTIVE_PROVIDER_ORGANIZATION_KEY = "cis-active-provider-organization-v1";
 export const PROVIDER_ORGANIZATION_EVENT = "cis-provider-organization-updated";
-const PROVIDER_ACCOUNTS_KEY = "tadreeb-provider-accounts-v1";
 
 const PROVIDER_DOCUMENT_DB = "tadreeb-provider-documents";
 const PROVIDER_DOCUMENT_STORE = "documents";
@@ -33,34 +27,6 @@ function openProviderDocumentDB() {
   });
 }
 
-export async function saveProviderRegistrationDocument(organizationId, file) {
-  if (!file) return null;
-  const db = await openProviderDocumentDB();
-  const id = `provider-document-${organizationId}`;
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction(PROVIDER_DOCUMENT_STORE, "readwrite");
-    tx.objectStore(PROVIDER_DOCUMENT_STORE).put({
-      id,
-      organizationId: String(organizationId),
-      name: file.name,
-      type: file.type || "application/pdf",
-      size: file.size,
-      blob: file,
-      savedAt: new Date().toISOString(),
-    });
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error || new Error("تعذر حفظ وثيقة الجهة."));
-    tx.onabort = () => reject(tx.error || new Error("تم إلغاء حفظ وثيقة الجهة."));
-  });
-  db.close();
-  return {
-    documentId: id,
-    documentName: file.name,
-    documentType: file.type || "application/pdf",
-    documentSize: file.size,
-  };
-}
-
 export async function getProviderRegistrationDocument(documentId) {
   if (!documentId) return null;
   const db = await openProviderDocumentDB();
@@ -76,9 +42,6 @@ export async function getProviderRegistrationDocument(documentId) {
 
 const browser = () => typeof window !== "undefined";
 
-const readProviderAccounts = () => readJson(PROVIDER_ACCOUNTS_KEY, [], { accept: isList });
-const writeProviderAccounts = (accounts) => writeJson(PROVIDER_ACCOUNTS_KEY, accounts, { required: true });
-
 export function setActiveProviderOrganization(id) {
   if (!browser()) return;
   writeText(ACTIVE_PROVIDER_ORGANIZATION_KEY, String(id), { session: true });
@@ -92,96 +55,63 @@ export function clearActiveProviderOrganization() {
 }
 
 export function getActiveProviderOrganizationId() {
-  if (!browser()) return "1";
-  const stored = readText(ACTIVE_PROVIDER_ORGANIZATION_KEY, { session: true });
-  if (stored && getOrganization(stored)) return String(stored);
-  const legacy = getOrganizations().find((item) => item.name === "شركة القدس للاتصالات");
-  return String(legacy?.id ?? "1");
+  if (!browser()) return "";
+  // A new tab has no session storage yet: the signed-in account knows its organization.
+  const signedIn = readJson("tadreeb-user-v1", null)?.organization_id;
+  return String(readText(ACTIVE_PROVIDER_ORGANIZATION_KEY, { session: true }) || signedIn || "");
 }
 
 export function getActiveProviderOrganization() {
   return getOrganization(getActiveProviderOrganizationId());
 }
 
+const myOrganization = () => must(supabase.from("organizations").select("id, status").maybeSingle());
+
 export async function registerProviderOrganization(data) {
-  const email = String(data.email || "")
-    .trim()
-    .toLowerCase();
-  if (findOrganizationByEmail(email)) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب مسجلة مسبقاً.");
-  const { password, confirmPassword, documentFile, ...organizationData } = data;
-  const organization = await createOrganization({
-    ...organizationData,
-    email,
-    status: "pending",
-    source: "self-registration",
-    approvalStatus: "بانتظار الاعتماد",
+  const organization = await createAccount({
+    email: data.email,
+    password: data.password,
+    form: {
+      role: "provider",
+      full_name: data.name,
+      type: data.type,
+      city: data.city,
+      address: data.address,
+      phone: data.phone,
+      description: data.description,
+      offers: data.offers,
+    },
+    created: myOrganization,
+    again: async () => {
+      const current = await myOrganization();
+      if (current?.status !== "rejected") throw new Error("هذا البريد الإلكتروني مستخدم في حساب آخر.");
+      await must(
+        supabase
+          .from("organizations")
+          .update({
+            name: data.name,
+            type: data.type,
+            city: data.city,
+            address: data.address,
+            location: data.location,
+            phone: data.phone,
+            bio: data.description,
+            offers: data.offers,
+          })
+          .eq("id", current.id),
+      );
+      await must(supabase.rpc("resubmit_my_organization"));
+      return current;
+    },
   });
-  if (!organization) throw new Error("تعذر إنشاء طلب جهة التدريب.");
-  pushRoleNotification({
-    audience: "admin",
-    kind: "organization",
-    title: "طلب تسجيل جهة تدريب جديدة",
-    message: `${organization.name || organizationData.name || "جهة تدريب"} أرسلت طلب انضمام بانتظار اعتمادك.`,
-    target: "/admin/training-organizations",
-  });
-  if (documentFile) {
-    try {
-      const documentMeta = await saveProviderRegistrationDocument(organization.id, documentFile);
-      const updated = saveOrganization({ ...organization, ...documentMeta });
-      Object.assign(organization, updated || documentMeta);
-    } catch (error) {
-      // Keep the registration pending but surface the storage failure so the user can retry.
-      throw new Error(error?.message || "تعذر حفظ وثيقة الجهة.");
-    }
-  }
-  if (password) {
-    const accounts = readProviderAccounts().filter((item) => item.email !== email);
-    accounts.push({ email, password, organizationId: String(organization.id) });
-    writeProviderAccounts(accounts);
-  }
-  return organization;
+  // The request's number is unknown until the email is confirmed, when confirmation is on.
+  return { id: organization?.id ?? "", name: data.name };
 }
 
-export function findRegisteredProviderAccount(email) {
-  const normalized = String(email || "")
-    .trim()
-    .toLowerCase();
-  return readProviderAccounts().find((item) => item.email === normalized) || null;
-}
-
-export function updateActiveProviderOrganization(patch, { resubmit = false } = {}) {
+export async function updateActiveProviderOrganization(patch) {
   const current = getActiveProviderOrganization();
   if (!current) throw new Error("لم يتم تحديد جهة التدريب الحالية.");
-  const normalizedEmail = patch.email ? String(patch.email).trim().toLowerCase() : current.email;
-  const duplicate =
-    normalizedEmail &&
-    getOrganizations().some(
-      (item) =>
-        String(item.id) !== String(current.id) &&
-        String(item.email || "")
-          .trim()
-          .toLowerCase() === normalizedEmail,
-    );
-  if (duplicate) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب أخرى.");
-  const nextStatus = resubmit && current.status === "rejected" ? "pending" : current.status;
-  const updated = saveOrganization({
-    ...current,
-    ...patch,
-    id: current.id,
-    email: patch.email ? String(patch.email).trim().toLowerCase() : current.email,
-    status: nextStatus,
-    ...(resubmit
-      ? {
-          approvalStatus: "بانتظار الاعتماد",
-          reviewNote: "",
-          requestDate: new Date().toISOString().slice(0, 10).replaceAll("-", "/"),
-          resubmittedAt: new Date().toISOString(),
-        }
-      : {}),
-  });
-  const notify = (value) => {
-    if (browser()) window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));
-    return value;
-  };
-  return updated && typeof updated.then === "function" ? updated.then(notify) : notify(updated);
+  const updated = await saveOrganization({ ...patch, id: current.id });
+  window.dispatchEvent(new Event(PROVIDER_ORGANIZATION_EVENT));
+  return updated;
 }

@@ -46,7 +46,6 @@ const TrainingOrganizationDetails = lazy(() => import("./pages/admin/TrainingOrg
 
 const AdminWorkshops = lazy(() => import("./pages/admin/AdminWorkshops"));
 
-const AddTrainingOrganization = lazy(() => import("./pages/admin/AddTrainingOrganization"));
 const EditTrainingOrganization = lazy(() => import("./pages/admin/EditTrainingOrganization"));
 const AdminLogin = lazy(() => import("./pages/admin/auth/AdminLogin"));
 const AdminForgotPassword = lazy(() => import("./pages/admin/auth/ForgotPassword"));
@@ -242,7 +241,6 @@ function App() {
 
             {/* Admin Profile */}
 
-            <Route path="/admin/training-organizations/add" element={<AddTrainingOrganization />} />
             <Route path="/admin/training-organizations/:id/edit" element={<EditTrainingOrganization />} />
 
             {/* Training Provider Authentication */}

@@ -1,5 +1,4 @@
 import { getCurrentUser } from "./auth";
-import { DEMO_USERS } from "./demoMode";
 // Student data from the demo database, shaped like the fields the student pages use.
 import { api, apiList } from "./client";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
@@ -273,20 +272,10 @@ function specializationKeyFromName(name) {
 async function getCurrentStudentSpecialization() {
   const user = getCurrentUser();
   if (!user || user.role !== "student") {
-    throw new Error("انتهت جلسة الطالب التجريبية. سجّل الخروج ثم الدخول مجدداً.");
+    throw new Error("انتهت جلسة الطالب. سجّل الخروج ثم الدخول مجدداً.");
   }
 
-  // Resolve the *authenticated student's* university ID, including older demo
-  // sessions that only persisted the internal numeric account ID.
-  const demoAccount = DEMO_USERS.find(
-    (item) =>
-      item.role === "student" &&
-      (String(item.id) === String(user.id) ||
-        String(item.username) === String(user.username) ||
-        String(item.university_id) === String(user.university_id)),
-  );
-  const studentId =
-    user.university_id || user.username || user.student_id || user.studentId || demoAccount?.university_id;
+  const studentId = user.university_id || user.username || user.student_id || user.studentId;
   if (!studentId) {
     throw new Error("تعذر تحديد الرقم الجامعي للحساب الحالي.");
   }
@@ -297,7 +286,7 @@ async function getCurrentStudentSpecialization() {
   const name = String(record?.specialization || "").trim();
   const key = specializationKeyFromName(name);
   if (!key) {
-    throw new Error("لا يوجد تخصص جامعي معتمد لهذا الطالب ضمن بيانات التجربة.");
+    throw new Error("لا يوجد تخصص جامعي معتمد لهذا الطالب في بيانات حسابه.");
   }
   return { name, key };
 }

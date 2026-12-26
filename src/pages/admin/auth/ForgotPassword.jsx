@@ -1,21 +1,26 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
+import { requestPasswordReset } from "../../../api/auth";
 import AdminAuthLayout from "./AdminAuthLayout";
 
 export default function AdminForgotPassword() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("يرجى إدخال بريد إلكتروني صحيح.");
       return;
     }
     setError("");
-    // عرض تجريبي: لم يتم إرسال بريد فعلي، يلزم ربط API لاحقاً.
-    setSubmitted(true);
+    try {
+      await requestPasswordReset(email.trim().toLowerCase(), "/admin/reset-password");
+      setSubmitted(true);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
   };
   return (
     <AdminAuthLayout>
@@ -24,22 +29,16 @@ export default function AdminForgotPassword() {
           <div className="mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white">
             <CheckCircle2 size={30} />
           </div>
-          <h1 className="text-[24px] font-bold text-[#121F36]">تم استلام الطلب تجريبياً</h1>
+          <h1 className="text-[24px] font-bold text-[#121F36]">تحقق من بريدك</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-            هذه محاكاة لواجهة الاستعادة، ولم تُرسل رسالة إلكترونية فعلية.
+            إذا كان البريد مسجلاً لدينا، فسيصلك رابط لتعيين كلمة مرور جديدة.
           </p>
-          <Link
-            to="/admin/reset-password"
-            className="mt-6 flex h-11 w-full items-center justify-center rounded-lg bg-[#103B9B] text-[13px] font-bold text-white"
-          >
-            استعراض واجهة تعيين كلمة المرور
-          </Link>
         </div>
       ) : (
         <>
           <h1 className="text-[28px] font-bold text-[#121F36]">نسيت كلمة المرور؟</h1>
           <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-            أدخل بريد حساب الإدارة لاستعراض خطوات استعادة كلمة المرور.
+            أدخل بريد حساب الإدارة وسنرسل لك رابطاً لإعادة التعيين.
           </p>
           <form onSubmit={submit} noValidate className="mt-7">
             <label htmlFor="admin-email" className="mb-2 block text-[13px] font-semibold">

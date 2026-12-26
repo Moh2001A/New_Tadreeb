@@ -1,16 +1,27 @@
 // The student's profile photo (a small cropped JPEG), shown in the header and on the profile page.
 import { useEffect, useState } from "react";
-import { STORAGE_FULL_MESSAGE, readText, removeKey, writeText } from "./storage";
+import { must, removePicture, supabase, uploadPicture } from "../api/supabase";
+import { readText, removeKey, removeKeysStarting, writeText } from "./storage";
 
 const PHOTO_EVENT = "student-profile-photo-updated";
-const keyOf = (user) =>
-  `tadreeb-student-profile-photo-v1:${user?.university_id || user?.username || user?.id || "student"}`;
+const PREFIX = "tadreeb-student-profile-photo-v1:";
+const keyOf = (user) => `${PREFIX}${user?.university_id || user?.username || user?.id || "student"}`;
 
-/** Save the photo; an empty value removes it. Throws a message for the student when the browser refuses. */
-export function saveStudentPhoto(user, photo) {
-  if (!photo) removeKey(keyOf(user));
-  else if (!writeText(keyOf(user), photo)) throw new Error(STORAGE_FULL_MESSAGE);
+/** Keep the photo in this browser, so it shows at once. */
+export function cacheStudentPhoto(user, photo) {
+  if (photo) writeText(keyOf(user), photo);
+  else removeKey(keyOf(user));
   window.dispatchEvent(new Event(PHOTO_EVENT));
+}
+export const clearStudentPhotos = () => removeKeysStarting(PREFIX);
+
+/** Save the student's photo in the account; an empty value removes it. */
+export async function saveStudentPhoto(user, photo) {
+  const row = await must(supabase.from("students").select("photo_path").eq("user_id", user.id).single());
+  const path = photo ? await uploadPicture("files", "photo", photo) : "";
+  await must(supabase.from("students").update({ photo_path: path }).eq("user_id", user.id));
+  removePicture("files", row.photo_path);
+  cacheStudentPhoto(user, photo);
 }
 
 /** The student's photo ("" when there is none), updated in every open page when it changes. */

@@ -22,7 +22,6 @@ import {
   UNIVERSITIES,
   UNIVERSITY_ID_PATTERN,
   coursesForSpecialty,
-  isStudentEmailTaken,
   isUniversityIdTaken,
   registerStudent,
 } from "../../services/studentRegistrations";
@@ -49,11 +48,10 @@ const initialForm = {
 const control =
   "h-11 w-full rounded-lg border border-[#D7DFEB] bg-white px-3.5 text-[13px] text-[#172338] outline-none transition placeholder:text-[#9AA6B7] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10 disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-[#94A3B8]";
 
-function universityIdError(university, universityId) {
+function universityIdError(universityId) {
   const id = String(universityId || "").trim();
   if (!id) return "الرقم الجامعي مطلوب.";
   if (!UNIVERSITY_ID_PATTERN.test(id)) return "الرقم الجامعي يتكون من أرقام فقط (6 إلى 12 رقماً).";
-  if (university && isUniversityIdTaken(university, id)) return "هذا الرقم الجامعي مسجل مسبقاً في هذه الجامعة.";
   return "";
 }
 
@@ -71,9 +69,7 @@ export default function StudentRegister() {
 
   const courses = coursesForSpecialty(form.specialty);
   const stepDone = {
-    university: Boolean(
-      form.fullName.trim() && form.university && !universityIdError(form.university, form.universityId),
-    ),
+    university: Boolean(form.fullName.trim() && form.university && !universityIdError(form.universityId)),
     course: Boolean(form.specialty && form.course),
   };
 
@@ -98,13 +94,13 @@ export default function StudentRegister() {
     );
   };
 
-  // Changing the university re-checks the ID, since IDs are unique per university.
+  // IDs are unique per university, so an "already registered" message no longer applies.
   const changeUniversity = (university) => {
     setForm((current) => ({ ...current, university }));
     setErrors((current) => ({
       ...current,
       university: "",
-      universityId: form.universityId ? universityIdError(university, form.universityId) : "",
+      universityId: form.universityId ? universityIdError(form.universityId) : "",
     }));
   };
 
@@ -114,7 +110,7 @@ export default function StudentRegister() {
     if (!name) next.fullName = "الاسم مطلوب.";
     else if (name.split(/\s+/).length < 3) next.fullName = "اكتب اسمك الثلاثي أو الرباعي كما في الجامعة.";
     if (!form.university) next.university = "يرجى اختيار الجامعة.";
-    const idProblem = universityIdError(form.university, form.universityId);
+    const idProblem = universityIdError(form.universityId);
     if (idProblem) next.universityId = idProblem;
     if (!form.specialty) next.specialty = "يرجى اختيار التخصص.";
     if (!form.course) next.course = "يرجى اختيار المساق.";
@@ -123,7 +119,6 @@ export default function StudentRegister() {
       const email = form.email.trim().toLowerCase();
       const emailProblem = emailError(email);
       if (emailProblem) next.email = emailProblem;
-      else if (isStudentEmailTaken(email)) next.email = "هذا البريد الإلكتروني مستخدم في حساب آخر.";
       const phoneProblem = mobileError(form.phone);
       if (phoneProblem) next.phone = phoneProblem;
       if (!form.password) next.password = "كلمة المرور مطلوبة.";
@@ -140,17 +135,19 @@ export default function StudentRegister() {
     return Object.keys(next).length === 0;
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     if (!validate(accountStep)) return;
-    if (!accountStep) {
-      setAccountStep(true);
-      return;
-    }
     setSubmitting(true);
     try {
+      if (!accountStep) {
+        if (await isUniversityIdTaken(form.university, form.universityId))
+          setErrors((current) => ({ ...current, universityId: "هذا الرقم الجامعي مسجل مسبقاً في هذه الجامعة." }));
+        else setAccountStep(true);
+        return;
+      }
       setCreated(
-        registerStudent({
+        await registerStudent({
           fullName: form.fullName,
           university: form.university,
           universityId: form.universityId,
@@ -200,11 +197,7 @@ export default function StudentRegister() {
             </p>
           </div>
           <p className="mt-4 text-[12px] leading-6 text-[#64748B]">
-            بعد الموافقة سجّل الدخول برقمك الجامعي وكلمة المرور التي اخترتها. سنرسل إشعار القبول إلى بريدك{" "}
-            <b dir="ltr" className="text-[#172338]">
-              {created.email}
-            </b>
-            .
+            بعد الموافقة سجّل الدخول برقمك الجامعي وكلمة المرور التي اخترتها.
           </p>
           <button
             type="button"
@@ -290,12 +283,12 @@ export default function StudentRegister() {
                     onBlur={() =>
                       setErrors((c) => ({
                         ...c,
-                        universityId: form.universityId ? universityIdError(form.university, form.universityId) : "",
+                        universityId: form.universityId ? universityIdError(form.universityId) : "",
                       }))
                     }
                     placeholder="أدخل رقمك الجامعي"
                     error={errors.universityId}
-                    valid={Boolean(form.university) && !universityIdError(form.university, form.universityId)}
+                    valid={Boolean(form.university) && !errors.universityId && !universityIdError(form.universityId)}
                   />
                 </Field>
               </div>

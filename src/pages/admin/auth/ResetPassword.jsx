@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { saveNewPassword } from "../../../api/auth";
 import AdminAuthLayout from "./AdminAuthLayout";
 
 export default function AdminResetPassword() {
@@ -8,7 +9,7 @@ export default function AdminResetPassword() {
   const [visible, setVisible] = useState(false);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const next = {};
     if (form.password.length < 8) next.password = "كلمة المرور يجب ألا تقل عن 8 أحرف.";
@@ -16,8 +17,12 @@ export default function AdminResetPassword() {
     else if (form.confirm !== form.password) next.confirm = "كلمتا المرور غير متطابقتين.";
     setErrors(next);
     if (Object.keys(next).length) return;
-    // محاكاة نجاح فقط: لا يتم تعديل أي كلمة مرور فعلية دون رمز استعادة وAPI.
-    setSuccess(true);
+    try {
+      await saveNewPassword(form.password);
+      setSuccess(true);
+    } catch (error) {
+      setErrors({ confirm: error.message });
+    }
   };
   return (
     <AdminAuthLayout>
@@ -26,10 +31,8 @@ export default function AdminResetPassword() {
           <div className="mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white">
             <Check size={30} />
           </div>
-          <h1 className="text-[28px] font-bold text-[#121F36]">تمت المحاكاة بنجاح</h1>
-          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-            تم اختبار واجهة تغيير كلمة المرور، دون تعديل بيانات الحساب فعلياً.
-          </p>
+          <h1 className="text-[28px] font-bold text-[#121F36]">تم تغيير كلمة المرور</h1>
+          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">سجّل الدخول الآن بكلمة المرور الجديدة.</p>
           <Link
             to="/admin/login"
             className="mt-6 flex h-12 w-full items-center justify-center rounded-lg bg-[#103B9B] text-[14px] font-bold text-white"
@@ -43,9 +46,7 @@ export default function AdminResetPassword() {
             <LockKeyhole size={26} />
           </div>
           <h1 className="text-[28px] font-bold text-[#121F36]">تعيين كلمة مرور جديدة</h1>
-          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-            أدخل كلمة المرور الجديدة وأكّدها. هذه واجهة تجريبية لحين ربط خدمة الاستعادة.
-          </p>
+          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">أدخل كلمة المرور الجديدة وأكّدها.</p>
           <form onSubmit={submit} noValidate className="mt-7 space-y-5">
             {[
               { key: "password", label: "كلمة المرور الجديدة", auto: "new-password" },

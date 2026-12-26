@@ -28,6 +28,7 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const onKey = (event) => event.key === "Escape" && onClose();
@@ -35,21 +36,24 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const approve = () => {
+  const decide = async (action) => {
+    setSaving(true);
+    setError("");
     try {
-      approveStudentRegistration(r.id);
+      await action();
       onClose();
     } catch (err) {
-      setError(err.message || "تعذر قبول الطلب. حاول مرة أخرى.");
+      setError(err.message || "تعذر حفظ القرار. حاول مرة أخرى.");
+      setSaving(false);
     }
   };
+  const approve = () => decide(() => approveStudentRegistration(r.id));
   const reject = () => {
     if (!note.trim()) {
       setError("اكتب سبب الرفض ليظهر للطالب.");
       return;
     }
-    rejectStudentRegistration(r.id, note);
-    onClose();
+    decide(() => rejectStudentRegistration(r.id, note));
   };
 
   const fields = [
@@ -153,7 +157,8 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
                 <button
                   type="button"
                   onClick={reject}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#B4232D] px-5 text-[13px] font-bold text-white transition hover:bg-[#981B24]"
+                  disabled={saving}
+                  className="disabled:opacity-60 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#B4232D] px-5 text-[13px] font-bold text-white transition hover:bg-[#981B24]"
                 >
                   <XCircle size={16} /> تأكيد الرفض
                 </button>
@@ -173,7 +178,8 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
                 <button
                   type="button"
                   onClick={approve}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
+                  disabled={saving}
+                  className="disabled:opacity-60 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
                 >
                   <Check size={16} /> قبول وتفعيل الحساب
                 </button>

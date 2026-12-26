@@ -1,20 +1,17 @@
 // Student self-registration: a student fills the registration form, the request waits for the
 // academic supervisor, and only an approved student can log in to the portal.
-// Demo storage (localStorage); a backend would keep the password hashed, never as plain text.
-import { DEMO_USERS, readDemoDb, writeDemoDb } from "../api/demoMode";
+// The requests live in Supabase; this browser keeps a copy of the ones the account may see.
+import { syncAccount } from "../api/accountSync";
+import { endSession, must, readableError, supabase } from "../api/supabase";
 import { PROVIDER_SPECIALTIES, sameSpecialty } from "../constants/providerSpecialties";
-import { pushRoleNotification } from "./roleNotifications";
-import { courseKind, splitCourses, withCourse } from "./studentCourses";
-import { isList, isRecord, readJson, writeJson } from "./storage";
+import { splitCourses } from "./studentCourses";
+import { isList, readJson, writeJson } from "./storage";
 
 const KEY = "tadreeb-student-registrations-v1";
-const UNIVERSITY_RECORDS_KEY = "tadreeb-university-students-v1";
 export const STUDENT_REGISTRATIONS_EVENT = "tadreeb-student-registrations-updated";
 
 // Universities that can register students. University IDs are unique only inside one university.
 export const UNIVERSITIES = ["كلية الدراسات المتوسطة - جامعة الأزهر"];
-// The demo students already in the system all belong to the first university.
-const DEFAULT_UNIVERSITY = UNIVERSITIES[0];
 
 export const STUDENT_SPECIALTIES = PROVIDER_SPECIALTIES;
 
@@ -30,8 +27,12 @@ export function coursesForSpecialty(specialty) {
 export const UNIVERSITY_ID_PATTERN = /^\d{6,12}$/;
 
 const readAll = () => readJson(KEY, [], { accept: isList });
-const writeAll = (items, { required = false } = {}) =>
-  writeJson(KEY, items, { events: [STUDENT_REGISTRATIONS_EVENT], required });
+
+/** Replace this browser's copy with the database's rows. */
+export function setStudentRegistrations(items) {
+  if (JSON.stringify(readAll()) !== JSON.stringify(items))
+    writeJson(KEY, items, { events: [STUDENT_REGISTRATIONS_EVENT] });
+}
 
 export function getStudentRegistrations() {
   return readAll().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -41,206 +42,86 @@ export function pendingStudentRegistrationsCount() {
   return readAll().filter((item) => item.status === "pending").length;
 }
 
-const sameId = (a, b) => String(a || "").trim() === String(b || "").trim();
+/** True when this university ID already has an account or an open request at this university. */
+export const isUniversityIdTaken = (university, universityId) =>
+  must(
+    supabase.rpc("is_university_id_taken", {
+      p_university: university,
+      p_university_id: String(universityId || "").trim(),
+    }),
+  );
 
-/** True when this university ID is already used at this university (existing student or open/approved request). */
-export function isUniversityIdTaken(university, universityId) {
-  const id = String(universityId || "").trim();
-  if (!id) return false;
-  if (
-    readAll().some(
-      (item) => item.status !== "rejected" && item.university === university && sameId(item.universityId, id),
-    )
-  )
-    return true;
-  if (university !== DEFAULT_UNIVERSITY) return false;
-  if (DEMO_USERS.some((user) => user.role === "student" && sameId(user.university_id, id))) return true;
+const EMAIL_TAKEN = "هذا البريد الإلكتروني مستخدم في حساب آخر.";
+
+/**
+ * Create an account from a registration form. When the email already has an account, `again` runs
+ * signed in to it, so a rejected request can be corrected and sent again.
+ * Whoever registers is not left signed in: the account waits for the supervisor.
+ */
+export async function createAccount({ email, password, form, created, again }) {
+  const address = String(email).trim().toLowerCase();
+  const { data, error } = await supabase.auth.signUp({ email: address, password, options: { data: form } });
+  const exists =
+    ["user_already_exists", "email_exists"].includes(error?.code) || (!error && data.user?.identities?.length === 0);
+  if (error && !exists) throw readableError(error, "تعذر إرسال طلب التسجيل. تحقق من البيانات ثم حاول مرة أخرى.");
   try {
-    return (readDemoDb().students || []).some(
-      (student) => (student.university || DEFAULT_UNIVERSITY) === university && sameId(student.university_id, id),
-    );
-  } catch {
-    return false;
+    if (!exists) return data.session ? await created?.() : null;
+    const signedIn = await supabase.auth.signInWithPassword({ email: address, password });
+    if (signedIn.error) throw new Error(`${EMAIL_TAKEN} إذا رُفض طلبك السابق، استخدم كلمة المرور نفسها لإعادة إرساله.`);
+    return await again();
+  } finally {
+    await endSession();
   }
 }
 
-/** `exceptUserId` skips that student's own account, when they edit their email. */
-export function isStudentEmailTaken(email, exceptUserId = null) {
-  const value = String(email || "")
-    .trim()
-    .toLowerCase();
-  if (!value) return false;
-  return (
-    readAll().some(
-      (item) =>
-        item.status !== "rejected" &&
-        item.email === value &&
-        !(exceptUserId && String(item.userId) === String(exceptUserId)),
-    ) || DEMO_USERS.some((user) => String(user.email || "").toLowerCase() === value)
-  );
-}
-
-export function registerStudent({ fullName, university, universityId, specialty, course, email, phone, password }) {
-  if (isUniversityIdTaken(university, universityId)) throw new Error("هذا الرقم الجامعي مسجل مسبقاً في هذه الجامعة.");
-  if (isStudentEmailTaken(email)) throw new Error("هذا البريد الإلكتروني مستخدم في حساب آخر.");
-  const item = {
-    id: `SR-${Date.now()}`,
-    fullName: String(fullName).trim(),
-    university,
-    universityId: String(universityId).trim(),
-    specialty,
-    course,
-    email: String(email).trim().toLowerCase(),
-    phone,
+export async function registerStudent({
+  fullName,
+  university,
+  universityId,
+  specialty,
+  course,
+  email,
+  phone,
+  password,
+}) {
+  if (await isUniversityIdTaken(university, universityId))
+    throw new Error("هذا الرقم الجامعي مسجل مسبقاً في هذه الجامعة.");
+  const name = String(fullName).trim();
+  const id = String(universityId).trim();
+  const courses = splitCourses(course);
+  await createAccount({
+    email,
     password,
-    status: "pending",
-    reviewNote: "",
-    createdAt: new Date().toISOString(),
-    reviewedAt: "",
-    userId: null,
-  };
-  writeAll([item, ...readAll()], { required: true });
-  pushRoleNotification({
-    audience: "admin",
-    title: "طلب تسجيل طالب جديد",
-    message: `${item.fullName} (${item.universityId}) - ${item.specialty} - ${item.course}`,
-    kind: "approval",
-    target: "/admin/students?status=requests",
+    form: {
+      role: "student",
+      full_name: name,
+      phone,
+      university,
+      university_id: id,
+      specialization: specialty,
+      courses,
+    },
+    again: () =>
+      must(
+        supabase.rpc("register_student_again", {
+          p_full_name: name,
+          p_university: university,
+          p_university_id: id,
+          p_specialization: specialty,
+          p_courses: courses,
+          p_phone: phone,
+        }),
+      ).catch((error) => {
+        throw /لا يوجد طلب مرفوض/.test(error.message) ? new Error(EMAIL_TAKEN) : error;
+      }),
   });
-  return item;
+  return { fullName: name, universityId: id, specialty, course, email: String(email).trim().toLowerCase() };
 }
 
-/** Approve: create the student account so the student can log in, and record the course registration. */
-export function approveStudentRegistration(id) {
-  const all = readAll();
-  const item = all.find((entry) => entry.id === id);
-  if (!item || item.status === "approved") return item;
-
-  const db = readDemoDb();
-  const usedIds = [...(db.users || []), ...DEMO_USERS].map((user) => Number(user.id) || 0);
-  const userId = Math.max(1000, ...usedIds) + 1;
-  const user = {
-    id: userId,
-    username: item.universityId,
-    full_name: item.fullName,
-    role: "student",
-    email: item.email,
-    phone: item.phone || "",
-    university_id: item.universityId,
-    university: item.university,
-    specialization_name: item.specialty,
-    registered_course: item.course,
-    training_type: item.course,
-    is_active: true,
-  };
-  db.users = [...(db.users || []), user];
-  db.students = [
-    ...(db.students || []),
-    {
-      id: (db.students || []).reduce((max, student) => Math.max(max, Number(student.id) || 0), 0) + 1,
-      user: userId,
-      username: item.universityId,
-      university_id: item.universityId,
-      university: item.university,
-      full_name: item.fullName,
-      student_name: item.fullName,
-      specialization_name: item.specialty,
-      department_name: item.specialty,
-      registered_course: item.course,
-      training_type: item.course,
-      email: item.email,
-      phone: item.phone || "",
-      status: "active",
-    },
-  ];
-  const courses = splitCourses(item.course);
-  const kinds = new Set(courses.map(courseKind));
-  // Welcome notice in the student's own notifications (the demo shows it to this student only).
-  db.notifications = [
-    {
-      id: (db.notifications || []).reduce((max, n) => Math.max(max, Number(n.id) || 0), 0) + 1,
-      student: userId,
-      title: "تم قبول طلب تسجيلك في بوابة التدريب الميداني",
-      message: `مرحباً ${item.fullName}، تم تفعيل حسابك في ${courses.length > 1 ? "المساقات" : "مساق"}: ${courses.join(" و")}. يمكنك الآن تصفح ${[kinds.has("training") && "فرص التدريب", kinds.has("workshop") && "الورشات"].filter(Boolean).join(" و")} والتقديم عليها.`,
-      kind: "announcement",
-      target_path: withCourse(
-        courseKind(courses[0]) === "workshop" ? "/student/workshops" : "/student/opportunities",
-        courses[0],
-      ),
-      is_read: false,
-      created_at: new Date().toISOString(),
-    },
-    ...(db.notifications || []),
-  ];
-  writeDemoDb(db, { required: true });
-
-  // The portal checks the university course registration at login.
-  const records = readJson(UNIVERSITY_RECORDS_KEY, {}, { accept: isRecord });
-  records[item.universityId] = {
-    studentId: item.universityId,
-    fullName: item.fullName,
-    specialization: item.specialty,
-    isTrainingCourseRegistered: true,
-    registeredCourse: item.course,
-  };
-  writeJson(UNIVERSITY_RECORDS_KEY, records);
-
-  const next = { ...item, status: "approved", reviewNote: "", reviewedAt: new Date().toISOString(), userId };
-  writeAll(all.map((entry) => (entry.id === id ? next : entry)));
-  return next;
+async function review(id, approve, note) {
+  await must(supabase.rpc("review_student", { p_student: id, p_approve: approve, p_note: note }));
+  await syncAccount({ fresh: true });
 }
-
-export function rejectStudentRegistration(id, reviewNote) {
-  const all = readAll();
-  const item = all.find((entry) => entry.id === id);
-  if (!item || item.status === "approved") return item;
-  const next = {
-    ...item,
-    status: "rejected",
-    reviewNote: String(reviewNote || "").trim(),
-    reviewedAt: new Date().toISOString(),
-  };
-  writeAll(all.map((entry) => (entry.id === id ? next : entry)));
-  return next;
-}
-
-/**
- * The newest registration matching this university ID and password, if any.
- * Login uses it to let approved students in and to explain a pending or rejected request.
- */
-export function findStudentRegistration(universityId, password) {
-  return (
-    getStudentRegistrations().find((item) => sameId(item.universityId, universityId) && item.password === password) ||
-    null
-  );
-}
-
-/** Save a student's new contact details ({ phone } or { email }) everywhere the account is kept. */
-export function changeStudentContact(userId, contact) {
-  const db = readDemoDb();
-  const user = (db.users || []).find((entry) => String(entry.id) === String(userId));
-  const student = (db.students || []).find((entry) => String(entry.user) === String(userId));
-  if (!user && !student) throw new Error("تعذر العثور على بيانات حسابك.");
-  [user, student].filter(Boolean).forEach((entry) => Object.assign(entry, contact));
-  writeDemoDb(db, { required: true });
-  writeAll(
-    readAll().map((item) => (item.userId && String(item.userId) === String(userId) ? { ...item, ...contact } : item)),
-  );
-}
-
-/** Change the signed-in student's password. Throws a message; `error.field` names the wrong field. */
-export function changeStudentPassword(userId, current, next) {
-  const all = readAll();
-  const item = all.find((entry) => entry.status === "approved" && String(entry.userId) === String(userId));
-  if (!item) throw new Error("تعذر العثور على بيانات حسابك.");
-  if (item.password !== current) throw Object.assign(new Error("كلمة المرور الحالية غير صحيحة."), { field: "current" });
-  item.password = next;
-  writeAll(all, { required: true });
-}
-
-/** The account to sign in with once the registration is approved. */
-export function approvedStudentUser(registration) {
-  if (!registration || registration.status !== "approved" || !registration.userId) return null;
-  const db = readDemoDb();
-  return (db.users || []).find((user) => String(user.id) === String(registration.userId)) || null;
-}
+/** Approve: the student can log in from now on. */
+export const approveStudentRegistration = (id) => review(id, true, "");
+export const rejectStudentRegistration = (id, reviewNote) => review(id, false, String(reviewNote || "").trim());

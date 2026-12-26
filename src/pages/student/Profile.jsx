@@ -1,14 +1,13 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, Camera, CheckCircle2, Eye, EyeOff, Info, Pencil, Settings, Trash2, UserRound } from "lucide-react";
-import { getCurrentUser, updateMyContact } from "../../api/auth";
+import { changeMyPassword, getCurrentUser, updateMyContact } from "../../api/auth";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { coursesOfStudent } from "../../services/studentCourses";
 import { initialsOf, saveStudentPhoto, useStudentPhoto } from "../../services/studentPhoto";
-import { changeStudentPassword, isStudentEmailTaken } from "../../services/studentRegistrations";
 import { toast } from "../../services/toast";
 import { MOBILE_HINT, MOBILE_PLACEHOLDER, emailError, mobileError, sanitizeMobile } from "../../utils/formValidation";
 import RegisteredCourses from "./Courses";
@@ -69,7 +68,7 @@ export default function Profile() {
 
             {tab === "info" && <PersonalInfo user={user} />}
             {tab === "courses" && <RegisteredCourses />}
-            {tab === "settings" && <PasswordSettings user={user} />}
+            {tab === "settings" && <PasswordSettings />}
             <AcademicFooter audience="student" />
           </div>
         </main>
@@ -111,10 +110,10 @@ function PhotoCard({ user }) {
     reader.onerror = () => setError("تعذرت قراءة الصورة. جرّب ملفاً آخر.");
     reader.readAsDataURL(file);
   };
-  const save = (data) => {
+  const save = async (data) => {
     setCropSrc("");
     try {
-      saveStudentPhoto(user, data);
+      await saveStudentPhoto(user, data);
       toast({ title: data ? "تم حفظ صورتك الشخصية" : "تمت إزالة الصورة", tone: "success" });
     } catch (problem) {
       setError(problem.message);
@@ -202,10 +201,7 @@ function PersonalInfo({ user }) {
           type="email"
           placeholder="name@gmail.com"
           clean={(value) => value.trim().toLowerCase()}
-          check={(email) =>
-            emailError(email) ||
-            (isStudentEmailTaken(email, user?.id) ? "هذا البريد الإلكتروني مستخدم في حساب آخر." : "")
-          }
+          check={emailError}
           save={(email) => updateMyContact({ email })}
           savedMessage="تم حفظ البريد الإلكتروني"
         />
@@ -246,14 +242,14 @@ function EditableRow({ label, initial, hint, clean, check, save, savedMessage, .
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     const next = clean(draft);
     const problem = check(next);
     if (problem) return setError(problem);
     try {
       if (next !== value) {
-        save(next);
+        await save(next);
         toast({ title: savedMessage, tone: "success" });
       }
       setValue(next);
@@ -342,13 +338,13 @@ const PASSWORD_FIELDS = [
   ["confirm", "تأكيد كلمة المرور الجديدة", "new-password"],
 ];
 
-function PasswordSettings({ user }) {
+function PasswordSettings() {
   const [form, setForm] = useState(EMPTY);
   const [visible, setVisible] = useState({});
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState(false);
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     setSaved(false);
     const next = {};
@@ -360,7 +356,7 @@ function PasswordSettings({ user }) {
     else if (form.confirm !== form.next) next.confirm = "كلمتا المرور غير متطابقتين.";
     if (!Object.keys(next).length) {
       try {
-        changeStudentPassword(user?.id, form.current, form.next);
+        await changeMyPassword(form.current, form.next);
         setForm(EMPTY);
         setVisible({});
         setSaved(true);

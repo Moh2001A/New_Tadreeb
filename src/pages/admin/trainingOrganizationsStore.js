@@ -1,6 +1,9 @@
-// Shared training-organization registry, kept in localStorage so provider
-// self-registration and the administration approval screen work together.
-import { isList, readJson, readText, removeKey, writeJson } from "../../services/storage";
+// The training organizations this account may see, copied from the database (api/accountSync.js).
+// Changes go to the database first, then the copy is refreshed.
+import { syncAccount } from "../../api/accountSync";
+import { must, removePicture, supabase, uploadPicture } from "../../api/supabase";
+import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
+import { isList, readJson, writeJson } from "../../services/storage";
 
 export const ORGANIZATIONS_EVENT = "admin-organizations-updated";
 const DEMO_ORGANIZATIONS_KEY = "tadreeb-demo-organizations-v1";
@@ -9,24 +12,13 @@ let cachedProviders = [];
 let hasFetched = false;
 let isFetching = false;
 
-// No ready-made organization: providers register themselves and the administration approves them.
-const isDemoSeed = (row) => row?.source === "demo-seed";
+const readDemoOrganizations = () => readJson(DEMO_ORGANIZATIONS_KEY, [], { accept: isList });
 
-function readDemoOrganizations() {
-  if (typeof window === "undefined") return cachedProviders;
-  const stored = readJson(DEMO_ORGANIZATIONS_KEY, null, { accept: isList });
-  if (stored) {
-    const kept = stored.filter((row) => !isDemoSeed(row));
-    if (kept.length !== stored.length) writeDemoOrganizations(kept);
-    return kept;
-  }
-  writeDemoOrganizations([]);
-  return [];
-}
-
-function writeDemoOrganizations(rows) {
-  if (typeof window === "undefined") return;
-  writeJson(DEMO_ORGANIZATIONS_KEY, rows, { events: [ORGANIZATIONS_EVENT] });
+/** Replace this browser's copy with the database's rows. */
+export function setOrganizations(rows) {
+  if (JSON.stringify(readDemoOrganizations()) === JSON.stringify(rows)) return;
+  writeJson(DEMO_ORGANIZATIONS_KEY, rows);
+  refreshOrganizations();
 }
 
 function mapProvider(p) {
@@ -86,117 +78,57 @@ export function getOrganization(id) {
   return cachedProviders.find((item) => String(item.id) === String(id)) || null;
 }
 
-// Opportunities point to their organization by id, so a new organization must not reuse an id
-// that the sample opportunities already use.
-function nextLocalId(rows) {
-  const db = readJson("tadreeb-demo-db-v1", null);
-  const usedByOpportunities = (db?.opportunities || []).map((o) => Number(o.provider || o.organization_id) || 0);
-  return String(Math.max(0, ...rows.map((row) => Number(row.id) || 0), ...usedByOpportunities) + 1);
-}
+const shown = (value) =>
+  String(value ?? "")
+    .replace(/^—$/, "")
+    .trim();
 
-function normalizeLocalOrganization(data, id) {
-  const name = String(data.name || "").trim();
-  const email = String(data.email || data.contact_email || "")
-    .trim()
-    .toLowerCase();
-  const status = data.status || "pending";
-  const seats = Number(data.capacity ?? data.seats ?? data.students ?? 0);
-  return mapProvider({
-    ...data,
-    id,
-    name,
-    email,
-    contact_email: email,
-    type: data.type || data.sector || "تقنية معلومات",
-    sector: data.sector || data.type || "تقنية معلومات",
-    city: data.city || "غزة",
-    address: data.address || data.location || "",
-    location: data.location || [data.city, data.address].filter(Boolean).join(" - "),
-    supervisor: data.supervisor || data.contact_name || "",
-    contact_name: data.contact_name || data.supervisor || "",
-    phone: data.phone || data.contact_phone || "",
-    contact_phone: data.contact_phone || data.phone || "",
-    seats,
-    capacity: seats,
-    students: seats,
-    status,
-    approvalStatus: status === "approved" ? "معتمدة" : status === "rejected" ? "مرفوضة" : "بانتظار الاعتماد",
-    requestDate: data.requestDate || new Date().toISOString().slice(0, 10).replaceAll("-", "/"),
-    source: data.source || "manual",
-  });
-}
+/** Save the organization's own details (not the approval) and return the saved organization. */
+export async function saveOrganization(org) {
+  const current = getOrganization(org?.id);
+  if (!current || !shown(org.name)) throw new Error("بيانات جهة التدريب غير صالحة");
+  const next = { ...current, ...org };
 
-export function createOrganization(data) {
-  const name = String(data.name || "").trim();
-  if (!name) throw new Error("اسم الجهة مطلوب");
+  let logoPath = next.logoPath || "";
+  if (!next.logoData) logoPath = "";
+  else if (next.logoData.startsWith("data:")) logoPath = await uploadPicture("images", "logo", next.logoData);
 
-  const email = String(data.email || data.contact_email || "")
-    .trim()
-    .toLowerCase();
-  if (email && findOrganizationByEmail(email)) throw new Error("البريد الإلكتروني مرتبط بجهة تدريب أخرى.");
-
-  const rows = readDemoOrganizations();
-  const created = normalizeLocalOrganization(data, nextLocalId(rows));
-  cachedProviders = [created, ...rows.filter((row) => String(row.id) !== String(created.id)).map(mapProvider)];
-  hasFetched = true;
-  writeDemoOrganizations(cachedProviders);
-  return created;
-}
-
-export function saveOrganization(org) {
-  if (!org || org.id == null || !String(org.name || "").trim()) {
-    throw new Error("بيانات جهة التدريب غير صالحة");
-  }
-
-  const rows = readDemoOrganizations();
-  const updated = normalizeLocalOrganization(
-    { ...(rows.find((item) => String(item.id) === String(org.id)) || {}), ...org },
-    org.id,
+  await must(
+    supabase
+      .from("organizations")
+      .update({
+        name: shown(next.name),
+        type: shown(next.type),
+        city: shown(next.city),
+        address: shown(next.address),
+        location: shown(next.location),
+        email: shown(next.email).toLowerCase(),
+        phone: shown(next.phone),
+        contact_name: shown(next.supervisor),
+        bio: shown(next.bio),
+        capacity: Number(next.capacity) || 0,
+        offers: next.offers,
+        specializations: (next.specializations || []).filter((item) => PROVIDER_SPECIALTIES.includes(item)),
+        logo_path: logoPath,
+      })
+      .eq("id", current.id),
   );
-  cachedProviders = rows.map((item) => (String(item.id) === String(org.id) ? updated : mapProvider(item)));
-  hasFetched = true;
-  writeDemoOrganizations(cachedProviders);
-  return updated;
+  if (logoPath !== current.logoPath) removePicture("images", current.logoPath);
+  await syncAccount({ fresh: true });
+  return getOrganization(current.id);
 }
 
-export function deleteOrganization(id) {
-  const existing = readDemoOrganizations().find((item) => String(item.id) === String(id));
-  const rows = readDemoOrganizations().filter((item) => String(item.id) !== String(id));
-  cachedProviders = rows.map(mapProvider);
-  hasFetched = true;
-  writeDemoOrganizations(cachedProviders);
-  // Remove the associated demo login so a deleted organization cannot keep signing in.
-  if (typeof window !== "undefined" && existing) {
-    const accountKey = "tadreeb-provider-accounts-v1";
-    const email = String(existing.email || existing.contact_email || "")
-      .trim()
-      .toLowerCase();
-    const accounts = readJson(accountKey, [], { accept: isList }).filter(
-      (account) =>
-        String(account.organizationId) !== String(id) &&
-        (!email ||
-          String(account.email || "")
-            .trim()
-            .toLowerCase() !== email),
-    );
-    writeJson(accountKey, accounts);
-    const activeKey = "cis-active-provider-organization-v1";
-    if (readText(activeKey, { session: true }) === String(id)) removeKey(activeKey, { session: true });
-  }
-  return true;
-}
-
-export function findOrganizationByEmail(email) {
-  const normalized = String(email || "")
-    .trim()
-    .toLowerCase();
-  if (!normalized) return null;
-  return (
-    getOrganizations().find(
-      (item) =>
-        String(item.email || item.contact_email || "")
-          .trim()
-          .toLowerCase() === normalized,
-    ) || null
+/** The administration's decision on a registration request. */
+export async function reviewOrganization(id, approve, note = "") {
+  await must(
+    supabase.rpc("review_organization", { p_organization: Number(id), p_approve: approve, p_note: note.trim() }),
   );
+  await syncAccount({ fresh: true });
+  return getOrganization(id);
+}
+
+/** Delete the organization with its login account. */
+export async function deleteOrganization(id) {
+  await must(supabase.rpc("delete_organization", { p_organization: Number(id) }));
+  await syncAccount({ fresh: true });
 }

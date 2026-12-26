@@ -21,7 +21,7 @@ export default function ForgotPassword() {
     setError("");
     setSubmitting(true);
     try {
-      await requestPasswordReset(normalizedEmail);
+      await requestPasswordReset(normalizedEmail, "/training-provider/reset-password/new");
       setEmail(normalizedEmail);
       setSent(true);
     } catch (requestError) {
@@ -34,8 +34,8 @@ export default function ForgotPassword() {
   const resend = async () => {
     setResendMessage("");
     try {
-      await requestPasswordReset(email);
-      setResendMessage("تمت إعادة طلب إرسال الرابط في الوضع التجريبي.");
+      await requestPasswordReset(email, "/training-provider/reset-password/new");
+      setResendMessage("تمت إعادة إرسال الرابط.");
     } catch (requestError) {
       setResendMessage(requestError.message || "تعذرت إعادة المحاولة حالياً.");
     }
@@ -107,7 +107,7 @@ export default function ForgotPassword() {
             {email}
           </p>
           <div className="mt-6 rounded-lg border border-[#E1E7F0] bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#64748B]">
-            هذه محاكاة لواجهة استعادة كلمة المرور؛ لن يصل بريد فعلي قبل ربط خدمة إرسال البريد.
+            إذا لم تصلك الرسالة خلال دقائق، تحقق من مجلد البريد غير المرغوب فيه.
           </div>
           <button
             type="button"

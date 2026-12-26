@@ -30,14 +30,6 @@ function getOrganization(id, passed) {
   if (!saved) return null;
   return { ...(passed && String(passed.id) === String(id) ? passed : {}), ...saved };
 }
-function saveOrganizationLocally(organization) {
-  try {
-    saveOrganization(organization);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 const inputClass =
   "h-[47px] w-full min-w-0 rounded-lg border border-[#E0E7F2] bg-white px-4 text-[12px] text-[#172033] outline-none transition focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
@@ -128,7 +120,7 @@ export default function EditTrainingOrganization() {
     });
   };
 
-  const handleSave = (event) => {
+  const handleSave = async (event) => {
     event.preventDefault();
 
     if (!originalOrganization) {
@@ -199,11 +191,11 @@ export default function EditTrainingOrganization() {
 
     setSaving(true);
 
-    const success = saveOrganizationLocally(updatedOrganization);
-
-    if (!success) {
+    try {
+      await saveOrganization(updatedOrganization);
+    } catch (failure) {
       setSaving(false);
-      setError("تعذر حفظ البيانات محليًا. تحقق من إعدادات التخزين في المتصفح.");
+      setError(failure.message);
       return;
     }
 

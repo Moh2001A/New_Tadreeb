@@ -1,4 +1,4 @@
-import { DEMO_USERS, readDemoDb, writeDemoDb } from "../api/demoMode";
+import { readDemoDb, writeDemoDb } from "../api/demoMode";
 import { isRecord, readJson, writeJson } from "./storage";
 
 // Shared rules for the final training evaluation.
@@ -112,13 +112,12 @@ export function returnStudentForms(studentId, note) {
 export function notifyStudent(universityId, { title, message, target_path = "/student/training-profile", ref }) {
   try {
     const db = readDemoDb();
-    const user = DEMO_USERS.find((item) => String(item.university_id) === String(universityId));
     const student = db.students?.find((item) => String(item.university_id) === String(universityId));
     const nextId = Math.max(0, ...(db.notifications || []).map((item) => Number(item.id) || 0)) + 1;
     db.notifications = [
       {
         id: nextId,
-        student: user?.id ?? student?.user ?? universityId,
+        student: student?.user ?? universityId,
         title,
         message,
         kind: "training",

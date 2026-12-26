@@ -17,7 +17,6 @@ import ProviderRegisterLayout from "./ProviderRegisterLayout";
 import OffersPicker from "../../components/shared/OffersPicker";
 import { ORGANIZATION_TYPES, OTHER_ORGANIZATION_TYPE } from "../../constants/organizationTypes";
 import { registerProviderOrganization } from "../../services/providerOrganization";
-import { findOrganizationByEmail } from "../admin/trainingOrganizationsStore";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 
 // The data-entry sections of the first step, in page order.
@@ -90,7 +89,6 @@ export default function Register() {
     if (includeAccount) {
       const emailProblem = emailError(email);
       if (emailProblem) next.email = emailProblem;
-      else if (findOrganizationByEmail(email)) next.email = "هذا البريد مرتبط بجهة تدريب مسجلة مسبقاً.";
       if (!form.password) next.password = "كلمة المرور مطلوبة.";
       else if (form.password.length < 8) next.password = "يجب ألا تقل كلمة المرور عن 8 أحرف.";
       if (!form.confirmPassword) next.confirmPassword = "يرجى تأكيد كلمة المرور.";
@@ -127,14 +125,8 @@ export default function Register() {
         location: [form.city.trim(), form.address.trim()].filter(Boolean).join(" - "),
         description: form.description.trim(),
         phone: sanitizeMobile(form.supervisorPhone),
-        contact_phone: sanitizeMobile(form.supervisorPhone),
-        supervisorEmail: form.supervisorEmail.trim().toLowerCase(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
-        status: "pending",
-        approvalStatus: "بانتظار الاعتماد",
-        source: "self-registration",
-        students: 0,
       });
       setCreatedOrganization(organization);
     } catch (error) {
@@ -163,12 +155,14 @@ export default function Register() {
                 {form.email}
               </b>
             </p>
-            <p className="m-0 mt-1">
-              رقم الطلب:{" "}
-              <b dir="ltr" className="text-[#172338]">
-                ORG-{createdOrganization.id}
-              </b>
-            </p>
+            {createdOrganization.id && (
+              <p className="m-0 mt-1">
+                رقم الطلب:{" "}
+                <b dir="ltr" className="text-[#172338]">
+                  ORG-{createdOrganization.id}
+                </b>
+              </p>
+            )}
             <p className="m-0 mt-1">
               الحالة: <b className="text-[#A16207]">بانتظار الاعتماد</b>
             </p>

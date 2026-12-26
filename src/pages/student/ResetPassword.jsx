@@ -1,6 +1,7 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { saveNewPassword } from "../../api/auth";
 
 import { ArrowLeft, BriefcaseBusiness, CheckCircle2, Eye, EyeOff, LockKeyhole, Star } from "lucide-react";
 
@@ -11,8 +12,8 @@ export default function ResetPassword() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [form, setForm] = useState({
-    password: "123456789012",
-    confirmPassword: "123456789012",
+    password: "",
+    confirmPassword: "",
   });
 
   const [error, setError] = useState("");
@@ -36,7 +37,7 @@ export default function ResetPassword() {
     setError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!form.password || !form.confirmPassword) {
@@ -60,7 +61,12 @@ export default function ResetPassword() {
     }
 
     setError("");
-    setSaved(true);
+    try {
+      await saveNewPassword(form.password);
+      setSaved(true);
+    } catch (problem) {
+      setError(problem.message);
+    }
   };
 
   return (

@@ -1,4 +1,4 @@
-import { DEMO_USERS, readDemoDb } from "../../api/demoMode";
+import { readDemoDb } from "../../api/demoMode";
 
 /** The course the student is registered in (e.g. "تدريب ميداني 2"), looked up by university ID. */
 export function registeredCourseOf(universityId) {
@@ -10,7 +10,7 @@ export function registeredCourseOf(universityId) {
   } catch {
     /* demo database unavailable */
   }
-  return DEMO_USERS.find((user) => String(user.university_id) === id)?.registered_course || "";
+  return "";
 }
 
 // Which course(s) the student's specialty trains under, and how the academic supervisor grades

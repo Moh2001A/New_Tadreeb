@@ -21,7 +21,7 @@ import {
 import AdminHeader from "../../components/admin/Header";
 import Sidebar from "../../components/admin/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import { getOrganization, saveOrganization, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
+import { getOrganization, reviewOrganization, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getProviderRegistrationDocument } from "../../services/providerOrganization";
 
 const statusConfig = {
@@ -151,22 +151,14 @@ export default function TrainingOrganizationDetails() {
     setSaving(true);
     setError("");
     const approved = modal === "approve";
-    const updated = {
-      ...organization,
-      status: approved ? "approved" : "rejected",
-      approvalStatus: approved ? "معتمدة" : "مرفوضة",
-      rejection_reason: approved ? "" : reason.trim(),
-      reviewNote: approved ? "" : reason.trim(),
-      decisionDate: new Date().toLocaleDateString("en-CA"),
-    };
     try {
-      const saved = await saveOrganization(updated);
-      setOrganization({ ...updated, ...(saved || {}) });
+      const saved = await reviewOrganization(organization.id, approved, reason);
+      setOrganization((current) => saved || current);
       setNotice(approved ? "تم اعتماد جهة التدريب بنجاح." : "تم رفض طلب الجهة وتسجيل السبب.");
       setModal("");
       setReason("");
-    } catch {
-      setError("تعذر حفظ القرار. يرجى المحاولة مرة أخرى.");
+    } catch (failure) {
+      setError(failure.message || "تعذر حفظ القرار. يرجى المحاولة مرة أخرى.");
     } finally {
       setSaving(false);
     }

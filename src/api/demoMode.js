@@ -3,18 +3,7 @@ import { kindOf } from "../constants/trainingKinds";
 import { isList, isRecord, readJson, readText, writeJson, writeText } from "../services/storage";
 // The portal runs on this local demo database (localStorage) only.
 
-// Only the academic supervisor has a ready account. Students and training providers
-// register themselves and get in after the supervisor approves them.
-export const DEMO_USERS = [
-  {
-    id: 2,
-    username: "20261001",
-    full_name: "مسؤول النظام",
-    role: "coordinator",
-    password: "Admin@2026",
-    is_active: true,
-  },
-];
+// The accounts themselves are in Supabase: api/accountSync.js copies the approved students here.
 
 // Accounts that earlier demo builds created; removed from browsers that still have them.
 const LEGACY_DEMO_USER_IDS = new Set([
@@ -58,25 +47,10 @@ const isSampleOpportunity = (item) => SAMPLE_OPPORTUNITIES.has(`${item?.id}|${it
 const KEY = "tadreeb-demo-db-v1";
 
 const initialData = () => ({
-  students: DEMO_USERS.filter((user) => user.role === "student").map((user, index) => ({
-    id: index + 1,
-    user: user.id,
-    username: user.username,
-    university_id: user.university_id,
-    full_name: user.full_name,
-    student_name: user.full_name,
-    specialization_name: user.specialization_name,
-    department_name: user.specialization_name,
-    registered_course: user.registered_course || "",
-    training_type: user.training_type || "",
-    phone: user.phone,
-    email: user.email,
-    gpa: index === 0 ? 85 : 80,
-    status: "active",
-  })),
+  students: [],
   applications: [],
   opportunities: [],
-  users: DEMO_USERS.map(({ password, ...user }) => user),
+  users: [],
   notifications: [
     {
       id: 1,
@@ -131,62 +105,8 @@ export function readDemoDb() {
           changed = true;
         }
       }
-      // Ensure all current demo accounts exist in older browser snapshots.
-      const demoStudents = DEMO_USERS.filter((user) => user.role === "student");
       if (!Array.isArray(db.students)) db.students = [];
-      for (const user of demoStudents) {
-        const exists = db.students.some(
-          (student) => String(student.university_id || student.username) === user.university_id,
-        );
-        if (!exists) {
-          db.students.push({
-            id: db.students.reduce((max, student) => Math.max(max, Number(student.id) || 0), 0) + 1,
-            user: user.id,
-            username: user.username,
-            university_id: user.university_id,
-            full_name: user.full_name,
-            student_name: user.full_name,
-            specialization_name: user.specialization_name,
-            department_name: user.specialization_name,
-            registered_course: user.registered_course || "",
-            training_type: user.training_type || "",
-            phone: user.phone,
-            email: user.email,
-            gpa: 80,
-            status: "active",
-          });
-          changed = true;
-        } else {
-          const existing = db.students.find(
-            (student) => String(student.university_id || student.username) === user.university_id,
-          );
-          if (existing) {
-            const nextFields = {
-              full_name: user.full_name,
-              student_name: user.full_name,
-              specialization_name: user.specialization_name,
-              department_name: user.specialization_name,
-              registered_course: user.registered_course || "",
-              training_type: user.training_type || "",
-              email: user.email,
-            };
-            for (const [field, value] of Object.entries(nextFields)) {
-              if (existing[field] !== value) {
-                existing[field] = value;
-                changed = true;
-              }
-            }
-          }
-        }
-      }
       if (!Array.isArray(db.users)) db.users = [];
-      for (const user of DEMO_USERS) {
-        if (!db.users.some((existing) => String(existing.username) === String(user.username))) {
-          const { password, ...safeUser } = user;
-          db.users.push(safeUser);
-          changed = true;
-        }
-      }
       if (!Array.isArray(db.applications)) db.applications = [];
       // Start the nine registered demo students with no pre-existing applications.
       const emptyDemoApplicationsKey = "tadreeb-nine-students-empty-applications-v2";

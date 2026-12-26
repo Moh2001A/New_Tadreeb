@@ -218,8 +218,8 @@ function EditModal({ profile, onClose, onSaved }) {
         bio: draft.bio.trim(),
       });
       onSaved(result, null);
-    } catch {
-      setErrors((p) => ({ ...p, submit: "تعذر حفظ البيانات في المتصفح" }));
+    } catch (error) {
+      setErrors((p) => ({ ...p, submit: error.message }));
     }
   };
   return (
@@ -476,8 +476,8 @@ export default function Profile() {
     try {
       setProfile(await saveProviderProfile({ ...profile, logoData: data, logoName: "logo.jpg" }));
       setNotice("تم تحديث شعار الجهة.");
-    } catch {
-      setNotice("تعذر حفظ الشعار في المتصفح.");
+    } catch (error) {
+      setNotice(error.message);
     }
   };
   const statusLabel =

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { LockKeyhole, Eye, EyeOff, Check, AlertCircle } from "lucide-react";
+import { saveNewPassword } from "../../api/auth";
 import AuthLayout from "./AuthLayout";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
-  const { token } = useParams();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -14,19 +14,22 @@ export default function ResetPassword() {
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
     if (!password) nextErrors.password = "هذا الحقل مطلوب";
     else if (password.length < 8) nextErrors.password = "يجب ألا تقل كلمة المرور عن 8 أحرف";
     if (!confirmPassword) nextErrors.confirmPassword = "يرجى تأكيد كلمة المرور";
     else if (password !== confirmPassword) nextErrors.confirmPassword = "كلمتا المرور غير متطابقتين";
-    if (!token) nextErrors.general = "رابط إعادة التعيين غير صالح أو غير مكتمل.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
-    // Success is simulated until the password-reset endpoint is connected.
-    setSuccess(true);
+    try {
+      await saveNewPassword(password);
+      setSuccess(true);
+    } catch (error) {
+      setErrors({ general: error.message });
+    }
   };
 
   return (
