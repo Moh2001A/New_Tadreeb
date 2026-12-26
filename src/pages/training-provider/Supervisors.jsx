@@ -278,7 +278,7 @@ export default function Supervisors() {
                 ]}
               />
             </section>
-            <div className="mt-auto flex flex-wrap gap-2 pt-6">
+            <div className="mt-auto flex gap-2 pt-6 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-auto max-sm:[&>button]:whitespace-nowrap max-sm:[&>button]:!px-1.5 max-sm:[&>button]:!text-[12px]">
               <button className={primary} onClick={() => edit(selected)}>
                 تعديل المشرف
               </button>
