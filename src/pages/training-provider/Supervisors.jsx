@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, Info as InfoIcon, Plus, X } from "lucide-react";
-import { Page, SearchBox, Badge, Info, btn, btnSm, primary, control, panel } from "./ProviderPageUI";
-import { currentTrainees, getSupervisors, subscribeSupervisors, saveSupervisor } from "./supervisorsStore";
+import { Page, SearchBox, Badge, Info, btn, btnSm, primary, danger, control, panel } from "./ProviderPageUI";
+import {
+  currentTrainees,
+  deleteSupervisor,
+  getSupervisors,
+  saveSupervisor,
+  subscribeSupervisors,
+  supervisorDeleteProblem,
+} from "./supervisorsStore";
 import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 import { createPortal } from "react-dom";
@@ -140,6 +147,12 @@ export default function Supervisors() {
     success(id ? "تم حفظ تعديلات المشرف بنجاح." : "تمت إضافة المشرف الميداني بنجاح.");
   }
 
+  const remove = () => {
+    const r = deleteSupervisor(id);
+    if (r.ok) success("تم حذف المشرف بنجاح.");
+    else E(r.message);
+  };
+
   const visible = rows.filter((s) => `${s.name} ${s.department}`.includes(q.trim()));
   const inputClass = (k) => `${control} mt-2 ${errors[k] ? "!border-red-400" : ""}`;
   const field = (k, label, props = {}) => (
@@ -265,14 +278,53 @@ export default function Supervisors() {
                 ]}
               />
             </section>
-            <div className="mt-auto flex gap-2 pt-6">
+            <div className="mt-auto flex flex-wrap gap-2 pt-6">
               <button className={primary} onClick={() => edit(selected)}>
                 تعديل المشرف
               </button>
               <button className={btn} onClick={() => M("assigned")}>
                 الطلاب المسندون
               </button>
+              <button
+                className={danger}
+                onClick={() => {
+                  E(supervisorDeleteProblem(selected));
+                  M("delete");
+                }}
+              >
+                حذف المشرف
+              </button>
             </div>
+          </div>
+        </Overlay>
+      )}
+
+      {mode === "delete" && selected && (
+        <Overlay width="520px" title="حذف المشرف" subtitle={`${selected.name} · ${selected.department}`} close={close}>
+          {err ? (
+            <p role="alert" className="rounded-lg bg-orange-50 p-3 text-[13px] leading-6 text-orange-800">
+              {err}
+            </p>
+          ) : (
+            <p className="text-[13px] leading-6 text-slate-600">
+              هل تريد حذف المشرف <strong>{selected.name}</strong>؟ لا يمكن التراجع عن الحذف.
+            </p>
+          )}
+          <div className="mt-5 flex gap-2">
+            {!err && (
+              <button className={danger} onClick={remove}>
+                تأكيد الحذف
+              </button>
+            )}
+            <button
+              className={btn}
+              onClick={() => {
+                E("");
+                M("details");
+              }}
+            >
+              رجوع
+            </button>
           </div>
         </Overlay>
       )}

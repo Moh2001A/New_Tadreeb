@@ -99,7 +99,7 @@ function RegisteredCard({ students, onOpen }) {
         <button
           type="button"
           onClick={onOpen}
-          className="inline-flex h-[38px] items-center gap-1 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
+          className="inline-flex h-[40px] w-[116px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#103B9B] text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
         >
           عرض الطلاب <ChevronLeft size={15} />
         </button>
@@ -155,7 +155,7 @@ function ViewAll({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-[42px] items-center gap-1 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
+      className="inline-flex h-[40px] w-[116px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#103B9B] text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
     >
       عرض الكل <ChevronLeft size={15} />
     </button>

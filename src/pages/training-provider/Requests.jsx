@@ -20,7 +20,7 @@ import { useNavigate } from "react-router-dom";
 import ProviderFormUpload from "./ProviderFormUpload";
 import MobileRows from "../../components/shared/MobileRows";
 import { formatArabicDate } from "../../components/shared/ArabicDatePicker";
-import { submitProviderForm } from "../../services/internalTrainingForms";
+import { endTrainingByProvider, submitProviderForm } from "../../services/internalTrainingForms";
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import { getCoursePlan } from "../student/trainingCoursePlan";
 import { myOffers } from "../../services/providerOffers";
@@ -117,6 +117,21 @@ function DemoRequests() {
     M("");
     S(null);
     E("");
+  };
+  // Cancel the acceptance (not started yet) or end the training (already started), with a reason.
+  const endTraining = () => {
+    try {
+      const started = selected.state === "active";
+      endTrainingByProvider(selected.id, value, { started });
+      N(
+        started
+          ? textFor(selected.kind)(`تم إنهاء تدريب الطالب ${selected.name}`)
+          : `تم إلغاء قبول الطالب ${selected.name}`,
+      );
+      close();
+    } catch (err) {
+      E(err.message);
+    }
   };
   const decide = () => {
     if (modal === "reject" && value.trim().length < 10) {
@@ -459,6 +474,11 @@ function DemoRequests() {
                   يبدأ تدريب الطالب عند الضغط على «بدء التدريب» من تفاصيل الفرصة أو الورشة، أو تلقائياً في موعد البدء.
                 </p>
               ) : null}
+              {["accepted", "active"].includes(selected.state) && !selected.provider_form && (
+                <button className={danger} onClick={() => open("end")}>
+                  {selected.state === "active" ? textFor(selected.kind)("إنهاء التدريب") : "إلغاء القبول"}
+                </button>
+              )}
               {selected.studentId && (
                 <button
                   className={btn}
@@ -488,6 +508,40 @@ function DemoRequests() {
             onCancel={() => M("student")}
           />
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        </Modal>
+      )}
+      {modal === "end" && selected && (
+        <Modal
+          title={selected.state === "active" ? textFor(selected.kind)("إنهاء التدريب") : "إلغاء القبول"}
+          onClose={() => M("student")}
+        >
+          <p className="mb-4 text-sm text-slate-500">
+            {selected.name} — {selected.opportunityTitle}
+          </p>
+          <label className="block text-sm">
+            السبب *
+            <textarea
+              rows={4}
+              className={control + " mt-2"}
+              value={value}
+              onChange={(e) => {
+                V(e.target.value);
+                E("");
+              }}
+            />
+          </label>
+          <p className="mt-3 rounded-lg bg-[#F5F8FF] p-3 text-[12px] text-[#334155]">
+            لن يظهر الطالب عندكم بعد التأكيد، ويعود مقعده متاحاً، ويصل السبب إلى الطالب والمشرف الأكاديمي.
+          </p>
+          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+          <div className="mt-5 flex gap-2">
+            <button className={danger} onClick={endTraining}>
+              {selected.state === "active" ? textFor(selected.kind)("تأكيد إنهاء التدريب") : "تأكيد إلغاء القبول"}
+            </button>
+            <button className={btn} onClick={() => M("student")}>
+              رجوع
+            </button>
+          </div>
         </Modal>
       )}
       {["accept", "reject"].includes(modal) && selected && (

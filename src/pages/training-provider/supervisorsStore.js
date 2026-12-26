@@ -153,6 +153,32 @@ export function validateSupervisor(data, existingId = null) {
   }
   return errors;
 }
+const isLinkedTo = (supervisor, id, name) => (id ? String(id) === String(supervisor.id) : name === supervisor.name);
+
+/** Why a supervisor cannot be deleted now (current students or published opportunities), or "". */
+export function supervisorDeleteProblem(supervisor) {
+  const students = currentTrainees().filter((t) => isLinkedTo(supervisor, t.supervisorId, t.supervisor)).length;
+  if (students)
+    return `لا يمكن حذف المشرف الآن: عدد الطلاب المسندين إليه حالياً ${students}. احذفه بعد انتهاء تدريبهم، أو غيّر حالته إلى «غير نشط» حتى لا يُسند إليه طلاب جدد.`;
+  const active = String(getActiveProviderOrganizationId());
+  const titles = readDemoDb()
+    .opportunities.filter(
+      (o) =>
+        String(o.provider) === active &&
+        ["published", "open"].includes(o.status) &&
+        isLinkedTo(supervisor, o.supervisor_id, o.supervisor_name),
+    )
+    .map((o) => `«${o.title}»`);
+  return titles.length ? `المشرف محدد في: ${titles.join("، ")}. اختر مشرفاً آخر لها أو أغلق التقديم عليها أولاً.` : "";
+}
+
+export function deleteSupervisor(id) {
+  const supervisor = getSupervisors().find((s) => s.id === id);
+  if (!supervisor) return { ok: false, message: "المشرف غير موجود" };
+  const problem = supervisorDeleteProblem(supervisor);
+  if (problem) return { ok: false, message: problem };
+  return commit(getAllSupervisors().filter((s) => s.id !== id));
+}
 export function saveSupervisor(data, existingId = null) {
   const errors = validateSupervisor(data, existingId);
   if (Object.keys(errors).length) return { ok: false, errors };

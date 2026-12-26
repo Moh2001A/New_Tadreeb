@@ -317,6 +317,48 @@ export function readDemoDb() {
   return fresh;
 }
 
+const opportunityOfApplication = (db, row) =>
+  db.opportunities.find(
+    (item) => String(item.id) === String(row.placement?.opportunity ?? row.preferences?.[0]?.opportunity),
+  );
+
+/** The provider an application was sent to, and the title of its opportunity. */
+export function providerOfApplication(db, row) {
+  const opportunity = opportunityOfApplication(db, row);
+  return {
+    providerId: opportunity?.provider ?? row.placement?.provider ?? row.preferences?.[0]?.provider,
+    title: opportunity?.title || row.preferences?.[0]?.opportunity_title || "فرصة التدريب",
+  };
+}
+
+/** An accepted student is no longer in the opportunity (they left, or the provider ended it): free the seat. */
+export function releaseSeat(db, row) {
+  row.providerDecision = "";
+  const opportunity = opportunityOfApplication(db, row);
+  const seats = Number(opportunity?.free_seats ?? opportunity?.freeSeats);
+  if (row.seat_reserved && Number.isFinite(seats)) opportunity.free_seats = opportunity.freeSeats = seats + 1;
+  row.seat_reserved = false;
+}
+
+/** Remove the provider's notifications about a student who is no longer with them. */
+export function forgetStudentForProvider(db, row) {
+  const { providerId, title } = providerOfApplication(db, row);
+  const stillThere = db.applications.some(
+    (item) =>
+      item.id !== row.id &&
+      item.student === row.student &&
+      !["withdrawn", "draft"].includes(item.status) &&
+      String(providerOfApplication(db, item).providerId) === String(providerId),
+  );
+  const name = row.student_name || "طالب";
+  removeProviderNotifications(
+    providerId,
+    (item) =>
+      (item.message.includes(name) && item.message.includes(`«${title}»`)) ||
+      (!stillThere && item.title === `رسالة جديدة من ${name}`),
+  );
+}
+
 /**
  * Save the demo database. Returns false when the browser storage is full; with required: true it
  * throws a clear message instead (for saves that carry files, where the user must be told).
@@ -479,14 +521,6 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
       return created;
     }
 
-    const providerOfApplication = (row) => {
-      const opportunityId = row.placement?.opportunity ?? row.preferences?.[0]?.opportunity;
-      const opportunity = db.opportunities.find((item) => String(item.id) === String(opportunityId));
-      return {
-        providerId: opportunity?.provider ?? row.preferences?.[0]?.provider,
-        title: opportunity?.title || row.preferences?.[0]?.opportunity_title || "فرصة التدريب",
-      };
-    };
     const applicationRoute = clean.match(
       /^applications\/(\d+)\/(submit|confirm|transition|assign-supervisor|allocate|withdraw)$/,
     );
@@ -497,7 +531,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
       if (action === "submit") {
         row.status = "submitted";
         row.submitted_at = new Date().toISOString();
-        const { providerId, title } = providerOfApplication(row);
+        const { providerId, title } = providerOfApplication(db, row);
         pushRoleNotification({
           audience: "provider",
           organizationId: providerId,
@@ -536,7 +570,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
           };
       }
       if (action === "withdraw") {
-        const { providerId, title } = providerOfApplication(row);
+        const { title } = providerOfApplication(db, row);
         // Leaving a training (after the acceptance) also gives the seat back.
         const leaving = row.providerDecision === "accepted" || ["accepted", "in_training"].includes(row.status);
         row.status = "withdrawn";
@@ -545,13 +579,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
         row.withdrawn_at = new Date().toISOString();
         if (leaving) {
           row.left_training = true;
-          row.providerDecision = "";
-          const opportunity = db.opportunities.find(
-            (item) => String(item.id) === String(row.placement?.opportunity ?? row.preferences?.[0]?.opportunity),
-          );
-          const seats = Number(opportunity?.free_seats ?? opportunity?.freeSeats);
-          if (row.seat_reserved && Number.isFinite(seats)) opportunity.free_seats = opportunity.freeSeats = seats + 1;
-          row.seat_reserved = false;
+          releaseSeat(db, row);
           pushRoleNotification({
             audience: "admin",
             kind: "training",
@@ -561,20 +589,7 @@ export function demoRequest(path, { method = "GET", body, form } = {}) {
           });
         }
         // For the provider the student is gone: no notice, and the earlier ones about them are removed.
-        const stillThere = rows.some(
-          (item) =>
-            item.id !== row.id &&
-            item.student === row.student &&
-            !["withdrawn", "draft"].includes(item.status) &&
-            String(providerOfApplication(item).providerId) === String(providerId),
-        );
-        const name = row.student_name || "طالب";
-        removeProviderNotifications(
-          providerId,
-          (item) =>
-            (item.message.includes(name) && item.message.includes(`«${title}»`)) ||
-            (!stillThere && item.title === `رسالة جديدة من ${name}`),
-        );
+        forgetStudentForProvider(db, row);
       }
       writeDemoDb(db);
       return row;

@@ -1,7 +1,8 @@
 // Internal training (a provider's opportunity): at the end of the training the provider uploads the
 // signed evaluation form; the academic supervisor reviews it, grades the student and ends the training.
 // The provider never grades the student and never changes the student's pages by itself.
-import { readDemoDb, writeDemoDb } from "../api/demoMode";
+import { forgetStudentForProvider, providerOfApplication, readDemoDb, releaseSeat, writeDemoDb } from "../api/demoMode";
+import { kindOf, textFor } from "../constants/trainingKinds";
 import { evaluationPassed } from "./trainingEvaluation";
 import { withCourse } from "./studentCourses";
 import { pushRoleNotification } from "./roleNotifications";
@@ -42,6 +43,48 @@ function update(applicationId, change) {
   writeDemoDb(db, { required: true });
   queued.forEach(pushRoleNotification);
   return result ?? a;
+}
+
+/**
+ * The provider cancels an acceptance, or ends a training that already started, with a reason.
+ * The student leaves the provider's pages, the seat is free again and the student may apply elsewhere;
+ * the student and the academic supervisor are told the reason.
+ */
+export function endTrainingByProvider(applicationId, reason, { started = false } = {}) {
+  const why = String(reason || "").trim();
+  if (why.length < 10) throw new Error("اكتب سبباً واضحاً (10 أحرف على الأقل).");
+  const ended = update(applicationId, (a, db, notifyRole) => {
+    if (a.providerDecision !== "accepted" && !["accepted", "in_training"].includes(a.status))
+      throw new Error("لم يعد هذا الطالب مقبولاً لديكم.");
+    if (["completed", "certified"].includes(a.status)) throw new Error("انتهى تدريب هذا الطالب.");
+    if (a.provider_form) throw new Error("أُرسلت استمارة تقييم هذا الطالب للمشرف الأكاديمي.");
+    const tx = textFor(kindOf(a));
+    const { title } = providerOfApplication(db, a);
+    const provider = a.placement?.provider_name || a.organization_name || "جهة التدريب";
+    const now = new Date().toISOString();
+    a.status = "withdrawn";
+    a.status_display = started ? tx("أنهت الجهة التدريب") : "ألغت الجهة القبول";
+    a.status_reason = why;
+    a.withdrawn_at = now;
+    a.ended_by_provider = true;
+    releaseSeat(db, a);
+    notify(
+      db,
+      a.student,
+      started ? tx("أنهت الجهة تدريبك") : "أُلغي قبولك",
+      `${started ? `أنهت ${provider} ${tx("تدريبك")} في` : `ألغت ${provider} قبولك في`} «${title}». السبب: ${why}. يمكنك التقديم من جديد.`,
+      withCourse("/student/opportunities", a.course),
+    );
+    notifyRole({
+      audience: "admin",
+      kind: "training",
+      title: started ? tx("أنهت جهة تدريب طالب") : "ألغت جهة قبول طالب",
+      message: `${started ? `أنهت ${provider} مشاركة` : `ألغت ${provider} قبول`} الطالب ${a.student_name || ""} في «${title}». السبب: ${why}.`,
+      target: "/admin/students",
+    });
+    return a;
+  });
+  forgetStudentForProvider(readDemoDb(), ended);
 }
 
 /** The provider sends the filled, signed and stamped form to the administration. */
