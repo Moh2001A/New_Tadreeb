@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Bell, Menu, Building2, LogOut, Mail, RotateCcw, UserRound } from "lucide-react";
+import { Bell, ChevronDown, Menu, Building2, LogOut, Mail, RotateCcw, UserRound } from "lucide-react";
 import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
 import { logout as endSession } from "../../api/auth";
 import { resetDemoData } from "../../services/storage";
@@ -125,7 +125,15 @@ export default function PortalHeader({
               {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}
             </span>
           )}
-          <span dir="rtl" className="ml-[16px] mr-0 min-w-0 shrink-0 text-right font-['Cairo']">
+          {/* On phones a long name would push the icons out: it moves into the account menu. */}
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className={`ml-[6px] shrink-0 text-[#64748B] transition-transform sm:hidden ${
+              panel === "user" ? "rotate-180" : ""
+            }`}
+          />
+          <span dir="rtl" className="ml-[16px] mr-0 min-w-0 shrink-0 text-right font-['Cairo'] max-sm:hidden">
             <span className="block whitespace-nowrap text-[14px] font-semibold leading-[18px] text-[#172033]">
               {name}
             </span>
@@ -193,6 +201,10 @@ export default function PortalHeader({
             dir="rtl"
             className="absolute left-0 top-[52px] z-50 w-[226px] rounded-xl border border-[#E0E7F2] bg-white p-2 text-right shadow-xl"
           >
+            <div className="mb-1 border-b border-[#E0E7F2] px-3 pb-3 pt-2 font-['Cairo'] sm:hidden">
+              <p className="m-0 text-[13px] font-semibold leading-6 text-[#172033] [overflow-wrap:anywhere]">{name}</p>
+              <p className="m-0 text-[12px] leading-5 text-[#64748B]">{subtitle}</p>
+            </div>
             {menuItems.map(([label, Icon]) => (
               <button
                 key={label}
