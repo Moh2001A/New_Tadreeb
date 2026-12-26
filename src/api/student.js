@@ -1,6 +1,9 @@
 import { getCurrentUser } from "./auth";
-// Student data from the demo database, shaped like the fields the student pages use.
-import { api, apiList } from "./client";
+// The student's data, shaped like the fields the student pages use.
+import { localDate } from "../services/trainingEvaluation";
+import { runAndSync } from "./accountSync";
+import { readDemoDb } from "./demoMode";
+import { markAllNotificationsRead, markNotificationRead } from "../services/roleNotifications";
 import { getUniversityStudentRecord } from "../services/universityStudentService";
 import { getStudentExternalTrainingRequest, withdrawExternalTraining } from "../services/externalTrainingRequestsStore";
 import { activeKind, courseKind, courseOfRecord, getActiveCourse, myCourses, tx } from "../services/studentCourses";
@@ -160,7 +163,7 @@ export function toApplication(a) {
     startDate: a.placement?.start_date || "",
     endDate: a.placement?.end_date || "",
     submittedAt: a.submitted_at || a.created_at,
-    date: (a.submitted_at || a.created_at || "").slice(0, 10),
+    date: localDate(a.submitted_at),
     supervisor: a.supervisor_name || "",
     placement: a.placement,
     preferences: a.preferences || [],
@@ -186,7 +189,7 @@ export function toApplication(a) {
 export async function fetchMyApplications() {
   const active = getActiveCourse();
   const courses = myCourses();
-  const rows = (await apiList("/applications/")) || [];
+  const rows = readDemoDb().applications;
   // A withdrawn request (or training) is gone for the student, as if they never applied.
   const applications = rows
     .filter((row) => row.status !== "withdrawn" && courseOfRecord(row, courses) === active)
@@ -212,10 +215,9 @@ export async function fetchMyApplications() {
   return external ? [external, ...applications] : applications;
 }
 
-/** Withdraw an application (clears only the current student's saved request). */
-export async function withdrawApplication(applicationId) {
-  return api(`/applications/${applicationId}/withdraw/`, { method: "POST" });
-}
+/** Withdraw a request, or leave the training it became. */
+export const withdrawApplication = (applicationId) =>
+  runAndSync("withdraw_application", { p_application: Number(applicationId) });
 
 /** Leave the current training; the student can then apply again in this course. */
 export async function withdrawFromTraining(training) {
@@ -322,10 +324,10 @@ function opportunityMatchesSpecialization(opportunity, studentSpecialization) {
 /** FR-07: the opportunities (or workshops, in a workshop course) of the student's specialization. */
 export async function fetchOpportunities() {
   const studentSpecialization = await getCurrentStudentSpecialization();
-  const rows = await apiList("/opportunities/");
-  return (rows || [])
-    .filter(
+  return readDemoDb()
+    .opportunities.filter(
       (item) =>
+        item.status === "published" &&
         kindOf(item) === activeKind() &&
         isOffered(item) &&
         opportunityMatchesSpecialization(item, studentSpecialization),
@@ -335,9 +337,8 @@ export async function fetchOpportunities() {
 
 export async function fetchOpportunity(id) {
   const studentSpecialization = await getCurrentStudentSpecialization();
-  const row = await api(`/opportunities/${id}/`);
-  if (row && row.id !== undefined && opportunityMatchesSpecialization(row, studentSpecialization))
-    return toOpportunity(row);
+  const row = readDemoDb().opportunities.find((item) => String(item.id) === String(id));
+  if (row && opportunityMatchesSpecialization(row, studentSpecialization)) return toOpportunity(row);
   throw new Error(tx("هذه الفرصة غير متاحة لتخصصك."));
 }
 
@@ -363,7 +364,7 @@ export async function fetchApplyEligibility() {
   const applications = await fetchMyApplications();
   const courses = myCourses();
   const takenIn = Object.fromEntries(
-    applicationsOfOtherCourses((await apiList("/applications/")) || []).map((item) => [
+    applicationsOfOtherCourses(readDemoDb().applications).map((item) => [
       opportunityIdOf(item),
       courseOfRecord(item, courses),
     ]),
@@ -381,8 +382,9 @@ export async function fetchApplyEligibility() {
     : { canApply: true, reason: "", application: null, takenIn };
 }
 
-export function fetchProfile() {
-  return api("/students/me/");
+export async function fetchProfile() {
+  const id = String(getCurrentUser()?.id);
+  return readDemoDb().students.find((item) => String(item.user) === id) || {};
 }
 
 /** "13:30" → "1:30 م" */
@@ -401,29 +403,22 @@ function schedulesOverlap(a, b) {
   );
 }
 
-/** Create the draft with up to 3 ranked opportunities, then submit it (FR-08, FR-09). */
-export async function applyForTraining(opportunityIds, { submit = true } = {}) {
+/** Apply to an opportunity in the active course (FR-08, FR-09). The database checks it again. */
+export async function applyForTraining(opportunityId) {
   const studentSpecialization = await getCurrentStudentSpecialization();
-  const selectedIds = (opportunityIds || []).slice(0, 3);
-  if (!selectedIds.length) throw new Error(tx("اختر فرصة تدريب واحدة على الأقل."));
-
-  const opportunities = await apiList("/opportunities/");
-  const selected = selectedIds.map((id) => opportunities.find((item) => String(item.id) === String(id)));
-  if (selected.some((item) => !item || !opportunityMatchesSpecialization(item, studentSpecialization))) {
-    throw new Error("إحدى الفرص المختارة غير متاحة لتخصصك.");
-  }
-  if (!selected.every(isOffered)) throw new Error(tx("لم تعد الجهة تقدّم هذه الفرصة."));
+  const { opportunities, applications } = readDemoDb();
+  const selected = opportunities.find((item) => String(item.id) === String(opportunityId));
+  if (!selected || !opportunityMatchesSpecialization(selected, studentSpecialization))
+    throw new Error(tx("هذه الفرصة غير متاحة لتخصصك."));
+  if (!isOffered(selected)) throw new Error(tx("لم تعد الجهة تقدّم هذه الفرصة."));
   // It may have been closed, or its last seat taken, while the page was open.
-  if (selected.some((item) => toOpportunity(item).is_closed))
-    throw new Error(tx("أُغلق التقديم على هذه الفرصة. اختر فرصة أخرى."));
-  const course = getActiveCourse();
+  if (toOpportunity(selected).is_closed) throw new Error(tx("أُغلق التقديم على هذه الفرصة. اختر فرصة أخرى."));
   const courses = myCourses();
-  const mine = await apiList("/applications/");
-  const others = applicationsOfOtherCourses(mine);
-  if (others.some((item) => selectedIds.map(String).includes(opportunityIdOf(item))))
+  const others = applicationsOfOtherCourses(applications);
+  if (others.some((item) => opportunityIdOf(item) === String(selected.id)))
     throw new Error("قدّمت على هذه الفرصة في مساقك الآخر. اختر فرصة مختلفة لهذا المساق.");
   for (const item of others) {
-    if (["completed", "certified"].includes(item.status)) continue;
+    if (item.status === "completed") continue;
     const other = opportunities.find((row) => String(row.id) === opportunityIdOf(item));
     // An accepted application keeps its own dates (the provider may have started it early).
     const booked = other && {
@@ -431,35 +426,18 @@ export async function applyForTraining(opportunityIds, { submit = true } = {}) {
       start_date: item.placement?.start_date || other.start_date,
       end_date: item.placement?.end_date || other.end_date,
     };
-    if (booked && selected.some((row) => schedulesOverlap(row, booked)))
+    if (booked && schedulesOverlap(selected, booked))
       throw new Error(
         `مواعيدها تتعارض مع «${other.title}» في مساق ${courseOfRecord(item, courses)} (من ${clock(other.start_time)} إلى ${clock(other.end_time)}). اختر دواماً أو فترة مختلفة.`,
       );
   }
-  const existing = mine.find(
-    (item) => ["draft", "needs_changes"].includes(item.status) && courseOfRecord(item, courses) === course,
-  );
-  const payload = { opportunity_ids: selectedIds.map(Number), course };
-  const application = existing
-    ? await api(`/applications/${existing.id}/`, { method: "PATCH", body: payload })
-    : await api("/applications/", { method: "POST", body: payload });
-  const submitted = submit ? await api(`/applications/${application.id}/submit/`, { method: "POST" }) : application;
-  return submitted;
-}
-
-export function uploadApplicationDocument(applicationId, title, file) {
-  const form = new FormData();
-  form.append("application", applicationId);
-  form.append("title", title);
-  form.append("file", file);
-  return api("/application-documents/", { method: "POST", form });
+  return runAndSync("apply_to_opportunity", { p_opportunity: selected.id, p_course: getActiveCourse() });
 }
 
 /** The current training, in the shape of the old trainee record. */
 export async function fetchCurrentTraining() {
   const application = await fetchMyApplication();
   if (!application?.placement || application.overallStatus === "rejected") return null;
-  const progress = await api(`/daily-logs/progress/?application=${application.id}`).catch(() => null);
   // Lifecycle: accepted/assigned → not started until the start date; in_training → active;
   // completed/certified → finished. Anything else is treated as not started (never as finished).
   const backend = String(application.backendStatus || "").toLowerCase();
@@ -490,14 +468,12 @@ export async function fetchCurrentTraining() {
     supervisor: application.supervisor,
     startDate: application.startDate,
     endDate: application.endDate,
-    completedHours: progress?.confirmed_hours ?? application.completedHours ?? 0,
-    requiredHours: progress?.required_hours ?? (Number(application.requiredHours) || 120),
+    completedHours: application.completedHours ?? 0,
+    requiredHours: Number(application.requiredHours) || 120,
     evaluation: application.evaluation || null,
     reportsSubmitted: application.reportsSubmitted,
     providerFormStatus: application.providerFormStatus || "",
     closedAt: status === "completed" ? application.completedAt || application.endDate || "" : "",
-    remainingHours: progress?.remaining_hours ?? 0,
-    percent: progress?.percent ?? 0,
   };
 }
 
@@ -514,14 +490,5 @@ export function toNotification(n) {
   };
 }
 
-export async function fetchNotifications() {
-  return (await apiList("/notifications/")).map(toNotification);
-}
-
-export function markNotificationRead(id) {
-  return api(`/notifications/${id}/read/`, { method: "POST" });
-}
-
-export function markAllNotificationsRead() {
-  return api("/notifications/read-all/", { method: "POST" });
-}
+export const fetchNotifications = async () => readDemoDb().notifications.map(toNotification);
+export { markAllNotificationsRead, markNotificationRead };

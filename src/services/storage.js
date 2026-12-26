@@ -4,14 +4,10 @@
 //   - damaged or missing data falls back to a default instead of breaking a page,
 //   - a full or blocked storage never crashes a page: writes report failure (or throw a clear
 //     Arabic message where the caller asks for it),
-//   - all demo data can be cleared in one step (resetDemoData).
+//   - an unchanged copy of the database does not refresh the open pages (replaceJson).
 //
-// Values are parsed on every read on purpose. The whole demo database is ~20 KB and parses in
-// well under a millisecond, and returning a fresh copy means a page can never change shared
-// data by accident without saving it.
-
-// Every key the portal writes starts with one of these (the workshops list uses "tadreeb_").
-const APP_KEY_PREFIXES = ["tadreeb-", "tadreeb_", "cis-"];
+// Values are parsed on every read on purpose: a fresh copy means a page can never change
+// shared data by accident.
 
 export const STORAGE_FULL_MESSAGE =
   "تعذّر الحفظ لأن مساحة التخزين في المتصفح ممتلئة. جرّب ملفًا أصغر أو احذف بعض البيانات القديمة.";
@@ -103,17 +99,7 @@ export function writeJson(key, value, { session = false, events = [], required =
   return true;
 }
 
-/** Remove every key the portal owns (demo data, sessions, preferences) in both storages. */
-export function resetDemoData() {
-  for (const session of [false, true]) {
-    const store = area(session);
-    if (!store) continue;
-    try {
-      Object.keys(store)
-        .filter((key) => APP_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)))
-        .forEach((key) => store.removeItem(key));
-    } catch {
-      /* storage blocked */
-    }
-  }
+/** writeJson, only when the value differs from the saved one, so open pages are not refreshed for nothing. */
+export function replaceJson(key, value, options) {
+  return readText(key) === JSON.stringify(value) || writeJson(key, value, options);
 }

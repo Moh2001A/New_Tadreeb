@@ -45,7 +45,12 @@ import {
   typeOf,
   togglePinMessage,
 } from "../../services/chatStore";
+import { syncMessages } from "../../api/accountSync";
 import { toast } from "../../services/toast";
+import { useOneAtATime } from "../../utils/useOneAtATime";
+import { FileImage, FileLink } from "./StoredFile";
+
+const REFRESH_MS = 8000;
 
 function timeLabel(value) {
   if (!value) return "";
@@ -136,19 +141,23 @@ function Attachments({ files, mine }) {
     <div className="mt-1.5 space-y-1.5">
       {files.map((file, index) =>
         String(file.type || "").startsWith("image/") ? (
-          <a
+          <FileLink
             key={index}
-            href={file.dataUrl}
+            path={file.path}
             download={file.name}
             title={`تنزيل ${file.name}`}
             className="block overflow-hidden rounded-lg"
           >
-            <img src={file.dataUrl} alt={file.name} className="max-h-48 w-auto max-w-full rounded-lg object-cover" />
-          </a>
+            <FileImage
+              path={file.path}
+              alt={file.name}
+              className="max-h-48 w-auto max-w-full rounded-lg object-cover"
+            />
+          </FileLink>
         ) : (
-          <a
+          <FileLink
             key={index}
-            href={file.dataUrl}
+            path={file.path}
             download={file.name}
             className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] no-underline transition ${mine ? "bg-white/15 text-white hover:bg-white/25" : "bg-[#F1F5F9] text-[#172033] hover:bg-[#E2E8F0]"}`}
           >
@@ -162,7 +171,7 @@ function Attachments({ files, mine }) {
               </span>
             </span>
             <Download size={16} className="shrink-0" aria-label="تنزيل" />
-          </a>
+          </FileLink>
         ),
       )}
     </div>
@@ -186,6 +195,7 @@ function Avatar({ info, size = 44 }) {
  */
 export default function ChatPanel() {
   const me = currentParticipant();
+  const [saving, once] = useOneAtATime();
   const navigate = useNavigate();
   const location = useLocation();
   const [conversations, setConversations] = useState(() => getMyConversations(me));
@@ -214,19 +224,35 @@ export default function ChatPanel() {
 
   useEffect(() => subscribeChat(() => setConversations(getMyConversations(me))), [me]);
 
+  // New messages arrive while the page is open and visible.
+  useEffect(() => {
+    const refresh = () => document.visibilityState === "visible" && syncMessages().catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
+
   // Deep links from the "مراسلة" buttons and from notifications.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const to = params.get("to");
     const c = params.get("c");
-    try {
-      if (to) setActiveId(openConversationWith(to, me));
-      else if (c) setActiveId(c);
-      setError("");
-    } catch (err) {
-      setError(err.message);
+    setError("");
+    if (!to) {
+      if (c) setActiveId(c);
+      return undefined;
     }
-    if (to || c) setConversations(getMyConversations(me));
+    let alive = true;
+    openConversationWith(to, me)
+      .then((id) => {
+        if (!alive) return;
+        setConversations(getMyConversations(me));
+        setActiveId(id);
+      })
+      .catch((err) => alive && setError(err.message));
+    return () => {
+      alive = false;
+    };
   }, [location.search, me]);
 
   const active = useMemo(() => {
@@ -352,9 +378,9 @@ export default function ChatPanel() {
     setActiveId(id);
     navigate(`${location.pathname}?c=${encodeURIComponent(id)}`, { replace: true });
   };
-  const startWith = (other) => {
+  const startWith = async (other) => {
     try {
-      open(openConversationWith(other, me));
+      open(await openConversationWith(other, me));
       setPicker(false);
       setPickerQuery("");
       setConversations(getMyConversations(me));
@@ -362,16 +388,19 @@ export default function ChatPanel() {
       setError(err.message);
     }
   };
-  const send = (event) => {
+  const submit = (event) => {
     event.preventDefault();
+    once(send);
+  };
+  const send = async () => {
     if (!active || (!draft.trim() && !(files.length && !editing))) return;
     try {
       if (editing) {
-        editChatMessage(active.id, editing.id, draft, me);
+        await editChatMessage(editing.id, draft);
         setEditing(null);
         toast({ title: "تم تعديل الرسالة", tone: "success", duration: 2500 });
       } else {
-        sendChatMessage(active.id, draft, me, { replyTo: replyingTo, attachments: files });
+        await sendChatMessage(active.id, draft, { replyTo: replyingTo, attachments: files });
         setReplyingTo("");
         setFiles([]);
       }
@@ -383,7 +412,7 @@ export default function ChatPanel() {
   };
 
   // Reads the picked files into the message being written (checked: type, size, how many).
-  const pickFiles = async (list) => {
+  const pickFiles = (list) => {
     const picked = Array.from(list || []);
     if (!picked.length) return;
     const room = MAX_ATTACHMENTS - files.length;
@@ -396,14 +425,13 @@ export default function ChatPanel() {
         problems.push(problem);
         continue;
       }
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      }).catch(() => "");
-      if (dataUrl) accepted.push({ name: file.name, type: file.type || "", size: file.size, dataUrl });
-      else problems.push(`تعذّرت قراءة «${file.name}».`);
+      accepted.push({
+        name: file.name,
+        type: file.type || "",
+        size: file.size,
+        file,
+        preview: URL.createObjectURL(file),
+      });
     }
     if (accepted.length) setFiles((current) => [...current, ...accepted].slice(0, MAX_ATTACHMENTS));
     setError(problems.join(" "));
@@ -416,10 +444,10 @@ export default function ChatPanel() {
     setError("");
     requestAnimationFrame(() => composerRef.current?.focus({ preventScroll: true }));
   };
-  const pinMessage = (m) => {
+  const pinMessage = async (m) => {
     setMenuFor("");
     try {
-      const pinned = togglePinMessage(active.id, m.id, me);
+      const pinned = await togglePinMessage(m.id);
       if (pinned) setPinIndex(0); // show the newly pinned message in the bar
       toast({
         title: pinned ? "تم تثبيت الرسالة للطرفين" : "تم إلغاء تثبيت الرسالة",
@@ -452,21 +480,20 @@ export default function ChatPanel() {
     }
   };
   // Deleting needs no confirmation dialog: the toast offers an immediate undo.
-  const removeMessage = (m) => {
+  const removeMessage = async (m) => {
     setMenuFor("");
     if (editing?.id === m.id) cancelEdit();
     try {
-      const conversationId = active.id;
-      const original = deleteChatMessage(conversationId, m.id, me);
+      await deleteChatMessage(m.id);
       toast({
         title: "تم حذف الرسالة للطرفين",
         tone: "success",
         duration: 6000,
         action: {
           label: "تراجع",
-          onClick: () => {
+          onClick: async () => {
             try {
-              restoreChatMessage(conversationId, m.id, original, me);
+              await restoreChatMessage(m.id);
               toast({ title: "تمت استعادة الرسالة", tone: "success", duration: 2500 });
             } catch (err) {
               toast({ title: "تعذّرت الاستعادة", message: err.message, tone: "error" });
@@ -750,7 +777,7 @@ export default function ChatPanel() {
                     className="flex max-w-[220px] items-center gap-2 rounded-lg border border-[#DCE4F1] bg-white py-1 pl-1 pr-2 text-[12px]"
                   >
                     {file.type.startsWith("image/") ? (
-                      <img src={file.dataUrl} alt="" className="h-7 w-7 shrink-0 rounded object-cover" />
+                      <img src={file.preview} alt="" className="h-7 w-7 shrink-0 rounded object-cover" />
                     ) : (
                       <FileText size={16} className="shrink-0 text-[#103B9B]" aria-hidden="true" />
                     )}
@@ -770,7 +797,7 @@ export default function ChatPanel() {
                 ))}
               </ul>
             )}
-            <form onSubmit={send} className="flex items-end gap-2 border-t border-[#E2E8F0] p-3">
+            <form onSubmit={submit} className="flex items-end gap-2 border-t border-[#E2E8F0] p-3">
               {!editing && (
                 <>
                   <input
@@ -812,7 +839,7 @@ export default function ChatPanel() {
               />
               <button
                 type="submit"
-                disabled={!draft.trim() && !(files.length && !editing)}
+                disabled={saving || (!draft.trim() && !(files.length && !editing))}
                 aria-label={editing ? "حفظ التعديل" : "إرسال"}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#103B9B] text-white hover:bg-[#0A2C78] disabled:opacity-40"
               >

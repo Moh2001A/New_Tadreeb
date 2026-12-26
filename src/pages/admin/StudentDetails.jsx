@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Award, CalendarDays, CheckCircle2, Clock3, ExternalLink, FileText, XCircle } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
+import { FileLink } from "../../components/shared/StoredFile";
 import { loadStudentRows, stageLabel, stageColor, evaluationText, buttonClass } from "./studentRegistrationView";
 import { localDate } from "../../services/trainingEvaluation";
 import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
@@ -285,16 +286,10 @@ export default function StudentDetails() {
                         </span>
                         <span className="text-slate-400">· {formStatus(f)}</span>
                       </span>
-                      {f.dataUrl ? (
-                        <a
-                          href={f.dataUrl}
-                          download={f.name}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-semibold text-[#103B9B] hover:underline"
-                        >
+                      {f.path ? (
+                        <FileLink path={f.path} className="font-semibold text-[#103B9B] hover:underline">
                           عرض الاستمارة
-                        </a>
+                        </FileLink>
                       ) : null}
                     </div>
                   ))}

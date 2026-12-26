@@ -27,12 +27,22 @@ const MESSAGES = {
   over_email_send_rate_limit: "تم إرسال رسائل كثيرة. حاول مرة أخرى بعد قليل.",
   over_request_rate_limit: "محاولات كثيرة. حاول مرة أخرى بعد قليل.",
 };
+// The database's own checks, by name.
+const CHECKS = {
+  opportunities_seats_available: "عدد المقاعد أقل من عدد الطلاب المقبولين.",
+  opportunities_dates: "تاريخ الانتهاء يجب ألا يسبق تاريخ البدء.",
+  opportunities_times: "نهاية الدوام يجب أن تكون بعد بدايته.",
+  opportunities_complete: "أكمل البيانات المطلوبة قبل النشر.",
+  field_supervisors_organization_id_email_key: "البريد الإلكتروني مستخدم لمشرف آخر.",
+  field_supervisors_organization_id_phone_key: "رقم الجوال مستخدم لمشرف آخر.",
+};
 const OFFLINE = "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
 
 /** An error to show to the person: the database's own Arabic messages, or a clear general one. */
 export function readableError(error, fallback = "تعذر تنفيذ العملية. حاول مرة أخرى.") {
   const text = String(error?.message || "");
-  let message = MESSAGES[error?.code] || fallback;
+  const check = Object.keys(CHECKS).find((name) => text.includes(name));
+  let message = CHECKS[check] || MESSAGES[error?.code] || fallback;
   if (/[\u0600-\u06FF]/.test(text)) message = text;
   else if (/fetch|network/i.test(text) || error?.name === "AuthRetryableFetchError") message = OFFLINE;
   return Object.assign(new Error(message), { code: error?.code });
@@ -62,7 +72,46 @@ export async function uploadPicture(bucket, name, dataUrl) {
   return path;
 }
 
-/** Removes a replaced picture. A leftover file is harmless, so a failure is ignored. */
+// Some systems do not tell the browser the type of a picked file.
+const TYPES = {
+  pdf: "application/pdf",
+  txt: "text/plain",
+  zip: "application/zip",
+  doc: "application/msword",
+  xls: "application/vnd.ms-excel",
+  ppt: "application/vnd.ms-powerpoint",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+
+/** Uploads a private document into the account's own folder and returns its path. */
+export async function uploadFile(file) {
+  const { data } = await supabase.auth.getSession();
+  const owner = data.session?.user.id;
+  if (!owner) throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+  const extension = (file.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || "file").toLowerCase();
+  const path = `${owner}/${crypto.randomUUID()}.${extension}`;
+  await must(
+    supabase.storage.from("files").upload(path, file, { contentType: TYPES[extension] || file.type }),
+    `تعذر رفع «${file.name}».`,
+  );
+  return path;
+}
+
+const LINK_SECONDS = 3600;
+const links = new Map();
+
+/** A temporary link to a private file this account may open. */
+export async function fileUrl(path) {
+  const saved = links.get(path);
+  if (saved && saved.until > Date.now()) return saved.url;
+  const { signedUrl } = await must(supabase.storage.from("files").createSignedUrl(path, LINK_SECONDS));
+  links.set(path, { url: signedUrl, until: Date.now() + (LINK_SECONDS - 300) * 1000 });
+  return signedUrl;
+}
+
+/** Removes a replaced picture or file. A leftover file is harmless, so a failure is ignored. */
 export const removePicture = (bucket, path) =>
   path
     ? supabase.storage

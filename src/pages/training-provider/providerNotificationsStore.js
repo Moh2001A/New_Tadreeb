@@ -1,10 +1,9 @@
-import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
 import { getRoleNotifications, subscribeRoleNotifications } from "../../services/roleNotifications";
 
 // The provider dashboard's view of the system events pushed for the active organization
 // (the same list the notifications page shows).
 export function getProviderNotifications() {
-  return getRoleNotifications("provider", getActiveProviderOrganizationId()).map((n) => ({
+  return getRoleNotifications("provider").map((n) => ({
     id: n.id,
     title: n.title,
     description: n.message,

@@ -1,12 +1,10 @@
 // The student's registered courses after the account is approved: the student can change them when the
 // specialty has more than one course. A course with an open request or a training cannot be removed.
-import { syncAccount } from "../api/accountSync";
-import { readDemoDb, writeDemoDb } from "../api/demoMode";
-import { must, supabase } from "../api/supabase";
-import { getStudentExternalTrainingRequest, stampRequestCourses } from "./externalTrainingRequestsStore";
+import { runAndSync } from "../api/accountSync";
+import { readDemoDb } from "../api/demoMode";
+import { getStudentExternalTrainingRequest } from "./externalTrainingRequestsStore";
 import { coursesForSpecialty } from "./studentRegistrations";
-import { COURSE_EVENT, courseKind, courseOfRecord, coursesOfStudent, joinCourses, ownerKey } from "./studentCourses";
-import { moveStudentForms } from "./trainingEvaluation";
+import { COURSE_EVENT, courseKind, courseOfRecord, coursesOfStudent } from "./studentCourses";
 
 const findStudent = (db, universityId) =>
   (db.students || []).find((student) => String(student.university_id) === String(universityId));
@@ -56,31 +54,7 @@ export async function saveStudentCourses(universityId, chosen) {
   const locked = before.find((course) => !next.includes(course) && courseLock(universityId, course));
   if (locked) throw new Error(`لا يمكن إلغاء «${locked}». ${courseLock(universityId, locked)}`);
 
-  await must(supabase.rpc("save_my_courses", { p_courses: next }));
-
-  const value = joinCourses(next);
-  const db = readDemoDb();
-  const student = findStudent(db, universityId);
-  if (!student) throw new Error("تعذر العثور على بيانات الطالب.");
-
-  // Older records did not save their course: write it before the list changes, so each stays in its course.
-  (db.applications || []).filter(isApplicationOf(student)).forEach((application) => {
-    application.course = courseOfRecord(application, before);
-  });
-  stampRequestCourses(universityId, before);
-
-  Object.assign(student, { registered_course: value, training_type: value });
-  const user = (db.users || []).find((item) => String(item.id) === String(student.user));
-  if (user) Object.assign(user, { registered_course: value, training_type: value });
-
-  // The first course's forms are kept under a shorter key, so they move when the first course changes.
-  const moves = [...new Set([...before, ...next])].map((course) => [
-    ownerKey(universityId, course, before),
-    ownerKey(universityId, course, next),
-  ]);
-  writeDemoDb(db, { required: true });
-  moveStudentForms(moves);
-  await syncAccount({ fresh: true });
+  await runAndSync("save_my_courses", { p_courses: next });
   window.dispatchEvent(new Event(COURSE_EVENT));
   return next;
 }

@@ -1,216 +1,73 @@
-import { evaluationPassed, markStudentFormsApproved, notifyStudent, returnStudentForms } from "./trainingEvaluation";
-import { pushRoleNotification } from "./roleNotifications";
-import { coursesOfStudent, courseKind, courseOfRecord, formOwner, withCourse } from "./studentCourses";
-import { isList, readJson, writeJson } from "./storage";
+// The opportunities students found outside the portal, waiting for (or approved by) the administration.
+// The database checks each step and notifies the other side (supabase/04_training.sql).
+import { runAndSync } from "../api/accountSync";
+import { removePicture, uploadFile } from "../api/supabase";
+import { coursesOfStudent, courseOfRecord } from "./studentCourses";
+import { isList, readJson, replaceJson } from "./storage";
 
 const STORAGE_KEY = "tadreeb-external-training-approval-requests-v1";
+export const EXTERNAL_TRAINING_REQUESTS_EVENT = "tadreeb-external-training-requests-updated";
 
-function resultLabel(evaluation) {
-  if (evaluation?.score != null) return `${evaluation.score} من 100`;
-  return evaluationPassed(evaluation) ? "ناجح" : "راسب";
-}
-const UPDATED_EVENT = "tadreeb-external-training-requests-updated";
+export const getExternalTrainingRequests = () => readJson(STORAGE_KEY, [], { accept: isList });
 
-const readAll = () => readJson(STORAGE_KEY, [], { accept: isList });
+/** Replace this browser's copy with the database's rows. Student pages reload on tadreeb-demo-data-changed. */
+export const setExternalTrainingRequests = (items) =>
+  replaceJson(STORAGE_KEY, items, { events: [EXTERNAL_TRAINING_REQUESTS_EVENT, "tadreeb-demo-data-changed"] });
 
-// Throws a clear message when the browser storage is full (e.g. a large questionnaire file).
-// Student pages reload their data on tadreeb-demo-data-changed (see useApi).
-const writeAll = (items) =>
-  writeJson(STORAGE_KEY, items, { events: [UPDATED_EVENT, "tadreeb-demo-data-changed"], required: true });
-
-export function getExternalTrainingRequests() {
-  return readAll();
-}
+const requestOf = (id) => {
+  const request = getExternalTrainingRequests().find((item) => String(item.id) === String(id));
+  if (!request) throw new Error("طلب التدريب غير موجود.");
+  return request;
+};
 
 export const courseOfRequest = (request) => courseOfRecord(request, coursesOfStudent(request?.studentId));
 
-/** Save the course on the student's older proposals, before the student's list of courses changes. */
-export function stampRequestCourses(studentId, courses) {
-  const items = readAll();
-  const old = items.filter((item) => String(item.studentId) === String(studentId) && !item.course);
-  if (!old.length) return;
-  old.forEach((item) => (item.course = courseOfRecord(item, courses)));
-  writeAll(items);
+/** The student's latest proposal for one course (a workshop proposal and a training one are separate). */
+export const getStudentExternalTrainingRequest = (studentId, course) =>
+  getExternalTrainingRequests().find(
+    (item) => String(item.studentId) === String(studentId || "") && (!course || courseOfRequest(item) === course),
+  ) || null;
+
+/** Send a proposal, or send it again after the supervisor asked for a change. */
+export async function createExternalTrainingRequest({ course, ...request }) {
+  const number = await runAndSync("send_external_request", { p_course: course, p_request: request });
+  return { ...request, course, id: `EXT-${number}`, status: "pending" };
 }
 
-/** The student's proposal for one course (a workshop proposal and a training one are separate). */
-export function getStudentExternalTrainingRequest(studentId, course) {
-  const id = String(studentId || "");
-  const courses = coursesOfStudent(id);
-  return (
-    readAll().find((item) => String(item.studentId) === id && (!course || courseOfRecord(item, courses) === course)) ||
-    null
-  );
-}
-
-export function createExternalTrainingRequest(request) {
-  const items = readAll();
-  const existing = items.find(
-    (item) =>
-      String(item.studentId) === String(request.studentId) &&
-      !["rejected", "withdrawn"].includes(item.status) &&
-      (!request.course || courseOfRequest(item) === request.course),
-  );
-  if (existing && existing.status !== "needs_changes") {
-    throw new Error("لديك اقتراح قائم لهذا المساق بالفعل.");
-  }
-  const saved = {
-    ...request,
-    kind: courseKind(request.course),
-    id: existing?.id || `EXT-${Date.now()}`,
-    status: "pending",
-    statusLabel: "جديد",
-    createdAt: existing?.createdAt || new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    adminNote: "",
-  };
-  writeAll([saved, ...items.filter((item) => item.id !== saved.id)]);
-  pushRoleNotification({
-    audience: "admin",
-    kind: "review",
-    title: existing
-      ? `أعاد طالب إرسال اقتراح ${saved.kind === "workshop" ? "ورشة" : "فرصة"} بعد التعديل`
-      : saved.kind === "workshop"
-        ? "طلب اعتماد ورشة جديد"
-        : "طلب اعتماد فرصة خارجية جديد",
-    message: `${saved.studentName || "طالب"} — ${saved.organizationName || "جهة تدريب"}. راجع الطلب واتخذ قرارك.`,
-    target: "/admin/external-training-requests",
-  });
-  return saved;
-}
-
-export function updateExternalTrainingRequest(id, status, adminNote = "") {
-  const items = readAll();
-  const index = items.findIndex((item) => String(item.id) === String(id));
-  if (index < 0) throw new Error("طلب التدريب غير موجود.");
-  if (["approved", "rejected", "withdrawn"].includes(items[index].status))
-    throw new Error("تم اتخاذ قرار نهائي لهذا الطلب.");
-  if (!["under_review", "needs_changes", "approved", "rejected"].includes(status)) throw new Error("حالة غير صالحة.");
-  if (["needs_changes", "rejected"].includes(status) && !adminNote.trim()) throw new Error("الملاحظة مطلوبة.");
-  const labels = {
-    under_review: "قيد المراجعة",
-    needs_changes: "بحاجة إلى تعديل",
-    approved: "معتمد",
-    rejected: "مرفوض",
-  };
-  items[index] = {
-    ...items[index],
-    status,
-    statusLabel: labels[status] || "قيد المراجعة",
-    adminNote,
-    updatedAt: new Date().toISOString(),
-  };
-  writeAll(items);
-  return items[index];
+/** The supervisor's decision: "under_review", "needs_changes", "approved" or "rejected". */
+export async function updateExternalTrainingRequest(id, status, adminNote = "") {
+  const request = requestOf(id);
+  await runAndSync("review_external_request", { p_request: request.number, p_status: status, p_note: adminNote });
+  return { ...request, status, adminNote };
 }
 
 /** The student leaves an approved external training; the proposal stays in the administration's records. */
-export function withdrawExternalTraining(id) {
-  const items = readAll();
-  const index = items.findIndex((item) => String(item.id) === String(id));
-  if (index < 0) throw new Error("طلب التدريب غير موجود.");
-  if (items[index].status !== "approved" || items[index].trainingCompleted)
-    throw new Error("لا يمكن الانسحاب من هذا التدريب.");
-  const now = new Date().toISOString();
-  items[index] = {
-    ...items[index],
-    status: "withdrawn",
-    statusLabel: "انسحب الطالب",
-    withdrawnAt: now,
-    updatedAt: now,
-  };
-  writeAll(items);
-  pushRoleNotification({
-    audience: "admin",
-    kind: "training",
-    title: "انسحب طالب من تدريبه",
-    message: `انسحب ${items[index].studentName || "طالب"} من تدريبه الخارجي لدى ${items[index].organizationName}.`,
-    target: "/admin/external-training-requests",
+export const withdrawExternalTraining = (id) =>
+  runAndSync("withdraw_external_request", { p_request: requestOf(id).number });
+
+/** The student uploads the signed evaluation form (it replaces the earlier one). */
+export async function submitStudentForm(id, file, code = "") {
+  const { number } = requestOf(id);
+  const path = await uploadFile(file);
+  const replaced = await runAndSync("submit_student_form", {
+    p_request: number,
+    p_path: path,
+    p_name: file.name,
+    p_size: file.size,
+    p_code: code,
   });
-  return items[index];
+  removePicture("files", replaced);
 }
 
-/** The administration grades the uploaded paper form; this ends the external training. */
-export function completeExternalTraining(id, evaluation) {
-  const items = readAll();
-  const index = items.findIndex((item) => String(item.id) === String(id));
-  if (index < 0) throw new Error("طلب التدريب غير موجود.");
-  if (items[index].status !== "approved") throw new Error("لا يمكن تقييم تدريب غير معتمد.");
-  if (items[index].trainingCompleted) throw new Error("تم تقييم هذا التدريب وإنهاؤه مسبقاً.");
-  const now = new Date().toISOString();
-  items[index] = {
-    ...items[index],
-    evaluation: { ...evaluation, by: "admin", at: now },
-    trainingCompleted: true,
-    completedAt: now,
-    completedHours: Number(items[index].requiredHours) || 120,
-    statusLabel: "منتهٍ",
-    formReturn: null,
-    updatedAt: now,
-  };
-  writeAll(items);
-  const course = courseOfRequest(items[index]);
-  markStudentFormsApproved(formOwner(items[index].studentId, course));
-  const passed = evaluationPassed(evaluation);
-  notifyStudent(
-    items[index].studentId,
-    passed
-      ? {
-          title: "اكتمل تدريبك — شهادتك جاهزة",
-          message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. يمكنك الآن تحميل شهادة إنجاز التدريب.`,
-          target_path: withCourse("/student/certificate", course),
-        }
-      : {
-          title: "صدرت نتيجة تدريبك",
-          message: `قيّم المشرف الأكاديمي استمارة تدريبك لدى ${items[index].organizationName}: النتيجة ${resultLabel(evaluation)}. اطّلع على التفاصيل في صفحة تدريبي.`,
-          target_path: withCourse("/student/training-profile", course),
-        },
-  );
-  return items[index];
-}
-
-/** Correct the result after the training was ended. */
-export function updateExternalEvaluation(id, evaluation) {
-  const items = readAll();
-  const index = items.findIndex((item) => String(item.id) === String(id));
-  if (index < 0) throw new Error("طلب التدريب غير موجود.");
-  if (!items[index].trainingCompleted) throw new Error("لم يُقيَّم هذا التدريب بعد.");
-  const now = new Date().toISOString();
-  items[index] = {
-    ...items[index],
-    evaluation: { ...evaluation, by: "admin", at: items[index].evaluation?.at || now, editedAt: now },
-    updatedAt: now,
-  };
-  writeAll(items);
-  notifyStudent(items[index].studentId, {
-    title: "تم تعديل نتيجة تدريبك",
-    message: `عدّل المشرف الأكاديمي نتيجة تدريبك لدى ${items[index].organizationName}: النتيجة الآن ${resultLabel(evaluation)}.`,
-    target_path: withCourse(
-      evaluationPassed(evaluation) ? "/student/certificate" : "/student/training-profile",
-      courseOfRequest(items[index]),
-    ),
-  });
-  return items[index];
+export async function removeStudentForm(id, code = "") {
+  const removed = await runAndSync("remove_student_form", { p_request: requestOf(id).number, p_code: code });
+  removePicture("files", removed);
 }
 
 /** Send the uploaded form back to the student (unclear, unsigned, missing stamp...). */
-export function returnExternalForm(id, note) {
-  const items = readAll();
-  const index = items.findIndex((item) => String(item.id) === String(id));
-  if (index < 0) throw new Error("طلب التدريب غير موجود.");
-  if (items[index].trainingCompleted) throw new Error("انتهى هذا التدريب ولا يمكن إعادة استمارته.");
-  if (!String(note || "").trim()) throw new Error("اكتب سبب إعادة الاستمارة ليظهر للطالب.");
-  const now = new Date().toISOString();
-  items[index] = { ...items[index], formReturn: { note: note.trim(), at: now }, updatedAt: now };
-  writeAll(items);
-  const course = courseOfRequest(items[index]);
-  returnStudentForms(formOwner(items[index].studentId, course), note.trim());
-  notifyStudent(items[index].studentId, {
-    title: "أُعيدت استمارة التقييم للتعديل",
-    message: `أعاد المشرف الأكاديمي استمارة تدريبك: ${note.trim()} — ارفع نسخة صحيحة من صفحة تدريبي.`,
-    target_path: withCourse("/student/training-profile", course),
-  });
-  return items[index];
-}
+export const returnExternalForm = (id, note) =>
+  runAndSync("return_student_form", { p_request: requestOf(id).number, p_note: note });
 
-export const EXTERNAL_TRAINING_REQUESTS_EVENT = UPDATED_EVENT;
+/** The result: it ends the external training, and after that it corrects the saved result. */
+export const gradeExternalTraining = (id, evaluation) =>
+  runAndSync("grade_external_request", { p_request: requestOf(id).number, p_evaluation: evaluation });

@@ -4,7 +4,7 @@ import { Users, BriefcaseBusiness, Inbox, Plus, Activity, Award, Eye } from "luc
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
-import { getOpportunities, getProviderApplications, getTrainees, subscribeProviderData } from "../../api/provider";
+import { getOpportunities, getProviderApplications, subscribeProviderData } from "../../api/provider";
 import { subscribeSupervisors } from "./supervisorsStore";
 import { getProviderNotifications, subscribeProviderNotifications } from "./providerNotificationsStore";
 import { getCurrentUser } from "../../api/auth";
@@ -31,7 +31,6 @@ export default function Dashboard() {
   const pick = (training, workshop, both) => (only ? (only === "workshop" ? workshop : training) : both);
   const opportunities = getOpportunities().filter((x) => offers.includes(x.kind)),
     requests = getProviderApplications(),
-    trainees = getTrainees(),
     notifications = getProviderNotifications();
   const recent = [...requests].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
   const byStage = (stage) => requests.filter((x) => x.stage === stage).length;

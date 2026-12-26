@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
+import { getWorkshopEvents, refreshWorkshopEvents, WORKSHOPS_EVENT } from "../admin/workshopsStore";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, CalendarDays, MapPin, Globe2, UserRound,
@@ -107,6 +107,7 @@ export default function WorkshopsAnnouncements() {
   const [events, setEvents] = useState(() => getWorkshopEvents({ publishedOnly: true }).filter((event) => event.scope !== "course"));
   useEffect(() => {
     const refresh = () => setEvents(getWorkshopEvents({ publishedOnly: true }).filter((event) => event.scope !== "course"));
+    refreshWorkshopEvents().catch(() => {}); // the last saved list stays
     window.addEventListener(WORKSHOPS_EVENT, refresh);
     window.addEventListener("storage", refresh);
     return () => {

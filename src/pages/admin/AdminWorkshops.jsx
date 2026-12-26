@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Plus, Search, Pencil, Trash2, Eye, EyeOff, Megaphone } from "lucide-react";
+import { localToday } from "../../services/trainingEvaluation";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import TimeWheelPicker from "../../components/shared/TimeWheelPicker";
 import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
@@ -47,7 +48,7 @@ export default function AdminWorkshops() {
 
   const published = items.filter((item) => item.status === "published").length;
   const drafts = items.filter((item) => item.status === "draft").length;
-  const expired = items.filter((item) => item.date && item.date < new Date().toISOString().slice(0, 10)).length;
+  const expired = items.filter((item) => item.date && item.date < localToday()).length;
 
   const openNew = () => {
     setDraft(EMPTY);
@@ -58,10 +59,10 @@ export default function AdminWorkshops() {
     setEditor({ mode: "edit", id: item.id });
   };
   const invalid = !draft.title.trim() || !draft.date || !draft.description.trim();
-  const save = (publish) => {
+  const save = async (publish) => {
     if (invalid) return;
     try {
-      saveWorkshopEvent({
+      await saveWorkshopEvent({
         ...draft,
         tag: draft.type === "workshop" ? "ورشة" : "إعلان",
         status: publish ? "published" : "draft",
@@ -73,10 +74,10 @@ export default function AdminWorkshops() {
     refresh();
     setEditor(null);
   };
-  const remove = (id) => {
+  const remove = async (id) => {
     if (!window.confirm("هل تريد حذف هذا الإعلان؟")) return;
     try {
-      deleteWorkshopEvent(id);
+      await deleteWorkshopEvent(id);
     } catch (err) {
       window.alert(err.message);
     }
@@ -172,9 +173,9 @@ export default function AdminWorkshops() {
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     try {
-                      saveWorkshopEvent({ ...item, status: item.status === "published" ? "draft" : "published" });
+                      await saveWorkshopEvent({ ...item, status: item.status === "published" ? "draft" : "published" });
                     } catch (err) {
                       window.alert(err.message);
                     }

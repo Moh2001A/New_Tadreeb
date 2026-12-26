@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, Menu, Building2, LogOut, Mail, RotateCcw, UserRound } from "lucide-react";
+import { Bell, ChevronDown, Menu, Building2, LogOut, Mail, UserRound } from "lucide-react";
 import { CHAT_EVENT as MESSAGES_EVENT, unreadChatCount as getUnreadMessageCount } from "../../services/chatStore";
 import { logout as endSession } from "../../api/auth";
-import { resetDemoData } from "../../services/storage";
 import { subscribeNotificationCount, unreadNotificationCount } from "../../services/notificationCount";
 
 export default function PortalHeader({
@@ -22,7 +20,6 @@ export default function PortalHeader({
 }) {
   const navigate = useNavigate();
   const [panel, setPanel] = useState("");
-  const [confirmReset, setConfirmReset] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(() => getUnreadMessageCount());
   const [unreadNotifications, setUnreadNotifications] = useState(() => unreadNotificationCount(role));
   const wrap = useRef(null);
@@ -85,18 +82,9 @@ export default function PortalHeader({
       );
   };
 
-  // Clears every demo change (applications, forms, messages, notifications, accounts) in this
-  // browser and reloads from the home page, so the demo starts again from its initial data.
-  const resetDemo = async () => {
-    await endSession();
-    resetDemoData();
-    window.location.assign("/");
-  };
-
   const menuItems = [
     ...(role === "provider" ? [["ملف الجهة", Building2]] : []),
     ...(role === "student" ? [["الملف الشخصي", UserRound]] : []),
-    ["إعادة ضبط بيانات العرض", RotateCcw],
     ["تسجيل الخروج", LogOut],
   ];
 
@@ -213,7 +201,6 @@ export default function PortalHeader({
                 onClick={() => {
                   setPanel("");
                   if (label === "تسجيل الخروج") logout();
-                  else if (Icon === RotateCcw) setConfirmReset(true);
                   else goTo(label);
                 }}
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[13px] text-[#172033] hover:bg-[#F8FAFC]"
@@ -235,50 +222,6 @@ export default function PortalHeader({
       >
         <Menu size={22} strokeWidth={1.8} />
       </button>
-      {confirmReset &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4"
-            onMouseDown={(e) => e.target === e.currentTarget && setConfirmReset(false)}
-          >
-            <div
-              dir="rtl"
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="reset-demo-title"
-              className="w-full max-w-md rounded-2xl bg-white p-6 text-right font-['Cairo'] shadow-2xl"
-            >
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-600">
-                <RotateCcw size={22} />
-              </div>
-              <h2 id="reset-demo-title" className="text-lg font-bold text-[#172033]">
-                إعادة ضبط بيانات العرض؟
-              </h2>
-              <p className="mt-2 text-[13px] leading-6 text-[#64748B]">
-                سيُحذف من هذا المتصفح كل ما أُضيف أثناء التجربة: الطلبات والاستمارات والرسائل والإشعارات والجهات المسجلة،
-                وتعود البيانات التجريبية إلى حالتها الأولى. سيتم تسجيل خروجك. لا يمكن التراجع عن هذه الخطوة.
-              </p>
-              <div className="mt-5 flex justify-start gap-2">
-                <button
-                  type="button"
-                  onClick={resetDemo}
-                  className="rounded-lg bg-[#DC2626] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#B91C1C]"
-                >
-                  نعم، أعد الضبط
-                </button>
-                <button
-                  type="button"
-                  autoFocus
-                  onClick={() => setConfirmReset(false)}
-                  className="rounded-lg border border-[#E2E8F0] px-4 py-2.5 text-[13px] font-semibold text-[#172033] hover:bg-[#F8FAFC]"
-                >
-                  إلغاء
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
     </header>
   );
 }

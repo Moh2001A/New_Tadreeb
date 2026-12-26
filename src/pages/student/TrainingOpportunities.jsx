@@ -154,7 +154,7 @@ function ProposalModal({ onClose, organization }) {
     setSaving(true);
     try {
       const { organizationTypeOther, ...fields } = form;
-      const saved = createExternalTrainingRequest({
+      const saved = await createExternalTrainingRequest({
         ...fields,
         organizationType: fields.organizationType === "أخرى" ? organizationTypeOther.trim() : fields.organizationType,
         organizationName: form.organizationName.trim(),
@@ -164,8 +164,6 @@ function ProposalModal({ onClose, organization }) {
         studentId,
         course: getActiveCourse(),
         specialization: studentInfo.specialization || "غير محدد",
-        // A resubmitted proposal keeps the file attached before the form stopped asking for it.
-        ...(editing?.questionnaire ? { questionnaire: editing.questionnaire } : {}),
       });
       setSentRequest(saved);
     } catch (err) {

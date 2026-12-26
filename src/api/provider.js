@@ -1,10 +1,8 @@
-// Training-provider data from the backend, with the same function names and shapes the
-// provider pages used with their browser stores. Getters read a cache that loads from the
-// API on first use; subscribe() re-renders the page when fresh data arrives.
-import { api, apiList } from "./client";
+// The organization's opportunities and students, in the shapes the provider's dashboard uses.
+import { readDemoDb } from "./demoMode";
 import { kindOf } from "../constants/trainingKinds";
 import { getActiveProviderOrganizationId } from "../services/providerOrganization";
-import { evaluationPassed, localToday } from "../services/trainingEvaluation";
+import { evaluationPassed, localDate, localToday } from "../services/trainingEvaluation";
 
 // Same lifecycle as the provider's students page: new → accepted → active → completed (or rejected).
 export function trainingStage(a) {
@@ -21,11 +19,6 @@ export function trainingStage(a) {
     return "active";
   return accepted ? "accepted" : "new";
 }
-
-const EVENT = "tadreeb-provider-data";
-const cache = { applications: [], opportunities: [], logs: [], stats: null };
-let loading = null;
-let loaded = false;
 
 const ACCEPTED = ["in_training", "completed", "approved", "certified"];
 
@@ -50,7 +43,7 @@ function toRequest(a) {
     passed: evaluationPassed(a.evaluation),
     backendStatus: a.status,
     statusDisplay: a.status_display,
-    date: (a.submitted_at || a.created_at || "").slice(0, 10),
+    date: localDate(a.submitted_at),
     phone: "—",
     gpa: null,
     reason: a.status_reason || "",
@@ -88,146 +81,24 @@ function toOpportunity(o) {
   };
 }
 
-function toLog(log) {
-  const tasks = String(log.tasks || "")
-    .split(/\r?\n/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-  return {
-    id: String(log.id),
-    traineeId: String(log.application),
-    applicationId: log.application,
-    name: log.student_name,
-    student: log.student_name,
-    studentId: log.university_id,
-    date: log.date,
-    hours: Number(log.hours) || 0,
-    tasks,
-    title: tasks[0] || log.absence_reason || "سجل يومي",
-    description: log.notes || tasks.join("، "),
-    learning: log.notes || "",
-    challenges: "",
-    isExcused: log.is_excused,
-    // BR-05: confirmed = approved; waiting for the provider = pending.
-    status: log.confirmed_at ? "approved" : "pending",
-    reviewNote: log.absence_reason || "",
-  };
-}
+const myOpportunities = () =>
+  readDemoDb().opportunities.filter((o) => String(o.provider) === String(getActiveProviderOrganizationId()));
 
-export async function refreshProviderData() {
-  loading ??= Promise.all([
-    apiList("/applications/"),
-    apiList("/opportunities/"),
-    apiList("/provider-daily-logs/"),
-    api("/stats/provider/").catch(() => null),
-  ])
-    .then(([applications, opportunities, logs, stats]) => {
-      const own = opportunities.filter((o) => String(o.provider) === String(getActiveProviderOrganizationId()));
-      cache.applications = applications
-        // A student who withdrew is gone for the provider.
-        .filter((a) => a.status !== "withdrawn")
-        .filter((a) =>
-          own.some(
-            (o) =>
-              String(o.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
-          ),
-        )
-        .map(toRequest);
-      cache.opportunities = own.map(toOpportunity);
-      cache.logs = logs.map(toLog);
-      cache.stats = stats;
-      loaded = true;
-      window.dispatchEvent(new Event(EVENT));
-    })
-    .catch(() => {})
-    .finally(() => {
-      loading = null;
-    });
-  return loading;
-}
+export const getOpportunities = () => myOpportunities().map(toOpportunity);
 
-function ensureLoaded() {
-  if (!loaded && !loading && typeof window !== "undefined") refreshProviderData();
+/** The students who applied to this organization; one who withdrew is gone. */
+export function getProviderApplications() {
+  const provider = String(getActiveProviderOrganizationId());
+  return readDemoDb()
+    .applications.filter((a) => a.status !== "withdrawn" && a.preferences[0].provider === provider)
+    .map(toRequest);
 }
 
 export function subscribeProviderData(callback) {
-  window.addEventListener(EVENT, callback);
-  const update = () => refreshProviderData();
-  window.addEventListener("tadreeb-demo-data-changed", update);
-  window.addEventListener("storage", update);
-  update();
+  window.addEventListener("tadreeb-demo-data-changed", callback);
+  window.addEventListener("storage", callback);
   return () => {
-    window.removeEventListener(EVENT, callback);
-    window.removeEventListener("tadreeb-demo-data-changed", update);
-    window.removeEventListener("storage", update);
+    window.removeEventListener("tadreeb-demo-data-changed", callback);
+    window.removeEventListener("storage", callback);
   };
 }
-
-// --- requests (placed students waiting for the provider) ---
-
-export function getProviderApplications() {
-  ensureLoaded();
-  return cache.applications;
-}
-
-// --- opportunities ---
-
-export function getOpportunities() {
-  ensureLoaded();
-  return cache.opportunities;
-}
-
-export function getOpportunity(id) {
-  return getOpportunities().find((item) => item.id === String(id)) || null;
-}
-
-export const getProviderOpportunity = getOpportunity;
-export const getCurrentProviderOpportunities = getOpportunities;
-export const subscribeOpportunities = subscribeProviderData;
-
-export async function setOpportunityStatus(id, status) {
-  try {
-    await api(`/opportunities/${id}/`, {
-      method: "PATCH",
-      body: { status: status === "published" ? "open" : "closed" },
-    });
-    await refreshProviderData();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// --- daily logs (FR-21, BR-05) ---
-
-export function getDailyLogs() {
-  ensureLoaded();
-  return cache.logs;
-}
-
-// --- attendance for one date, built from the daily logs ---
-
-// BR-06 default (TADREEB_REQUIRED_TRAINING_HOURS). A department may set its own number,
-// which the provider API doesn't return yet.
-const DEFAULT_REQUIRED_HOURS = 240;
-
-/** The students training now, in the shape of the old trainee records. */
-export function getTrainees() {
-  const logs = getDailyLogs();
-  return getProviderApplications()
-    .filter((row) => ["in_training", "completed"].includes(row.backendStatus))
-    .map((row) => {
-      const own = logs.filter((log) => log.traineeId === row.id);
-      const confirmed = own.filter((log) => log.status === "approved" && !log.isExcused);
-      return {
-        ...row,
-        opportunity: row.opportunityTitle,
-        status: row.backendStatus === "completed" ? "completed" : "active",
-        completedHours: confirmed.reduce((sum, log) => sum + log.hours, 0),
-        requiredHours: DEFAULT_REQUIRED_HOURS,
-        attendance: own.length ? Math.round((confirmed.length / own.length) * 100) : 0,
-      };
-    });
-}
-
-// --- dashboard (FR-36) ---

@@ -2,6 +2,7 @@
 // Changes go to the database first, then the copy is refreshed.
 import { syncAccount } from "../../api/accountSync";
 import { must, removePicture, supabase, uploadPicture } from "../../api/supabase";
+import { localDate } from "../../services/trainingEvaluation";
 import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { isList, readJson, writeJson } from "../../services/storage";
 
@@ -43,7 +44,7 @@ function mapProvider(p) {
     contact_name: p.contact_name || p.supervisor || "",
     contact_phone: p.contact_phone || p.phone || "",
     contact_email: p.contact_email || p.email || "",
-    requestDate: p.requestDate || (p.created_at || "").slice(0, 10).replaceAll("-", "/"),
+    requestDate: p.requestDate || localDate(p.created_at).replaceAll("-", "/"),
     source: p.source || "django",
   };
 }

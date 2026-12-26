@@ -5,8 +5,8 @@ import NotificationList from "../../components/shared/NotificationList";
 import { getOrganizations, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import {
   getRoleNotifications,
-  markAllRoleNotificationsRead,
-  markRoleNotificationRead,
+  markAllNotificationsRead,
+  markNotificationRead,
   subscribeRoleNotifications,
 } from "../../services/roleNotifications";
 import { isList, readJson, writeJson } from "../../services/storage";
@@ -63,13 +63,13 @@ export default function AdminNotifications() {
   };
 
   const open = (item) => {
-    if (item.id.startsWith("RN-")) markRoleNotificationRead(item.id);
+    if (item.id.startsWith("RN-")) markNotificationRead(item.id);
     else remember([item.id]);
     if (item.target) navigate(item.target);
   };
 
   const markAll = () => {
-    markAllRoleNotificationsRead("admin");
+    markAllNotificationsRead();
     remember(items.filter((item) => !item.id.startsWith("RN-")).map((item) => item.id));
   };
 

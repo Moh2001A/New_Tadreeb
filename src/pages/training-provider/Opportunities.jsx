@@ -14,9 +14,11 @@ import {
   control,
   panel,
 } from "./ProviderPageUI";
-import { readDemoDb, writeDemoDb } from "../../api/demoMode";
+import { refreshAfterSaving } from "../../api/accountSync";
+import { readDemoDb } from "../../api/demoMode";
+import { must, removePicture, supabase, uploadPicture } from "../../api/supabase";
+import { startTraining as startTrainingOf } from "../../services/internalTrainingForms";
 import { getActiveProviderOrganizationId, getActiveProviderOrganization } from "../../services/providerOrganization";
-import { getCurrentUser } from "../../api/auth";
 
 import { getSupervisorById, getSupervisorsForSpecialty, subscribeSupervisors } from "./supervisorsStore";
 import TimeWheelPicker from "../../components/shared/TimeWheelPicker";
@@ -28,8 +30,9 @@ import { getProviderProfile } from "./providerProfileStore";
 import { myOffers } from "../../services/providerOffers";
 import { kindOf, textFor } from "../../constants/trainingKinds";
 import { coursesForSpecialty } from "../../services/studentRegistrations";
-import { courseKind, withCourse } from "../../services/studentCourses";
-import { STORAGE_FULL_MESSAGE, isRecord, readJson, removeKey, writeJson } from "../../services/storage";
+import { courseKind } from "../../services/studentCourses";
+import { useOneAtATime } from "../../utils/useOneAtATime";
+import { isRecord, readJson, removeKey, writeJson } from "../../services/storage";
 
 const NOTICE_KEY = "tadreeb-opp-notice";
 const statuses = { published: "منشورة", draft: "مسودة", closed: "مغلقة" };
@@ -94,6 +97,7 @@ const displayValue = (o, k, t) =>
 function DemoOpportunities({ kind }) {
   const tx = textFor(kind);
   const basePath = kind === "workshop" ? "/training-provider/workshops" : "/training-provider/opportunities";
+  const [saving, once] = useOneAtATime();
   const id = getActiveProviderOrganizationId(),
     org = getActiveProviderOrganization(),
     navigate = useNavigate(),
@@ -258,97 +262,46 @@ function DemoOpportunities({ kind }) {
         !["in_training", "completed", "rejected", "withdrawn"].includes(a.status),
     );
   // Start the training for every accepted student of this opportunity at once.
-  const startTraining = () => {
-    const db = readDemoDb();
-    const students = linkedStudents(db, form.id);
-    if (!students.length) {
-      E(tx("لا يوجد طلاب مقبولون بانتظار البدء في هذه الفرصة."));
-      return;
+  const startTraining = async () => {
+    try {
+      const started = await startTrainingOf(form.id);
+      close();
+      N(`${tx("بدأ التدريب")} لـ ${started} ${started === 1 ? "طالب" : "طلاب"} في «${form.title}»`);
+    } catch (err) {
+      E(err.message);
     }
-    const now = new Date();
-    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    let nextId = Math.max(0, ...(db.notifications || []).map((x) => Number(x.id) || 0));
-    students.forEach((a) => {
-      a.status = "in_training";
-      a.status_display = "قيد التدريب";
-      a.training_started_at = now.toISOString();
-      if (!a.placement?.start_date || String(a.placement.start_date) > today)
-        a.placement = { ...(a.placement || {}), start_date: today };
-      nextId += 1;
-      db.notifications = [
-        {
-          id: nextId,
-          student: a.student,
-          title: kind === "workshop" ? "بدأت ورشتك" : "بدأ تدريبك الميداني",
-          message: tx(
-            `أعلنت ${form.provider_name || "جهة التدريب"} بدء التدريب في «${form.title}». يمكنك الآن متابعة تدريبك ورفع الاستمارة.`,
-          ),
-          kind: "training",
-          target_path: withCourse("/student/training-profile", a.course),
-          is_read: false,
-          created_at: now.toISOString(),
-        },
-        ...(db.notifications || []),
-      ];
-    });
-    const o = db.opportunities.find((x) => String(x.id) === String(form.id));
-    if (o) {
-      o.training_started_at = now.toISOString();
-      if (!o.start_date || String(o.start_date) > today) o.start_date = today;
-    }
-    if (!writeDemoDb(db)) {
-      E(STORAGE_FULL_MESSAGE);
-      return;
-    }
-    close();
-    N(`${tx("بدأ التدريب")} لـ ${students.length} ${students.length === 1 ? "طالب" : "طلاب"} في «${form.title}»`);
   };
-  const save = (s, confirmDates = false) => {
+  const save = async (s, confirmDates = false) => {
     if (s === "published" && !valid()) return;
-    if (s === "published" && org?.status !== "approved" && getCurrentUser()?.username !== "demo_provider") {
+    if (s === "published" && org?.status !== "approved") {
       E("يجب اعتماد جهة التدريب قبل النشر.");
       return;
     }
     const db = readDemoDb();
     const old = db.opportunities.find((x) => String(x.id) === String(form.id) && String(x.provider) === String(id));
     const n = {
-      ...form,
       title: String(form.title || "").trim(),
-      location: String(form.location || "").trim(),
-      application_deadline: form.application_deadline || form.start_date || "",
-      id:
-        old?.id ??
-        Math.max(
-          0,
-          ...db.opportunities.map((x) => Number(x.id) || 0),
-          ...(db.deletedOpportunityIds || []).map((x) => Number(x) || 0),
-        ) + 1,
-      provider: id,
-      provider_name: org?.name || getCurrentUser()?.full_name || "جهة التدريب",
-      specialty: form.specialization_name,
-      supervisor_id: form.supervisor_id || "",
-      supervisor_name: getSupervisorById(form.supervisor_id)?.name || form.supervisor_name || "",
-      supervisor: getSupervisorById(form.supervisor_id)?.name || form.supervisor_name || "",
-      organizationName: org?.name || getCurrentUser()?.full_name,
-      seats: Number(form.seats) || 0,
-      free_seats: Math.max(
-        0,
-        Number(form.seats || 0) -
-          (old ? Math.max(0, Number(old.seats || 0) - Number(old.free_seats ?? old.seats ?? 0)) : 0),
-      ),
-      required_hours: Number(form.required_hours) || 0,
-      status: s,
-      status_display: statuses[s],
-      closure_reason: "",
+      description: form.description || "",
+      specialization: form.specialization_name || "",
+      supervisor_id: Number(form.supervisor_id) || null,
       mode: form.mode || "حضوري",
-      kind,
+      location: String(form.location || "").trim(),
+      period: form.period || "",
+      start_time: form.start_time || null,
+      end_time: form.end_time || null,
+      start_date: form.start_date || null,
+      end_date: form.end_date || null,
+      application_deadline: form.application_deadline || form.start_date || null,
+      seats: Number(form.seats) || 0,
+      required_hours: Number(form.required_hours) || null,
+      status: s,
+      closure_reason: "",
     };
-    n.freeSeats = n.free_seats;
     const datesChanged =
       Boolean(old) &&
       (String(old.start_date || "") !== String(n.start_date || "") ||
         String(old.end_date || "") !== String(n.end_date || ""));
-    const affected = datesChanged ? linkedStudents(db, n.id) : [];
+    const affected = datesChanged ? linkedStudents(db, old.id) : [];
     if (affected.length && !confirmDates) {
       setDateImpact({
         status: s,
@@ -361,33 +314,21 @@ function DemoOpportunities({ kind }) {
       M("dates");
       return;
     }
-    if (affected.length) {
-      const now = new Date().toISOString();
-      let nextId = Math.max(0, ...(db.notifications || []).map((x) => Number(x.id) || 0));
-      affected.forEach((a) => {
-        a.placement = { ...(a.placement || {}), start_date: n.start_date, end_date: n.end_date };
-        a.schedule_changed_at = now;
-        nextId += 1;
-        db.notifications = [
-          {
-            id: nextId,
-            student: a.student,
-            title: tx("تعديل موعد تدريبك"),
-            message: `عدّلت ${n.provider_name} ${tx("موعد تدريبك")} في «${n.title}»: يبدأ ${formatArabicDate(n.start_date)} وينتهي ${formatArabicDate(n.end_date)}.`,
-            kind: "training",
-            target_path: withCourse("/student/training-profile", a.course),
-            is_read: false,
-            created_at: now,
-          },
-          ...(db.notifications || []),
-        ];
-      });
-    }
-    db.opportunities = old ? db.opportunities.map((x) => (x === old ? n : x)) : [n, ...db.opportunities];
-    if (!writeDemoDb(db)) {
-      E(tx("تعذر حفظ الفرصة. مساحة التخزين ممتلئة؛ جرّب صورة أصغر أو أزل الصورة."));
+    // The database moves the accepted students to the new dates and tells them.
+    try {
+      n.image_path = !form.image
+        ? ""
+        : form.image.startsWith("data:")
+          ? await uploadPicture("images", "opportunity", form.image)
+          : old?.image_path || "";
+      const table = supabase.from("opportunities");
+      await must(old ? table.update(n).eq("id", old.id) : table.insert({ ...n, organization_id: Number(id), kind }));
+    } catch (err) {
+      E(err.message);
       return;
     }
+    if (old && old.image_path !== n.image_path) removePicture("images", old.image_path);
+    await refreshAfterSaving();
     close();
     setDateImpact(null);
     N(
@@ -401,44 +342,34 @@ function DemoOpportunities({ kind }) {
     );
   };
   // Applications stay open, even after the training starts, until the seats are full or the provider closes them here.
-  const setApplicationsOpen = (openNow) => {
-    const db = readDemoDb();
-    const o = db.opportunities.find((x) => String(x.id) === String(form.id) && String(x.provider) === String(id));
-    if (!o) return;
-    if (openNow && Number(o.free_seats ?? o.seats) <= 0) {
+  const setApplicationsOpen = async (openNow) => {
+    if (openNow && Number(form.free_seats ?? form.seats) <= 0) {
       E("المقاعد مكتملة. زد عدد المقاعد من التعديل ليُفتح التقديم.");
       return;
     }
-    o.status = openNow ? "published" : "closed";
-    o.status_display = statuses[o.status];
-    o.closure_reason = openNow ? "" : tx("أغلقت جهة التدريب التقديم على هذه الفرصة.");
-    if (!writeDemoDb(db)) {
-      E(STORAGE_FULL_MESSAGE);
+    const change = {
+      status: openNow ? "published" : "closed",
+      closure_reason: openNow ? "" : tx("أغلقت جهة التدريب التقديم على هذه الفرصة."),
+    };
+    try {
+      await must(supabase.from("opportunities").update(change).eq("id", form.id));
+    } catch (err) {
+      E(err.message);
       return;
     }
+    await refreshAfterSaving();
     close();
     N(`${openNow ? "تم فتح التقديم على" : "تم إغلاق التقديم على"} «${form.title}»`);
   };
-  const remove = () => {
-    const db = readDemoDb();
-    if (
-      db.applications.some(
-        (a) =>
-          a.status !== "withdrawn" &&
-          String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity) === String(form.id),
-      )
-    ) {
-      E(tx("لا يمكن حذف فرصة مرتبطة بطلبات طلاب."));
+  const remove = async () => {
+    try {
+      await must(supabase.from("opportunities").delete().eq("id", form.id));
+    } catch (err) {
+      E(tx(err.message));
       return;
     }
-    db.deletedOpportunityIds = [...(db.deletedOpportunityIds || []), String(form.id)];
-    db.opportunities = db.opportunities.filter(
-      (x) => !(String(x.id) === String(form.id) && String(x.provider) === String(id)),
-    );
-    if (!writeDemoDb(db)) {
-      E(STORAGE_FULL_MESSAGE);
-      return;
-    }
+    removePicture("images", form.image_path);
+    await refreshAfterSaving();
     close();
     N(tx("تم حذف الفرصة"));
   };
@@ -811,7 +742,7 @@ function DemoOpportunities({ kind }) {
                 >
                   معاينة قبل النشر
                 </button>
-                <button className={btn} onClick={() => save("draft")}>
+                <button className={btn} disabled={saving} onClick={() => once(() => save("draft"))}>
                   حفظ كمسودة
                 </button>
                 <button className={btn} onClick={close}>
@@ -854,7 +785,11 @@ function DemoOpportunities({ kind }) {
                       ) : null;
                     })()}
                     {["published", "closed"].includes(status(form)) && (
-                      <button className={btn} onClick={() => setApplicationsOpen(status(form) === "closed")}>
+                      <button
+                        className={btn}
+                        disabled={saving}
+                        onClick={() => once(() => setApplicationsOpen(status(form) === "closed"))}
+                      >
                         {status(form) === "closed" ? "فتح التقديم" : "إغلاق التقديم"}
                       </button>
                     )}
@@ -893,7 +828,7 @@ function DemoOpportunities({ kind }) {
                     {early ? ` وسيُعتمد تاريخ اليوم بداية للتدريب بدلاً من ${formatArabicDate(form.start_date)}.` : ""}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <button className={primary} onClick={startTraining}>
+                    <button className={primary} disabled={saving} onClick={() => once(startTraining)}>
                       {tx("تأكيد بدء التدريب ")}
                     </button>
                     <button className={btn} onClick={() => M("detail")}>
@@ -932,7 +867,7 @@ function DemoOpportunities({ kind }) {
                 الطلاب الذين بدأ تدريبهم فعلاً لا تتغيّر مواعيدهم.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button className={primary} onClick={() => save(dateImpact.status, true)}>
+                <button className={primary} disabled={saving} onClick={() => once(() => save(dateImpact.status, true))}>
                   تأكيد وتحديث المواعيد
                 </button>
                 <button
@@ -956,7 +891,8 @@ function DemoOpportunities({ kind }) {
               <div className="mt-5 flex gap-2">
                 <button
                   className={modal === "delete" ? danger : primary}
-                  onClick={() => (modal === "delete" ? remove() : save("published"))}
+                  disabled={saving}
+                  onClick={() => once(() => (modal === "delete" ? remove() : save("published")))}
                 >
                   {modal === "delete" ? tx("حذف الفرصة") : "تأكيد النشر"}
                 </button>

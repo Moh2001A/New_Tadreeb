@@ -170,7 +170,7 @@ export default function TrainingDetails() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      await applyForTraining([selectedOpportunity.id]);
+      await applyForTraining(selectedOpportunity.id);
       setShowConfirm(false);
       setShowSuccess(true);
     } catch (error) {
@@ -315,11 +315,8 @@ export default function TrainingDetails() {
                   <dl className="m-0 mt-4 divide-y divide-[#EEF2F7] text-right">
                     {[
                       ["المشرف الميداني (جهة التدريب)", selectedOpportunity?.supervisor_name || "يُحدَّد من جهة التدريب"],
-                      ["المشرف الأكاديمي", "د. سمير مصطفى خليل"],
-                      [
-                        "عدد المقاعد",
-                        `${selectedOpportunity?.free_seats ?? selectedOpportunity?.seats ?? 5} مقاعد متاحة`,
-                      ],
+                      ["المشرف الأكاديمي", "إدارة التدريب الميداني"],
+                      ["عدد المقاعد", Number.isFinite(freeSeats) ? `${freeSeats} مقاعد متاحة` : "—"],
                     ].map(([label, value]) => (
                       <div key={label} className="py-3 first:pt-0 last:pb-0">
                         <dt className="text-[12px] text-[#64748B]">{label}</dt>

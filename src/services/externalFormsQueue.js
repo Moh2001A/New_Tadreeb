@@ -4,13 +4,12 @@
 // Used by the "الاستمارات" page and by the sidebar badge.
 import { readDemoDb } from "../api/demoMode";
 import {
-  completeExternalTraining,
   courseOfRequest,
   getExternalTrainingRequests,
+  gradeExternalTraining,
   returnExternalForm,
-  updateExternalEvaluation,
 } from "./externalTrainingRequestsStore";
-import { completeInternalTraining, returnProviderForm, updateInternalEvaluation } from "./internalTrainingForms";
+import { gradeInternalTraining, returnProviderForm } from "./internalTrainingForms";
 import { evaluationPassed, getStudentForms, localToday } from "./trainingEvaluation";
 import { getCoursePlan } from "../pages/student/trainingCoursePlan";
 import { courseOfRecord, formOwner, splitCourses } from "./studentCourses";
@@ -38,7 +37,7 @@ function externalRows() {
           : plan.codes;
       const passed = evaluationPassed(item.evaluation);
       return {
-        key: `EXT:${item.id}`,
+        key: `EXT:${item.number}`,
         kind: "external",
         course,
         sourceId: item.id,
@@ -140,16 +139,10 @@ export function pendingFormsCount() {
   return getEvaluationFormRows().filter((row) => row.state === "pending").length;
 }
 
-export function completeTraining(row, evaluation) {
-  return row.kind === "internal"
-    ? completeInternalTraining(row.sourceId, evaluation)
-    : completeExternalTraining(row.sourceId, evaluation);
-}
-export function returnForm(row, note) {
-  return row.kind === "internal" ? returnProviderForm(row.sourceId, note) : returnExternalForm(row.sourceId, note);
-}
-export function updateEvaluation(row, evaluation) {
-  return row.kind === "internal"
-    ? updateInternalEvaluation(row.sourceId, evaluation)
-    : updateExternalEvaluation(row.sourceId, evaluation);
-}
+/** The supervisor's result; for a finished training it corrects the saved one. */
+export const gradeTraining = (row, evaluation) =>
+  row.kind === "internal"
+    ? gradeInternalTraining(row.sourceId, evaluation)
+    : gradeExternalTraining(row.sourceId, evaluation);
+export const returnForm = (row, note) =>
+  row.kind === "internal" ? returnProviderForm(row.sourceId, note) : returnExternalForm(row.sourceId, note);

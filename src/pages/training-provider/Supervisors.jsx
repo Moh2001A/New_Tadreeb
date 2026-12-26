@@ -13,6 +13,7 @@ import { PROVIDER_SPECIALTIES } from "../../constants/providerSpecialties";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
 import { createPortal } from "react-dom";
 import MobileRows from "../../components/shared/MobileRows";
+import { useOneAtATime } from "../../utils/useOneAtATime";
 
 const blank = { name: "", title: "", department: "", email: "", phone: "", capacity: 100 };
 
@@ -71,6 +72,7 @@ function FieldError({ children }) {
 }
 
 export default function Supervisors() {
+  const [saving, once] = useOneAtATime();
   const [rows, R] = useState(getSupervisors),
     [people, P] = useState(currentTrainees),
     [q, Q] = useState(""),
@@ -121,8 +123,11 @@ export default function Supervisors() {
     E("");
   };
 
-  function save(e) {
+  const submit = (e) => {
     e.preventDefault();
+    once(save);
+  };
+  async function save() {
     const next = {};
     ["name", "title"].forEach((k) => {
       if (!String(form[k] || "").trim()) next[k] = "هذا الحقل مطلوب";
@@ -136,7 +141,7 @@ export default function Supervisors() {
       setErrors(next);
       return;
     }
-    const r = saveSupervisor({ ...form, phone: sanitizeMobile(form.phone) }, id);
+    const r = await saveSupervisor({ ...form, phone: sanitizeMobile(form.phone) }, id);
     if (!r.ok) {
       if (r.errors) setErrors(r.errors);
       E(r.message || r.errors?.capacity || "");
@@ -145,8 +150,8 @@ export default function Supervisors() {
     success(id ? "تم حفظ تعديلات المشرف بنجاح." : "تمت إضافة المشرف الميداني بنجاح.");
   }
 
-  const remove = () => {
-    const r = deleteSupervisor(id);
+  const remove = async () => {
+    const r = await deleteSupervisor(id);
     if (r.ok) success("تم حذف المشرف بنجاح.");
     else E(r.message);
   };
@@ -305,7 +310,7 @@ export default function Supervisors() {
           )}
           <div className="mt-5 flex gap-2">
             {!err && (
-              <button className={danger} onClick={remove}>
+              <button className={danger} disabled={saving} onClick={() => once(remove)}>
                 تأكيد الحذف
               </button>
             )}
@@ -324,7 +329,7 @@ export default function Supervisors() {
 
       {mode === "form" && (
         <Overlay title={id ? "تعديل بيانات المشرف" : "إضافة مشرف ميداني"} subtitle="أدخل بيانات المشرف." close={close}>
-          <form onSubmit={save} noValidate>
+          <form onSubmit={submit} noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               {field("name", "الاسم الكامل *", { autoComplete: "name" })}
               {field("title", "المسمى الوظيفي *")}

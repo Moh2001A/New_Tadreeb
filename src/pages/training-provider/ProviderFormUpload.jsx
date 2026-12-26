@@ -45,18 +45,8 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
       return;
     }
     setBusy(true);
-    // Keep a copy (small files) so the academic supervisor can open it in demo mode.
-    const dataUrl =
-      file.size <= 3 * 1024 * 1024
-        ? await new Promise((resolve) => {
-            const r = new FileReader();
-            r.onload = () => resolve(String(r.result || ""));
-            r.onerror = () => resolve("");
-            r.readAsDataURL(file);
-          })
-        : "";
+    await onSubmit({ file, note: note.trim() });
     setBusy(false);
-    onSubmit({ name: file.name, size: file.size, dataUrl, note: note.trim() });
   };
 
   return (

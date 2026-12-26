@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Building2, Eye, EyeOff, Pencil, Plus, Trash2, X } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
+import { toast } from "../../services/toast";
+import { useOneAtATime } from "../../utils/useOneAtATime";
 import OffersPicker from "../../components/shared/OffersPicker";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import SpecialtyChips from "../../components/shared/SpecialtyChips";
@@ -108,8 +110,8 @@ function SuggestionEditor({ item, onClose, onSaved }) {
   const types =
     form.type && !ORGANIZATION_TYPES.includes(form.type) ? [form.type, ...ORGANIZATION_TYPES] : ORGANIZATION_TYPES;
 
-  const submit = (event) => {
-    event.preventDefault();
+  const [saving, once] = useOneAtATime();
+  const submit = async () => {
     const next = {};
     if (!form.name.trim()) next.name = "اسم الجهة مطلوب.";
     if (!form.type) next.type = "اختر نوع الجهة.";
@@ -123,7 +125,7 @@ function SuggestionEditor({ item, onClose, onSaved }) {
       return;
     }
     try {
-      saveSuggestedOrganization({
+      await saveSuggestedOrganization({
         ...form,
         name: form.name.trim(),
         location: form.location.trim(),
@@ -139,7 +141,13 @@ function SuggestionEditor({ item, onClose, onSaved }) {
 
   return (
     <Dialog title={item ? "تعديل جهة مقترحة" : "إضافة جهة مقترحة"} onClose={onClose}>
-      <form onSubmit={submit} noValidate>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          once(submit);
+        }}
+        noValidate
+      >
         <p className="m-0 mb-5 text-[12px] leading-6 text-[#64748B]">
           تظهر هذه البيانات لطلاب التخصصات المختارة في صفحة «جهات مقترحة»، ليتواصلوا مع الجهة ويقدّموا اقتراحهم.
         </p>
@@ -225,6 +233,7 @@ function SuggestionEditor({ item, onClose, onSaved }) {
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             type="submit"
+            disabled={saving}
             className="h-[42px] rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
           >
             {!item ? "إضافة الجهة" : item.state === "pending" ? "حفظ وإظهار للطلاب" : "حفظ التعديل"}
@@ -255,8 +264,12 @@ const EMPTY = {
   hidden: "لا توجد جهات مخفية",
 };
 
+const notSaved = (error) => toast({ title: "تعذّر حفظ التغيير", message: error.message, tone: "error" });
+
 function SuggestionRow({ item, onEdit, onRemove }) {
   const [label, tone] = STATES[item.state];
+  const [saving, once] = useOneAtATime();
+  const change = (action) => once(() => action().catch(notSaved));
   const contact = [item.contactPerson, item.phone].filter(Boolean);
   return (
     <article className="flex flex-col gap-4 border-b border-[#EEF1F6] p-4 last:border-0 sm:p-5 md:flex-row md:items-center md:justify-between">
@@ -294,7 +307,8 @@ function SuggestionRow({ item, onEdit, onRemove }) {
         {item.state === "shown" ? (
           <button
             type="button"
-            onClick={() => hideSuggestedOrganization(item.id)}
+            disabled={saving}
+            onClick={() => change(() => hideSuggestedOrganization(item.id))}
             className={`${smallButton} border-[#DCE4F1] text-[#103B9B] hover:bg-[#F4F7FC]`}
           >
             <EyeOff size={15} /> إخفاء
@@ -302,7 +316,8 @@ function SuggestionRow({ item, onEdit, onRemove }) {
         ) : (
           <button
             type="button"
-            onClick={() => showSuggestedOrganization(item)}
+            disabled={saving}
+            onClick={() => change(() => showSuggestedOrganization(item))}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
           >
             <Eye size={15} /> إظهار للطلاب
@@ -434,7 +449,7 @@ export default function SuggestedOrganizations() {
             <button
               type="button"
               onClick={() => {
-                deleteSuggestedOrganization(removing);
+                deleteSuggestedOrganization(removing).catch(notSaved);
                 setRemoving(null);
               }}
               className="h-[42px] rounded-lg bg-[#B91C1C] px-5 text-[12px] font-semibold text-white hover:bg-[#991B1B]"

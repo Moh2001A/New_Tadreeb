@@ -1,5 +1,4 @@
-import { readDemoDb, writeDemoDb } from "../api/demoMode";
-import { isRecord, readJson, writeJson } from "./storage";
+import { isRecord, readJson, replaceJson } from "./storage";
 
 // Shared rules for the final training evaluation.
 // Internal training (a provider's opportunity): the training provider evaluates the student.
@@ -60,11 +59,14 @@ export function evaluatorLabel(evaluation) {
   return evaluation?.by === "admin" ? "اعتمدها المشرف الأكاديمي" : "اعتمدتها جهة التدريب";
 }
 
-// ---- the paper forms the student uploads (kept in the student's browser in demo mode) ----
+// ---- the paper forms the students upload for an external training ----
+export const FORMS_EVENT = "tadreeb-student-forms-updated";
 const readForms = () => readJson(FORMS_KEY, {}, { accept: isRecord });
-const writeForms = (all) => writeJson(FORMS_KEY, all, { events: [FORMS_EVENT], required: true });
 
-/** The forms one student uploaded: [{ code, name, size, dataUrl, status, uploadedAt }]. */
+/** Replace this browser's copy with the database's rows (api/accountSync.js). */
+export const setStudentForms = (forms) => replaceJson(FORMS_KEY, forms, { events: [FORMS_EVENT] });
+
+/** The forms one student uploaded: [{ code, name, size, path, status, uploadedAt }]. */
 export function getStudentForms(studentId, codes = []) {
   const all = readForms();
   const id = String(studentId || "");
@@ -74,84 +76,4 @@ export function getStudentForms(studentId, codes = []) {
     if (all[`${id}:${code}`]) list.push({ code, key: `${id}:${code}`, ...all[`${id}:${code}`] });
   });
   return list;
-}
-
-/** Move uploaded forms from one owner key to another: [[from, to], …]. */
-export function moveStudentForms(moves) {
-  const all = readForms();
-  const moved = {};
-  moves
-    .filter(([from, to]) => from !== to)
-    .forEach(([from, to]) =>
-      Object.keys(all)
-        .filter((key) => key === from || key.startsWith(`${from}:`))
-        .forEach((key) => {
-          moved[to + key.slice(from.length)] = all[key];
-          delete all[key];
-        }),
-    );
-  if (Object.keys(moved).length) writeForms({ ...all, ...moved });
-}
-
-export const FORMS_EVENT = "tadreeb-student-forms-updated";
-
-/** The academic supervisor sends the uploaded form(s) back to the student with a reason. */
-export function returnStudentForms(studentId, note) {
-  const all = readForms();
-  const id = String(studentId || "");
-  const at = new Date().toISOString();
-  Object.keys(all).forEach((key) => {
-    if (key === id || key.startsWith(`${id}:`))
-      all[key] = { ...all[key], status: "returned", returnNote: note, returnedAt: at };
-  });
-  writeForms(all);
-}
-
-/** Adds a notification for one student (identified by university ID) in the demo database. */
-// `ref` links a notification to what it is about (e.g. a chat message id) so it can be updated later.
-export function notifyStudent(universityId, { title, message, target_path = "/student/training-profile", ref }) {
-  try {
-    const db = readDemoDb();
-    const student = db.students?.find((item) => String(item.university_id) === String(universityId));
-    const nextId = Math.max(0, ...(db.notifications || []).map((item) => Number(item.id) || 0)) + 1;
-    db.notifications = [
-      {
-        id: nextId,
-        student: student?.user ?? universityId,
-        title,
-        message,
-        kind: "training",
-        target_path,
-        is_read: false,
-        created_at: new Date().toISOString(),
-        ...(ref ? { ref } : {}),
-      },
-      ...(db.notifications || []),
-    ];
-    writeDemoDb(db);
-  } catch {
-    /* notifications are best effort */
-  }
-}
-
-/** Replace the text of the student notifications created with this `ref`. */
-export function updateStudentNotificationsByRef(ref, message) {
-  const db = readDemoDb();
-  let changed = false;
-  (db.notifications || []).forEach((item) => {
-    if (item.ref === ref && item.message !== message) {
-      item.message = message;
-      changed = true;
-    }
-  });
-  if (changed) writeDemoDb(db);
-}
-
-export function markStudentFormsApproved(studentId) {
-  const all = readForms();
-  const id = String(studentId || "");
-  Object.keys(all).forEach((key) => {
-    if (key === id || key.startsWith(`${id}:`)) all[key] = { ...all[key], status: "approved" };
-  });
-  writeForms(all);
 }

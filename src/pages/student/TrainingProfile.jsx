@@ -8,7 +8,6 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
-  ClipboardList,
   Clock3,
   Download,
   FileText,
@@ -29,55 +28,23 @@ import Sidebar from "../../components/student/Sidebar";
 import WithdrawTraining from "../../components/student/WithdrawTraining";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCoursePlan } from "./trainingCoursePlan";
-import { evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
-import { pushRoleNotification } from "../../services/roleNotifications";
+import { FORMS_EVENT, evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
+import {
+  getStudentExternalTrainingRequest,
+  removeStudentForm,
+  submitStudentForm,
+} from "../../services/externalTrainingRequestsStore";
 import { downloadEvaluationForm, printEvaluationForm } from "../../services/evaluationFormTemplate";
 import { getActiveStudentId } from "../../services/studentTrainingEligibility";
 import { useApi } from "../../api/useApi";
-import { fetchCurrentTraining, fetchMyApplication, fetchProfile, uploadApplicationDocument } from "../../api/student";
-import { readJson, writeJson } from "../../services/storage";
+import { fetchCurrentTraining, fetchMyApplication, fetchProfile } from "../../api/student";
+import { readJson } from "../../services/storage";
 
 const QUESTIONNAIRE_KEY = "cis-student-training-questionnaire-v1";
-const REPORTS_KEY = "cis-student-training-reports-v1";
-
-const demoReports = [
-  {
-    id: "weekly-1",
-    title: "التقرير الأسبوعي 1",
-    from: "2026/12/15",
-    to: "2026/12/21",
-    submitted: "2026/12/21",
-    hours: 20,
-    status: "approved",
-    tasks:
-      "تعرفت على بيئة العمل وأدوات الفريق، وراجعت متطلبات النظام مع المشرف. شاركت في إعداد مخطط قاعدة البيانات وتوثيق الجداول والعلاقات بينها، وتدرّبت على كتابة استعلامات استخراج البيانات واختبار نتائجها.",
-    file: "التقرير_الأسبوعي_1.pdf",
-    size: "1.4 MB",
-    review: "تم اعتماد التقرير الأسبوعي. استمر في توثيق المهام والمهارات المكتسبة في التقارير القادمة.",
-  },
-];
-
-const statusLabel = {
-  approved: "معتمد",
-  pending: "بانتظار المراجعة",
-  revision: "مطلوب تعديل",
-};
 
 function getQuestionnaire(studentId) {
   const all = readJson(QUESTIONNAIRE_KEY, {});
   return all[String(studentId)] || null;
-}
-
-function saveQuestionnaire(studentId, value) {
-  const all = readJson(QUESTIONNAIRE_KEY, {});
-  if (value) all[String(studentId)] = value;
-  else delete all[String(studentId)];
-  return writeJson(QUESTIONNAIRE_KEY, all);
-}
-
-function getReports(studentId) {
-  const all = readJson(REPORTS_KEY, {});
-  return Array.isArray(all[String(studentId)]) ? all[String(studentId)] : demoReports;
 }
 
 function InfoField({ label, value }) {
@@ -86,21 +53,6 @@ function InfoField({ label, value }) {
       <p className="mb-2 text-[11px] text-[#7A8494]">{label}</p>
       <p className="break-words text-[13px] font-semibold leading-6 text-[#172033]">{value || "—"}</p>
     </div>
-  );
-}
-
-function StatusPill({ status }) {
-  const styles =
-    status === "approved"
-      ? "bg-emerald-100 text-emerald-700"
-      : status === "revision"
-        ? "bg-rose-100 text-rose-700"
-        : "bg-amber-100 text-amber-700";
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${styles}`}>
-      {status === "approved" && <Check size={13} />}
-      {statusLabel[status] || status}
-    </span>
   );
 }
 
@@ -190,8 +142,6 @@ export default function TrainingProfile() {
   const formsKey = formOwner(studentId, activeCourse);
   const query = new URLSearchParams(location.search);
   const requestedTab = query.get("tab");
-  const reportId = query.get("report");
-  const isReportDetail = Boolean(reportId) && !query.get("mode");
 
   const [activeTab, setActiveTab] = useState(requestedTab === "evaluation" ? "evaluation" : "questionnaire");
   const [questionnaire, setQuestionnaire] = useState(() => getQuestionnaire(formsKey));
@@ -200,12 +150,21 @@ export default function TrainingProfile() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const fileInput = useRef(null);
-  const reports = getReports(studentId);
-  const currentReport = reports.find((row) => String(row.id) === String(reportId));
 
+  // The supervisor may return or approve a form while the page is open.
+  const [formsVersion, setFormsVersion] = useState(0);
+  useEffect(() => {
+    const refresh = () => setFormsVersion((n) => n + 1);
+    window.addEventListener(FORMS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(FORMS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
   useEffect(() => {
     setQuestionnaire(getQuestionnaire(formsKey));
-  }, [formsKey]);
+  }, [formsKey, formsVersion]);
 
   useEffect(() => {
     if (requestedTab === "evaluation" || requestedTab === "questionnaire") {
@@ -297,18 +256,6 @@ export default function TrainingProfile() {
     setError("");
   };
 
-  const readDataUrl = (file) =>
-    new Promise((resolve) => {
-      if (file.size > 3 * 1024 * 1024) {
-        resolve("");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => resolve("");
-      reader.readAsDataURL(file);
-    });
-
   const validateForm = (file) => {
     const extension = file.name.split(".").pop()?.toLowerCase();
     if (extension !== "pdf") return "يرجى اختيار الاستمارة الموقّعة بصيغة PDF فقط.";
@@ -362,7 +309,7 @@ export default function TrainingProfile() {
       next[code] = getQuestionnaire(`${formsKey}:${code}`);
     });
     setStageForms(next);
-  }, [formsKey, plan.stages?.length]);
+  }, [formsKey, plan.stages?.length, formsVersion]);
   // Once an evaluation form is sent the training is being graded, so leaving it is closed.
   const canLeave =
     Boolean(training) &&
@@ -372,6 +319,7 @@ export default function TrainingProfile() {
     !(isExternal && (questionnaire || Object.values(stageForms).some(Boolean)));
   const stageInput = useRef(null);
   const [stageTarget, setStageTarget] = useState("");
+  const requestId = () => getStudentExternalTrainingRequest(studentId, activeCourse)?.id;
   const uploadStage = async (file) => {
     setError("");
     setNotice("");
@@ -381,20 +329,12 @@ export default function TrainingProfile() {
       setError(problem);
       return;
     }
-    const saved = {
-      name: file.name,
-      size: file.size,
-      sizeLabel: formatSize(file.size),
-      uploadedAt: new Date().toISOString(),
-      status: "uploaded",
-      dataUrl: await readDataUrl(file),
-    };
-    if (!saveQuestionnaire(`${formsKey}:${stageTarget}`, saved)) {
-      setError("تعذر حفظ الاستمارة في المتصفح.");
-      return;
+    try {
+      await submitStudentForm(requestId(), file, stageTarget);
+      setNotice(`تم رفع استمارة ${stageTarget} وهي بانتظار مراجعة المشرف.`);
+    } catch (err) {
+      setError(err.message);
     }
-    setStageForms((current) => ({ ...current, [stageTarget]: saved }));
-    setNotice(`تم رفع استمارة ${stageTarget} وهي بانتظار مراجعة المشرف.`);
   };
   const stageResult = (code) => {
     const entry = evaluation?.stages?.[code] || evaluation?.[code];
@@ -435,29 +375,7 @@ export default function TrainingProfile() {
     setError("");
     setNotice("");
     try {
-      if (training?.applicationId) {
-        await uploadApplicationDocument(training.applicationId, "استمارة التدريب", selectedFile);
-      }
-      const saved = {
-        name: selectedFile.name,
-        size: selectedFile.size,
-        sizeLabel: formatSize(selectedFile.size),
-        uploadedAt: new Date().toISOString(),
-        status: "uploaded",
-        dataUrl: await readDataUrl(selectedFile),
-      };
-      if (!saveQuestionnaire(formsKey, saved)) {
-        throw new Error("تعذر حفظ بيانات الاستمارة في المتصفح.");
-      }
-      setQuestionnaire(saved);
-      if (training?.isExternal)
-        pushRoleNotification({
-          audience: "admin",
-          kind: "form",
-          title: "رفع طالب استمارة تقييم",
-          message: `${profile?.full_name || "طالب"} — تدريب خارجي لدى ${organization}. راجع الاستمارة وقيّم الطالب.`,
-          target: "/admin/incoming-forms",
-        });
+      await submitStudentForm(requestId(), selectedFile);
       setSelectedFile(null);
       if (fileInput.current) fileInput.current.value = "";
       setNotice("تم رفع الاستمارة بنجاح.");
@@ -468,28 +386,20 @@ export default function TrainingProfile() {
     }
   };
 
-  const removeQuestionnaire = () => {
-    if (!saveQuestionnaire(formsKey, null)) {
-      setError("تعذر حذف بيانات الملف.");
-      return;
-    }
-    setQuestionnaire(null);
-    setSelectedFile(null);
-    setNotice("تم حذف الاستمارة من قائمة الملفات.");
+  const removeQuestionnaire = async () => {
+    setUploading(true);
+    setNotice("");
     setError("");
+    try {
+      await removeStudentForm(requestId());
+      setSelectedFile(null);
+      setNotice("تم حذف الاستمارة من قائمة الملفات.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
   };
-
-  const downloadReport = (report) => {
-    const content = `${report.title}\nالفترة: ${report.from} - ${report.to}\nالساعات المنجزة: ${report.hours}\n\nالمهام والمهارات المكتسبة:\n${report.tasks}`;
-    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = (report.file || `${report.title}.txt`).replace(/\.pdf$/i, ".txt");
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const backToTraining = () => navigate("/student/training-profile?tab=questionnaire");
 
   return (
     <div dir="rtl" className="flex h-dvh w-full overflow-hidden bg-[#F8FAFC] font-['Cairo'] text-[#172033]">
@@ -510,92 +420,23 @@ export default function TrainingProfile() {
                 الرئيسية
               </button>
               <span className="text-[#94A3B8]">›</span>
-              {isReportDetail ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={backToTraining}
-                    className="cursor-pointer border-0 bg-transparent p-0 text-[#64748B] hover:text-[#103B9B]"
-                  >
-                    تدريبي
-                  </button>
-                  <span className="text-[#94A3B8]">›</span>
-                  <span className="font-bold text-[#103B9B]">التقارير</span>
-                </>
-              ) : (
-                <span className="font-bold text-[#103B9B]">تدريبي</span>
-              )}
+              <span className="font-bold text-[#103B9B]">تدريبي</span>
             </nav>
 
             <header className="mb-5 text-right">
               <h1 className="font-bold m-0 text-[24px] font-bold leading-[1.4] text-[#172033] sm:text-[28px]">
-                {isReportDetail ? "تفاصيل التقرير" : "تدريبي"}
+                تدريبي
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
-                {isReportDetail && currentReport
-                  ? `${currentReport.title} · ${organization}`
-                  : training && !training.isExternal && !isWorkshop && !notStarted
-                    ? tx("تابع تدريبك وتقييمك في مكان واحد")
-                    : isWorkshop || notStarted
-                      ? "تابع حضورك وتقاريرك وتقييمك في مكان واحد"
-                      : "تابع حضورك ورفع استمارتك وتقييمك في مكان واحد"}
+                {training && !training.isExternal && !isWorkshop && !notStarted
+                  ? tx("تابع تدريبك وتقييمك في مكان واحد")
+                  : isWorkshop || notStarted
+                    ? "تابع حضورك وتقاريرك وتقييمك في مكان واحد"
+                    : "تابع حضورك ورفع استمارتك وتقييمك في مكان واحد"}
               </p>
             </header>
 
-            {isReportDetail ? (
-              <section className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                {!currentReport ? (
-                  <p className="text-sm text-[#64748B]">التقرير غير موجود.</p>
-                ) : (
-                  <>
-                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="text-[18px] font-bold text-[#172033]">{currentReport.title}</h2>
-                      <StatusPill status={currentReport.status} />
-                    </div>
-                    <div className="grid gap-5 sm:grid-cols-3">
-                      <InfoField
-                        label={tx("الفترة التدريبية")}
-                        value={`${formatDate(currentReport.from)} – ${formatDate(currentReport.to)}`}
-                      />
-                      <InfoField label="الساعات المنجزة" value={`${currentReport.hours} ساعة`} />
-                      <InfoField label="تاريخ التسليم" value={formatDate(currentReport.submitted)} />
-                    </div>
-                    <h3 className="mt-8 text-[14px] font-bold text-[#172033]">المهام والمهارات المكتسبة</h3>
-                    <p className="mt-4 text-[13px] leading-8 text-[#64748B]">{currentReport.tasks}</p>
-                    <h3 className="mt-8 text-[14px] font-bold text-[#172033]">المرفقات</h3>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E8EDF4] bg-[#F8FAFC] p-4">
-                      <span className="text-[12px] text-[#103B9B]">
-                        <span dir="auto">{currentReport.file || "لا يوجد مرفق"}</span>{" "}
-                        <span className="text-[#94A3B8]">· {currentReport.size || "—"} · pdf</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => downloadReport(currentReport)}
-                        className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
-                      >
-                        <Download size={15} />
-                        تحميل المرفق
-                      </button>
-                    </div>
-                    {currentReport.review && (
-                      <div className="mt-6 rounded-lg bg-[#D5F8E8] p-5 text-[#087B56]">
-                        <h3 className="text-[13px] font-bold">مراجعة المشرف</h3>
-                        <p className="mt-2 text-[12px] leading-7">{currentReport.review}</p>
-                      </div>
-                    )}
-                    <div className="mt-6 flex justify-start">
-                      <button
-                        type="button"
-                        onClick={backToTraining}
-                        className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCE3ED] bg-white px-5 text-[12px] font-bold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
-                      >
-                        العودة إلى التقارير
-                      </button>
-                    </div>
-                  </>
-                )}
-              </section>
-            ) : !training && (applicationState.loading || liveState.loading) ? (
+            {!training && (applicationState.loading || liveState.loading) ? (
               <section
                 className="min-h-[360px] animate-pulse rounded-xl border border-[#E1E6ED] bg-white"
                 aria-busy="true"
@@ -1080,12 +921,13 @@ export default function TrainingProfile() {
                                         </p>
                                       )}
                                       <p className="mt-1 text-[11px] text-[#8993A2]">
-                                        {formatSize(questionnaire.size) || questionnaire.sizeLabel}
+                                        {formatSize(questionnaire.size)}
                                       </p>
                                     </div>
                                   </div>
                                   <button
                                     type="button"
+                                    disabled={uploading}
                                     onClick={removeQuestionnaire}
                                     aria-label="حذف الاستمارة"
                                     className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"

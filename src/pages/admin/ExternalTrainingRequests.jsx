@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import { FileText, Eye, CheckCircle2, XCircle, Clock3, RefreshCw, Download, X, AlertTriangle } from "lucide-react";
+import { FileLink } from "../../components/shared/StoredFile";
+import { useOneAtATime } from "../../utils/useOneAtATime";
+import { FileText, Eye, CheckCircle2, XCircle, Clock3, RefreshCw, Download, X } from "lucide-react";
 import {
   courseOfRequest,
   getExternalTrainingRequests,
@@ -103,14 +105,15 @@ export default function ExternalTrainingRequests() {
     });
   }, [requests, filter, search]);
 
-  const act = (status) => {
+  const [saving, once] = useOneAtATime();
+  const act = async (status) => {
     if (!selected) return;
     if (["rejected", "needs_changes"].includes(status) && !note.trim()) {
       setError("يرجى كتابة سبب القرار ليظهر للطالب.");
       return;
     }
     try {
-      const updated = updateExternalTrainingRequest(selected.id, status, note.trim());
+      const updated = await updateExternalTrainingRequest(selected.id, status, note.trim());
       setSelected(null);
       setDone({
         status,
@@ -279,23 +282,6 @@ export default function ExternalTrainingRequests() {
                   <p className="mt-2 whitespace-pre-wrap text-[12px] leading-6 text-[#64748B]">{selected.notes}</p>
                 </div>
               )}
-              {/* Older proposals carry the stamped questionnaire; the form no longer asks for it. */}
-              {selected.questionnaire?.dataUrl && (
-                <div className="rounded-lg border border-[#E0E7F2] p-4">
-                  <h3 className="mb-3 flex items-center gap-2 text-[12px] font-bold text-[#172033]">
-                    <FileText size={16} /> الاستبيان المختوم
-                  </h3>
-                  <a
-                    href={selected.questionnaire.dataUrl}
-                    download={selected.questionnaire.name}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#EEF3FF] px-4 py-2 text-[11px] font-semibold text-[#103B9B]"
-                  >
-                    <Download size={15} /> {selected.questionnaire.name}
-                  </a>
-                </div>
-              )}
               <div>
                 <label className="mb-2 block text-[12px] font-semibold text-[#172033]">
                   ملاحظة الإدارة / سبب الرفض
@@ -351,16 +337,13 @@ export default function ExternalTrainingRequests() {
                                       : "بانتظار المراجعة"}
                                 </span>
                               </span>
-                              {form.dataUrl ? (
-                                <a
-                                  href={form.dataUrl}
-                                  download={form.name}
-                                  target="_blank"
-                                  rel="noreferrer"
+                              {form.path ? (
+                                <FileLink
+                                  path={form.path}
                                   className="inline-flex items-center gap-1 rounded-lg bg-[#EEF3FF] px-3 py-1.5 text-[11px] font-semibold text-[#103B9B]"
                                 >
                                   <Download size={13} /> عرض الاستمارة
-                                </a>
+                                </FileLink>
                               ) : (
                                 <span className="text-[11px] text-[#94A3B8]">الملف غير متاح للعرض</span>
                               )}
@@ -422,38 +405,38 @@ export default function ExternalTrainingRequests() {
                 <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
                   <button
                     type="button"
-                    onClick={() => act("under_review")}
+                    disabled={saving}
+                    onClick={() => once(() => act("under_review"))}
                     className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#103B9B] px-4 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
                   >
                     <Clock3 size={14} /> قيد المراجعة
                   </button>
                   <button
                     type="button"
-                    onClick={() => act("needs_changes")}
+                    disabled={saving}
+                    onClick={() => once(() => act("needs_changes"))}
                     className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#B45309] px-4 text-[11px] font-semibold text-[#B45309] hover:bg-[#FFF7ED]"
                   >
                     إعادة للطالب للتعديل
                   </button>
                   <button
                     type="button"
-                    onClick={() => act("approved")}
+                    disabled={saving}
+                    onClick={() => once(() => act("approved"))}
                     className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#07865B] px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"
                   >
                     <CheckCircle2 size={14} /> {selected.kind === "workshop" ? "اعتماد الورشة" : "اعتماد التدريب"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => act("rejected")}
+                    disabled={saving}
+                    onClick={() => once(() => act("rejected"))}
                     className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#B91C1C] px-4 text-[11px] font-semibold text-white hover:bg-[#991B1B]"
                   >
                     <XCircle size={14} /> رفض الطلب
                   </button>
                 </div>
               )}
-              <p className="flex items-start gap-2 text-[11px] leading-5 text-[#94A3B8]">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> اعتماد الطلب هنا تجريبي محلياً. الربط الفعلي مع
-                حسابات الإدارة والطالب يحتاج نقطة API من الباك إند.
-              </p>
             </div>
           </section>
         </div>

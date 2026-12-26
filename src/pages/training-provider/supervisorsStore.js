@@ -1,25 +1,22 @@
+import { refreshAfterSaving } from "../../api/accountSync";
 import { readDemoDb } from "../../api/demoMode";
-import { getCurrentProviderOpportunities } from "./opportunitiesStore.js";
+import { must, supabase } from "../../api/supabase";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization.js";
 import { canonicalSpecialty, PROVIDER_SPECIALTIES, sameSpecialty } from "../../constants/providerSpecialties.js";
 import { emailError, mobileError, sanitizeMobile } from "../../utils/formValidation.js";
-import { STORAGE_FULL_MESSAGE, isList, readJson, writeJson } from "../../services/storage";
+import { isList, readJson, replaceJson } from "../../services/storage";
 
 const KEY = "cis-provider-supervisors-v1";
 const EVENT = "cis-provider-supervisors-updated";
 const hasWindow = () => typeof window !== "undefined";
-// Older records may spell a specialty differently or carry a removed active/inactive status.
-const normalizeRow = ({ status: _status, ...row }) => ({ ...row, department: canonicalSpecialty(row.department) });
-const readAllSupervisors = () => readJson(KEY, [], { accept: isList });
-function getAllSupervisors() {
-  return readAllSupervisors().map(normalizeRow);
-}
+const getAllSupervisors = () => readJson(KEY, [], { accept: isList });
+
+/** Replace this browser's copy with the database's rows (api/accountSync.js). */
+export const setSupervisors = (rows) => replaceJson(KEY, rows, { events: [EVENT] });
+
 export function getSupervisors() {
   const active = String(getActiveProviderOrganizationId());
   return getAllSupervisors().filter((row) => String(row.organizationId ?? "1") === active);
-}
-function commit(rows) {
-  return writeJson(KEY, rows, { events: [EVENT] }) ? { ok: true } : { ok: false, message: STORAGE_FULL_MESSAGE };
 }
 export function subscribeSupervisors(fn) {
   if (!hasWindow()) return () => {};
@@ -70,21 +67,6 @@ export function currentTrainees() {
   });
 }
 
-export function superviseesFor(supervisor) {
-  return currentTrainees().filter((t) => t.supervisor === supervisor.name);
-}
-export function vacanciesFor(supervisor) {
-  return getCurrentProviderOpportunities().filter((o) => o.supervisor === supervisor.name);
-}
-export function supervisorWorkload(supervisor) {
-  const trainees = superviseesFor(supervisor).filter((t) => t.status !== "completed");
-  return {
-    trainees,
-    opportunities: vacanciesFor(supervisor),
-    count: trainees.length,
-    capacity: Number(supervisor.capacity) || 0,
-  };
-}
 export function validateSupervisor(data, existingId = null) {
   const errors = {};
   ["name", "title", "department"].forEach((k) => {
@@ -104,16 +86,6 @@ export function validateSupervisor(data, existingId = null) {
     errors.email = "البريد الإلكتروني مستخدم لمشرف آخر";
   if (!errors.phone && other.some((s) => sanitizeMobile(s.phone) === sanitizeMobile(data.phone)))
     errors.phone = "رقم الجوال مستخدم لمشرف آخر";
-  if (existingId) {
-    const current = getSupervisors().find((s) => s.id === existingId);
-    if (current) {
-      const attached = supervisorWorkload(current);
-      if (Number(data.capacity) < attached.count)
-        errors.capacity = `الحد الأدنى ${attached.count} لوجود متدربين حاليين`;
-      if (current.name !== data.name.trim() && (attached.count > 0 || attached.opportunities.length > 0))
-        errors.name = "لا يمكن تغيير اسم مشرف مرتبط بفرص أو متدربين قبل ربط المعرّفات الدائمة";
-    }
-  }
   return errors;
 }
 const isLinkedTo = (supervisor, id, name) => (id ? String(id) === String(supervisor.id) : name === supervisor.name);
@@ -134,28 +106,38 @@ export function supervisorDeleteProblem(supervisor) {
   return titles.length ? `المشرف محدد في: ${titles.join("، ")}. اختر مشرفاً آخر لها أو أغلق التقديم عليها أولاً.` : "";
 }
 
-export function deleteSupervisor(id) {
-  const supervisor = getSupervisors().find((s) => s.id === id);
+export async function deleteSupervisor(id) {
+  const supervisor = getSupervisorById(id);
   if (!supervisor) return { ok: false, message: "المشرف غير موجود" };
   const problem = supervisorDeleteProblem(supervisor);
   if (problem) return { ok: false, message: problem };
-  return commit(getAllSupervisors().filter((s) => s.id !== id));
+  return commit(supabase.from("field_supervisors").delete().eq("id", id));
 }
-export function saveSupervisor(data, existingId = null) {
+
+export async function saveSupervisor(data, existingId = null) {
   const errors = validateSupervisor(data, existingId);
   if (Object.keys(errors).length) return { ok: false, errors };
-  const allRows = getAllSupervisors();
-  const rows = getSupervisors();
-  if (existingId && !rows.some((s) => s.id === existingId)) return { ok: false, message: "المشرف غير موجود" };
-  const record = {
-    id: existingId || `sup-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    organizationId: String(getActiveProviderOrganizationId()),
+  const row = {
     name: data.name.trim(),
     title: data.title.trim(),
-    department: canonicalSpecialty(data.department),
-    capacity: Number(data.capacity),
+    specialization: canonicalSpecialty(data.department),
     email: data.email.trim().toLowerCase(),
     phone: sanitizeMobile(data.phone),
   };
-  return commit(existingId ? allRows.map((s) => (s.id === existingId ? record : s)) : [...allRows, record]);
+  const table = supabase.from("field_supervisors");
+  return commit(
+    existingId
+      ? table.update(row).eq("id", existingId)
+      : table.insert({ ...row, organization_id: Number(getActiveProviderOrganizationId()) }),
+  );
+}
+
+async function commit(change) {
+  try {
+    await must(change);
+  } catch (error) {
+    return { ok: false, message: error.message };
+  }
+  await refreshAfterSaving();
+  return { ok: true };
 }

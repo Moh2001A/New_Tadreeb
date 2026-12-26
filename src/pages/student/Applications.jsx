@@ -346,11 +346,11 @@ export default function Applications() {
 
                 <div className="grid grid-cols-1 gap-x-8 gap-y-6 py-1 sm:grid-cols-3">
                   <Detail label="جهة التدريب" value={application.organizationName} />
-                  <Detail label="التخصص" value={application.specialization || "برمجيات وقواعد بيانات"} />
+                  <Detail label="التخصص" value={application.specialization || "—"} />
                   <Detail label={tx("ساعات التدريب")} value={typeof hours === "number" ? `${hours} ساعة` : hours} />
                   <Detail label="تاريخ التقديم" value={formatDate(submitted)} />
                   <Detail label={tx("بداية التدريب")} value={startDate ? formatDate(startDate) : "تُحدد عند القبول"} />
-                  <Detail label="الموقع" value={application.location || "غزة - الرمال"} />
+                  <Detail label="الموقع" value={application.location || "غير محدد"} />
                 </div>
 
                 <div className="mt-6 flex items-center justify-start gap-2 border-t border-[#E2E8F0] pt-5 sm:flex-wrap sm:gap-3 max-sm:[&>button]:flex-auto max-sm:[&>button]:justify-center max-sm:[&>button]:gap-1 max-sm:[&>button]:whitespace-nowrap max-sm:[&>button]:px-1.5 max-sm:[&>button]:text-[12px]">

@@ -1,24 +1,24 @@
+import { refreshAfterSaving } from "../api/accountSync";
 import { readDemoDb } from "../api/demoMode";
-import { sameSpecialty } from "../constants/providerSpecialties";
+import { must, supabase } from "../api/supabase";
+import { canonicalSpecialty, sameSpecialty } from "../constants/providerSpecialties";
 import { kindOf } from "../constants/trainingKinds";
 import { getExternalTrainingRequests } from "./externalTrainingRequestsStore";
-import { isList, readJson, writeJson } from "./storage";
+import { isList, readJson, replaceJson } from "./storage";
 
 // Organizations a student can contact when no published opportunity suits them. They come from:
 //   "admin":   added by the supervisor,
 //   "student": written by a student in an external proposal.
-// The supervisor controls what students see: a student's organization is not stored here (and not shown)
+// The supervisor controls what students see: a student's organization is not in this list (and not shown)
 // until the supervisor shows it. Until then it is read from the proposal itself.
 const STORAGE_KEY = "tadreeb-suggested-organizations-v1";
-// Proposals whose organization the supervisor already decided on, so it does not wait again.
-const SETTLED_KEY = "tadreeb-suggested-settled-v1";
 export const SUGGESTED_ORGANIZATIONS_EVENT = "tadreeb-suggested-organizations-updated";
 
-const events = [SUGGESTED_ORGANIZATIONS_EVENT];
 const readAll = () => readJson(STORAGE_KEY, [], { accept: isList });
-const writeAll = (items) => writeJson(STORAGE_KEY, items, { events, required: true });
-const readSettled = () => readJson(SETTLED_KEY, [], { accept: isList });
-const settle = (keys) => writeJson(SETTLED_KEY, [...new Set([...readSettled(), ...keys])], { events, required: true });
+
+/** Replace this browser's copy with the database's rows (api/accountSync.js). */
+export const setSuggestedOrganizations = (items) =>
+  replaceJson(STORAGE_KEY, items, { events: [SUGGESTED_ORGANIZATIONS_EVENT] });
 
 // The same organization written with small spelling differences counts as one.
 const nameKey = (name) =>
@@ -31,8 +31,6 @@ const nameKey = (name) =>
     .trim()
     .toLowerCase();
 const sameName = (a, b) => nameKey(a) === nameKey(b);
-// A proposal sent again with another organization is a new decision, so the name is part of the key.
-const proposalKey = (request) => `${request.id}|${nameKey(request.organizationName)}`;
 
 const suits = (item, kind, specialization) =>
   item.offers.includes(kind) &&
@@ -42,11 +40,10 @@ const suits = (item, kind, specialization) =>
 /** Organizations from the students' proposals that still wait for the supervisor, one entry per organization. */
 function pendingSuggestions() {
   const stored = readAll();
-  const settled = new Set(readSettled());
   const groups = new Map();
   for (const request of getExternalTrainingRequests()) {
     const key = nameKey(request.organizationName);
-    if (!key || request.status === "rejected" || settled.has(proposalKey(request))) continue;
+    if (!key || request.status === "rejected" || request.suggestionSettled) continue;
     const kind = kindOf(request);
     const known = stored.find((item) => sameName(item.name, request.organizationName));
     if (known && suits(known, kind, request.specialization)) continue;
@@ -77,7 +74,7 @@ function pendingSuggestions() {
     if (request.specialization && !item.specializations.some((x) => sameSpecialty(x, request.specialization)))
       item.specializations.push(request.specialization);
     if (request.studentName && !item.students.includes(request.studentName)) item.students.push(request.studentName);
-    item.proposals.push(proposalKey(request));
+    item.proposals.push(request.number);
     groups.set(key, item);
   }
   return [...groups.values()];
@@ -91,76 +88,71 @@ export const getSuggestedOrganizations = () => [
   ...readAll().map((item) => ({ ...item, state: item.hidden ? "hidden" : "shown" })),
 ];
 
-const newRecord = ({ name, type, location, phone, contactPerson, field, note, offers, specializations, source }) => ({
-  id: `SUG-${Date.now()}`,
-  name,
-  type,
-  location,
-  phone,
-  contactPerson,
-  field,
-  note,
-  offers,
-  specializations,
-  source: source || "admin",
-  hidden: false,
-  createdAt: new Date().toISOString(),
+const table = () => supabase.from("suggested_organizations");
+const toRow = (item) => ({
+  name: item.name,
+  type: item.type,
+  location: item.location,
+  phone: item.phone,
+  contact_person: item.contactPerson,
+  field: item.field,
+  note: item.note,
+  offers: item.offers,
+  specializations: item.specializations.map(canonicalSpecialty),
+  hidden: Boolean(item.hidden),
 });
 
+/** Saves the change, marks the proposals behind it as decided, then refreshes the page. */
+async function save(change, proposals = []) {
+  if (change) await must(change);
+  if (proposals.length) await must(supabase.rpc("settle_suggestions", { p_requests: proposals }));
+  await refreshAfterSaving();
+}
+
 /** Add or edit an organization from the supervisor's form. A student's organization is shown once saved. */
-export function saveSuggestedOrganization(data) {
+export async function saveSuggestedOrganization(data) {
   const items = readAll();
   if (items.some((item) => item.id !== data.id && sameName(item.name, data.name)))
     throw new Error("هذه الجهة موجودة في الجهات المقترحة.");
-  const current = items.find((item) => item.id === data.id);
-  const { state, ...fields } = data;
-  void state;
-  if (current) writeAll(items.map((item) => (item === current ? { ...current, ...fields } : item)));
-  else writeAll([newRecord(data), ...items]);
+  const known = items.some((item) => item.id === data.id);
   // The supervisor may have corrected the name or the specialties: the proposals behind it are settled.
-  if (data.proposals) settle(data.proposals);
+  await save(
+    known
+      ? table().update(toRow(data)).eq("id", data.id)
+      : table().insert({ ...toRow(data), source: data.source || "admin" }),
+    data.proposals,
+  );
 }
 
 /** Show an organization to the students. */
-export function showSuggestedOrganization(item) {
-  const items = readAll();
-  if (item.state !== "pending") {
-    writeAll(items.map((row) => (row.id === item.id ? { ...row, hidden: false } : row)));
-    return;
-  }
-  settle(item.proposals);
-  const known = items.find((row) => row.id === item.knownId);
-  if (!known) {
-    writeAll([newRecord(item), ...items]);
-    return;
-  }
-  known.hidden = false;
-  known.offers = [...new Set([...known.offers, ...item.offers])];
-  if (known.specializations.length)
-    known.specializations.push(
-      ...item.specializations.filter((x) => !known.specializations.some((y) => sameSpecialty(x, y))),
-    );
-  known.phone ||= item.phone;
-  known.contactPerson ||= item.contactPerson;
-  writeAll(items);
+export async function showSuggestedOrganization(item) {
+  if (item.state !== "pending") return save(table().update({ hidden: false }).eq("id", item.id));
+  const known = readAll().find((row) => row.id === item.knownId);
+  if (!known) return save(table().insert({ ...toRow(item), source: "student" }), item.proposals);
+  const added = item.specializations.filter((x) => !known.specializations.some((y) => sameSpecialty(x, y)));
+  const next = {
+    ...known,
+    hidden: false,
+    offers: [...new Set([...known.offers, ...item.offers])],
+    // An empty list already means every specialty.
+    specializations: known.specializations.length ? [...known.specializations, ...added] : [],
+    phone: known.phone || item.phone,
+    contactPerson: known.contactPerson || item.contactPerson,
+  };
+  return save(table().update(toRow(next)).eq("id", known.id), item.proposals);
 }
 
-export function hideSuggestedOrganization(id) {
-  writeAll(readAll().map((item) => (item.id === id ? { ...item, hidden: true } : item)));
-}
+export const hideSuggestedOrganization = (id) => save(table().update({ hidden: true }).eq("id", id));
 
 /** Delete an organization. The students' proposals themselves are not touched. */
-export function deleteSuggestedOrganization(item) {
-  if (item.state === "pending") {
-    settle(item.proposals);
-    return;
-  }
-  settle(
+export async function deleteSuggestedOrganization(item) {
+  if (item.state === "pending") return save(null, item.proposals);
+  return save(
+    table().delete().eq("id", item.id),
     getExternalTrainingRequests()
       .filter((request) => sameName(request.organizationName, item.name))
-      .map(proposalKey),
+      .map((request) => request.number),
   );
-  writeAll(readAll().filter((row) => row.id !== item.id));
 }
 
 /** The cards a student sees for one kind (training or workshop) in the student's specialty. */

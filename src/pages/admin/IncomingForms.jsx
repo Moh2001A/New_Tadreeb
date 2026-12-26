@@ -14,12 +14,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
-import {
-  completeTraining,
-  getEvaluationFormRows,
-  returnForm,
-  updateEvaluation,
-} from "../../services/externalFormsQueue";
+import { getEvaluationFormRows, gradeTraining, returnForm } from "../../services/externalFormsQueue";
+import { FileLink } from "../../components/shared/StoredFile";
+import { useOneAtATime } from "../../utils/useOneAtATime";
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import EvaluationForm from "../../components/shared/EvaluationForm";
 import { evaluationPassed, FORMS_EVENT, localDate } from "../../services/trainingEvaluation";
@@ -65,6 +62,7 @@ export default function IncomingForms() {
   const [mode, setMode] = useState(""); // "" | "return" | "edit"
   const [reason, setReason] = useState("");
   const refresh = () => setRows(getEvaluationFormRows());
+  const [saving, once] = useOneAtATime();
 
   useEffect(() => {
     refresh();
@@ -94,9 +92,9 @@ export default function IncomingForms() {
     );
   }, [rows, filter, search]);
 
-  const run = (action, message) => {
+  const save = async (action, message) => {
     try {
-      action();
+      await action();
       setError("");
       setMode("");
       setReason("");
@@ -106,14 +104,15 @@ export default function IncomingForms() {
       setError(err.message || "تعذر حفظ العملية.");
     }
   };
+  const run = (action, message) => once(() => save(action, message));
   const finish = (evaluation) =>
     run(
-      () => completeTraining(row, evaluation),
+      () => gradeTraining(row, evaluation),
       evaluationPassed(evaluation)
         ? "تم اعتماد النتيجة وإنهاء التدريب، وصدرت شهادة الطالب، ووصله إشعار."
         : "تم اعتماد النتيجة وإنهاء التدريب. الطالب لم يجتز التقييم، ووصله إشعار.",
     );
-  const editResult = (evaluation) => run(() => updateEvaluation(row, evaluation), "تم تعديل النتيجة وإشعار الطالب.");
+  const editResult = (evaluation) => run(() => gradeTraining(row, evaluation), "تم تعديل النتيجة وإشعار الطالب.");
   const sendBack = () => {
     if (reason.trim().length < 5) {
       setError("اكتب سبب إعادة الاستمارة بوضوح (5 أحرف على الأقل).");
@@ -221,16 +220,13 @@ export default function IncomingForms() {
                             </span>
                           )}
                         </span>
-                        {f.dataUrl ? (
-                          <a
-                            href={f.dataUrl}
-                            download={f.name}
-                            target="_blank"
-                            rel="noreferrer"
+                        {f.path ? (
+                          <FileLink
+                            path={f.path}
                             className="inline-flex items-center gap-1 rounded-lg bg-[#EEF3FF] px-3 py-1.5 font-semibold text-[#103B9B]"
                           >
                             <Download size={13} /> عرض الاستمارة
-                          </a>
+                          </FileLink>
                         ) : (
                           <span className="text-slate-400">الملف غير متاح للعرض</span>
                         )}
@@ -360,7 +356,11 @@ export default function IncomingForms() {
                       />
                     </label>
                     <div className="flex flex-wrap gap-2">
-                      <button className={`${button} border-orange-600 bg-orange-600 text-white`} onClick={sendBack}>
+                      <button
+                        className={`${button} border-orange-600 bg-orange-600 text-white`}
+                        disabled={saving}
+                        onClick={sendBack}
+                      >
                         <RotateCcw size={14} />{" "}
                         {row.kind === "internal" ? "تأكيد الإعادة لجهة التدريب" : "تأكيد الإعادة للطالب"}
                       </button>

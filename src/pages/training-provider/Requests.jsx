@@ -13,21 +13,26 @@ import {
   control,
   panel,
 } from "./ProviderPageUI";
-import { readDemoDb, writeDemoDb } from "../../api/demoMode";
+import { readDemoDb } from "../../api/demoMode";
 import { getActiveProviderOrganizationId } from "../../services/providerOrganization";
 import { getSupervisorById, getSupervisorsForSpecialty } from "./supervisorsStore";
 import { useNavigate } from "react-router-dom";
 import ProviderFormUpload from "./ProviderFormUpload";
 import MobileRows from "../../components/shared/MobileRows";
 import { formatArabicDate } from "../../components/shared/ArabicDatePicker";
-import { endTrainingByProvider, submitProviderForm } from "../../services/internalTrainingForms";
+import {
+  acceptApplication,
+  endTrainingByProvider,
+  rejectApplication,
+  submitProviderForm,
+} from "../../services/internalTrainingForms";
 import { HIRING_OPTIONS } from "../../services/evaluationFormTemplate";
 import { getCoursePlan } from "../student/trainingCoursePlan";
 import { myOffers } from "../../services/providerOffers";
 import { kindOf, textFor } from "../../constants/trainingKinds";
 import { courseOfRecord, splitCourses } from "../../services/studentCourses";
 import { evaluationPassed, localDate, localToday } from "../../services/trainingEvaluation";
-import { STORAGE_FULL_MESSAGE } from "../../services/storage";
+import { useOneAtATime } from "../../utils/useOneAtATime";
 // "Request more information" was removed, so a pending request is simply "new" until the
 // provider accepts or rejects it. Older records marked "review" are treated as new.
 // Used by an organization that offers workshops only.
@@ -60,6 +65,7 @@ function supervisorFor(opportunity) {
 }
 function DemoRequests() {
   const org = getActiveProviderOrganizationId();
+  const [saving, once] = useOneAtATime();
   const navigate = useNavigate();
   const [rows, R] = useState([]),
     [tab, T] = useState("all"),
@@ -92,7 +98,7 @@ function DemoRequests() {
             phone: student?.phone,
             kind: kindOf(o || a),
             opportunityTitle: o?.title || a.placement?.opportunity_title,
-            date: (a.submitted_at || a.created_at || "").slice(0, 10),
+            date: localDate(a.submitted_at),
             state: state(a),
           },
         ];
@@ -119,10 +125,10 @@ function DemoRequests() {
     E("");
   };
   // Cancel the acceptance (not started yet) or end the training (already started), with a reason.
-  const endTraining = () => {
+  const endTraining = async () => {
     try {
       const started = selected.state === "active";
-      endTrainingByProvider(selected.id, value, { started });
+      await endTrainingByProvider(selected.id, value);
       N(
         started
           ? textFor(selected.kind)(`تم إنهاء تدريب الطالب ${selected.name}`)
@@ -133,68 +139,23 @@ function DemoRequests() {
       E(err.message);
     }
   };
-  const decide = () => {
-    if (modal === "reject" && value.trim().length < 10) {
+  const decide = async () => {
+    const accepting = modal === "accept";
+    if (!accepting && value.trim().length < 10) {
       E("اكتب سبب رفض واضح (10 أحرف على الأقل).");
       return;
     }
-    const db = readDemoDb();
-    const a = db.applications.find((x) => String(x.id) === String(selected.id));
-    if (!a || a.status === "withdrawn") {
-      E("الطلب غير موجود");
+    try {
+      await (accepting ? acceptApplication(selected.id) : rejectApplication(selected.id, value.trim()));
+    } catch (err) {
+      E(err.message);
       return;
     }
-    if (modal === "accept") {
-      const opportunity = db.opportunities.find(
-        (o) => String(o.id) === String(a.placement?.opportunity ?? a.preferences?.[0]?.opportunity ?? a.opportunity),
-      );
-      if (!opportunity) {
-        E("فرصة التدريب غير موجودة");
-        return;
-      }
-      a.providerDecision = "accepted";
-      a.placement = {
-        ...a.placement,
-        opportunity: opportunity?.id ?? a.preferences?.[0]?.opportunity,
-        opportunity_title: opportunity?.title ?? a.preferences?.[0]?.opportunity_title,
-        provider: opportunity?.provider,
-        provider_name: opportunity?.provider_name,
-        start_date: opportunity.start_date ?? opportunity.startDate ?? null,
-        end_date: opportunity.end_date ?? opportunity.endDate ?? null,
-        provider_confirmed_at: new Date().toISOString(),
-      };
-      a.status = "accepted";
-      a.status_display = "مقبول من جهة التدريب";
-      a.status_reason = "";
-      const supervisor = supervisorFor(opportunity);
-      if (supervisor) {
-        a.fieldSupervisorId = supervisor.id;
-        a.supervisor_name = supervisor.name;
-      }
-      const seats = Number(opportunity.free_seats ?? opportunity.freeSeats ?? opportunity.seats);
-      if (!a.seat_reserved) {
-        if (Number.isFinite(seats) && seats <= 0) {
-          E("لا توجد مقاعد متاحة");
-          return;
-        }
-        if (Number.isFinite(seats)) {
-          opportunity.free_seats = opportunity.freeSeats = seats - 1;
-          a.seat_reserved = true;
-        }
-      }
-    } else {
-      a.providerDecision = "rejected";
-      a.status = "rejected";
-      a.status_reason = value.trim();
-    }
-    if (!writeDemoDb(db)) {
-      E(STORAGE_FULL_MESSAGE);
-      return;
-    }
+    const supervisor = readDemoDb().applications.find((x) => x.id === selected.id)?.supervisor_name;
     N(
-      modal === "accept"
-        ? a.supervisor_name
-          ? `تم قبول طلب التدريب وإسناد الطالب إلى المشرف ${a.supervisor_name}`
+      accepting
+        ? supervisor
+          ? `تم قبول طلب التدريب وإسناد الطالب إلى المشرف ${supervisor}`
           : "تم قبول طلب التدريب"
         : "تم رفض طلب التدريب",
     );
@@ -202,9 +163,9 @@ function DemoRequests() {
   };
   // At the end of the training the provider uploads the signed evaluation form; the academic
   // supervisor grades the student from it. The provider does not change the student's pages.
-  const sendForm = (form) => {
+  const sendForm = async (form) => {
     try {
-      submitProviderForm(selected.id, form);
+      await submitProviderForm(selected, form);
       const a = readDemoDb().applications.find((x) => String(x.id) === String(selected.id));
       S({ ...selected, ...a, state: selected.state });
       M("student");
@@ -535,7 +496,7 @@ function DemoRequests() {
           </p>
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
           <div className="mt-5 flex gap-2">
-            <button className={danger} onClick={endTraining}>
+            <button className={danger} disabled={saving} onClick={() => once(endTraining)}>
               {selected.state === "active" ? textFor(selected.kind)("تأكيد إنهاء التدريب") : "تأكيد إلغاء القبول"}
             </button>
             <button className={btn} onClick={() => M("student")}>
@@ -599,7 +560,7 @@ function DemoRequests() {
           )}
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
           <div className="mt-5 flex gap-2">
-            <button className={modal === "reject" ? danger : primary} onClick={decide}>
+            <button className={modal === "reject" ? danger : primary} disabled={saving} onClick={() => once(decide)}>
               {modal === "accept" ? "تأكيد القبول" : "تأكيد الرفض"}
             </button>
             <button className={btn} onClick={() => M("student")}>

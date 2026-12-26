@@ -1,29 +1,26 @@
 // One shared store of conversations between the three portals (student, training provider,
 // academic supervisor). Each conversation has exactly two participants and both read the same
-// messages, so a message sent from one portal appears in the other one.
+// messages, so a message sent from one portal appears in the other one. The database checks who may
+// write to whom and notifies the other side (supabase/04_training.sql).
 //
 // Participant ids: "student:<universityId>", "provider:<organizationId>", "admin".
 import { getCurrentUser } from "../api/auth";
+import { syncMessages } from "../api/accountSync";
 import { readDemoDb } from "../api/demoMode";
+import { must, supabase, uploadFile } from "../api/supabase";
 import { getActiveProviderOrganizationId } from "./providerOrganization";
 import { getOrganization, getOrganizations } from "../pages/admin/trainingOrganizationsStore";
-import { pushRoleNotification, updateRoleNotificationsByRef } from "./roleNotifications";
-import { notifyStudent, updateStudentNotificationsByRef } from "./trainingEvaluation";
-import { isList, readJson, writeJson } from "./storage";
+import { isList, readJson, replaceJson } from "./storage";
 
 const KEY = "tadreeb-chat-v1";
 export const CHAT_EVENT = "tadreeb-chat-updated";
 export const ADMIN_ID = "admin";
 
 const ROLE_LABEL = { student: "طالب", provider: "جهة التدريب", admin: "المشرف الأكاديمي" };
-export const MESSAGES_PATH = {
-  student: "/student/messages",
-  provider: "/training-provider/messages",
-  admin: "/admin/messages",
-};
 
 const readAll = () => readJson(KEY, [], { accept: isList });
-const writeAll = (items) => writeJson(KEY, items, { events: [CHAT_EVENT], required: true });
+/** Replace this browser's copy with the database's rows (api/accountSync.js). */
+export const setConversations = (items) => replaceJson(KEY, items, { events: [CHAT_EVENT] });
 
 export const typeOf = (participantId) => String(participantId || "").split(":")[0];
 const idOf = (participantId) =>
@@ -41,13 +38,7 @@ export function currentParticipant() {
   return ADMIN_ID;
 }
 
-function db() {
-  try {
-    return readDemoDb();
-  } catch {
-    return { students: [], applications: [], opportunities: [] };
-  }
-}
+const db = readDemoDb;
 
 /** Display name and role of any participant. */
 export function describe(participantId) {
@@ -81,30 +72,15 @@ export function describe(participantId) {
   };
 }
 
-/** Applications that link a student and a provider (submitted, accepted, in training or done).
- *  With left: true, the ones the student withdrew from instead. */
-function links({ left = false } = {}) {
-  const data = db();
-  return (data.applications || [])
-    .filter((a) => a.status !== "draft" && (a.status === "withdrawn") === left)
-    .map((a) => {
-      const opportunityId = a.placement?.opportunity ?? a.preferences?.[0]?.opportunity;
-      const opportunity = data.opportunities?.find((o) => String(o.id) === String(opportunityId));
-      const providerId = opportunity?.provider ?? a.placement?.provider ?? a.preferences?.[0]?.provider;
-      const universityId =
-        a.student_university_id ||
-        a.university_id ||
-        data.students?.find((s) => String(s.user) === String(a.student))?.university_id;
-      return providerId && universityId
-        ? {
-            student: `student:${universityId}`,
-            provider: `provider:${providerId}`,
-            title: opportunity?.title || a.placement?.opportunity_title || a.preferences?.[0]?.opportunity_title || "",
-          }
-        : null;
-    })
-    .filter(Boolean);
-}
+/** The students and organizations that may write to each other: an application links them until it is withdrawn. */
+const links = () =>
+  db()
+    .applications.filter((a) => a.status !== "withdrawn" && a.preferences[0].provider)
+    .map((a) => ({
+      student: `student:${a.student_university_id}`,
+      provider: `provider:${a.preferences[0].provider}`,
+      title: a.preferences[0].opportunity_title,
+    }));
 
 /** Who the current user may start a conversation with. */
 export function allowedContacts(me = currentParticipant()) {
@@ -132,26 +108,16 @@ export function allowedContacts(me = currentParticipant()) {
   return [...list.values()];
 }
 
-export function canMessage(me, other) {
-  return allowedContacts(me).some((c) => c.id === other);
-}
-
-const conversationId = (a, b) => [a, b].sort().join("|");
-
 /** A sender may edit a message for this long after sending it. Deleting has no time limit. */
 export const EDIT_WINDOW_MS = 15 * 60 * 1000;
 export const DELETED_TEXT = "تم حذف هذه الرسالة";
-/** Pinned messages are shared by both participants of a conversation, up to this many. */
-export const MAX_PINNED_MESSAGES = 3;
 
 const isUnreadFor = (m, me) => m.from !== me && !m.deleted && !(m.readBy || []).includes(me);
 export const canEditMessage = (m, me, now = Date.now()) =>
   m.from === me && !m.deleted && now - new Date(m.at).getTime() <= EDIT_WINDOW_MS;
 export const canDeleteMessage = (m, me) => m.from === me && !m.deleted;
 
-/** One line describing a message in the conversation list and in notifications. */
-/** Files attached to a message: at most this many, each at most MAX_ATTACHMENT_BYTES. They are kept
- *  in the browser storage with the message (no server in the demo), which is why they are limited. */
+/** Files attached to a message: at most this many, each at most MAX_ATTACHMENT_BYTES. */
 export const MAX_ATTACHMENTS = 3;
 export const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
 export const ATTACHMENT_ACCEPT =
@@ -164,7 +130,7 @@ export function attachmentProblem(file) {
     .split(".")
     .pop()
     .toLowerCase();
-  if (!String(file?.type || "").startsWith("image/") && !ALLOWED_EXTENSIONS.includes(extension))
+  if (!/^image\/(?!svg)/.test(file?.type || "") && !ALLOWED_EXTENSIONS.includes(extension))
     return `نوع الملف «${file.name}» غير مدعوم. أرفق صورة أو PDF أو Word أو Excel أو PowerPoint أو نصاً أو ملفاً مضغوطاً.`;
   if (file.size > MAX_ATTACHMENT_BYTES) return `حجم «${file.name}» أكبر من 2 ميغابايت.`;
   return "";
@@ -182,19 +148,11 @@ export const messagePreview = (m) => {
   return files.length === 1 ? `مرفق: ${files[0].name}` : `${files.length} مرفقات`;
 };
 
-/** Conversations between a student and a provider they withdrew from; hidden unless they apply there again. */
-function hiddenConversationIds() {
-  const ids = (list) => list.map((l) => conversationId(l.student, l.provider));
-  const live = new Set(ids(links()));
-  return new Set(ids(links({ left: true })).filter((id) => !live.has(id)));
-}
-
 /** The current user's conversations, newest first. */
 export function getMyConversations(me = currentParticipant()) {
   const lastActivity = (c) => String(c.last?.at || c.createdAt);
-  const hidden = hiddenConversationIds();
   return readAll()
-    .filter((c) => c.participants.includes(me) && !hidden.has(c.id))
+    .filter((c) => c.participants.includes(me))
     .map((c) => {
       const other = c.participants.find((p) => p !== me);
       const last = c.messages[c.messages.length - 1];
@@ -204,140 +162,60 @@ export function getMyConversations(me = currentParticipant()) {
     .sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)));
 }
 
-export function getConversation(id) {
-  return readAll().find((c) => c.id === id && !hiddenConversationIds().has(id)) || null;
-}
+export const getConversation = (id) => readAll().find((c) => c.id === id) || null;
 
 /** Opens (or creates) the conversation with another participant. Returns its id. */
-export function openConversationWith(other, me = currentParticipant()) {
-  if (!other || other === me) return "";
-  const id = conversationId(me, other);
-  const all = readAll();
-  if (!all.some((c) => c.id === id)) {
-    if (!canMessage(me, other)) throw new Error("لا يمكنك مراسلة هذا الطرف.");
-    writeAll([{ id, participants: [me, other], createdAt: new Date().toISOString(), messages: [] }, ...all]);
-  }
-  return id;
+export async function openConversationWith(other, me = currentParticipant()) {
+  const existing = readAll().find((c) => c.participants.includes(me) && c.participants.includes(other));
+  if (existing) return existing.id;
+  const student = db().students.find((s) => `student:${s.university_id}` === other);
+  if (typeOf(other) === "student" && !student) throw new Error("لا يمكنك مراسلة هذا الطرف.");
+  const id = await must(
+    supabase.rpc("open_conversation", {
+      p_student: student?.user ?? null,
+      p_organization: typeOf(other) === "provider" ? Number(idOf(other)) : null,
+    }),
+  );
+  await syncMessages();
+  return String(id);
 }
+
+const change = async (name, args) => {
+  const result = await must(supabase.rpc(name, args));
+  await syncMessages().catch(() => {}); // saved already: the next refresh shows it
+  return result;
+};
 
 /** Send a message. `replyTo` is the id of a message in the same conversation being answered. */
-export function sendChatMessage(id, text, me = currentParticipant(), { replyTo = "", attachments = [] } = {}) {
-  const body = String(text || "").trim();
-  const files = (attachments || []).slice(0, MAX_ATTACHMENTS).map(({ name, type, size, dataUrl }) => ({
-    name,
-    type,
-    size,
-    dataUrl,
-  }));
-  if (!body && !files.length) return null;
-  const all = readAll();
-  const conversation = all.find((c) => c.id === id);
-  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
-  if (replyTo) {
-    const original = conversation.messages.find((m) => m.id === replyTo);
-    if (!original || original.deleted) throw new Error("الرسالة التي ترد عليها لم تعد متاحة.");
-  }
-  const message = {
-    id: `M-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    from: me,
-    text: body,
-    at: new Date().toISOString(),
-    readBy: [me],
-    ...(replyTo ? { replyTo } : {}),
-    ...(files.length ? { attachments: files } : {}),
-  };
-  conversation.messages.push(message);
-  writeAll(all);
-  notifyRecipient(
-    conversation.participants.find((p) => p !== me),
-    me,
-    message,
-    id,
+export async function sendChatMessage(id, text, { replyTo = "", attachments = [] } = {}) {
+  const files = await Promise.all(
+    attachments.slice(0, MAX_ATTACHMENTS).map(async ({ name, type, size, file }) => ({
+      name,
+      type,
+      size,
+      path: await uploadFile(file),
+    })),
   );
-  return message;
-}
-
-// Finds one of my messages for an edit/delete, checking that it exists and is mine.
-function findOwnMessage(all, conversationId, messageId, me) {
-  const conversation = all.find((c) => c.id === conversationId);
-  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
-  const message = conversation.messages.find((m) => m.id === messageId);
-  if (!message) throw new Error("الرسالة غير موجودة.");
-  if (message.from !== me) throw new Error("يمكنك تعديل أو حذف رسائلك فقط.");
-  return message;
+  await change("send_message", {
+    p_conversation: Number(id),
+    p_body: String(text || "").trim(),
+    p_attachments: files,
+    p_reply_to: replyTo ? Number(replyTo) : null,
+  });
 }
 
 /** Edit one of my messages within EDIT_WINDOW_MS of sending it. */
-export function editChatMessage(conversationId, messageId, text, me = currentParticipant()) {
-  const body = String(text || "").trim();
-  const all = readAll();
-  const message = findOwnMessage(all, conversationId, messageId, me);
-  // A message with files may lose its text; a text-only message may not become empty.
-  if (!body && !attachmentsOf(message).length) throw new Error("لا يمكن أن تكون الرسالة فارغة.");
-  if (message.deleted) throw new Error("لا يمكن تعديل رسالة محذوفة.");
-  if (!canEditMessage(message, me)) throw new Error("انتهت مدة تعديل هذه الرسالة (15 دقيقة من إرسالها).");
-  if (message.text === body) return message;
-  message.text = body;
-  message.editedAt = new Date().toISOString();
-  writeAll(all);
-  syncNotification(
-    all.find((c) => c.id === conversationId),
-    me,
-    message,
-  );
-  return message;
-}
+export const editChatMessage = (messageId, text) =>
+  change("edit_message", { p_message: Number(messageId), p_body: String(text || "").trim() });
 
-/**
- * Delete one of my messages for both sides: it stays in place as "تم حذف هذه الرسالة".
- * Returns the original text so the sender can undo right away (restoreChatMessage).
- */
-export function deleteChatMessage(conversationId, messageId, me = currentParticipant()) {
-  const all = readAll();
-  const message = findOwnMessage(all, conversationId, messageId, me);
-  if (message.deleted) return null;
-  const conversation = all.find((c) => c.id === conversationId);
-  // A deleted message cannot stay pinned; the pin is kept in `original` so undo restores it too.
-  const pin = (conversation.pinnedMessages || []).find((p) => p.id === messageId) || null;
-  conversation.pinnedMessages = (conversation.pinnedMessages || []).filter((p) => p.id !== messageId);
-  const original = { text: message.text, editedAt: message.editedAt, pin, attachments: message.attachments };
-  message.deleted = true;
-  message.deletedAt = new Date().toISOString();
-  message.text = "";
-  delete message.attachments; // deleted for both sides, files included
-  delete message.editedAt;
-  writeAll(all);
-  syncNotification(
-    all.find((c) => c.id === conversationId),
-    me,
-    message,
-  );
-  return original;
-}
+/** Delete one of my messages for both sides: it stays in place as "تم حذف هذه الرسالة". */
+export const deleteChatMessage = (messageId) => change("delete_message", { p_message: Number(messageId) });
 
-/** Undo a delete with the text deleteChatMessage returned. */
-export function restoreChatMessage(conversationId, messageId, original, me = currentParticipant()) {
-  if (!original) return;
-  const all = readAll();
-  const message = findOwnMessage(all, conversationId, messageId, me);
-  if (!message.deleted) return;
-  message.deleted = false;
-  delete message.deletedAt;
-  message.text = original.text;
-  if (original.editedAt) message.editedAt = original.editedAt;
-  if (original.attachments) message.attachments = original.attachments;
-  const conversation = all.find((c) => c.id === conversationId);
-  if (original.pin && !(conversation.pinnedMessages || []).some((p) => p.id === messageId))
-    conversation.pinnedMessages = [...(conversation.pinnedMessages || []), original.pin];
-  writeAll(all);
-  syncNotification(
-    all.find((c) => c.id === conversationId),
-    me,
-    message,
-  );
-}
+/** Undo a delete, for a few minutes. */
+export const restoreChatMessage = (messageId) => change("restore_message", { p_message: Number(messageId) });
 
-const shorten = (text) => (text.length > 90 ? `${text.slice(0, 90)}…` : text);
+/** Pin or unpin a message for both participants. Returns the new state (true = pinned). */
+export const togglePinMessage = (messageId) => change("toggle_message_pin", { p_message: Number(messageId) });
 
 export const isMessagePinned = (conversation, messageId) =>
   (conversation?.pinnedMessages || []).some((p) => p.id === messageId);
@@ -350,71 +228,16 @@ export function pinnedMessagesOf(conversation) {
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
-/** Pin or unpin a message for both participants. Returns the new state (true = pinned). */
-export function togglePinMessage(conversationId, messageId, me = currentParticipant()) {
-  const all = readAll();
-  const conversation = all.find((c) => c.id === conversationId);
-  if (!conversation || !conversation.participants.includes(me)) throw new Error("المحادثة غير موجودة.");
-  const message = conversation.messages.find((m) => m.id === messageId);
-  if (!message || message.deleted) throw new Error("الرسالة غير موجودة.");
-  const pins = conversation.pinnedMessages || [];
-  if (pins.some((p) => p.id === messageId)) {
-    conversation.pinnedMessages = pins.filter((p) => p.id !== messageId);
-    writeAll(all);
-    return false;
-  }
-  if (pinnedMessagesOf(conversation).length >= MAX_PINNED_MESSAGES)
-    throw new Error(`يمكن تثبيت ${MAX_PINNED_MESSAGES} رسائل كحد أقصى في المحادثة. ألغِ تثبيت إحداها أولاً.`);
-  conversation.pinnedMessages = [...pins, { id: messageId, by: me, at: new Date().toISOString() }];
-  writeAll(all);
-  return true;
-}
-
-function notifyRecipient(to, from, message, id) {
-  const sender = describe(from).name;
-  const preview = shorten(messagePreview(message));
-  const target = `${MESSAGES_PATH[typeOf(to)]}?c=${encodeURIComponent(id)}`;
-  const title = `رسالة جديدة من ${sender}`;
-  // ref = the message id, so editing or deleting the message also updates this notification.
-  if (typeOf(to) === "student")
-    notifyStudent(idOf(to), { title, message: preview, target_path: target, ref: message.id });
-  else
-    pushRoleNotification({
-      audience: typeOf(to),
-      organizationId: idOf(to),
-      kind: "message",
-      title,
-      message: preview,
-      target,
-      ref: message.id,
-    });
-}
-
-// Keeps the recipient's notification in step with the message: a deleted message must not stay
-// readable in the other side's notifications list. Best effort: the message change already saved.
-function syncNotification(conversation, me, message) {
-  try {
-    const to = conversation.participants.find((p) => p !== me);
-    const text = shorten(messagePreview(message));
-    if (typeOf(to) === "student") updateStudentNotificationsByRef(message.id, text);
-    else updateRoleNotificationsByRef(message.id, text);
-  } catch {
-    /* the notification keeps its old text */
-  }
-}
-
+/** Marks the other side's messages as read here at once, then in the database. */
 export function markConversationRead(id, me = currentParticipant()) {
-  const all = readAll();
-  const conversation = all.find((c) => c.id === id);
-  if (!conversation) return;
-  let changed = false;
-  conversation.messages.forEach((m) => {
-    if (isUnreadFor(m, me)) {
-      m.readBy = [...(m.readBy || []), me];
-      changed = true;
-    }
-  });
-  if (changed) writeAll(all);
+  setConversations(
+    readAll().map((c) =>
+      c.id === id
+        ? { ...c, messages: c.messages.map((m) => (isUnreadFor(m, me) ? { ...m, readBy: [...m.readBy, me] } : m)) }
+        : c,
+    ),
+  );
+  must(supabase.rpc("mark_conversation_read", { p_conversation: Number(id) })).catch(() => {});
 }
 
 export function unreadChatCount(me = currentParticipant()) {
