@@ -14,7 +14,6 @@ export const initialSupervisors = [
     name: "أحمد شحادة",
     title: "رئيس قسم الدعم الفني",
     department: "التصميم الجرافيكي للفضائيات",
-    status: "active",
     capacity: 4,
     email: "ahmad@alquds-tel.ps",
     phone: "0599444555",
@@ -25,7 +24,6 @@ export const initialSupervisors = [
     name: "خالد عودة",
     title: "مسؤول التدريب",
     department: "البرمجيات وقواعد البيانات",
-    status: "active",
     capacity: 6,
     email: "khaled@alquds-tel.ps",
     phone: "0599000111",
@@ -36,15 +34,14 @@ export const initialSupervisors = [
     name: "رنا الحلو",
     title: "مسؤولة تحليل البيانات",
     department: "الهيدروليك والنيوماتك",
-    status: "inactive",
     capacity: 8,
     email: "rana@alquds-tel.ps",
     phone: "0599222333",
   },
 ];
 const hasWindow = () => typeof window !== "undefined";
-// Older records may spell a specialty differently; always expose the canonical name.
-const normalizeRow = (row) => ({ ...row, department: canonicalSpecialty(row.department) });
+// Older records may spell a specialty differently or carry a removed active/inactive status.
+const normalizeRow = ({ status: _status, ...row }) => ({ ...row, department: canonicalSpecialty(row.department) });
 function readAllSupervisors() {
   return readJson(KEY, null, { accept: isList }) || initialSupervisors.map((x) => ({ ...x }));
 }
@@ -70,10 +67,10 @@ export function subscribeSupervisors(fn) {
     window.removeEventListener("storage", storage);
   };
 }
-/** Active supervisors of the current organization who cover this specialty. */
+/** Supervisors of the current organization who cover this specialty. */
 export function getSupervisorsForSpecialty(specialty) {
   if (!specialty) return [];
-  return getSupervisors().filter((s) => s.status !== "inactive" && sameSpecialty(s.department, specialty));
+  return getSupervisors().filter((s) => sameSpecialty(s.department, specialty));
 }
 export function getSupervisorById(id) {
   if (!id) return null;
@@ -158,8 +155,7 @@ const isLinkedTo = (supervisor, id, name) => (id ? String(id) === String(supervi
 /** Why a supervisor cannot be deleted now (current students or published opportunities), or "". */
 export function supervisorDeleteProblem(supervisor) {
   const students = currentTrainees().filter((t) => isLinkedTo(supervisor, t.supervisorId, t.supervisor)).length;
-  if (students)
-    return `لا يمكن حذف المشرف الآن: عدد الطلاب المسندين إليه حالياً ${students}. احذفه بعد انتهاء تدريبهم، أو غيّر حالته إلى «غير نشط» حتى لا يُسند إليه طلاب جدد.`;
+  if (students) return `لا يمكن حذف المشرف الآن: عدد الطلاب المسندين إليه حالياً ${students}. احذفه بعد انتهاء تدريبهم.`;
   const active = String(getActiveProviderOrganizationId());
   const titles = readDemoDb()
     .opportunities.filter(
@@ -192,7 +188,6 @@ export function saveSupervisor(data, existingId = null) {
     title: data.title.trim(),
     department: canonicalSpecialty(data.department),
     capacity: Number(data.capacity),
-    status: data.status === "inactive" ? "inactive" : "active",
     email: data.email.trim().toLowerCase(),
     phone: sanitizeMobile(data.phone),
   };

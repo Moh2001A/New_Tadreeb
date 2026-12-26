@@ -52,10 +52,10 @@ function state(a) {
             ? "accepted"
             : "new";
 }
-// The field supervisor chosen on the opportunity; otherwise the first active supervisor of its specialty.
+// The field supervisor chosen on the opportunity; otherwise the first supervisor of its specialty.
 function supervisorFor(opportunity) {
   const chosen = getSupervisorById(opportunity?.supervisor_id);
-  if (chosen && chosen.status !== "inactive") return chosen;
+  if (chosen) return chosen;
   return getSupervisorsForSpecialty(opportunity?.specialization_name || opportunity?.specialty)[0] || null;
 }
 function DemoRequests() {

@@ -223,7 +223,7 @@ function DemoOpportunities({ kind }) {
     else if (!supervisorChoices.some((x) => String(x.id) === String(form.supervisor_id)))
       errors.supervisor_id = supervisorChoices.length
         ? tx("اختر المشرف الميداني للفرصة.")
-        : "لا يوجد مشرف نشط لهذا التخصص. أضف مشرفاً من صفحة المشرفين أولاً.";
+        : "لا يوجد مشرف لهذا التخصص. أضف مشرفاً من صفحة المشرفين أولاً.";
     if (!TRAINING_MODES.includes(form.mode)) errors.mode = tx("اختر نمط التدريب.");
     if (form.mode === "حضوري" && !text("location")) errors.location = tx("أدخل موقع التدريب للتدريب الحضوري.");
     if (!TRAINING_PERIODS.includes(form.period)) errors.period = tx("اختر فترة التدريب.");

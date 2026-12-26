@@ -14,7 +14,7 @@ import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobil
 import { createPortal } from "react-dom";
 import MobileRows from "../../components/shared/MobileRows";
 
-const blank = { name: "", title: "", department: "", email: "", phone: "", status: "active", capacity: 100 };
+const blank = { name: "", title: "", department: "", email: "", phone: "", capacity: 100 };
 
 function Overlay({ title, subtitle, drawer = false, width = "720px", close, children }) {
   useEffect(() => {
@@ -97,8 +97,6 @@ export default function Supervisors() {
   const selected = rows.find((s) => s.id === id);
   const assigned = (s) =>
     people.filter((t) => (t.supervisorId ? String(t.supervisorId) === String(s.id) : t.supervisor === s.name));
-  const active = (s) => s.status !== "inactive";
-  const badge = (s) => <Badge label={active(s) ? "نشط" : "غير نشط"} tone={active(s) ? "green" : "gray"} />;
   const close = () => {
     M("");
     E("");
@@ -187,7 +185,6 @@ export default function Supervisors() {
           rows={visible.map((s) => ({
             key: s.id,
             title: s.name,
-            badge: badge(s),
             details: [s.title, s.department, `${assigned(s).length} طلاب مسندون`],
             onClick: () => {
               I(s.id);
@@ -199,7 +196,7 @@ export default function Supervisors() {
           <table className="rt w-full min-w-[640px] text-right text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
-                {["المشرف", "التخصص", "التواصل", "الطلاب المسندون", "الحالة", "إجراءات"].map((x) => (
+                {["المشرف", "التخصص", "التواصل", "الطلاب المسندون", "إجراءات"].map((x) => (
                   <th key={x} className="px-4 py-3 font-medium">
                     {x}
                   </th>
@@ -221,7 +218,6 @@ export default function Supervisors() {
                     </p>
                   </td>
                   <td className="p-4">{assigned(s).length}</td>
-                  <td className="p-4">{badge(s)}</td>
                   <td className="p-4">
                     <button
                       className={btnSm}
@@ -253,10 +249,7 @@ export default function Supervisors() {
         >
           <div className="flex min-h-full flex-col">
             <section className={panel + " p-5"}>
-              <h3 className="mb-5 flex items-center gap-3 font-bold text-[#103B9B]">
-                {selected.name}
-                {badge(selected)}
-              </h3>
+              <h3 className="mb-5 font-bold text-[#103B9B]">{selected.name}</h3>
               <Info
                 items={[
                   ["الاسم الكامل", selected.name],
@@ -330,16 +323,12 @@ export default function Supervisors() {
       )}
 
       {mode === "form" && (
-        <Overlay
-          title={id ? "تعديل بيانات المشرف" : "إضافة مشرف ميداني"}
-          subtitle="أدخل بيانات المشرف وحدد حالة حسابه."
-          close={close}
-        >
+        <Overlay title={id ? "تعديل بيانات المشرف" : "إضافة مشرف ميداني"} subtitle="أدخل بيانات المشرف." close={close}>
           <form onSubmit={save} noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               {field("name", "الاسم الكامل *", { autoComplete: "name" })}
               {field("title", "المسمى الوظيفي *")}
-              <label className="block text-[13px]">
+              <label className="block text-[13px] sm:col-span-2">
                 التخصص *
                 <select
                   aria-invalid={!!errors.department}
@@ -355,17 +344,6 @@ export default function Supervisors() {
                   ))}
                 </select>
                 <FieldError>{errors.department}</FieldError>
-              </label>
-              <label className="block text-[13px]">
-                الحالة
-                <select
-                  className={control + " mt-2"}
-                  value={form.status}
-                  onChange={(e) => set("status", e.target.value)}
-                >
-                  <option value="active">نشط</option>
-                  <option value="inactive">غير نشط</option>
-                </select>
               </label>
               <label className="block text-[13px]">
                 البريد الإلكتروني *

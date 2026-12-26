@@ -110,12 +110,7 @@ export default function Dashboard() {
               </div>
             </div>
             <section className="mt-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">أحدث طلبات الطلاب</h2>
-                <button className={button} onClick={() => navigate(base + "/requests")}>
-                  عرض جميع الطلبات
-                </button>
-              </div>
+              <h2 className="m-0 mb-4 text-[16px] font-bold text-[#0A2C78]">أحدث طلبات الطلاب</h2>
               <div className={`${panel} overflow-hidden`}>
                 <MobileRows
                   empty="لا توجد طلبات طلاب حالياً."
