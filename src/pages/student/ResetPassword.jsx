@@ -1,9 +1,9 @@
-import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveNewPassword } from "../../api/auth";
+import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
 
-import { ArrowLeft, BriefcaseBusiness, CheckCircle2, Eye, EyeOff, LockKeyhole, Star } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -70,809 +70,118 @@ export default function ResetPassword() {
   };
 
   return (
-    <div
-      dir="ltr"
-      className="
-        min-h-dvh
-        w-full
-        bg-[#F8FAFC]
-        font-['Cairo']
-        text-[#172033]
-      "
-    >
-      <div
-        className="
-          min-h-dvh
-          w-full
+    <UnifiedAuthLayout activeRole="student" mode="recovery">
+      {!saved ? (
+        <>
+          <header className="mb-7 text-right">
+            <h1 className="text-[28px] font-bold leading-tight text-[#172338] sm:text-[32px]">
+              إعادة تعيين كلمة المرور
+            </h1>
+            <p className="mt-2 text-[13px] leading-6 text-[#64748B]">اختر كلمة مرور جديدة قوية لحسابك</p>
+          </header>
 
-          lg:grid
-          lg:h-dvh
-          lg:min-h-0
-          lg:grid-cols-2
-          lg:overflow-hidden
-        "
-      >
-        {/* =====================================================
-            LEFT / BRAND SIDE
-        ====================================================== */}
-
-        <section
-          dir="rtl"
-          className="
-            hidden
-            bg-[#103B9B]
-            text-white
-
-            lg:grid
-            lg:h-dvh
-            lg:grid-rows-[minmax(0,1fr)_130px]
-            lg:overflow-hidden
-          "
-        >
-          {/* MAIN BRAND */}
-
-          <div
-            className="
-              flex
-              min-h-0
-              items-center
-              justify-center
-              px-8
-            "
-          >
-            <div
-              className="
-                flex
-                flex-col
-                items-center
-                text-center
-
-                lg:-translate-y-[42px]
-                xl:-translate-y-[48px]
-              "
-            >
-              <img
-                src="/logo.svg"
-                alt="شعار بوابة التدريب الميداني"
-                className="
-                  block
-                  h-[120px]
-                  w-[120px]
-                  shrink-0
-                  object-contain
-                "
-              />
-
-              <h2
-                className="
-                  mb-0
-                  mt-[18px]
-                  whitespace-nowrap
-                  text-[28px]
-                  font-bold
-                  leading-[1.35]
-                  text-white
-
-                  xl:text-[32px]
-                "
-              >
-                بوابة التدريب الميداني
-              </h2>
-
-              <p
-                className="
-                  mb-0
-                  mt-[5px]
-                  whitespace-nowrap
-                  text-[18px]
-                  font-medium
-                  leading-[1.7]
-                  text-white/95
-
-                  xl:text-[20px]
-                "
-              >
-                كلية الدراسات المتوسطة - الأزهر
-              </p>
-
-              <p
-                className="
-                  mb-0
-                  mt-[7px]
-                  text-[14px]
-                  font-normal
-                  leading-[24px]
-                  text-white/90
-
-                  xl:text-[16px]
-                "
-              >
-                “معاً نحو مستقبل مهني أفضل”
-              </p>
-            </div>
-          </div>
-
-          {/* FEATURES */}
-
-          <div className="px-[54px] pb-[20px]">
-            <div
-              className="
-                h-full
-                border-t
-                border-white/15
-                pt-[20px]
-              "
-            >
-              <div className="grid grid-cols-3 gap-4">
-                <Feature icon={<CheckCircle2 size={24} strokeWidth={1.8} />} text="متابعة مستمرة لحالة طلبك" />
-
-                <Feature icon={<BriefcaseBusiness size={24} strokeWidth={1.8} />} text="فرص تدريبية متنوعة" />
-
-                <Feature icon={<Star size={24} strokeWidth={1.8} />} text="تجربة تدريبية متميزة" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            RIGHT / RESET PASSWORD
-        ====================================================== */}
-
-        <section
-          dir="rtl"
-          className="
-            min-h-dvh
-            overflow-x-hidden
-            overflow-y-auto
-            bg-[#F8FAFC]
-
-            lg:grid
-            lg:h-dvh
-            lg:min-h-0
-            lg:grid-rows-[minmax(0,1fr)_130px]
-            lg:overflow-hidden
-          "
-        >
-          {/* MOBILE BRAND */}
-
-          <div
-            className="
-              flex
-              flex-col
-              items-center
-              justify-center
-              px-4
-              pt-6
-              text-center
-
-              sm:pt-8
-
-              lg:hidden
-            "
-          >
-            <img
-              src="/logo-colored.svg"
-              alt="شعار بوابة التدريب الميداني"
-              className="
-                h-[110px]
-                w-[110px]
-                shrink-0
-                object-contain
-
-                sm:h-[125px]
-                sm:w-[125px]
-              "
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <PasswordField
+              name="password"
+              label="كلمة المرور الجديدة"
+              placeholder="أدخل كلمة المرور الجديدة"
+              value={form.password}
+              onChange={handleChange}
+              visible={showPassword}
+              onToggle={() => setShowPassword((previous) => !previous)}
+            />
+            <PasswordField
+              name="confirmPassword"
+              label="تأكيد كلمة المرور"
+              placeholder="أعد كتابة كلمة المرور"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              visible={showConfirmPassword}
+              onToggle={() => setShowConfirmPassword((previous) => !previous)}
             />
 
-            <h2
-              className="
-                m-0
-                mt-[10px]
-                text-[20px]
-                font-bold
-                leading-[30px]
-                text-[#103B9B]
-
-                sm:text-[24px]
-              "
-            >
-              بوابة التدريب الميداني
-            </h2>
-
-            <p
-              className="
-                m-0
-                mt-[2px]
-                text-[13px]
-                font-medium
-                text-[#64748B]
-
-                sm:text-[16px]
-              "
-            >
-              كلية الدراسات المتوسطة - الأزهر
-            </p>
-          </div>
-
-          {/* FORM AREA */}
-
-          <div
-            className="
-              flex
-              min-h-0
-              items-start
-              justify-center
-
-              px-5
-              pb-10
-              pt-8
-
-              sm:px-6
-              sm:pt-10
-
-              md:px-8
-
-              lg:items-center
-              lg:justify-end
-              lg:px-10
-              lg:py-0
-
-              xl:px-[80px]
-            "
-          >
-            {!saved ? (
-              <form
-                onSubmit={handleSubmit}
-                className="
-                  w-full
-                  max-w-[420px]
-
-                  sm:max-w-[430px]
-
-                  lg:max-w-[440px]
-                "
-              >
-                {/* TITLE */}
-
-                <div className="text-right">
-                  <h1
-                    className="
-                      m-0
-                      text-[24px]
-                      font-semibold
-                      leading-[38px]
-                      text-black
-
-                      sm:text-[28px]
-                      lg:text-[28px]
-                      xl:text-[32px]
-                    "
-                  >
-                    إعادة تعيين كلمة المرور
-                  </h1>
-
-                  <p
-                    className="
-                      m-0
-                      mt-[4px]
-                      text-[14px]
-                      font-normal
-                      leading-[26px]
-                      text-[#A1A1A1]
-
-                      lg:text-[16px]
-                      xl:text-[16px]
-                    "
-                  >
-                    اختر كلمة مرور جديدة قوية لحسابك
-                  </p>
-                </div>
-
-                {/* NEW PASSWORD */}
-
-                <div className="mt-[24px]">
-                  <label
-                    htmlFor="password"
-                    className="
-                      flex
-                      items-center
-                      gap-[3px]
-                      text-[14px]
-                      font-bold
-                      text-black
-
-                      sm:text-[16px]
-                      xl:text-[16px]
-                    "
-                  >
-                    <span>كلمة المرور الجديدة</span>
-                    <span className="text-[#EB0909]">*</span>
-                  </label>
-
-                  <div className="relative mt-[9px]">
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={form.password}
-                      onChange={handleChange}
-                      autoComplete="new-password"
-                      className="
-                        h-[48px]
-                        w-full
-
-                        rounded-lg
-
-                        border
-                        border-[#103B9B]
-
-                        bg-white
-
-                        px-[45px]
-
-                        text-right
-                        text-[14px]
-                        font-normal
-                        text-[#172033]
-
-                        outline-none
-
-                        transition-all
-                        duration-200
-
-                        focus:ring-[3px]
-                        focus:ring-[#103B9B]/10
-                      "
-                    />
-
-                    <span
-                      className="
-                        pointer-events-none
-                        absolute
-                        right-[14px]
-                        top-1/2
-                        flex
-                        -translate-y-1/2
-                        items-center
-                        justify-center
-                        text-[#64748B]
-                      "
-                    >
-                      <LockKeyhole size={20} strokeWidth={1.8} />
-                    </span>
-
-                    <button
-                      data-tadreeb-motion="button"
-                      type="button"
-                      onClick={() => setShowPassword((previous) => !previous)}
-                      aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                      className="
-                        absolute
-                        left-[10px]
-                        top-1/2
-
-                        flex
-                        h-[36px]
-                        w-[36px]
-
-                        -translate-y-1/2
-
-                        items-center
-                        justify-center
-
-                        rounded-lg
-
-                        border-0
-
-                        bg-transparent
-
-                        p-0
-
-                        text-[#64748B]
-
-                        hover:bg-[#F1F5F9]
-                        hover:text-[#103B9B]
-                      "
-                    >
-                      {showPassword ? <EyeOff size={20} strokeWidth={1.8} /> : <Eye size={20} strokeWidth={1.8} />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* CONFIRM PASSWORD */}
-
-                <div className="mt-[20px]">
-                  <label
-                    htmlFor="confirmPassword"
-                    className="
-                      flex
-                      items-center
-                      gap-[3px]
-                      text-[14px]
-                      font-bold
-                      text-black
-
-                      sm:text-[16px]
-                      xl:text-[16px]
-                    "
-                  >
-                    <span>تأكيد كلمة المرور</span>
-                    <span className="text-[#EB0909]">*</span>
-                  </label>
-
-                  <div className="relative mt-[9px]">
-                    <input
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      value={form.confirmPassword}
-                      onChange={handleChange}
-                      autoComplete="new-password"
-                      className="
-                        h-[48px]
-                        w-full
-
-                        rounded-lg
-
-                        border
-                        border-[#E2E8F0]
-
-                        bg-white
-
-                        px-[45px]
-
-                        text-right
-                        text-[14px]
-
-                        text-[#172033]
-
-                        outline-none
-
-                        transition-all
-                        duration-200
-
-                        focus:border-[#103B9B]
-                        focus:ring-[3px]
-                        focus:ring-[#103B9B]/10
-                      "
-                    />
-
-                    <span
-                      className="
-                        pointer-events-none
-                        absolute
-                        right-[14px]
-                        top-1/2
-
-                        flex
-                        -translate-y-1/2
-                        items-center
-                        justify-center
-
-                        text-[#64748B]
-                      "
-                    >
-                      <LockKeyhole size={20} strokeWidth={1.8} />
-                    </span>
-
-                    <button
-                      data-tadreeb-motion="button"
-                      type="button"
-                      onClick={() => setShowConfirmPassword((previous) => !previous)}
-                      aria-label={showConfirmPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                      className="
-                        absolute
-                        left-[10px]
-                        top-1/2
-
-                        flex
-                        h-[36px]
-                        w-[36px]
-
-                        -translate-y-1/2
-
-                        items-center
-                        justify-center
-
-                        rounded-lg
-
-                        border-0
-
-                        bg-transparent
-
-                        p-0
-
-                        text-[#64748B]
-
-                        hover:bg-[#F1F5F9]
-                        hover:text-[#103B9B]
-                      "
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff size={20} strokeWidth={1.8} />
-                      ) : (
-                        <Eye size={20} strokeWidth={1.8} />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* PASSWORD REQUIREMENTS */}
-
-                <div className="mt-[18px] space-y-[7px]">
-                  <PasswordRequirement valid={passwordChecks.length} text="8 أحرف على الأقل" />
-
-                  <PasswordRequirement valid={passwordChecks.number} text="تحتوي على رقم" />
-                </div>
-
-                {/* ERROR */}
-
-                {error && (
-                  <p
-                    className="
-                      m-0
-                      mt-[12px]
-
-                      rounded-lg
-
-                      bg-[#FEF2F2]
-
-                      px-3
-                      py-2
-
-                      text-[11px]
-                      font-medium
-                      text-[#DC2626]
-                    "
-                  >
-                    {error}
-                  </p>
-                )}
-
-                {/* SAVE */}
-
-                <button
-                  data-tadreeb-motion="button"
-                  type="submit"
-                  dir="ltr"
-                  className="
-                    mt-[26px]
-
-                    flex
-                    h-[48px]
-                    w-full
-
-                    cursor-pointer
-
-                    items-center
-                    justify-center
-                    gap-[8px]
-
-                    rounded-lg
-
-                    border-0
-
-                    bg-[#103B9B]
-
-                    text-[14px]
-                    font-bold
-                    text-white
-
-                    shadow-[0_1px_2px_rgba(0,0,0,0.08)]
-
-                    transition-all
-                    duration-200
-
-                    hover:bg-[#072F86]
-
-                    active:scale-[0.995]
-                  "
-                >
-                  <ArrowLeft size={16} strokeWidth={2} />
-
-                  <span dir="rtl">حفظ كلمة المرور</span>
-                </button>
-              </form>
-            ) : (
-              /* SUCCESS */
-
-              <div
-                className="
-                  w-full
-                  max-w-[420px]
-                  text-right
-
-                  sm:max-w-[430px]
-                  lg:max-w-[440px]
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-[60px]
-                    w-[60px]
-
-                    items-center
-                    justify-center
-
-                    rounded-full
-
-                    bg-[#DCFCE7]
-
-                    text-[#15803D]
-                  "
-                >
-                  <CheckCircle2 size={30} strokeWidth={1.8} />
-                </div>
-
-                <h1
-                  className="
-                    m-0
-                    mt-5
-
-                    text-[28px]
-                    font-semibold
-                    text-black
-                  "
-                >
-                  تم تغيير كلمة المرور
-                </h1>
-
-                <p
-                  className="
-                    m-0
-                    mt-2
-
-                    text-[14px]
-                    leading-6
-                    text-[#A1A1A1]
-                  "
-                >
-                  تم حفظ كلمة المرور الجديدة بنجاح، يمكنك الآن تسجيل الدخول.
-                </p>
-
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  dir="ltr"
-                  onClick={() => navigate("/")}
-                  className="
-                    mt-[24px]
-
-                    flex
-                    h-[48px]
-                    w-full
-
-                    items-center
-                    justify-center
-                    gap-[8px]
-
-                    rounded-lg
-
-                    bg-[#103B9B]
-
-                    text-[14px]
-                    font-bold
-                    text-white
-
-                    hover:bg-[#072F86]
-                  "
-                >
-                  <ArrowLeft size={16} />
-
-                  <span dir="rtl">الانتقال إلى تسجيل الدخول</span>
-                </button>
-              </div>
+            <div className="space-y-2">
+              <PasswordRequirement valid={passwordChecks.length} text="8 أحرف على الأقل" />
+              <PasswordRequirement valid={passwordChecks.number} text="تحتوي على رقم" />
+            </div>
+
+            {error && (
+              <p role="alert" className="m-0 rounded-lg bg-[#FEF2F2] px-3 py-2 text-[12px] leading-6 text-[#DC2626]">
+                {error}
+              </p>
             )}
+
+            <button data-tadreeb-motion="button" type="submit" className={mainButton}>
+              حفظ كلمة المرور
+              <ArrowLeft size={17} />
+            </button>
+          </form>
+        </>
+      ) : (
+        <div className="text-center">
+          <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
+            <CheckCircle2 size={37} />
           </div>
-
-          {/* FOOTER */}
-
-          <div
-            className="
-              flex
-              items-center
-              justify-center
-
-              px-5
-              pb-6
-
-              text-center
-
-              sm:px-6
-              md:px-8
-
-              lg:px-10
-              lg:pb-0
-
-              xl:px-[80px]
-            "
+          <h1 className="mt-6 text-[28px] font-bold text-[#172338] sm:text-[32px]">تم تغيير كلمة المرور</h1>
+          <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
+            تم حفظ كلمة المرور الجديدة بنجاح، يمكنك الآن تسجيل الدخول.
+          </p>
+          <button
+            data-tadreeb-motion="button"
+            type="button"
+            onClick={() => navigate("/")}
+            className={`mt-6 ${mainButton}`}
           >
-            <AcademicFooter audience="student" compact />
-          </div>
-        </section>
+            الانتقال إلى تسجيل الدخول
+            <ArrowLeft size={17} />
+          </button>
+        </div>
+      )}
+    </UnifiedAuthLayout>
+  );
+}
+
+const mainButton =
+  "flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[14px] font-bold text-white shadow-sm transition hover:bg-[#0A2C78]";
+
+function PasswordField({ name, label, placeholder, value, onChange, visible, onToggle }) {
+  return (
+    <div>
+      <label htmlFor={name} className="mb-2 block text-[13px] font-semibold text-[#172338]">
+        {label} <span className="text-red-600">*</span>
+      </label>
+      <div className="relative">
+        <input
+          id={name}
+          name={name}
+          dir="ltr"
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          className="h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-11 text-right text-[14px] outline-none placeholder:text-[#94A3B8] focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10"
+        />
+        <LockKeyhole size={18} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
+        <button
+          data-tadreeb-motion="button"
+          type="button"
+          onClick={onToggle}
+          aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F1F5F9]"
+        >
+          {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+        </button>
       </div>
     </div>
   );
 }
-
-/* =========================================================
-   PASSWORD REQUIREMENT
-========================================================= */
 
 function PasswordRequirement({ valid, text }) {
   return (
-    <div
-      className={`
-        flex
-        items-center
-        gap-[7px]
-
-        text-[11px]
-        font-medium
-
-        ${valid ? "text-[#15803D]" : "text-[#94A3B8]"}
-      `}
-    >
-      <CheckCircle2 size={14} strokeWidth={1.8} />
-
-      <span>{text}</span>
-    </div>
-  );
-}
-
-/* =========================================================
-   FEATURE
-========================================================= */
-
-function Feature({ icon, text }) {
-  return (
-    <div
-      className="
-        flex
-        min-w-0
-        flex-col
-        items-center
-        gap-[8px]
-        text-center
-      "
-    >
-      <div
-        className="
-          flex
-          h-[44px]
-          w-[44px]
-          shrink-0
-
-          items-center
-          justify-center
-
-          rounded-xl
-
-          bg-white/10
-
-          text-white
-        "
-      >
-        {icon}
-      </div>
-
-      <p
-        className="
-          m-0
-
-          text-[11px]
-          font-medium
-          leading-[15px]
-
-          text-white/95
-
-          xl:text-[12px]
-          xl:whitespace-nowrap
-        "
-      >
-        {text}
-      </p>
-    </div>
+    <p className={`m-0 flex items-center gap-2 text-[12px] ${valid ? "text-[#15803D]" : "text-[#64748B]"}`}>
+      <CheckCircle2 size={15} className={valid ? "" : "text-[#94A3B8]"} />
+      {text}
+    </p>
   );
 }
