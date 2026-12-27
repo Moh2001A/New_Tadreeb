@@ -84,6 +84,18 @@ const providerImplemented = new Set([
   "/training-provider/supervisors",
 ]);
 
+/** The orange number beside a link: a circle, wider only for two digits or more. */
+function CountBadge({ count, ...props }) {
+  return (
+    <span
+      {...props}
+      className="mr-auto flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 export default function PortalSidebar({ role = "student", open, onClose, onLogout, onUnavailable }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -331,41 +343,19 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
                     <span className="whitespace-nowrap">{label}</span>
 
                     {role === "admin" && path === "/admin/external-training-requests" && newRequests > 0 && (
-                      <span className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white">
-                        {newRequests}
-                      </span>
+                      <CountBadge count={newRequests} />
                     )}
                     {role === "admin" && path === "/admin/suggested-organizations" && newSuggestions > 0 && (
-                      <span
-                        title="جهات من الطلاب بانتظار قرارك"
-                        className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white"
-                      >
-                        {newSuggestions}
-                      </span>
+                      <CountBadge count={newSuggestions} title="جهات من الطلاب بانتظار قرارك" />
                     )}
                     {role === "admin" && path === "/admin/students" && newRegistrations > 0 && (
-                      <span
-                        title="طلبات تسجيل بانتظار القبول"
-                        className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white"
-                      >
-                        {newRegistrations}
-                      </span>
+                      <CountBadge count={newRegistrations} title="طلبات تسجيل بانتظار القبول" />
                     )}
                     {role === "admin" && path === "/admin/incoming-forms" && pendingForms > 0 && (
-                      <span
-                        title="استمارات بانتظار التقييم"
-                        className="mr-auto rounded-full bg-[#FF713D] px-2 py-1 text-[11px] font-bold text-white"
-                      >
-                        {pendingForms}
-                      </span>
+                      <CountBadge count={pendingForms} title="استمارات بانتظار التقييم" />
                     )}
                     {label === "الرسائل" && unreadMessages > 0 && (
-                      <span
-                        aria-label={`${unreadMessages} رسائل غير مقروءة`}
-                        className="mr-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#FF713D] px-1 text-[11px] font-bold leading-none text-white"
-                      >
-                        {unreadMessages > 99 ? "99+" : unreadMessages}
-                      </span>
+                      <CountBadge count={unreadMessages} aria-label={`${unreadMessages} رسائل غير مقروءة`} />
                     )}
                   </NavLink>
                 );

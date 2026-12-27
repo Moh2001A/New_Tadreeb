@@ -482,7 +482,7 @@ function DemoOpportunities({ kind }) {
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
                 {[tx("الفرصة"), "المدة", "المقاعد المتاحة", "آخر موعد", "الحالة", "إجراءات"].map((x) => (
-                  <th className="px-4 py-3 font-medium" key={x}>
+                  <th className={`px-4 py-3 font-medium ${x === "المقاعد المتاحة" ? "text-center" : ""}`} key={x}>
                     {x}
                   </th>
                 ))}
@@ -501,7 +501,7 @@ function DemoOpportunities({ kind }) {
                     </div>
                   </td>
                   <td className="p-4">{o.required_hours || "—"} ساعة</td>
-                  <td className="p-4">{o.free_seats ?? o.seats}</td>
+                  <td className="p-4 text-center">{o.free_seats ?? o.seats}</td>
                   <td className="p-4">{formatArabicDate(o.application_deadline, { weekday: false }) || "—"}</td>
                   <td className="p-4">
                     <Badge
