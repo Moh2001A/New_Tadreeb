@@ -111,7 +111,7 @@ export async function loadStudentRows() {
               : live?.provider_form
                 ? [{ key: `APP:${live.id}`, code: "", ...live.provider_form }]
                 : [],
-          formKey: source === "external" ? `EXT:${external.id}` : live ? `APP:${live.id}` : "",
+          formKey: source === "external" ? `EXT:${external.number}` : live ? `APP:${live.id}` : "",
           kind: courseKind(student.courseName),
           rowKey: `${student.id}:${student.courseName}`,
           organization:

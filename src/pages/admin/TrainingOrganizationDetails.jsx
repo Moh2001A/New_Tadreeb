@@ -247,7 +247,7 @@ export default function TrainingOrganizationDetails() {
                   </div>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold ${status.cls}`}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${status.cls}`}
                 >
                   {organization.status === "approved" ? (
                     <Check size={13} />

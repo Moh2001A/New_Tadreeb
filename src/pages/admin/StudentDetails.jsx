@@ -64,6 +64,13 @@ export default function StudentDetails() {
   const ev = s?.evaluation;
   const external = s?.source === "external";
   const evaluator = "المشرف الأكاديمي";
+  // The form page's back button returns to this student instead of the forms list.
+  const openForm = () =>
+    navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`, {
+      state: {
+        backToStudent: `/admin/students/${encodeURIComponent(s.id)}?course=${encodeURIComponent(s.courseName)}`,
+      },
+    });
   const formStatus = (f) =>
     f.status === "approved" ? "معتمدة" : f.status === "returned" ? "أُعيدت للتعديل" : "بانتظار المراجعة";
   return (
@@ -231,10 +238,7 @@ export default function StudentDetails() {
                             : "ترسل جهة التدريب استمارة تقييم الطالب في نهاية التدريب."}
                     </p>
                     {s.stage === "active" && s.formKey && (
-                      <button
-                        className={buttonClass + " mt-3"}
-                        onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`)}
-                      >
+                      <button className={buttonClass + " mt-3"} onClick={openForm}>
                         {s.forms.some((f) => f.status !== "returned")
                           ? "تقييم الطالب وإنهاء التدريب"
                           : "فتح صفحة الاستمارة"}
@@ -259,10 +263,7 @@ export default function StudentDetails() {
                     {ev.note && <div>الملاحظات: {ev.note}</div>}
                   </dl>
                   {s.formKey && (
-                    <button
-                      className={buttonClass + " mt-3"}
-                      onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(s.formKey)}`)}
-                    >
+                    <button className={buttonClass + " mt-3"} onClick={openForm}>
                       عرض أو تعديل النتيجة
                     </button>
                   )}

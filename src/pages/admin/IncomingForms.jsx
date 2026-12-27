@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import {
   ArrowRight,
@@ -54,6 +54,8 @@ function resultText(evaluation) {
 export default function IncomingForms() {
   const { id } = useParams();
   const navigate = useNavigate();
+  // Set when the form was opened from a student's details page.
+  const backToStudent = useLocation().state?.backToStudent;
   const [rows, setRows] = useState(getEvaluationFormRows);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -145,9 +147,9 @@ export default function IncomingForms() {
           {id ? (
             <button
               className={`${button} border-slate-200 text-[#103B9B]`}
-              onClick={() => navigate("/admin/incoming-forms")}
+              onClick={() => navigate(backToStudent || "/admin/incoming-forms")}
             >
-              <ArrowRight size={15} /> العودة للاستمارات
+              <ArrowRight size={15} /> {backToStudent ? "العودة لتفاصيل الطالب" : "العودة للاستمارات"}
             </button>
           ) : (
             <button className={`${button} border-slate-200 text-[#103B9B]`} onClick={refresh}>

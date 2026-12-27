@@ -92,16 +92,17 @@ function RegisteredCard({ students, onOpen }) {
         })}
       </ul>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F7] pt-4">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#EEF2F7] pt-4">
         <p className="m-0 text-[13px] leading-6 text-[#64748B]">
           {notRegistered} لم يسجلوا بعد · {underReview} طلبهم قيد المراجعة
         </p>
         <button
           type="button"
           onClick={onOpen}
-          className="inline-flex h-[40px] w-[116px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#103B9B] text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
+          aria-label="عرض الطلاب"
+          className="inline-flex h-[40px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
         >
-          عرض الطلاب <ChevronLeft size={15} />
+          عرض <ChevronLeft size={15} />
         </button>
       </div>
     </article>
@@ -267,14 +268,14 @@ export default function AdminDashboard() {
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F7] pb-3 last:border-0 last:pb-0"
                 >
-                  <span className="rounded-lg bg-[#FFF0D9] px-3 py-1.5 text-[11px] font-semibold text-[#B54708]">
-                    بانتظار الاعتماد
-                  </span>
                   <span className="min-w-0 flex-1 text-right">
                     <strong className="block text-[13px] font-bold text-[#172033]">{item.name}</strong>
                     <span className="mt-1 block text-[11px] text-[#64748B]">
                       {item.type || item.sector || "جهة تدريب"}
                     </span>
+                  </span>
+                  <span className="rounded-lg bg-[#FFF0D9] px-3 py-1.5 text-[11px] font-semibold text-[#B54708]">
+                    بانتظار الاعتماد
                   </span>
                 </div>
               ))}
@@ -295,14 +296,14 @@ export default function AdminDashboard() {
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F7] pb-3 last:border-0 last:pb-0"
                 >
-                  <span className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${requestState(item)[1]}`}>
-                    {requestState(item)[0]}
-                  </span>
                   <span className="min-w-0 flex-1 text-right">
                     <strong className="block text-[13px] font-bold text-[#172033]">{item.studentName || "طالب"}</strong>
                     <span className="mt-1 block text-[12px] text-[#64748B]">
                       {item.organizationName || item.organization || "طلب تدريب"}
                     </span>
+                  </span>
+                  <span className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${requestState(item)[1]}`}>
+                    {requestState(item)[0]}
                   </span>
                 </div>
               ))}

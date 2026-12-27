@@ -378,7 +378,9 @@ export default function ExternalTrainingRequests() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.id}`)}`)}
+                          onClick={() =>
+                            navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.number}`)}`)
+                          }
                           className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
                         >
                           <CheckCircle2 size={14} /> فتح الاستمارة للتقييم
@@ -387,7 +389,9 @@ export default function ExternalTrainingRequests() {
                       {phase === "completed" && (
                         <button
                           type="button"
-                          onClick={() => navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.id}`)}`)}
+                          onClick={() =>
+                            navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.number}`)}`)
+                          }
                           className="mt-3 inline-flex h-[36px] items-center gap-2 rounded-lg border border-[#103B9B] px-3 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
                         >
                           عرض أو تعديل النتيجة في الاستمارات
