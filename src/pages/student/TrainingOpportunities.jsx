@@ -30,6 +30,8 @@ import {
   FileText,
 } from "lucide-react";
 
+import { knownOrganizations } from "../../services/suggestedOrganizations";
+import OrganizationNameInput from "../../components/student/OrganizationNameInput";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 
@@ -106,6 +108,17 @@ function ProposalModal({ onClose, organization }) {
     studentId,
     specialization: user.specialization_name || user.specialization || "",
   });
+  const [organizations] = useState(knownOrganizations);
+  // The chosen organization's details; what the student already wrote about the contact stays.
+  const pickOrganization = (item) =>
+    setForm((current) => ({
+      ...current,
+      organizationName: item.name,
+      ...(item.type ? splitOrganizationType(item.type) : {}),
+      location: item.location || current.location,
+      contactPerson: current.contactPerson || item.contactPerson || "",
+      contactPhone: current.contactPhone || sanitizeMobile(item.phone),
+    }));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [sentRequest, setSentRequest] = useState(null);
@@ -282,16 +295,13 @@ function ProposalModal({ onClose, organization }) {
 
               <h3 className="text-[14px] font-bold text-[#103B9B]">بيانات جهة التدريب</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-[12px] font-semibold text-[#172033] sm:col-span-2">
-                  اسم جهة التدريب *
-                  <input
-                    required
-                    value={form.organizationName}
-                    onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
-                    placeholder="مثال: مستشفى الشفاء"
-                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
-                  />
-                </label>
+                <OrganizationNameInput
+                  value={form.organizationName}
+                  onChange={(organizationName) => setForm({ ...form, organizationName })}
+                  onPick={pickOrganization}
+                  organizations={organizations}
+                  className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                />
                 <label className="block text-[12px] font-semibold text-[#172033]">
                   نوع الجهة *
                   <select

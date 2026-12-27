@@ -1,9 +1,11 @@
-import { refreshAfterSaving } from "../api/accountSync";
+import { refreshAfterSaving, runAndSync } from "../api/accountSync";
 import { readDemoDb } from "../api/demoMode";
 import { must, supabase } from "../api/supabase";
 import { canonicalSpecialty, sameSpecialty } from "../constants/providerSpecialties";
 import { kindOf } from "../constants/trainingKinds";
 import { getExternalTrainingRequests } from "./externalTrainingRequestsStore";
+import { getOrganizations } from "../pages/admin/trainingOrganizationsStore";
+import { goesByName, nameKey, sameName, similarity } from "./organizationMatching";
 import { isList, readJson, replaceJson } from "./storage";
 
 // Organizations a student can contact when no published opportunity suits them. They come from:
@@ -20,17 +22,8 @@ const readAll = () => readJson(STORAGE_KEY, [], { accept: isList });
 export const setSuggestedOrganizations = (items) =>
   replaceJson(STORAGE_KEY, items, { events: [SUGGESTED_ORGANIZATIONS_EVENT] });
 
-// The same organization written with small spelling differences counts as one.
-const nameKey = (name) =>
-  String(name || "")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[\u0640\u064B-\u0652]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-const sameName = (a, b) => nameKey(a) === nameKey(b);
+/** Organizations with an approved account in the portal. */
+const registered = () => getOrganizations().filter((item) => item.status === "approved");
 
 const suits = (item, kind, specialization) =>
   item.offers.includes(kind) &&
@@ -40,15 +33,20 @@ const suits = (item, kind, specialization) =>
 /** Organizations from the students' proposals that still wait for the supervisor, one entry per organization. */
 function pendingSuggestions() {
   const stored = readAll();
+  const accounts = registered();
   const groups = new Map();
   for (const request of getExternalTrainingRequests()) {
     const key = nameKey(request.organizationName);
     if (!key || request.status === "rejected" || request.suggestionSettled) continue;
     const kind = kindOf(request);
-    const known = stored.find((item) => sameName(item.name, request.organizationName));
+    // The supervisor merged this name into an organization that has an account.
+    if (accounts.some((item) => (item.aliases || []).some((alias) => sameName(alias, request.organizationName))))
+      continue;
+    const known = stored.find((item) => goesByName(item, request.organizationName));
     if (known && suits(known, kind, request.specialization)) continue;
-    const item = groups.get(key) || {
-      id: `REQ-${key}`,
+    const group = known ? nameKey(known.name) : key;
+    const item = groups.get(group) || {
+      id: `REQ-${group}`,
       state: "pending",
       source: "student",
       // Already in the list, but for other specialties (or the other kind).
@@ -62,6 +60,7 @@ function pendingSuggestions() {
       note: "",
       offers: [],
       specializations: [],
+      aliases: [],
       students: [],
       proposals: [],
     };
@@ -75,7 +74,7 @@ function pendingSuggestions() {
       item.specializations.push(request.specialization);
     if (request.studentName && !item.students.includes(request.studentName)) item.students.push(request.studentName);
     item.proposals.push(request.number);
-    groups.set(key, item);
+    groups.set(group, item);
   }
   return [...groups.values()];
 }
@@ -83,10 +82,32 @@ function pendingSuggestions() {
 export const pendingSuggestionsCount = () => pendingSuggestions().length;
 
 /** Everything on the supervisor's page; `state` is "pending", "shown" or "hidden". */
-export const getSuggestedOrganizations = () => [
-  ...pendingSuggestions(),
-  ...readAll().map((item) => ({ ...item, state: item.hidden ? "hidden" : "shown" })),
-];
+export function getSuggestedOrganizations() {
+  const accounts = registered();
+  const requests = getExternalTrainingRequests();
+  const proposers = (item) => [
+    ...new Set(requests.filter((r) => r.studentName && goesByName(item, r.organizationName)).map((r) => r.studentName)),
+  ];
+  return [
+    ...pendingSuggestions(),
+    ...readAll().map((item) => ({ ...item, state: item.hidden ? "hidden" : "shown", students: proposers(item) })),
+  ].map((item) => ({ ...item, hasAccount: accounts.some((account) => goesByName(account, item.name)) }));
+}
+
+/**
+ * What an organization can be merged into: the others on the page, then the ones with an account.
+ * `why` is set ("phone" or "name") when it looks like the same organization; those come first.
+ */
+export function mergeTargets(item) {
+  const own = [item.id, item.knownId].filter(Boolean);
+  return [
+    ...getSuggestedOrganizations().filter((other) => !own.includes(other.id) && !other.knownId),
+    ...registered().map((account) => ({ ...account, state: "registered" })),
+  ]
+    .map((other) => ({ ...other, key: `${other.state === "registered" ? "ORG" : "SUG"}-${other.id}` }))
+    .map((other) => ({ ...other, why: similarity(item, other) }))
+    .sort((a, b) => Boolean(b.why) - Boolean(a.why));
+}
 
 const table = () => supabase.from("suggested_organizations");
 const toRow = (item) => ({
@@ -112,7 +133,7 @@ async function save(change, proposals = []) {
 /** Add or edit an organization from the supervisor's form. A student's organization is shown once saved. */
 export async function saveSuggestedOrganization(data) {
   const items = readAll();
-  if (items.some((item) => item.id !== data.id && sameName(item.name, data.name)))
+  if (items.some((item) => item.id !== data.id && goesByName(item, data.name)))
     throw new Error("هذه الجهة موجودة في الجهات المقترحة.");
   const known = items.some((item) => item.id === data.id);
   // The supervisor may have corrected the name or the specialties: the proposals behind it are settled.
@@ -150,9 +171,62 @@ export async function deleteSuggestedOrganization(item) {
   return save(
     table().delete().eq("id", item.id),
     getExternalTrainingRequests()
-      .filter((request) => sameName(request.organizationName, item.name))
+      .filter((request) => goesByName(item, request.organizationName))
       .map((request) => request.number),
   );
+}
+
+/**
+ * Merge an organization into another one, which keeps its own name and details and gains the specialties.
+ * The merged name is remembered: a later proposal under it counts with the same organization.
+ * `show`: whether students see the result, when it was still waiting for a decision.
+ */
+export async function mergeSuggestedOrganization(item, target, { show = true } = {}) {
+  let into = target;
+  if (target.state === "pending") {
+    const added = () => readAll().find((row) => sameName(row.name, target.name));
+    // Already added when a first try stopped half way.
+    if (!added()) await save(table().insert({ ...toRow(target), hidden: !show, source: "student" }), target.proposals);
+    into = added();
+    if (!into) throw new Error("تعذر إكمال الدمج. حدّث الصفحة وحاول مرة أخرى.");
+  }
+  const pending = item.state === "pending";
+  await runAndSync("merge_suggestion", {
+    p_name: item.name,
+    p_from: pending ? null : Number(item.id),
+    p_into: target.state === "registered" ? null : Number(into.id),
+    p_organization: target.state === "registered" ? Number(target.id) : null,
+    p_offers: item.offers,
+    p_specializations: item.specializations.map(canonicalSpecialty),
+    p_phone: item.phone,
+    p_contact: item.contactPerson,
+    p_requests: pending
+      ? item.proposals
+      : getExternalTrainingRequests()
+          .filter((request) => goesByName(item, request.organizationName))
+          .map((request) => request.number),
+  });
+}
+
+/** Organizations a student can pick by name when proposing one: those shown to students, and those with an account. */
+export function knownOrganizations() {
+  const accounts = registered();
+  const shown = readAll()
+    .filter((item) => !item.hidden)
+    .map((item) => ({ ...item, hasAccount: accounts.some((account) => goesByName(account, item.name)) }));
+  return [
+    ...shown,
+    ...accounts
+      .filter((account) => !shown.some((item) => goesByName(account, item.name) || goesByName(item, account.name)))
+      .map(({ id, name, type, location, aliases }) => ({
+        id: `ORG-${id}`,
+        name,
+        type,
+        location,
+        aliases,
+        hasAccount: true,
+      })),
+  ];
 }
 
 /** The cards a student sees for one kind (training or workshop) in the student's specialty. */

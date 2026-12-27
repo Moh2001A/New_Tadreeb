@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Building2, Eye, EyeOff, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Building2, Eye, EyeOff, Merge, Pencil, Plus, Trash2 } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
+import Dialog from "../../components/admin/Dialog";
+import MergeOrganizationDialog from "../../components/admin/MergeOrganizationDialog";
 import { toast } from "../../services/toast";
 import { useOneAtATime } from "../../utils/useOneAtATime";
 import OffersPicker from "../../components/shared/OffersPicker";
@@ -15,6 +17,7 @@ import {
   deleteSuggestedOrganization,
   getSuggestedOrganizations,
   hideSuggestedOrganization,
+  mergeTargets,
   saveSuggestedOrganization,
   showSuggestedOrganization,
 } from "../../services/suggestedOrganizations";
@@ -34,43 +37,6 @@ const BLANK = {
 const control =
   "mt-2 h-[44px] w-full rounded-lg border bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]";
 const smallButton = "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-white px-3 text-[12px] transition";
-
-function Dialog({ title, onClose, children, width = "max-w-[720px]" }) {
-  useEffect(() => {
-    const onKey = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0F172A]/45 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        dir="rtl"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={`max-h-[92dvh] w-full overflow-y-auto rounded-xl bg-white p-5 shadow-2xl sm:p-6 ${width}`}
-      >
-        <header className="mb-5 flex items-center justify-between gap-3">
-          <h2 className="m-0 text-[18px] font-bold text-[#172033]">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"
-          >
-            <X size={18} />
-          </button>
-        </header>
-        {children}
-      </section>
-    </div>
-  );
-}
 
 function Field({ label, required, error, hint, className = "", children }) {
   return (
@@ -109,6 +75,9 @@ function SuggestionEditor({ item, onClose, onSaved }) {
   // A student may have written a type that is not in the list.
   const types =
     form.type && !ORGANIZATION_TYPES.includes(form.type) ? [form.type, ...ORGANIZATION_TYPES] : ORGANIZATION_TYPES;
+
+  // The same organization may already be here under another name.
+  const similar = form.name.trim() || form.phone ? mergeTargets({ id: "", ...form }).filter((row) => row.why) : [];
 
   const [saving, once] = useOneAtATime();
   const submit = async () => {
@@ -154,6 +123,11 @@ function SuggestionEditor({ item, onClose, onSaved }) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="اسم الجهة" required error={errors.name} className="sm:col-span-2">
             <input className={style("name")} value={form.name} onChange={(e) => update("name", e.target.value)} />
+            {similar.length > 0 && (
+              <span className="mt-1.5 block text-[11px] font-normal leading-5 text-[#A16207]">
+                قد تكون موجودة عندك: {similar.map((row) => row.name).join("، ")}. تأكد قبل الحفظ.
+              </span>
+            )}
           </Field>
           <Field label="نوع الجهة" required error={errors.type}>
             <select className={style("type")} value={form.type} onChange={(e) => update("type", e.target.value)}>
@@ -266,10 +240,12 @@ const EMPTY = {
 
 const notSaved = (error) => toast({ title: "تعذّر حفظ التغيير", message: error.message, tone: "error" });
 
-function SuggestionRow({ item, onEdit, onRemove }) {
+function SuggestionRow({ item, onEdit, onMerge, onRemove }) {
   const [label, tone] = STATES[item.state];
   const [saving, once] = useOneAtATime();
   const change = (action) => once(() => action().catch(notSaved));
+  // Only while deciding: an organization already in the list was checked once.
+  const similar = item.state === "pending" && !item.knownId ? mergeTargets(item).filter((row) => row.why) : [];
   const contact = [item.contactPerson, item.phone].filter(Boolean);
   return (
     <article className="flex flex-col gap-4 border-b border-[#EEF1F6] p-4 last:border-0 sm:p-5 md:flex-row md:items-center md:justify-between">
@@ -278,6 +254,9 @@ function SuggestionRow({ item, onEdit, onRemove }) {
           <h2 className="m-0 text-[15px] font-bold text-[#172033]">{item.name}</h2>
           <span className={`rounded-lg px-2 py-0.5 text-[11px] ${tone}`}>{label}</span>
           <span className="rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F]">{SOURCES[item.source]}</span>
+          {item.hasAccount && (
+            <span className="rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F]">مسجّلة في البوابة</span>
+          )}
         </div>
         <p className="m-0 mt-1.5 text-[12px] leading-6 text-[#64748B]">
           {[item.type, item.location, offersText(item.offers)].filter(Boolean).join(" · ")}
@@ -296,6 +275,22 @@ function SuggestionRow({ item, onEdit, onRemove }) {
         )}
         {item.students?.length > 0 && (
           <p className="m-0 text-[12px] leading-6 text-[#64748B]">اقترحها: {item.students.join("، ")}</p>
+        )}
+        {item.aliases?.length > 0 && (
+          <p className="m-0 text-[12px] leading-6 text-[#64748B]">أسماء أخرى: {item.aliases.join("، ")}</p>
+        )}
+        {similar.length > 0 && (
+          <p className="m-0 text-[12px] leading-6 text-[#A16207]">
+            قد تكون نفس جهة:{" "}
+            {similar
+              .map(
+                (row) =>
+                  row.name +
+                  (row.why === "phone" ? " (نفس رقم التواصل)" : "") +
+                  (row.state === "registered" ? " (مسجّلة في البوابة)" : ""),
+              )
+              .join("، ")}
+          </p>
         )}
         {item.knownId && (
           <p className="m-0 text-[12px] leading-6 text-[#A16207]">
@@ -332,6 +327,15 @@ function SuggestionRow({ item, onEdit, onRemove }) {
             <Pencil size={15} /> تعديل
           </button>
         )}
+        {!item.knownId && (
+          <button
+            type="button"
+            onClick={() => onMerge(item)}
+            className={`${smallButton} ${similar.length ? "border-[#E9C46A] text-[#A16207] hover:bg-[#FFFAEB]" : "border-[#DCE4F1] text-[#334155] hover:bg-slate-50"}`}
+          >
+            <Merge size={15} /> دمج
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onRemove(item)}
@@ -352,6 +356,7 @@ export default function SuggestedOrganizations() {
   // The form: null = closed, {} = a new organization, {item} = editing one.
   const [editor, setEditor] = useState(null);
   const [removing, setRemoving] = useState(null);
+  const [merging, setMerging] = useState(null);
 
   useEffect(() => {
     const refresh = () => setItems(getSuggestedOrganizations());
@@ -364,7 +369,10 @@ export default function SuggestedOrganizations() {
   const shown = items.filter(
     (item) =>
       (state === "all" || item.state === state) &&
-      [item.name, item.type, item.location, ...item.specializations].join(" ").toLocaleLowerCase().includes(text),
+      [item.name, ...(item.aliases || []), item.type, item.location, ...item.specializations]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(text),
   );
   const count = (key) => items.filter((item) => item.state === key).length;
 
@@ -405,6 +413,7 @@ export default function SuggestedOrganizations() {
               key={item.id}
               item={item}
               onEdit={(row) => setEditor({ item: row })}
+              onMerge={setMerging}
               onRemove={setRemoving}
             />
           ))}
@@ -436,6 +445,8 @@ export default function SuggestedOrganizations() {
           }}
         />
       )}
+
+      {merging && <MergeOrganizationDialog item={merging} onClose={() => setMerging(null)} />}
 
       {removing && (
         <Dialog title="حذف جهة مقترحة" onClose={() => setRemoving(null)} width="max-w-[440px]">
