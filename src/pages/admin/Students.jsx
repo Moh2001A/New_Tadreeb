@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Clock3, Eye } from "lucide-react";
+import { Check, Clock3 } from "lucide-react";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import MobileRows from "../../components/shared/MobileRows";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { loadStudentRows, stageLabel, stageColor } from "./studentRegistrationView";
 
-// Compact "عرض" button: the same height as the status badges' row, like the organizations table.
-const viewButtonClass =
-  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#103B9B] bg-white px-3.5 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF4FF]";
+import DeleteDialog from "../../components/admin/DeleteDialog";
+import { DeleteButton, ViewButton } from "../../components/admin/rowButtons";
 import RegistrationReviewModal, { RegistrationStatusBadge, formatRegistrationDate } from "./StudentRegistrationReview";
-import { STUDENT_REGISTRATIONS_EVENT, getStudentRegistrations } from "../../services/studentRegistrations";
+import {
+  STUDENT_REGISTRATIONS_EVENT,
+  deleteStudent,
+  getStudentRegistrations,
+} from "../../services/studentRegistrations";
 
 const pendingRegistrations = () => getStudentRegistrations().filter((item) => item.status === "pending");
 const studentPath = (s) => `/admin/students/${encodeURIComponent(s.id)}?course=${encodeURIComponent(s.courseName)}`;
@@ -22,7 +25,8 @@ export default function Students() {
     [query, setQuery] = useState(""),
     [status, setStatus] = useState(() => (searchParams.get("status") === "requests" ? "requests" : "all")),
     [requests, setRequests] = useState(pendingRegistrations),
-    [selectedRequestId, setSelectedRequestId] = useState(null);
+    [selectedRequestId, setSelectedRequestId] = useState(null),
+    [deleteTarget, setDeleteTarget] = useState(null);
   // A "طلب تسجيل طالب جديد" notification opens this page on the requests filter.
   useEffect(() => {
     if (searchParams.get("status") === "requests") setStatus("requests");
@@ -148,9 +152,7 @@ export default function Students() {
                         <RegistrationStatusBadge status={r.status} className="!text-[13px]" />
                       </td>
                       <td className="px-4 py-3">
-                        <button type="button" className={viewButtonClass} onClick={() => setSelectedRequestId(r.id)}>
-                          <Eye size={15} aria-hidden="true" /> عرض
-                        </button>
+                        <ViewButton onClick={() => setSelectedRequestId(r.id)} />
                       </td>
                     </tr>
                   ))}
@@ -171,6 +173,7 @@ export default function Students() {
       ) : (
         <section className="overflow-hidden rounded-xl border border-[#E0E7F2] bg-white">
           <MobileRows
+            statusBelow
             rows={filtered.map((s) => ({
               key: s.rowKey,
               title: s.name,
@@ -181,6 +184,7 @@ export default function Students() {
               ),
               details: [s.id, s.major, s.course, s.organization],
               onClick: () => navigate(studentPath(s), { state: { student: s } }),
+              trailing: <DeleteButton icon name={s.name} onClick={() => setDeleteTarget(s)} />,
             }))}
           />
           <div className="hidden overflow-x-auto md:block">
@@ -227,13 +231,10 @@ export default function Students() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        className={viewButtonClass}
-                        onClick={() => navigate(studentPath(s), { state: { student: s } })}
-                      >
-                        <Eye size={15} aria-hidden="true" /> عرض
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <ViewButton onClick={() => navigate(studentPath(s), { state: { student: s } })} />
+                        <DeleteButton name={s.name} onClick={() => setDeleteTarget(s)} />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -249,6 +250,18 @@ export default function Students() {
       )}
       {selectedRequest && (
         <RegistrationReviewModal registration={selectedRequest} onClose={() => setSelectedRequestId(null)} />
+      )}
+      {deleteTarget && (
+        <DeleteDialog
+          title="حذف الطالب"
+          confirmLabel="تأكيد الحذف"
+          busyLabel="جارٍ الحذف..."
+          onConfirm={() => deleteStudent(deleteTarget.userId)}
+          onClose={() => setDeleteTarget(null)}
+        >
+          هل أنت متأكد من حذف «{deleteTarget.name}» ({deleteTarget.id})؟ سيتم حذف حساب دخوله وكل طلباته واستماراته
+          ونتائجه ورسائله{deleteTarget.courses.length > 1 && " في كل مساقاته"}، ولا يمكن التراجع عن هذه العملية.
+        </DeleteDialog>
       )}
     </AdminPageLayout>
   );

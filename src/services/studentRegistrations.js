@@ -1,7 +1,7 @@
 // Student self-registration: a student fills the registration form, the request waits for the
 // academic supervisor, and only an approved student can log in to the portal.
 // The requests live in Supabase; this browser keeps a copy of the ones the account may see.
-import { syncAccount } from "../api/accountSync";
+import { refreshAfterSaving, syncAccount } from "../api/accountSync";
 import { endSession, must, readableError, supabase } from "../api/supabase";
 import { PROVIDER_SPECIALTIES, sameSpecialty } from "../constants/providerSpecialties";
 import { splitCourses } from "./studentCourses";
@@ -125,3 +125,13 @@ async function review(id, approve, note) {
 /** Approve: the student can log in from now on. */
 export const approveStudentRegistration = (id) => review(id, true, "");
 export const rejectStudentRegistration = (id, reviewNote) => review(id, false, String(reviewNote || "").trim());
+
+/** Delete the student with the login account and everything that belongs to it. */
+export async function deleteStudent(userId) {
+  await must(supabase.rpc("delete_student", { p_student: userId }));
+  // Leftover files cannot be opened by anyone but the supervisor, so a failure here is not an error.
+  const files = supabase.storage.from("files");
+  const { data } = await files.list(userId, { limit: 1000 }).catch(() => ({ data: [] }));
+  if (data?.length) await files.remove(data.map((file) => `${userId}/${file.name}`)).catch(() => {});
+  await refreshAfterSaving();
+}
