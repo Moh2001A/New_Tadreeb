@@ -19,6 +19,8 @@ export default function UnifiedAuthLayout({
   subtitle = "اختر دورك ثم أدخل بياناتك للمتابعة",
   children,
   mode = "login",
+  // Short pages: the content sits in the middle of the screen's height on computers.
+  centered = false,
 }) {
   return (
     <main
@@ -70,13 +72,16 @@ export default function UnifiedAuthLayout({
         >
           <div
             dir="ltr"
-            className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "overscroll-y-contain pt-6 lg:pt-8" : "lg:overscroll-y-contain pt-5 sm:pt-6 lg:pt-[7vh]"}`}
+            className={`${centered ? "lg:flex lg:flex-col" : ""} min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-8 sm:px-8 lg:px-10 xl:px-16 ${mode === "register" ? "overscroll-y-contain pt-6 lg:pt-8" : "lg:overscroll-y-contain pt-5 sm:pt-6 lg:pt-[7vh]"}`}
             style={{
               scrollbarGutter: "stable both-edges",
               ...(mode === "register" ? { touchAction: "pan-y", WebkitOverflowScrolling: "touch" } : {}),
             }}
           >
-            <div dir="rtl" className={`mx-auto w-full ${mode === "register" ? "max-w-[560px]" : "max-w-[480px]"}`}>
+            <div
+              dir="rtl"
+              className={`mx-auto w-full ${centered ? "lg:my-auto" : ""} ${mode === "register" ? "max-w-[560px]" : "max-w-[480px]"}`}
+            >
               {/* Back to the home page: inside the form column so it lines up with the title and fields. */}
               {mode === "login" && (
                 <Link

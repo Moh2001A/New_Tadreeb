@@ -70,7 +70,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <UnifiedAuthLayout activeRole="student" mode="recovery">
+    <UnifiedAuthLayout activeRole="student" mode="recovery" centered>
       {!saved ? (
         <>
           <header className="mb-7 text-right">
