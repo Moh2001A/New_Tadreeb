@@ -2,7 +2,7 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Bell, BookOpen, Check, ClipboardCheck, FileText, Megaphone } from "lucide-react";
+import { Bell, BookOpen, CheckCheck, ClipboardCheck, FileText, Megaphone } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
@@ -373,7 +373,7 @@ export default function Notifications() {
                   }
                 `}
               >
-                <Check size={14} strokeWidth={2} />
+                <CheckCheck size={16} />
                 تحديد الكل كمقروء
               </button>
             </section>
