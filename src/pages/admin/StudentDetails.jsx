@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Award, CalendarDays, CheckCircle2, Clock3, ExternalLink, FileText, XCircle } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import { FileLink } from "../../components/shared/StoredFile";
+import { FileLink, PersonPhoto } from "../../components/shared/StoredFile";
 import { loadStudentRows, stageLabel, stageColor, evaluationText, buttonClass } from "./studentRegistrationView";
+import { initialsOf } from "../../services/studentPhoto";
 import { localDate } from "../../services/trainingEvaluation";
 import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 
@@ -114,12 +115,8 @@ export default function StudentDetails() {
         <>
           <section className={card + " mb-6 flex flex-wrap items-center justify-between gap-4"}>
             <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E2E8F0] text-[#103B9B]">
-                {s.name
-                  ?.split(" ")
-                  .slice(0, 2)
-                  .map((x) => x[0])
-                  .join("")}
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E2E8F0] text-[#103B9B]">
+                <PersonPhoto path={s.photoPath} initials={initialsOf(s.name)} />
               </span>
               <div>
                 <h2 className="text-xl font-bold">{s.name}</h2>

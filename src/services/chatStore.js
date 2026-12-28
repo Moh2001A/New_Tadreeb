@@ -63,6 +63,8 @@ export function describe(participantId) {
   const name = student?.full_name || "طالب";
   return {
     name,
+    // Only the supervisor may open the students' photos.
+    photoPath: currentParticipant() === ADMIN_ID ? student?.photo_path || "" : "",
     role: `${ROLE_LABEL.student} · ${idOf(participantId)}${student?.specialization_name ? ` · ${student.specialization_name}` : ""}`,
     initials: name
       .split(" ")

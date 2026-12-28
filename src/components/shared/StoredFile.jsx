@@ -28,6 +28,17 @@ export function FileLink({ path, download, children, ...props }) {
   );
 }
 
+/** A person's photo filling its circle, or `initials` when there is no photo (or it cannot be opened). */
+export function PersonPhoto({ path, initials }) {
+  const url = useFileUrl(path);
+  const [failed, setFailed] = useState("");
+  return url && failed !== url ? (
+    <img src={url} alt="" onError={() => setFailed(url)} className="h-full w-full object-cover" />
+  ) : (
+    initials
+  );
+}
+
 /** A picture kept as a private file. */
 export function FileImage({ path, alt, className }) {
   const url = useFileUrl(path);

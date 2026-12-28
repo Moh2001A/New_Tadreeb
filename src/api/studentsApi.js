@@ -10,6 +10,7 @@ export function normalizeStudent(s) {
     fullName: s.full_name || s.university_id || "—",
     email: s.email || "—",
     phone: s.phone || "—",
+    photoPath: s.photo_path || "",
     major: s.specialization_name || "—",
     specializationId: s.specialization,
     specializationName: s.specialization_name || "—",

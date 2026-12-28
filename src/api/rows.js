@@ -14,6 +14,7 @@ export const toRegistration = (student, profile) => ({
   course: joinCourses(student.courses),
   email: profile?.email || "",
   phone: profile?.phone || "",
+  photoPath: student.photo_path || "",
   status: student.status,
   reviewNote: student.review_note,
   createdAt: student.created_at,
@@ -40,6 +41,7 @@ export const toStudentRow = (r) => ({
   user: r.userId,
   student_name: r.fullName,
   department_name: r.specialty,
+  photo_path: r.photoPath,
   status: "active",
 });
 

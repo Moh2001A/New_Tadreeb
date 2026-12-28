@@ -48,7 +48,7 @@ import {
 import { syncMessages } from "../../api/accountSync";
 import { toast } from "../../services/toast";
 import { useOneAtATime } from "../../utils/useOneAtATime";
-import { FileImage, FileLink } from "./StoredFile";
+import { FileImage, FileLink, PersonPhoto } from "./StoredFile";
 
 const REFRESH_MS = 8000;
 
@@ -182,9 +182,9 @@ function Avatar({ info, size = 44 }) {
   return (
     <span
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-[#EAF0FC] text-[13px] font-bold text-[#103B9B]"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EAF0FC] text-[13px] font-bold text-[#103B9B]"
     >
-      {info.initials || "؟"}
+      <PersonPhoto path={info.photoPath} initials={info.initials || "؟"} />
     </span>
   );
 }
@@ -905,7 +905,8 @@ export default function ChatPanel() {
                     onClick={() => startWith(c.id)}
                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right hover:bg-[#F5F8FF]"
                   >
-                    <Avatar info={c} size={38} />
+                    {/* Every student is listed here, so their photos are not requested. */}
+                    <Avatar info={{ ...c, photoPath: "" }} size={38} />
                     <span className="min-w-0">
                       <b className="block truncate text-[13px] text-[#172033]">{c.name}</b>
                       <span className="block truncate text-[11px] text-[#64748B]">
