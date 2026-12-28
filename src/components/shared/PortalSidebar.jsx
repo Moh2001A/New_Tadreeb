@@ -366,14 +366,14 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
 
         {/* Bottom actions and academic year */}
         <div className="shrink-0 bg-[#103B9B] pt-[8px]">
-          <div className="px-[25px] pb-[12px]">
+          <div className="px-[9px] pb-[12px]">
             <button
               type="button"
               onClick={handleLogout}
-              className="flex h-[44px] w-full items-center gap-[12px] rounded-lg px-[8px] text-[14px] font-medium leading-[20px] text-white/90 transition hover:bg-white/10 hover:text-white"
+              className="flex h-[44px] w-full items-center gap-[12px] rounded-lg px-[16px] text-[14px] font-medium leading-[20px] text-white/90 transition-all duration-200 hover:bg-white/10 hover:text-white"
             >
-              <LogOut size={21} strokeWidth={1.8} className="shrink-0" />
-              <span>تسجيل الخروج</span>
+              <LogOut size={20} strokeWidth={1.8} className="shrink-0" />
+              <span className="whitespace-nowrap">تسجيل الخروج</span>
             </button>
           </div>
 
