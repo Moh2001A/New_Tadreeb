@@ -1,5 +1,5 @@
 import { myOffers } from "../../services/providerOffers";
-import { courseKind, myCourses } from "../../services/studentCourses";
+import { activeKind } from "../../services/studentCourses";
 import {
   getExternalTrainingRequests,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
@@ -102,10 +102,9 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
   const [internalOpen, setInternalOpen] = useState(false);
   const controlled = typeof open === "boolean";
   const isOpen = controlled ? open : internalOpen;
-  // A student sees "فرص التدريب", "الورشات" or both, depending on the registered courses.
+  // A student sees "فرص التدريب" or "الورشات", depending on the course that is open.
   // A provider sees them depending on what the organization offers.
-  const kinds =
-    role === "student" ? new Set(myCourses().map(courseKind)) : role === "provider" ? new Set(myOffers()) : null;
+  const kinds = role === "student" ? new Set([activeKind()]) : role === "provider" ? new Set(myOffers()) : null;
   const items = (menus[role] || menus.student).filter(
     ([, path]) =>
       !kinds ||

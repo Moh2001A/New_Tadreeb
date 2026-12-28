@@ -37,7 +37,7 @@ export default function CourseScope({ kind, children }) {
   return <Fragment key={getActiveCourse()}>{children}</Fragment>;
 }
 
-const COURSE_PAGES = /^\/student\/(dashboard|applications|training-profile|certificate)/;
+const COURSE_PAGES = /^\/student\/(dashboard|opportunities|workshops|applications|training-profile|certificate)/;
 
 /**
  * For students registered in more than one course: which course the page shows. It sits inside the
@@ -46,12 +46,19 @@ const COURSE_PAGES = /^\/student\/(dashboard|applications|training-profile|certi
 export function CourseSwitch({ inHeader = false }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const listing = pathname.match(/^\/student\/(opportunities|workshops)/)?.[1];
-  const courses = myCourses().filter((course) =>
-    listing ? courseKind(course) === (listing === "workshops" ? "workshop" : "training") : COURSE_PAGES.test(pathname),
-  );
-  if (courses.length < 2) return null;
+  const courses = myCourses();
+  if (courses.length < 2 || !COURSE_PAGES.test(pathname)) return null;
   const active = getActiveCourse();
+  const open = (course) => {
+    // The opportunities page belongs to field training and the workshops page to workshops.
+    const listing = courseKind(course) === "workshop" ? "workshops" : "opportunities";
+    const path = pathname
+      .replace(/\/details$/, "")
+      .replace(/^\/student\/(opportunities|workshops)/, `/student/${listing}`);
+    if (path.split("/")[2] === pathname.split("/")[2]) setActiveCourse(course);
+    else rememberActiveCourse(course);
+    navigate(path, { replace: true });
+  };
   return (
     <div
       role="group"
@@ -66,10 +73,7 @@ export function CourseSwitch({ inHeader = false }) {
           key={course}
           type="button"
           aria-pressed={course === active}
-          onClick={() => {
-            setActiveCourse(course);
-            navigate(pathname.replace(/\/details$/, ""), { replace: true });
-          }}
+          onClick={() => open(course)}
           className={`h-[34px] whitespace-nowrap rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold transition ${
             course === active ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
           }`}
