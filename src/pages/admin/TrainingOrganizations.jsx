@@ -142,7 +142,7 @@ export default function TrainingOrganizations() {
           })}
         />
         <div className="hidden overflow-x-auto md:block">
-          <table className="rt w-full min-w-[650px] border-collapse text-right text-[12px]">
+          <table className="rt w-full min-w-[650px] border-collapse text-center text-[12px]">
             <thead className="bg-[#F8FAFC] text-[#64748B]">
               <tr>
                 <th className="px-5 py-4 font-semibold">الجهة</th>
@@ -161,7 +161,7 @@ export default function TrainingOrganizations() {
                   <tr key={item.id} className="border-t border-[#E6EBF5] hover:bg-[#FAFBFE]">
                     <td className="min-w-[140px] px-5 py-4 font-semibold">{item.name || "—"}</td>
                     <td className="px-5 py-4">
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap justify-center gap-1.5">
                         {specializations.map((name) => (
                           <span
                             key={name}
@@ -180,7 +180,7 @@ export default function TrainingOrganizations() {
                       </span>
                     </td>
                     <td className="px-5 py-3">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-center gap-2">
                         <ViewButton onClick={() => openDetails(item)} />
                         {canDelete(item) && (
                           <DeleteButton label="إزالة" name={item.name} onClick={() => setDeleteTarget(item)} />
