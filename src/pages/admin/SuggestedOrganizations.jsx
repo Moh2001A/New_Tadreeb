@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Building2, Eye, EyeOff, Merge, Pencil, Plus, Trash2 } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import Dialog from "../../components/admin/Dialog";
@@ -6,11 +6,13 @@ import MergeOrganizationDialog from "../../components/admin/MergeOrganizationDia
 import { toast } from "../../services/toast";
 import { useOneAtATime } from "../../utils/useOneAtATime";
 import OffersPicker from "../../components/shared/OffersPicker";
+import OrganizationCombobox from "../../components/shared/OrganizationCombobox";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
 import SpecialtyChips from "../../components/shared/SpecialtyChips";
 import { ORGANIZATION_TYPES } from "../../constants/organizationTypes";
 import { PROVIDER_SPECIALTIES, canonicalSpecialty } from "../../constants/providerSpecialties";
 import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
+import { goesByName } from "../../services/organizationMatching";
 import { offersText } from "../../services/providerOffers";
 import {
   SUGGESTED_ORGANIZATIONS_EVENT,
@@ -61,8 +63,13 @@ function ErrorText({ children }) {
   );
 }
 
-/** The supervisor's form: suggest an organization, or edit one from the list. */
-function SuggestionEditor({ item, onClose, onSaved }) {
+/**
+ * The supervisor's form: suggest an organization, or edit one from the list.
+ * `onExisting`: called when the supervisor, while adding, picks one that is already in the list.
+ */
+function SuggestionEditor({ item, onClose, onSaved, onExisting }) {
+  const nameId = useId();
+  const [listOpen, setListOpen] = useState(false);
   const [form, setForm] = useState(() => ({
     ...BLANK,
     ...item,
@@ -79,7 +86,16 @@ function SuggestionEditor({ item, onClose, onSaved }) {
     form.type && !ORGANIZATION_TYPES.includes(form.type) ? [form.type, ...ORGANIZATION_TYPES] : ORGANIZATION_TYPES;
 
   // The same organization may already be here under another name.
-  const similar = form.name.trim() || form.phone ? mergeTargets({ id: "", ...form }).filter((row) => row.why) : [];
+  const others = mergeTargets({ id: "", ...form });
+  const similar = form.name.trim() || form.phone ? others.filter((row) => row.why) : [];
+  const accounts = others.filter((row) => row.state === "registered");
+  const account = !item && accounts.find((row) => goesByName(row, form.name));
+  // Offered while a new name is typed; an organization with an account that is also suggested is listed once.
+  const listed = others.filter((row) => row.state !== "registered");
+  const existing = [
+    ...listed,
+    ...accounts.filter((row) => !listed.some((other) => goesByName(row, other.name) || goesByName(other, row.name))),
+  ].map((row) => ({ ...row, hasAccount: row.hasAccount || row.state === "registered" }));
 
   const [saving, once] = useOneAtATime();
   const submit = async () => {
@@ -124,11 +140,32 @@ function SuggestionEditor({ item, onClose, onSaved }) {
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="اسم الجهة" required error={errors.name} className="sm:col-span-2">
-            <input className={style("name")} value={form.name} onChange={(e) => update("name", e.target.value)} />
-            {similar.length > 0 && (
+            {item ? (
+              <input className={style("name")} value={form.name} onChange={(e) => update("name", e.target.value)} />
+            ) : (
+              <OrganizationCombobox
+                id={nameId}
+                value={form.name}
+                onChange={(name) => update("name", name)}
+                onPick={(row) => (row.state === "registered" ? update("name", row.name) : onExisting(row))}
+                organizations={existing}
+                open={listOpen}
+                setOpen={setListOpen}
+                listExact
+                className={style("name")}
+              />
+            )}
+            {account && !listOpen ? (
               <span className="mt-1.5 block text-[11px] font-normal leading-5 text-[#A16207]">
-                قد تكون موجودة عندك: {similar.map((row) => row.name).join("، ")}. تأكد قبل الحفظ.
+                «{account.name}» مسجّلة في البوابة وتنشر فرصها بنفسها، فلا حاجة لإضافتها.
               </span>
+            ) : (
+              similar.length > 0 &&
+              !listOpen && (
+                <span className="mt-1.5 block text-[11px] font-normal leading-5 text-[#A16207]">
+                  قد تكون موجودة عندك: {similar.map((row) => row.name).join("، ")}. تأكد قبل الحفظ.
+                </span>
+              )
             )}
           </Field>
           <Field label="نوع الجهة" required error={errors.type}>
@@ -442,7 +479,9 @@ export default function SuggestedOrganizations() {
 
       {editor && (
         <SuggestionEditor
+          key={editor.item?.id || "new"}
           item={editor.item}
+          onExisting={(row) => setEditor({ item: row })}
           onClose={() => setEditor(null)}
           onSaved={() => {
             setEditor(null);

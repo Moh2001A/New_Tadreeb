@@ -32,9 +32,28 @@ function words(name) {
   return telling.length ? telling : all;
 }
 
-/** While a name is being typed: "شركة تكو" already finds "تكوين". */
-export const startsToMatch = (typed, name) =>
-  nameKey(name).includes(nameKey(typed)) || words(name).join(" ").includes(words(typed).join(" "));
+/** The text from each word of the name to its end, with and without "ال" on that word. */
+const fromEachWord = (list) =>
+  list.flatMap((_, index) => {
+    const rest = list.slice(index).join(" ");
+    return [rest, rest.replace(/^ال(?=\S)/, "")];
+  });
+
+/**
+ * While a name is being typed: 2 when the name begins with it, 1 when another word of the name does, else 0.
+ * "شركة تكو" already finds "تكوين". Letters from the middle of a word, or "ال" alone, find nothing.
+ */
+export function typedMatch(typed, name) {
+  const text = nameKey(typed);
+  if (text.length < 2 || text === "ال") return 0;
+  const starts = [
+    [fromEachWord(nameKey(name).split(" ")), text],
+    [fromEachWord(words(name)), words(typed).join(" ")],
+  ].map(([list, start]) => list.findIndex((part) => part.startsWith(start)));
+  if (starts.every((index) => index < 0)) return 0;
+  // The first word gives the first two texts of its list.
+  return starts.some((index) => index === 0 || index === 1) ? 2 : 1;
+}
 
 /** The number of letters to change to turn one text into the other. */
 function distance(a, b) {
@@ -70,4 +89,19 @@ const samePhone = (a, b) => Boolean(phoneKey(a)) && phoneKey(a) === phoneKey(b);
 export function similarity(a, b) {
   if (samePhone(a.phone, b.phone)) return "phone";
   return [b.name, ...(b.aliases || [])].some((name) => similarNames(a.name, name)) ? "name" : "";
+}
+
+/** The organizations to offer for a name being typed, the closest first. */
+export function findOrganizations(typed, organizations, most = 6) {
+  const text = nameKey(typed);
+  if (text.length < 2 || text === "ال") return [];
+  return organizations
+    .map((item) => {
+      const best = Math.max(...[item.name, ...(item.aliases || [])].map((name) => typedMatch(typed, name)));
+      return { item, rank: best || (similarity({ name: typed }, item) ? 0.5 : 0) };
+    })
+    .filter(({ rank }) => rank > 0)
+    .sort((a, b) => b.rank - a.rank)
+    .slice(0, most)
+    .map(({ item }) => item);
 }
