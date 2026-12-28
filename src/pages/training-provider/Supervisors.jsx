@@ -198,7 +198,7 @@ export default function Supervisors() {
           }))}
         />
         <div className="hidden overflow-x-auto md:block">
-          <table className="rt w-full min-w-[640px] text-right text-[13px]">
+          <table className="rt w-full min-w-[640px] text-center text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
                 {["المشرف", "التخصص", "التواصل", "الطلاب المسندون", "إجراءات"].map((x) => (
@@ -218,7 +218,7 @@ export default function Supervisors() {
                   <td className="p-4">{s.department}</td>
                   <td className="p-4">
                     <b className="break-all">{s.email || "—"}</b>
-                    <p dir="ltr" className="text-right text-xs text-slate-500">
+                    <p dir="ltr" className="text-xs text-slate-500">
                       {s.phone}
                     </p>
                   </td>
@@ -452,7 +452,7 @@ export default function Supervisors() {
               }))}
             />
             <div className="hidden overflow-x-auto md:block">
-              <table className="rt w-full min-w-[560px] text-right text-sm">
+              <table className="rt w-full min-w-[560px] text-center text-sm">
                 <thead className="bg-[#F0F4F9]">
                   <tr>
                     {["الطالب", "فرصة التدريب", "الحالة"].map((x) => (

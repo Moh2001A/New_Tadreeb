@@ -478,11 +478,11 @@ function DemoOpportunities({ kind }) {
           ))}
         </ul>
         <div className="hidden overflow-x-auto md:block">
-          <table className="rt w-full min-w-[680px] text-right text-[13px]">
+          <table className="rt w-full min-w-[680px] text-center text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
                 {[tx("الفرصة"), "المدة", "المقاعد المتاحة", "آخر موعد", "الحالة", "إجراءات"].map((x) => (
-                  <th className={`px-4 py-3 font-medium ${x === "المقاعد المتاحة" ? "text-center" : ""}`} key={x}>
+                  <th className="px-4 py-3 font-medium" key={x}>
                     {x}
                   </th>
                 ))}
@@ -492,7 +492,7 @@ function DemoOpportunities({ kind }) {
               {shown.map((o) => (
                 <tr key={o.id} className="border-b border-slate-100">
                   <td className="p-4">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-center gap-3">
                       {o.image && <img src={o.image} alt="" className="h-12 w-16 rounded-lg object-cover" />}
                       <div>
                         <b>{o.title || "مسودة بدون عنوان"}</b>
@@ -501,7 +501,7 @@ function DemoOpportunities({ kind }) {
                     </div>
                   </td>
                   <td className="p-4">{o.required_hours || "—"} ساعة</td>
-                  <td className="p-4 text-center">{o.free_seats ?? o.seats}</td>
+                  <td className="p-4">{o.free_seats ?? o.seats}</td>
                   <td className="p-4">{formatArabicDate(o.application_deadline, { weekday: false }) || "—"}</td>
                   <td className="p-4">
                     <Badge

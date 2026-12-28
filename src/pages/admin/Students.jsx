@@ -120,7 +120,7 @@ export default function Students() {
           />
           {filteredRequests.length > 0 && (
             <div className="hidden overflow-x-auto md:block">
-              <table className="rt w-full min-w-[720px] text-right text-[13px]">
+              <table className="rt w-full min-w-[720px] text-center text-[13px]">
                 <thead className="bg-[#F8FAFC] text-[#64748B]">
                   <tr>
                     {["الطالب", "التخصص", "المساق", "تاريخ التسجيل", "الحالة", "الإجراءات"].map((x, i) => (
@@ -135,7 +135,7 @@ export default function Students() {
                     <tr key={r.id} className="border-t border-[#E0E7F2] hover:bg-slate-50">
                       <td className="px-4 py-4">
                         {r.fullName}
-                        <div dir="ltr" className="mt-1 text-right text-xs text-slate-500">
+                        <div dir="ltr" className="mt-1 text-xs text-slate-500">
                           {r.universityId}
                         </div>
                       </td>
@@ -188,7 +188,7 @@ export default function Students() {
             }))}
           />
           <div className="hidden overflow-x-auto md:block">
-            <table className="rt w-full min-w-[640px] text-right text-[13px]">
+            <table className="rt w-full min-w-[640px] text-center text-[13px]">
               <thead className="bg-[#F8FAFC] text-[#64748B]">
                 <tr>
                   {["الطالب", "التخصص", "المادة", "جهة التدريب", "الحالة", "الإجراءات"].map((x, i) => (
@@ -231,7 +231,7 @@ export default function Students() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-center gap-2">
                         <ViewButton onClick={() => navigate(studentPath(s), { state: { student: s } })} />
                         <DeleteButton name={s.name} onClick={() => setDeleteTarget(s)} />
                       </div>

@@ -275,7 +275,7 @@ function DemoRequests() {
           }))}
         />
         <div className="hidden overflow-x-auto md:block">
-          <table className="rt w-full min-w-[650px] text-right text-[13px]">
+          <table className="rt w-full min-w-[650px] text-center text-[13px]">
             <thead className="bg-[#F0F4F9] text-slate-500">
               <tr>
                 {["الطالب", only ? tx("الفرصة") : "الفرصة / الورشة", "تاريخ الطلب", "الحالة", "إجراءات"].map((x) => (

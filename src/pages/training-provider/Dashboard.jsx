@@ -135,7 +135,7 @@ export default function Dashboard() {
                   })}
                 />
                 <div className="hidden overflow-x-auto md:block">
-                  <table className="rt w-full min-w-[620px] text-right text-[13px]">
+                  <table className="rt w-full min-w-[620px] text-center text-[13px]">
                     <thead className="bg-[#F0F4F9] text-[#64748B]">
                       <tr>
                         {[
