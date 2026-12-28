@@ -363,16 +363,25 @@ function ProposalModal({ onClose, organization }) {
                 </label>
                 <label className="block text-[12px] font-semibold text-[#172033]">
                   رقم التواصل (اختياري)
-                  <input
-                    value={form.contactPhone}
-                    onChange={(e) => setForm({ ...form, contactPhone: sanitizeMobile(e.target.value) })}
-                    inputMode="numeric"
-                    maxLength={10}
-                    dir="ltr"
-                    placeholder={MOBILE_PLACEHOLDER}
-                    aria-invalid={Boolean(form.contactPhone && mobileError(form.contactPhone, { required: false }))}
-                    className={`mt-2 h-[44px] w-full rounded-lg border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}
-                  />
+                  <span className="relative mt-2 block">
+                    <input
+                      value={form.contactPhone}
+                      onChange={(e) => setForm({ ...form, contactPhone: sanitizeMobile(e.target.value) })}
+                      inputMode="numeric"
+                      maxLength={10}
+                      dir="ltr"
+                      placeholder={MOBILE_PLACEHOLDER}
+                      aria-invalid={Boolean(form.contactPhone && mobileError(form.contactPhone, { required: false }))}
+                      className={`h-[44px] w-full rounded-lg border px-4 text-right text-[12px] font-normal outline-none focus:border-[#103B9B] ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "border-red-400" : "border-[#DCE3EC]"}`}
+                    />
+                    {form.contactPhone && !mobileError(form.contactPhone) && (
+                      <CheckCircle2
+                        size={16}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-green-600"
+                      />
+                    )}
+                  </span>
                   <span
                     className={`mt-1 block text-[11px] font-normal ${form.contactPhone.length === 10 && mobileError(form.contactPhone, { required: false }) ? "text-red-600" : "text-[#64748B]"}`}
                   >
