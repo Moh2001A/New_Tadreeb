@@ -266,7 +266,6 @@ export default function ExternalTrainingRequests() {
                   ["الموقع", selected.location],
                   ["مسؤول التواصل", selected.contactPerson || "—"],
                   ["رقم التواصل", selected.contactPhone || "—"],
-                  ["الساعات المطلوبة", `${selected.requiredHours} ساعة`],
                   ["بداية التدريب", selected.startDate],
                   ["نهاية التدريب", selected.endDate],
                 ].map(([label, value]) => (
