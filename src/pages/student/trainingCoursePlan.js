@@ -18,25 +18,29 @@ export function registeredCourseOf(universityId) {
 //   kind "score": a mark out of 100 (hydraulics & industrial electronics);
 //   kind "pass":  ناجح / راسب (all other specialties) — always one form and one overall result.
 // formType picks the criteria printed on the paper form (engineering workshop vs. office/IT).
+// The workshop and the field training of one specialty are two courses, each with its own number.
+// TEMPORARY: MECH2011, MECH0001 and CRTL0001 are placeholders, not the college's numbers. Replace
+// them when the college sends the real ones.
 export function getCoursePlan(specialty, registeredCourse) {
   const text = `${specialty || ""} ${registeredCourse || ""}`;
+  const workshop = /ورشة/.test(registeredCourse || "");
   if (/هيدروليك|نيوماتي/.test(text)) {
     return {
-      codes: ["MECH2011"],
+      codes: [workshop ? "MECH0001" : "MECH2011"],
       kind: "score",
       formType: "workshop",
-      diploma: "دبلوم الهيدروليك والنيوماتيك",
-      workshop: /ورشة هندسية/.test(registeredCourse || ""),
+      diploma: `دبلوم الهيدروليك والنيوماتيك${workshop ? " - مساق ورشة هندسية" : ""}`,
+      workshop,
       credit: "ساعتان معتمدتان",
     };
   }
   if (/إلكترونيات|الكترونيات|تحكم/.test(text)) {
     return {
-      codes: ["CRTL2013"],
+      codes: [workshop ? "CRTL2013" : "CRTL0001"],
       kind: "score",
       formType: "workshop",
-      diploma: "دبلوم الإلكترونيات الصناعية - مساق ورشة هندسية",
-      workshop: false,
+      diploma: `دبلوم الإلكترونيات الصناعية${workshop ? " - مساق ورشة هندسية" : ""}`,
+      workshop,
       credit: "ساعتان معتمدتان",
     };
   }
