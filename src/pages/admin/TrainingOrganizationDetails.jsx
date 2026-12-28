@@ -412,7 +412,7 @@ export default function TrainingOrganizationDetails() {
                   سيتم اعتماد «{organization.name}» وإتاحتها للطلبة للتقديم عليها.
                 </p>
                 {error && <p className="mb-3 text-[12px] text-red-600">{error}</p>}
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap justify-center gap-3">
                   <button
                     disabled={saving}
                     onClick={decide}
@@ -448,7 +448,7 @@ export default function TrainingOrganizationDetails() {
                   className={`w-full resize-y rounded-lg border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`}
                 />
                 {error && <p className="mb-3 mt-1 text-[11px] text-red-600">{error}</p>}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                   <button
                     disabled={saving}
                     onClick={decide}

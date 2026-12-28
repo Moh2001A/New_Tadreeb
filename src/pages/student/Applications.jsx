@@ -452,7 +452,7 @@ export default function Applications() {
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
               <button
                 data-tadreeb-motion="button"
                 type="button"

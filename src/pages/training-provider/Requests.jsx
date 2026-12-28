@@ -495,7 +495,7 @@ function DemoRequests() {
             لن يظهر الطالب عندكم بعد التأكيد، ويعود مقعده متاحاً، ويصل السبب إلى الطالب والمشرف الأكاديمي.
           </p>
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-          <div className="mt-5 flex gap-2">
+          <div className="mt-5 flex justify-center gap-2">
             <button className={danger} disabled={saving} onClick={() => once(endTraining)}>
               {selected.state === "active" ? textFor(selected.kind)("تأكيد إنهاء التدريب") : "تأكيد إلغاء القبول"}
             </button>
@@ -559,7 +559,7 @@ function DemoRequests() {
             </>
           )}
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-          <div className="mt-5 flex gap-2">
+          <div className="mt-5 flex justify-center gap-2">
             <button className={modal === "reject" ? danger : primary} disabled={saving} onClick={() => once(decide)}>
               {modal === "accept" ? "تأكيد القبول" : "تأكيد الرفض"}
             </button>

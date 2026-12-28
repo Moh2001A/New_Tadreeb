@@ -111,7 +111,7 @@ function Dialog({ children, onClose, width = "max-w-[720px]" }) {
 }
 function ActionModalFooter({ onClose, onSubmit, action, icon: Icon = Check, danger = false }) {
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
       <button
         type="button"
         onClick={onSubmit}

@@ -266,7 +266,7 @@ export default function ImageCropModal({
           </div>
         </div>
 
-        <footer className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-5 py-4">
+        <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 px-5 py-4">
           <button
             type="button"
             disabled={!natural || failed}

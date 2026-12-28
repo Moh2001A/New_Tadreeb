@@ -204,7 +204,7 @@ function SuggestionEditor({ item, onClose, onSaved }) {
             {errors.general}
           </p>
         )}
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             type="submit"
             disabled={saving}
@@ -456,7 +456,7 @@ export default function SuggestedOrganizations() {
               : `هل تريد حذف «${removing.name}» من الجهات المقترحة؟ لا يمكن التراجع عن الحذف.`}
             {removing.source === "student" && " طلب الطالب نفسه لا يتأثر."}
           </p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={() => {

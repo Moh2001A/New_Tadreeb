@@ -753,7 +753,7 @@ function DemoOpportunities({ kind }) {
           ) : modal === "detail" || modal === "preview" ? (
             <>
               {details}
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className={`mt-5 flex flex-wrap gap-2 ${modal === "preview" ? "justify-center" : ""}`}>
                 {modal === "preview" ? (
                   <>
                     <button
@@ -827,7 +827,7 @@ function DemoOpportunities({ kind }) {
                     تتحول حالتهم إلى «قيد التدريب»، وتُفتح لهم متابعة التدريب ورفع الاستمارة فوراً، ويصل كل طالب إشعار.
                     {early ? ` وسيُعتمد تاريخ اليوم بداية للتدريب بدلاً من ${formatArabicDate(form.start_date)}.` : ""}
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap justify-center gap-2">
                     <button className={primary} disabled={saving} onClick={() => once(startTraining)}>
                       {tx("تأكيد بدء التدريب ")}
                     </button>
@@ -866,7 +866,7 @@ function DemoOpportunities({ kind }) {
               <p className="rounded-lg bg-orange-50 p-3 text-[12px] text-orange-800">
                 الطلاب الذين بدأ تدريبهم فعلاً لا تتغيّر مواعيدهم.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <button className={primary} disabled={saving} onClick={() => once(() => save(dateImpact.status, true))}>
                   تأكيد وتحديث المواعيد
                 </button>
@@ -888,7 +888,7 @@ function DemoOpportunities({ kind }) {
                   ? tx("هل تريد حذف الفرصة؟ لا يمكن التراجع عن الحذف.")
                   : tx("ستصبح الفرصة متاحة للطلاب للتقديم عليها.")}
               </p>
-              <div className="mt-5 flex gap-2">
+              <div className="mt-5 flex justify-center gap-2">
                 <button
                   className={modal === "delete" ? danger : primary}
                   disabled={saving}

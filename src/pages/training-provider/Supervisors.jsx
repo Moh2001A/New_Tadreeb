@@ -308,7 +308,7 @@ export default function Supervisors() {
               هل تريد حذف المشرف <strong>{selected.name}</strong>؟ لا يمكن التراجع عن الحذف.
             </p>
           )}
-          <div className="mt-5 flex gap-2">
+          <div className="mt-5 flex justify-center gap-2">
             {!err && (
               <button className={danger} disabled={saving} onClick={() => once(remove)}>
                 تأكيد الحذف
@@ -413,7 +413,7 @@ export default function Supervisors() {
                 {err}
               </p>
             )}
-            <div className="mt-5 flex gap-2">
+            <div className="mt-5 flex justify-center gap-2">
               <button className={primary} type="submit">
                 {id ? "حفظ التعديلات" : "إضافة المشرف"}
               </button>

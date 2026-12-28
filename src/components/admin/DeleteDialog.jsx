@@ -52,7 +52,7 @@ export default function DeleteDialog({ title, confirmLabel, busyLabel, onConfirm
             {error}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           <button
             type="button"
             disabled={deleting}

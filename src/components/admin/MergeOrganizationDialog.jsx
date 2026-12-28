@@ -108,7 +108,7 @@ export default function MergeOrganizationDialog({ item, onClose }) {
           {error}
         </p>
       )}
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
         <button
           type="button"
           disabled={!target || saving}

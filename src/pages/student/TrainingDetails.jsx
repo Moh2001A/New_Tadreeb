@@ -465,7 +465,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
             {error}
           </p>
         )}
-        <div className="mt-5 flex flex-wrap gap-3 border-t border-[#D8DEE8] pt-5">
+        <div className="mt-5 flex flex-wrap justify-center gap-3 border-t border-[#D8DEE8] pt-5">
           <button
             data-tadreeb-motion="button"
             type="button"

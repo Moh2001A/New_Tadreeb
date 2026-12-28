@@ -145,7 +145,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <button
           type="button"
           disabled={busy}

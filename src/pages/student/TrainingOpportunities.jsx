@@ -414,7 +414,7 @@ function ProposalModal({ onClose, organization }) {
                   {error}
                 </p>
               )}
-              <footer className="flex flex-wrap gap-3 border-t border-[#EDF0F5] pt-5">
+              <footer className="flex flex-wrap justify-center gap-3 border-t border-[#EDF0F5] pt-5">
                 <button
                   type="submit"
                   disabled={saving}

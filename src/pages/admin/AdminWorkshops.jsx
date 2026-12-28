@@ -315,7 +315,7 @@ export default function AdminWorkshops() {
                 />
               </label>
             </div>
-            <div className="mt-6 flex flex-wrap justify-end gap-2">
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
               <button
                 onClick={() => save(false)}
                 className="h-10 rounded-lg border border-[#DCE4F1] px-5 text-sm text-[#334155] hover:bg-slate-50"
