@@ -36,7 +36,9 @@ const BLANK = {
 };
 const control =
   "mt-2 h-[44px] w-full rounded-lg border bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]";
-const smallButton = "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-white px-3 text-[12px] transition";
+// The buttons of a card: one row, all of the same size.
+const smallButton =
+  "inline-flex h-9 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-1 text-[12px] font-semibold transition";
 
 function Field({ label, required, error, hint, className = "", children }) {
   return (
@@ -298,7 +300,7 @@ function SuggestionRow({ item, onEdit, onMerge, onRemove }) {
           </p>
         )}
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className="grid shrink-0 auto-cols-fr grid-flow-col gap-2 max-sm:gap-1.5 md:auto-cols-[106px]">
         {item.state === "shown" ? (
           <button
             type="button"
@@ -313,9 +315,13 @@ function SuggestionRow({ item, onEdit, onMerge, onRemove }) {
             type="button"
             disabled={saving}
             onClick={() => change(() => showSuggestedOrganization(item))}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
+            aria-label="إظهار للطلاب"
+            className={`${smallButton} border-[#103B9B] bg-[#103B9B] text-white hover:bg-[#0A2C78]`}
           >
-            <Eye size={15} /> إظهار للطلاب
+            <Eye size={15} />
+            <span>
+              إظهار<span className="max-sm:hidden"> للطلاب</span>
+            </span>
           </button>
         )}
         {!item.knownId && (
