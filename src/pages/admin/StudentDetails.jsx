@@ -113,7 +113,11 @@ export default function StudentDetails() {
         <p>{loading ? "جارٍ التحميل..." : "لم يتم العثور على الطالب."}</p>
       ) : (
         <>
-          <section className={card + " mb-6 flex flex-wrap items-center justify-between gap-4"}>
+          <section
+            className={
+              card + " mb-6 flex flex-wrap items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch"
+            }
+          >
             <div className="flex items-center gap-3">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E2E8F0] text-[#103B9B]">
                 <PersonPhoto path={s.photoPath} initials={initialsOf(s.name)} />
@@ -125,7 +129,9 @@ export default function StudentDetails() {
                 </p>
               </div>
             </div>
-            <span className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${stageColor(s)}`}>{stageLabel(s)}</span>
+            <span className={`rounded-lg px-3 py-1.5 text-sm font-semibold max-sm:self-center ${stageColor(s)}`}>
+              {stageLabel(s)}
+            </span>
           </section>
 
           {s.courses?.length > 1 && (
