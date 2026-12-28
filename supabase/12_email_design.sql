@@ -10,7 +10,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   address text := (select decrypted_secret from vault.decrypted_secrets where name = 'mail_url');
   secret text := (select decrypted_secret from vault.decrypted_secrets where name = 'mail_secret');
-  font constant text := 'font-family:Tahoma,Arial,sans-serif;';
+  font constant text := 'font-family:''Segoe UI'',Tahoma,Arial,sans-serif;';
   content text;
 begin
   if address is null or secret is null or coalesce(p_to, '') = '' then return; end if;
