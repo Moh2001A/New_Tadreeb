@@ -378,7 +378,7 @@ export default function ExternalTrainingRequests() {
                           onClick={() =>
                             navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.number}`)}`)
                           }
-                          className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+                          className="mx-auto flex h-[40px] w-fit items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
                         >
                           <CheckCircle2 size={14} /> فتح الاستمارة للتقييم
                         </button>
@@ -389,7 +389,7 @@ export default function ExternalTrainingRequests() {
                           onClick={() =>
                             navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.number}`)}`)
                           }
-                          className="mt-3 inline-flex h-[36px] items-center gap-2 rounded-lg border border-[#103B9B] px-3 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
+                          className="mx-auto mt-3 flex h-[36px] w-fit items-center gap-2 rounded-lg border border-[#103B9B] px-3 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
                         >
                           عرض أو تعديل النتيجة في الاستمارات
                         </button>
@@ -403,7 +403,7 @@ export default function ExternalTrainingRequests() {
                 </p>
               )}
               {!["approved", "rejected", "withdrawn"].includes(selected.status) && (
-                <div className="flex flex-wrap gap-2 border-t border-[#E8EDF4] pt-4">
+                <div className="flex flex-wrap justify-center gap-2 border-t border-[#E8EDF4] pt-4">
                   <button
                     type="button"
                     disabled={saving}

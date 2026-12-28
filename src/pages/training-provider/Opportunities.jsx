@@ -725,7 +725,7 @@ function DemoOpportunities({ kind }) {
                   </label>
                 ))}
               </div>
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <button
                   className={primary}
                   onClick={() => {
@@ -753,7 +753,7 @@ function DemoOpportunities({ kind }) {
           ) : modal === "detail" || modal === "preview" ? (
             <>
               {details}
-              <div className={`mt-5 flex flex-wrap gap-2 ${modal === "preview" ? "justify-center" : ""}`}>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {modal === "preview" ? (
                   <>
                     <button
