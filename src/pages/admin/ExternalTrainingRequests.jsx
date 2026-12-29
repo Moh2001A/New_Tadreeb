@@ -403,12 +403,12 @@ export default function ExternalTrainingRequests() {
                 </p>
               )}
               {!["approved", "rejected", "withdrawn"].includes(selected.status) && (
-                <div className="flex flex-wrap justify-center gap-2 border-t border-[#E8EDF4] pt-4">
+                <div className="grid grid-cols-2 gap-2 border-t border-[#E8EDF4] pt-4 sm:flex sm:flex-wrap sm:justify-center">
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => once(() => act("under_review"))}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#103B9B] px-4 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
+                    className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#103B9B] px-1 sm:px-4 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
                   >
                     <Clock3 size={14} /> قيد المراجعة
                   </button>
@@ -416,7 +416,7 @@ export default function ExternalTrainingRequests() {
                     type="button"
                     disabled={saving}
                     onClick={() => once(() => act("needs_changes"))}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#B45309] px-4 text-[11px] font-semibold text-[#B45309] hover:bg-[#FFF7ED]"
+                    className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#B45309] px-1 sm:px-4 text-[11px] font-semibold text-[#B45309] hover:bg-[#FFF7ED]"
                   >
                     إعادة للطالب للتعديل
                   </button>
@@ -424,7 +424,7 @@ export default function ExternalTrainingRequests() {
                     type="button"
                     disabled={saving}
                     onClick={() => once(() => act("approved"))}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#07865B] px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"
+                    className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#07865B] px-1 sm:px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"
                   >
                     <CheckCircle2 size={14} /> {selected.kind === "workshop" ? "اعتماد الورشة" : "اعتماد التدريب"}
                   </button>
@@ -432,7 +432,7 @@ export default function ExternalTrainingRequests() {
                     type="button"
                     disabled={saving}
                     onClick={() => once(() => act("rejected"))}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#B91C1C] px-4 text-[11px] font-semibold text-white hover:bg-[#991B1B]"
+                    className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#B91C1C] px-1 sm:px-4 text-[11px] font-semibold text-white hover:bg-[#991B1B]"
                   >
                     <XCircle size={14} /> رفض الطلب
                   </button>
