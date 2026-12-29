@@ -1,8 +1,32 @@
 import { Search, X } from "lucide-react";
 
+function Chips({ label, items, value, onChange, className }) {
+  return (
+    <div className={`${className} flex flex-wrap items-center justify-start gap-[6px]`}>
+      <span className="ml-1 text-[11px] text-[#64748B]">{label}</span>
+      {items.map(([key, text]) => (
+        <button
+          type="button"
+          key={key}
+          onClick={() => onChange(key)}
+          aria-pressed={value === key}
+          className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
+            value === key
+              ? "border-[#103B9B] bg-[#103B9B] text-white"
+              : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+          }`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Search box with status chips underneath, in one white card: the same sizes and colours as the
  * student opportunities page (no filter button). items: [[key, label], ...].
+ * more: a second row of chips, { label, items, value, onChange }.
  */
 export default function SearchFilterBox({
   query,
@@ -12,6 +36,7 @@ export default function SearchFilterBox({
   items,
   value,
   onChange,
+  more,
   className = "mb-4",
 }) {
   return (
@@ -34,24 +59,8 @@ export default function SearchFilterBox({
           </button>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-start gap-[6px] sm:mt-4">
-        <span className="ml-1 text-[11px] text-[#64748B]">{label}</span>
-        {items.map(([key, text]) => (
-          <button
-            type="button"
-            key={key}
-            onClick={() => onChange(key)}
-            aria-pressed={value === key}
-            className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
-              value === key
-                ? "border-[#103B9B] bg-[#103B9B] text-white"
-                : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
-            }`}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
+      <Chips label={label} items={items} value={value} onChange={onChange} className="mt-3 sm:mt-4" />
+      {more && <Chips {...more} className="mt-2" />}
     </section>
   );
 }

@@ -34,6 +34,8 @@ import { courseKind } from "../../services/studentCourses";
 import { useOneAtATime } from "../../utils/useOneAtATime";
 import { isRecord, readJson, removeKey, writeJson } from "../../services/storage";
 
+// On phones the buttons of the details dialog share one row, all of the same width.
+const oneRow = "max-sm:min-w-0 max-sm:flex-1 max-sm:basis-0 max-sm:whitespace-nowrap max-sm:px-1 max-sm:text-[12px]";
 const NOTICE_KEY = "tadreeb-opp-notice";
 const statuses = { published: "منشورة", draft: "مسودة", closed: "مغلقة" };
 const OPPORTUNITY_SPECIALTIES = PROVIDER_SPECIALTIES;
@@ -106,6 +108,7 @@ function DemoOpportunities({ kind }) {
   const [items, setItems] = useState([]),
     [q, Q] = useState(""),
     [tab, T] = useState("all"),
+    [specialty, setSpecialty] = useState("all"),
     [modal, M] = useState(""),
     [form, F] = useState(blank),
     [error, E] = useState(""),
@@ -373,8 +376,19 @@ function DemoOpportunities({ kind }) {
     close();
     N(tx("تم حذف الفرصة"));
   };
+  // The organization's specialties, and any other one its earlier opportunities were saved under.
+  const filterSpecialties = [
+    ...new Set([
+      ...profileSpecialties,
+      ...items.filter((o) => o.specialization_name).map((o) => canonicalSpecialty(o.specialization_name)),
+    ]),
+  ];
+  const chosenSpecialty = filterSpecialties.includes(specialty) ? specialty : "all";
   const shown = items.filter(
-    (o) => (tab === "all" || status(o) === tab) && `${o.title} ${o.specialization_name}`.includes(q.trim()),
+    (o) =>
+      (tab === "all" || status(o) === tab) &&
+      (chosenSpecialty === "all" || canonicalSpecialty(o.specialization_name) === chosenSpecialty) &&
+      `${o.title} ${o.specialization_name}`.includes(q.trim()),
   );
   const details = (
     <>
@@ -435,6 +449,16 @@ function DemoOpportunities({ kind }) {
           ["draft", "مسودات"],
           ["closed", "مغلقة"],
         ]}
+        more={
+          filterSpecialties.length > 1
+            ? {
+                label: "التخصص:",
+                items: [["all", "الكل"], ...filterSpecialties.map((name) => [name, name])],
+                value: chosenSpecialty,
+                onChange: setSpecialty,
+              }
+            : undefined
+        }
       />
       <section className={panel + " overflow-hidden"}>
         {/* Phones: one compact card per opportunity (title, status, one line of facts, view). */}
@@ -530,6 +554,7 @@ function DemoOpportunities({ kind }) {
                 onClick={() => {
                   Q("");
                   T("all");
+                  setSpecialty("all");
                 }}
               >
                 مسح عوامل التصفية
@@ -753,7 +778,7 @@ function DemoOpportunities({ kind }) {
           ) : modal === "detail" || modal === "preview" ? (
             <>
               {details}
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <div className="mt-5 flex flex-wrap justify-center gap-2 max-sm:gap-1.5">
                 {modal === "preview" ? (
                   <>
                     <button
@@ -774,7 +799,7 @@ function DemoOpportunities({ kind }) {
                       const waiting = linkedStudents(readDemoDb(), form.id).length;
                       return waiting ? (
                         <button
-                          className={primary}
+                          className={`${primary} max-sm:basis-full`}
                           onClick={() => {
                             E("");
                             M("start");
@@ -786,17 +811,17 @@ function DemoOpportunities({ kind }) {
                     })()}
                     {["published", "closed"].includes(status(form)) && (
                       <button
-                        className={btn}
+                        className={`${btn} ${oneRow}`}
                         disabled={saving}
                         onClick={() => once(() => setApplicationsOpen(status(form) === "closed"))}
                       >
                         {status(form) === "closed" ? "فتح التقديم" : "إغلاق التقديم"}
                       </button>
                     )}
-                    <button className={btn} onClick={() => M("edit")}>
+                    <button className={`${btn} ${oneRow}`} onClick={() => M("edit")}>
                       {tx("تعديل الفرصة ")}
                     </button>
-                    <button className={danger} onClick={() => M("delete")}>
+                    <button className={`${danger} ${oneRow}`} onClick={() => M("delete")}>
                       {tx("حذف الفرصة ")}
                     </button>
                   </>
