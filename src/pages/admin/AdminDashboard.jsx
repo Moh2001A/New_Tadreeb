@@ -96,14 +96,7 @@ function RegisteredCard({ students, onOpen }) {
         <p className="m-0 text-[13px] leading-6 text-[#64748B]">
           {notRegistered} لم يسجلوا بعد · {underReview} طلبهم قيد المراجعة
         </p>
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label="عرض الطلاب"
-          className="inline-flex h-[40px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#103B9B] px-4 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF]"
-        >
-          عرض <ChevronLeft size={15} />
-        </button>
+        <ViewAll onClick={onOpen} />
       </div>
     </article>
   );
