@@ -223,31 +223,35 @@ export default function StudentDetails() {
               {s.stage === "none" || s.stage === "pending" ? (
                 <p className="text-sm text-slate-500">يظهر التقييم بعد قبول الطالب وبدء تدريبه.</p>
               ) : !ev ? (
-                <div className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4">
-                  <Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]" />
-                  <div>
-                    <p className="text-sm font-bold">
-                      {s.forms.some((f) => f.status !== "returned")
-                        ? "وصلت الاستمارة — بانتظار تقييمك"
-                        : "بانتظار استمارة التقييم"}
-                    </p>
-                    <p className="mt-1 text-xs leading-6 text-slate-500">
-                      {s.stage === "accepted"
-                        ? "لم يبدأ التدريب بعد."
-                        : s.forms.some((f) => f.status !== "returned")
-                          ? `رفع${external ? "ها الطالب" : "تها جهة التدريب"}، ويمكنك مراجعتها وتقييم الطالب وإنهاء تدريبه.`
-                          : external
-                            ? "لم يرفع الطالب استمارة التقييم الموقّعة بعد."
-                            : "ترسل جهة التدريب استمارة تقييم الطالب في نهاية التدريب."}
-                    </p>
-                    {s.stage === "active" && s.formKey && (
-                      <button className={buttonClass + " mt-3"} onClick={openForm}>
+                <div className="rounded-lg bg-[#F8FAFC] p-4">
+                  <div className="flex items-start gap-3">
+                    <Clock3 size={20} className="mt-0.5 shrink-0 text-[#A16207]" />
+                    <div>
+                      <p className="text-sm font-bold">
+                        {s.forms.some((f) => f.status !== "returned")
+                          ? "وصلت الاستمارة — بانتظار تقييمك"
+                          : "بانتظار استمارة التقييم"}
+                      </p>
+                      <p className="mt-1 text-xs leading-6 text-slate-500">
+                        {s.stage === "accepted"
+                          ? "لم يبدأ التدريب بعد."
+                          : s.forms.some((f) => f.status !== "returned")
+                            ? `رفع${external ? "ها الطالب" : "تها جهة التدريب"}، ويمكنك مراجعتها وتقييم الطالب وإنهاء تدريبه.`
+                            : external
+                              ? "لم يرفع الطالب استمارة التقييم الموقّعة بعد."
+                              : "ترسل جهة التدريب استمارة تقييم الطالب في نهاية التدريب."}
+                      </p>
+                    </div>
+                  </div>
+                  {s.stage === "active" && s.formKey && (
+                    <div className="mt-4 flex justify-center">
+                      <button className={buttonClass} onClick={openForm}>
                         {s.forms.some((f) => f.status !== "returned")
                           ? "تقييم الطالب وإنهاء التدريب"
                           : "فتح صفحة الاستمارة"}
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className={`rounded-lg p-4 ${s.passed === false ? "bg-rose-50" : "bg-emerald-50"}`}>
@@ -266,9 +270,11 @@ export default function StudentDetails() {
                     {ev.note && <div>الملاحظات: {ev.note}</div>}
                   </dl>
                   {s.formKey && (
-                    <button className={buttonClass + " mt-3"} onClick={openForm}>
-                      عرض أو تعديل النتيجة
-                    </button>
+                    <div className="mt-4 flex justify-center">
+                      <button className={buttonClass} onClick={openForm}>
+                        عرض أو تعديل النتيجة
+                      </button>
+                    </div>
                   )}
                 </div>
               )}
