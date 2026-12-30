@@ -190,7 +190,7 @@ function ProposalModal({ onClose, organization }) {
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07152F]/65 p-3 backdrop-blur-[3px] sm:p-6"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) onClose(Boolean(sentRequest));
       }}
     >
       <section
@@ -226,7 +226,7 @@ function ProposalModal({ onClose, organization }) {
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => onClose(true)}
               className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
             >
               <ArrowLeft size={16} /> {tx("العودة إلى فرص التدريب")}
@@ -485,10 +485,13 @@ export default function TrainingOpportunities() {
   const [showProposal, setShowProposal] = useState(
     () => Boolean(proposeTo) || new URLSearchParams(window.location.search).has("propose"),
   );
-  const closeProposal = () => {
+  const closeProposal = (sent) => {
     setShowProposal(false);
-    // Forget the suggested organization, so the form does not reopen with it.
-    if (proposeTo) navigate(browsePath(), { replace: true });
+    if (!proposeTo) return;
+    // After sending, stay here and forget the organization, so the form does not reopen with it.
+    if (sent === true) navigate(browsePath(), { replace: true });
+    // Cancelled: back to the suggested organizations the student came from.
+    else navigate(-1);
   };
 
   const { data: providerOpportunities, error: loadError, loading } = useApi(fetchOpportunities, [], []);
