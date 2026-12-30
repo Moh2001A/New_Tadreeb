@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { FileLink } from "../../components/shared/StoredFile";
 import { useOneAtATime } from "../../utils/useOneAtATime";
-import { FileText, Eye, CheckCircle2, XCircle, Clock3, RefreshCw, Download, X } from "lucide-react";
+import { FileText, Eye, CheckCircle2, XCircle, Clock3, Download, X } from "lucide-react";
 import {
   courseOfRequest,
   getExternalTrainingRequests,
@@ -147,13 +147,6 @@ export default function ExternalTrainingRequests() {
               مراجعة طلبات الطلاب للتدريب أو الورشات لدى جهات خارج البوابة والموافقة عليها أو إعادتها للتعديل.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={refresh}
-            className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#DCE3EC] bg-white px-4 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
-          >
-            <RefreshCw size={15} /> تحديث
-          </button>
         </header>
 
         <SearchFilterBox

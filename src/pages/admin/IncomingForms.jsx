@@ -9,7 +9,6 @@ import {
   ExternalLink,
   FileText,
   Pencil,
-  RefreshCw,
   RotateCcw,
   XCircle,
 } from "lucide-react";
@@ -144,16 +143,12 @@ export default function IncomingForms() {
               التدريب الخارجي. يراجعها المشرف الأكاديمي ويقيّم الطالب، وباعتماد النتيجة ينتهي التدريب.
             </p>
           </div>
-          {id ? (
+          {id && (
             <button
               className={`${button} border-slate-200 text-[#103B9B]`}
               onClick={() => navigate(backToStudent || "/admin/incoming-forms")}
             >
               <ArrowRight size={15} /> {backToStudent ? "العودة لتفاصيل الطالب" : "العودة للاستمارات"}
-            </button>
-          ) : (
-            <button className={`${button} border-slate-200 text-[#103B9B]`} onClick={refresh}>
-              <RefreshCw size={15} /> تحديث
             </button>
           )}
         </header>
