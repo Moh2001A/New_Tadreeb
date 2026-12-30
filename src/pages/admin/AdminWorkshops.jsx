@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Plus, Search, Pencil, Trash2, Eye, EyeOff, Megaphone } from "lucide-react";
 import { localToday } from "../../services/trainingEvaluation";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
+import DeleteDialog from "../../components/admin/DeleteDialog";
 import TimeWheelPicker from "../../components/shared/TimeWheelPicker";
 import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
 import { deleteWorkshopEvent, getWorkshopEvents, saveWorkshopEvent, WORKSHOPS_EVENT } from "./workshopsStore";
@@ -24,6 +25,7 @@ export default function AdminWorkshops() {
   const [status, setStatus] = useState("all");
   const [editor, setEditor] = useState(null);
   const [draft, setDraft] = useState(EMPTY);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const refresh = () => setItems(getWorkshopEvents());
   useEffect(() => {
@@ -73,15 +75,6 @@ export default function AdminWorkshops() {
     }
     refresh();
     setEditor(null);
-  };
-  const remove = async (id) => {
-    if (!window.confirm("هل تريد حذف هذا الإعلان؟")) return;
-    try {
-      await deleteWorkshopEvent(id);
-    } catch (err) {
-      window.alert(err.message);
-    }
-    refresh();
   };
 
   return (
@@ -201,7 +194,7 @@ export default function AdminWorkshops() {
                   <Pencil size={15} /> تعديل
                 </button>
                 <button
-                  onClick={() => remove(item.id)}
+                  onClick={() => setDeleteTarget(item)}
                   title="حذف"
                   className="flex h-9 items-center gap-1.5 rounded-lg border border-red-100 px-3 text-xs text-red-600 hover:bg-red-50"
                 >
@@ -214,6 +207,24 @@ export default function AdminWorkshops() {
           <div className="p-12 text-center text-sm text-[#94A3B8]">لا توجد ورشات أو إعلانات مطابقة.</div>
         )}
       </section>
+
+      {deleteTarget && (
+        <DeleteDialog
+          title={deleteTarget.type === "workshop" ? "حذف الورشة" : "حذف الإعلان"}
+          confirmLabel="تأكيد الحذف"
+          busyLabel="جارٍ الحذف..."
+          onConfirm={async () => {
+            await deleteWorkshopEvent(deleteTarget.id);
+            refresh();
+          }}
+          onClose={() => setDeleteTarget(null)}
+        >
+          هل أنت متأكد من حذف «{deleteTarget.title}»؟
+          {deleteTarget.status === "published" &&
+            ` ${deleteTarget.type === "workshop" ? "ستختفي" : "سيختفي"} من الصفحة الرئيسية للبوابة.`}{" "}
+          لا يمكن التراجع عن هذه العملية.
+        </DeleteDialog>
+      )}
 
       {editor && (
         <div
