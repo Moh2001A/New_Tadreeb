@@ -109,10 +109,10 @@ function RegisteredCard({ students, onOpen }) {
   );
 }
 
-/** One of the small cards stacked beside the large one; clickable when it leads to a page. */
-function StatRow({ title, value, detail, icon: Icon, onClick }) {
-  const body = (
-    <>
+/** One of the small cards stacked beside the large one: a figure only, it opens nothing. */
+function StatRow({ title, value, detail, icon: Icon }) {
+  return (
+    <article className="flex w-full items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-right">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FC] text-[#103B9B]">
         <Icon size={20} aria-hidden="true" />
       </span>
@@ -123,19 +123,7 @@ function StatRow({ title, value, detail, icon: Icon, onClick }) {
       <strong className="min-w-[36px] text-left text-[20px] font-bold leading-7 text-[#0A2C78] sm:text-[26px] sm:leading-8 tabular-nums">
         {value}
       </strong>
-      {/* The arrow's space is kept on every card so the numbers line up whether or not it is clickable. */}
-      <span className="flex w-4 shrink-0 justify-center" aria-hidden="true">
-        {onClick && <ChevronLeft size={16} className="text-[#94A3B8]" />}
-      </span>
-    </>
-  );
-  const cls = "flex w-full items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-right";
-  return onClick ? (
-    <button type="button" onClick={onClick} className={`${cls} transition hover:border-[#C8D5E7] hover:bg-[#F8FAFF]`}>
-      {body}
-    </button>
-  ) : (
-    <article className={cls}>{body}</article>
+    </article>
   );
 }
 
@@ -244,14 +232,12 @@ export default function AdminDashboard() {
             value={awaitingDecision}
             detail="فرص وورشات اقترحها الطلبة"
             icon={ClipboardList}
-            onClick={() => navigate("/admin/external-training-requests")}
           />
           <StatRow
             title="استمارات بانتظار التقييم"
             value={awaitingEvaluation}
             detail="من جهات التدريب ومن الطلبة"
             icon={FileCheck2}
-            onClick={() => navigate("/admin/incoming-forms")}
           />
         </div>
       </section>
