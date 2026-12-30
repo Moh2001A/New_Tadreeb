@@ -276,7 +276,7 @@ export default function Supervisors() {
                 ]}
               />
             </section>
-            <div className="mt-auto flex gap-2 pt-6 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-auto max-sm:[&>button]:whitespace-nowrap max-sm:[&>button]:!px-1.5 max-sm:[&>button]:!text-[12px]">
+            <div className="mt-auto pt-6 btn-row">
               <button className={primary} onClick={() => edit(selected)}>
                 تعديل المشرف
               </button>
@@ -308,7 +308,7 @@ export default function Supervisors() {
               هل تريد حذف المشرف <strong>{selected.name}</strong>؟ لا يمكن التراجع عن الحذف.
             </p>
           )}
-          <div className="mt-5 flex justify-center gap-2">
+          <div className="mt-5 btn-row mx-auto">
             {!err && (
               <button className={danger} disabled={saving} onClick={() => once(remove)}>
                 تأكيد الحذف
@@ -413,7 +413,7 @@ export default function Supervisors() {
                 {err}
               </p>
             )}
-            <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-5 btn-row mx-auto">
               <button className={primary} type="submit">
                 {id ? "حفظ التعديلات" : "إضافة المشرف"}
               </button>

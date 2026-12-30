@@ -151,47 +151,49 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
         </div>
 
         {r.status === "pending" && (
-          <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 px-5 py-4">
-            {rejecting ? (
-              <>
-                <button
-                  type="button"
-                  onClick={reject}
-                  disabled={saving}
-                  className="disabled:opacity-60 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#B4232D] px-5 text-[13px] font-bold text-white transition hover:bg-[#981B24]"
-                >
-                  <XCircle size={16} /> تأكيد الرفض
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRejecting(false);
-                    setError("");
-                  }}
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-[#E0E7F2] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
-                >
-                  رجوع
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={approve}
-                  disabled={saving}
-                  className="disabled:opacity-60 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
-                >
-                  <Check size={16} /> قبول وتفعيل الحساب
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRejecting(true)}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#F0C7C7] px-5 text-[13px] font-semibold text-[#B4232D] hover:bg-[#FFF8F8]"
-                >
-                  <XCircle size={16} /> رفض
-                </button>
-              </>
-            )}
+          <footer className="border-t border-slate-100 px-5 py-4">
+            <div className="btn-row mx-auto">
+              {rejecting ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={reject}
+                    disabled={saving}
+                    className="disabled:opacity-60 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#B4232D] px-5 text-[13px] font-bold text-white transition hover:bg-[#981B24]"
+                  >
+                    <XCircle size={16} /> تأكيد الرفض
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRejecting(false);
+                      setError("");
+                    }}
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-[#E0E7F2] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
+                  >
+                    رجوع
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={approve}
+                    disabled={saving}
+                    className="disabled:opacity-60 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
+                  >
+                    <Check size={16} /> قبول وتفعيل الحساب
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRejecting(true)}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#F0C7C7] px-5 text-[13px] font-semibold text-[#B4232D] hover:bg-[#FFF8F8]"
+                  >
+                    <XCircle size={16} /> رفض
+                  </button>
+                </>
+              )}
+            </div>
           </footer>
         )}
       </section>

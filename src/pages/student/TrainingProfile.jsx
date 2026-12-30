@@ -225,7 +225,14 @@ export default function TrainingProfile() {
   // The provider has an account only on a provider opportunity; otherwise the academic supervisor is the contact.
   const contactLink = () =>
     `/student/messages?to=${encodeURIComponent(training?.providerId && !training?.isExternal ? `provider:${training.providerId}` : "admin")}`;
-  const contactLabel = training?.providerId && !training?.isExternal ? "مراسلة الجهة" : "مراسلة المشرف الأكاديمي";
+  const contactLabel =
+    training?.providerId && !training?.isExternal ? (
+      "مراسلة الجهة"
+    ) : (
+      <span>
+        مراسلة المشرف<span className="max-sm:hidden"> الأكاديمي</span>
+      </span>
+    );
   const evaluatorName = "المشرف الأكاديمي";
   const passed = evaluationPassed(evaluation);
   // External trainees upload the paper form; provider trainees are graded by the provider directly.
@@ -493,7 +500,7 @@ export default function TrainingProfile() {
                     ))}
                   </ol>
                 )}
-                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <div className="mt-6 btn-row mx-auto">
                   {requestStage !== "review" && (
                     <button
                       data-tadreeb-motion="button"
@@ -622,7 +629,7 @@ export default function TrainingProfile() {
                       ))}
                     </ol>
                     {!training.isExternal && (
-                      <div className="mt-5 flex flex-wrap items-center gap-2">
+                      <div className="mt-5 btn-row">
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
@@ -654,7 +661,7 @@ export default function TrainingProfile() {
                             className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2"
                           >
                             <span className="text-[13px] font-bold text-[#172033]">{code}</span>
-                            <span className="flex gap-2">
+                            <span className="btn-row !w-auto">
                               <button
                                 type="button"
                                 onClick={() => downloadForm(code)}
@@ -675,7 +682,7 @@ export default function TrainingProfile() {
                           </div>
                         ))}
                       </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-4 btn-row">
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
@@ -766,7 +773,7 @@ export default function TrainingProfile() {
                       <p className="invisible mb-2 text-[11px]" aria-hidden="true">
                         .
                       </p>
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="btn-row">
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
@@ -793,13 +800,13 @@ export default function TrainingProfile() {
                   return (
                     <>
                       {tabs.length > 1 ? (
-                        <div className="mb-5 flex w-fit max-w-full gap-1 rounded-xl border border-[#E1E6ED] bg-white p-1">
+                        <div className="mb-5 flex w-fit max-w-full gap-1 rounded-xl max-sm:w-full border border-[#E1E6ED] bg-white p-1">
                           {tabs.map(([key, label]) => (
                             <button
                               key={key}
                               type="button"
                               onClick={() => setTab(key)}
-                              className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 text-[12px] transition ${currentTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}
+                              className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 max-sm:flex-1 text-[12px] transition ${currentTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}
                             >
                               {label}
                             </button>
@@ -825,7 +832,7 @@ export default function TrainingProfile() {
                               من تبويب «التقييم».
                             </p>
                           ) : (
-                            <div className="mt-4 flex flex-wrap gap-2">
+                            <div className="mt-4 btn-row">
                               <button
                                 type="button"
                                 onClick={() => downloadForm(plan.codes[0])}
@@ -982,7 +989,7 @@ export default function TrainingProfile() {
                                     </p>
                                   )}
                                   {isExternal && !finished && (
-                                    <div className="mt-5 flex flex-wrap gap-2">
+                                    <div className="mt-5 btn-row btn-grid">
                                       <button
                                         type="button"
                                         onClick={() => downloadForm(code)}

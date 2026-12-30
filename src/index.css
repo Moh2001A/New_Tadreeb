@@ -490,3 +490,70 @@ main:has(footer) footer {
 .tadreeb-filter {
   border-radius: 9999px !important;
 }
+
+/* Action buttons that stand together share one row and one width: the width of the widest on a computer,
+   the full width of their box on a phone. Use "mx-auto" to centre the row.
+   btn-grid: for three buttons or more, two to a row on phones; an odd one takes a whole row
+   (the last one, or the first one with btn-grid-lead). */
+.btn-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+}
+.btn-row > :is(button, a) {
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Always two to a row, for narrow side panels. */
+.btn-row.btn-grid-always {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.btn-row.btn-grid-always:not(.btn-grid-lead) > :last-child:nth-child(odd),
+.btn-row.btn-grid-always.btn-grid-lead > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 767px) {
+  .btn-row.btn-grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .btn-row.btn-grid:not(.btn-grid-lead) > :last-child:nth-child(odd),
+  .btn-row.btn-grid-lead > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px) {
+  /* btn-lead-main: takes a whole row above the others. */
+  .btn-row:has(> .btn-lead-main) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .btn-row > .btn-lead-main {
+    grid-column: 1 / -1;
+  }
+  .btn-row {
+    width: 100%;
+  }
+  /* A label too long for its half goes on two lines, and its neighbours grow with it. */
+  .btn-row > :is(button, a) {
+    height: auto;
+    min-height: 42px;
+    padding: 4px 6px;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .btn-row > :is(button, a) > svg {
+    flex-shrink: 0;
+  }
+}

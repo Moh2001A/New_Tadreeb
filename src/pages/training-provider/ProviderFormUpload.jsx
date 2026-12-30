@@ -55,7 +55,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
         في نهاية التدريب: حمّل «استمارة تقييم الطالب المتدرب»، عبّئ البنود العشرين، وقّعها واختمها، ثم ارفعها هنا. يراجعها
         المشرف الأكاديمي في الكلية ويعتمد نتيجة الطالب.
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="btn-row">
         <button
           type="button"
           onClick={() => downloadEvaluationForm(formOptions)}
@@ -145,7 +145,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
           {error}
         </p>
       )}
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="btn-row mx-auto">
         <button
           type="button"
           disabled={busy}

@@ -231,7 +231,7 @@ export default function Students() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="btn-row mx-auto">
                         <ViewButton onClick={() => navigate(studentPath(s), { state: { student: s } })} />
                         <DeleteButton name={s.name} onClick={() => setDeleteTarget(s)} />
                       </div>

@@ -6,7 +6,7 @@ function PassFail({ value, onChange, label }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E0E7F2] bg-white px-4 py-3">
       <span className="text-[13px] font-bold text-[#172033]">{label}</span>
-      <div className="flex gap-2" role="radiogroup" aria-label={label}>
+      <div className="btn-row" role="radiogroup" aria-label={label}>
         {[
           ["pass", "ناجح", Check, "border-emerald-600 bg-emerald-600 text-white"],
           ["fail", "راسب", X, "border-rose-600 bg-rose-600 text-white"],
@@ -165,7 +165,7 @@ export default function EvaluationForm({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="btn-row">
         <button
           type="button"
           disabled={busy}

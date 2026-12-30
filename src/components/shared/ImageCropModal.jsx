@@ -266,23 +266,25 @@ export default function ImageCropModal({
           </div>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 px-5 py-4">
-          <button
-            type="button"
-            disabled={!natural || failed}
-            onClick={confirm}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] hover:shadow-md disabled:opacity-50"
-          >
-            <Crop size={16} />
-            اعتماد الاقتصاص
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-[#E0E7F2] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
-          >
-            إلغاء
-          </button>
+        <footer className="border-t border-slate-100 px-5 py-4">
+          <div className="btn-row mx-auto">
+            <button
+              type="button"
+              disabled={!natural || failed}
+              onClick={confirm}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] hover:shadow-md disabled:opacity-50"
+            >
+              <Crop size={16} />
+              اعتماد الاقتصاص
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-[#E0E7F2] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
+            >
+              إلغاء
+            </button>
+          </div>
         </footer>
       </section>
     </div>,

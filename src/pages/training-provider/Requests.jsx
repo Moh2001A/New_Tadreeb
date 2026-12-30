@@ -410,49 +410,51 @@ function DemoRequests() {
                 />
               </section>
             )}
-            <div className="mt-auto flex flex-wrap gap-2">
-              {selected.state === "new" ? (
-                <>
-                  <button className={primary} onClick={() => open("accept")}>
-                    قبول الطلب
-                  </button>
-                  <button className={danger} onClick={() => open("reject")}>
-                    رفض الطلب
-                  </button>
-                </>
-              ) : null}
-              {selected.state === "active" ? (
-                <button className={primary} onClick={() => open("form")}>
-                  {!selected.provider_form
-                    ? "رفع استمارة تقييم الطالب"
-                    : selected.provider_form.status === "returned"
-                      ? "إعادة رفع الاستمارة"
-                      : "استبدال الاستمارة المرسلة"}
-                </button>
-              ) : null}
+            <div className="mt-auto space-y-2">
               {selected.state === "accepted" ? (
                 <p className="w-full rounded-lg bg-[#F5F8FF] p-3 text-[12px] text-[#334155]">
                   يبدأ تدريب الطالب عند الضغط على «بدء التدريب» من تفاصيل الفرصة أو الورشة، أو تلقائياً في موعد البدء.
                 </p>
               ) : null}
-              {["accepted", "active"].includes(selected.state) && !selected.provider_form && (
-                <button className={danger} onClick={() => open("end")}>
-                  {selected.state === "active" ? textFor(selected.kind)("إنهاء التدريب") : "إلغاء القبول"}
+              <div className="btn-row btn-grid btn-grid-always">
+                {selected.state === "new" ? (
+                  <>
+                    <button className={primary} onClick={() => open("accept")}>
+                      قبول الطلب
+                    </button>
+                    <button className={danger} onClick={() => open("reject")}>
+                      رفض الطلب
+                    </button>
+                  </>
+                ) : null}
+                {selected.state === "active" ? (
+                  <button className={primary} onClick={() => open("form")}>
+                    {!selected.provider_form
+                      ? "رفع استمارة تقييم الطالب"
+                      : selected.provider_form.status === "returned"
+                        ? "إعادة رفع الاستمارة"
+                        : "استبدال الاستمارة المرسلة"}
+                  </button>
+                ) : null}
+                {["accepted", "active"].includes(selected.state) && !selected.provider_form && (
+                  <button className={danger} onClick={() => open("end")}>
+                    {selected.state === "active" ? textFor(selected.kind)("إنهاء التدريب") : "إلغاء القبول"}
+                  </button>
+                )}
+                {selected.studentId && (
+                  <button
+                    className={btn}
+                    onClick={() =>
+                      navigate(`/training-provider/messages?to=${encodeURIComponent(`student:${selected.studentId}`)}`)
+                    }
+                  >
+                    مراسلة الطالب
+                  </button>
+                )}
+                <button className={btn} onClick={close}>
+                  إغلاق
                 </button>
-              )}
-              {selected.studentId && (
-                <button
-                  className={btn}
-                  onClick={() =>
-                    navigate(`/training-provider/messages?to=${encodeURIComponent(`student:${selected.studentId}`)}`)
-                  }
-                >
-                  مراسلة الطالب
-                </button>
-              )}
-              <button className={btn} onClick={close}>
-                إغلاق
-              </button>
+              </div>
             </div>
           </div>
         </Modal>
@@ -495,7 +497,7 @@ function DemoRequests() {
             لن يظهر الطالب عندكم بعد التأكيد، ويعود مقعده متاحاً، ويصل السبب إلى الطالب والمشرف الأكاديمي.
           </p>
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-          <div className="mt-5 flex justify-center gap-2">
+          <div className="mt-5 btn-row mx-auto">
             <button className={danger} disabled={saving} onClick={() => once(endTraining)}>
               {selected.state === "active" ? textFor(selected.kind)("تأكيد إنهاء التدريب") : "تأكيد إلغاء القبول"}
             </button>
@@ -559,7 +561,7 @@ function DemoRequests() {
             </>
           )}
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-          <div className="mt-5 flex justify-center gap-2">
+          <div className="mt-5 btn-row mx-auto">
             <button className={modal === "reject" ? danger : primary} disabled={saving} onClick={() => once(decide)}>
               {modal === "accept" ? "تأكيد القبول" : "تأكيد الرفض"}
             </button>

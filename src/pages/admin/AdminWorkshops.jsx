@@ -171,7 +171,7 @@ export default function AdminWorkshops() {
                   {item.date} · {item.time || "—"} · {item.location || "لم يحدد المكان"} · {item.audience || "الجميع"}
                 </p>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <div className="shrink-0 btn-row">
                 <button
                   onClick={async () => {
                     try {
@@ -203,9 +203,9 @@ export default function AdminWorkshops() {
                 <button
                   onClick={() => remove(item.id)}
                   title="حذف"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 text-red-600 hover:bg-red-50"
+                  className="flex h-9 items-center gap-1.5 rounded-lg border border-red-100 px-3 text-xs text-red-600 hover:bg-red-50"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={15} /> حذف
                 </button>
               </div>
             </article>
@@ -315,7 +315,7 @@ export default function AdminWorkshops() {
                 />
               </label>
             </div>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <div className="mt-6 btn-row mx-auto">
               <button
                 onClick={() => save(false)}
                 className="h-10 rounded-lg border border-[#DCE4F1] px-5 text-sm text-[#334155] hover:bg-slate-50"

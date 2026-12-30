@@ -34,8 +34,6 @@ import { courseKind } from "../../services/studentCourses";
 import { useOneAtATime } from "../../utils/useOneAtATime";
 import { isRecord, readJson, removeKey, writeJson } from "../../services/storage";
 
-// On phones the buttons of the details dialog share one row, all of the same width.
-const oneRow = "max-sm:min-w-0 max-sm:flex-1 max-sm:basis-0 max-sm:whitespace-nowrap max-sm:px-1 max-sm:text-[12px]";
 const NOTICE_KEY = "tadreeb-opp-notice";
 const statuses = { published: "منشورة", draft: "مسودة", closed: "مغلقة" };
 const OPPORTUNITY_SPECIALTIES = PROVIDER_SPECIALTIES;
@@ -708,7 +706,7 @@ function DemoOpportunities({ kind }) {
                           </span>{" "}
                           {tx("بكسل — تظهر بشكل مناسب في تفاصيل الفرصة وبطاقات الطلاب. ")}
                         </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
+                        <div className="mt-2 btn-row">
                           <button
                             type="button"
                             className="rounded-lg border border-[#DCE3ED] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#103B9B] hover:border-[#103B9B]"
@@ -750,7 +748,7 @@ function DemoOpportunities({ kind }) {
                   </label>
                 ))}
               </div>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <div className="mt-5 btn-row btn-grid mx-auto">
                 <button
                   className={primary}
                   onClick={() => {
@@ -778,7 +776,7 @@ function DemoOpportunities({ kind }) {
           ) : modal === "detail" || modal === "preview" ? (
             <>
               {details}
-              <div className="mt-5 flex flex-wrap justify-center gap-2 max-sm:gap-1.5">
+              <div className="btn-row mx-auto mt-5">
                 {modal === "preview" ? (
                   <>
                     <button
@@ -799,7 +797,7 @@ function DemoOpportunities({ kind }) {
                       const waiting = linkedStudents(readDemoDb(), form.id).length;
                       return waiting ? (
                         <button
-                          className={`${primary} max-sm:basis-full`}
+                          className={`${primary} btn-lead-main`}
                           onClick={() => {
                             E("");
                             M("start");
@@ -811,17 +809,17 @@ function DemoOpportunities({ kind }) {
                     })()}
                     {["published", "closed"].includes(status(form)) && (
                       <button
-                        className={`${btn} ${oneRow}`}
+                        className={btn}
                         disabled={saving}
                         onClick={() => once(() => setApplicationsOpen(status(form) === "closed"))}
                       >
                         {status(form) === "closed" ? "فتح التقديم" : "إغلاق التقديم"}
                       </button>
                     )}
-                    <button className={`${btn} ${oneRow}`} onClick={() => M("edit")}>
+                    <button className={btn} onClick={() => M("edit")}>
                       {tx("تعديل الفرصة ")}
                     </button>
-                    <button className={`${danger} ${oneRow}`} onClick={() => M("delete")}>
+                    <button className={danger} onClick={() => M("delete")}>
                       {tx("حذف الفرصة ")}
                     </button>
                   </>
@@ -852,7 +850,7 @@ function DemoOpportunities({ kind }) {
                     تتحول حالتهم إلى «قيد التدريب»، وتُفتح لهم متابعة التدريب ورفع الاستمارة فوراً، ويصل كل طالب إشعار.
                     {early ? ` وسيُعتمد تاريخ اليوم بداية للتدريب بدلاً من ${formatArabicDate(form.start_date)}.` : ""}
                   </p>
-                  <div className="flex flex-wrap justify-center gap-2">
+                  <div className="btn-row mx-auto">
                     <button className={primary} disabled={saving} onClick={() => once(startTraining)}>
                       {tx("تأكيد بدء التدريب ")}
                     </button>
@@ -891,7 +889,7 @@ function DemoOpportunities({ kind }) {
               <p className="rounded-lg bg-orange-50 p-3 text-[12px] text-orange-800">
                 الطلاب الذين بدأ تدريبهم فعلاً لا تتغيّر مواعيدهم.
               </p>
-              <div className="flex flex-wrap justify-center gap-2">
+              <div className="btn-row mx-auto">
                 <button className={primary} disabled={saving} onClick={() => once(() => save(dateImpact.status, true))}>
                   تأكيد وتحديث المواعيد
                 </button>
@@ -913,7 +911,7 @@ function DemoOpportunities({ kind }) {
                   ? tx("هل تريد حذف الفرصة؟ لا يمكن التراجع عن الحذف.")
                   : tx("ستصبح الفرصة متاحة للطلاب للتقديم عليها.")}
               </p>
-              <div className="mt-5 flex justify-center gap-2">
+              <div className="mt-5 btn-row mx-auto">
                 <button
                   className={modal === "delete" ? danger : primary}
                   disabled={saving}

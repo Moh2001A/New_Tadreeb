@@ -75,23 +75,25 @@ export default function WithdrawTraining({ training, onDone, className = "" }) {
                   </p>
                 )}
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={confirm}
-                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition hover:bg-[#991B1B] disabled:cursor-wait disabled:opacity-60"
-                >
-                  {saving ? "جارٍ الانسحاب..." : "نعم، أريد الانسحاب"}
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => setOpen(false)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition hover:bg-[#EFF4FF] disabled:opacity-60"
-                >
-                  إلغاء
-                </button>
+              <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
+                <div className="btn-row mx-auto">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={confirm}
+                    className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition hover:bg-[#991B1B] disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {saving ? "جارٍ الانسحاب..." : "نعم، أريد الانسحاب"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition hover:bg-[#EFF4FF] disabled:opacity-60"
+                  >
+                    إلغاء
+                  </button>
+                </div>
               </div>
             </section>
           </div>,

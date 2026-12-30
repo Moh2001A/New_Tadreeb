@@ -101,26 +101,28 @@ export default function RegisteredCourses() {
 
       {options.length > 1 && (
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-5">
-          <button
-            type="button"
-            onClick={save}
-            disabled={!changed || !chosen.length}
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            حفظ التعديل
-          </button>
-          {changed && (
+          <div className="btn-row">
             <button
               type="button"
-              onClick={() => {
-                setChosen(registered);
-                setMessage(null);
-              }}
-              className="inline-flex h-11 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] hover:bg-[#F0F4FF]"
+              onClick={save}
+              disabled={!changed || !chosen.length}
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              تراجع
+              حفظ التعديل
             </button>
-          )}
+            {changed && (
+              <button
+                type="button"
+                onClick={() => {
+                  setChosen(registered);
+                  setMessage(null);
+                }}
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] hover:bg-[#F0F4FF]"
+              >
+                تراجع
+              </button>
+            )}
+          </div>
           {!chosen.length && <span className="text-[12px] text-red-700">يجب أن يبقى مساق واحد على الأقل.</span>}
         </div>
       )}

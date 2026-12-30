@@ -357,7 +357,7 @@ export default function IncomingForms() {
                         placeholder="مثال: الاستمارة غير مختومة من جهة التدريب، أو التوقيع غير واضح."
                       />
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="btn-row">
                       <button
                         className={`${button} border-orange-600 bg-orange-600 text-white`}
                         disabled={saving}

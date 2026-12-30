@@ -180,7 +180,7 @@ export default function TrainingOrganizations() {
                       </span>
                     </td>
                     <td className="px-5 py-3">
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="btn-row mx-auto">
                         <ViewButton onClick={() => openDetails(item)} />
                         {canDelete(item) && (
                           <DeleteButton label="إزالة" name={item.name} onClick={() => setDeleteTarget(item)} />
@@ -217,7 +217,7 @@ export default function TrainingOrganizations() {
               عرض {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} من{" "}
               {filtered.length}
             </span>
-            <div className="flex gap-2">
+            <div className="btn-row">
               <button
                 type="button"
                 disabled={safePage === 1}

@@ -326,17 +326,27 @@ export default function TrainingDetails() {
                   </dl>
                 </aside>
 
-                <button
-                  data-tadreeb-motion="button"
-                  data-tadreeb-color-fix="primary"
-                  type="button"
-                  onClick={handleApply}
-                  disabled={currentApplicationState.disabled}
-                  className={`flex h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-semibold transition ${currentApplicationState.className}`}
-                >
-                  <ApplicationIcon size={17} />
-                  {currentApplicationState.text}
-                </button>
+                <div className="btn-row !w-full">
+                  <button
+                    data-tadreeb-motion="button"
+                    data-tadreeb-color-fix="primary"
+                    type="button"
+                    onClick={handleApply}
+                    disabled={currentApplicationState.disabled}
+                    className={`flex h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-4 text-[13px] font-semibold transition ${currentApplicationState.className}`}
+                  >
+                    <ApplicationIcon size={17} />
+                    {currentApplicationState.text}
+                  </button>
+                  <button
+                    data-tadreeb-motion="button"
+                    type="button"
+                    onClick={() => navigate(browsePath())}
+                    className="flex h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F1F5FF]"
+                  >
+                    <ArrowRight size={17} /> العودة إلى القائمة
+                  </button>
+                </div>
 
                 {!trainingEligibility.canApply && !alreadyApplied && !isClosed && (
                   <div className="rounded-lg border border-[#F4D98B] bg-[#FFF4C7] px-3 py-2.5 text-right text-[11px] leading-5 text-[#92400E]">
@@ -364,14 +374,6 @@ export default function TrainingDetails() {
                     </button>
                   </div>
                 )}
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  onClick={() => navigate(browsePath())}
-                  className="flex h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F1F5FF]"
-                >
-                  <ArrowRight size={17} /> العودة إلى القائمة
-                </button>
               </div>
 
               {/* Opportunity information / right card */}
@@ -465,26 +467,28 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
             {error}
           </p>
         )}
-        <div className="mt-5 flex flex-wrap justify-center gap-3 border-t border-[#D8DEE8] pt-5">
-          <button
-            data-tadreeb-motion="button"
-            type="button"
-            disabled={submitting}
-            onClick={onConfirm}
-            className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60"
-          >
-            <Send size={16} />
-            {submitting ? "جارٍ إرسال الطلب..." : "تقديم الطلب"}
-          </button>
-          <button
-            data-tadreeb-motion="button"
-            type="button"
-            disabled={submitting}
-            onClick={onClose}
-            className="h-[46px] rounded-lg border border-[#103B9B] px-7 text-[13px] text-[#103B9B]"
-          >
-            إلغاء
-          </button>
+        <div className="mt-5 border-t border-[#D8DEE8] pt-5">
+          <div className="btn-row mx-auto">
+            <button
+              data-tadreeb-motion="button"
+              type="button"
+              disabled={submitting}
+              onClick={onConfirm}
+              className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60"
+            >
+              <Send size={16} />
+              {submitting ? "جارٍ إرسال الطلب..." : "تقديم الطلب"}
+            </button>
+            <button
+              data-tadreeb-motion="button"
+              type="button"
+              disabled={submitting}
+              onClick={onClose}
+              className="h-[46px] rounded-lg border border-[#103B9B] px-7 text-[13px] text-[#103B9B]"
+            >
+              إلغاء
+            </button>
+          </div>
         </div>
       </section>
     </div>

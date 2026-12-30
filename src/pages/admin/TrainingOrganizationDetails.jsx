@@ -316,7 +316,7 @@ export default function TrainingOrganizationDetails() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex shrink-0 gap-2">
+                      <div className="shrink-0 btn-row">
                         <a
                           href={registrationDocument.url}
                           target="_blank"
@@ -357,28 +357,30 @@ export default function TrainingOrganizationDetails() {
               ) : null}
 
               {canDecide && (
-                <div className="mt-7 flex flex-wrap gap-3 border-t border-[#EEF2F7] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModal("approve");
-                      setError("");
-                    }}
-                    className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
-                  >
-                    <Check size={16} /> اعتماد الجهة
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModal("reject");
-                      setReason("");
-                      setError("");
-                    }}
-                    className="inline-flex h-[44px] items-center gap-2 rounded-lg border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
-                  >
-                    <X size={16} /> رفض الجهة
-                  </button>
+                <div className="mt-7 border-t border-[#EEF2F7] pt-5">
+                  <div className="btn-row">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModal("approve");
+                        setError("");
+                      }}
+                      className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
+                    >
+                      <Check size={16} /> اعتماد الجهة
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModal("reject");
+                        setReason("");
+                        setError("");
+                      }}
+                      className="inline-flex h-[44px] items-center gap-2 rounded-lg border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
+                    >
+                      <X size={16} /> رفض الجهة
+                    </button>
+                  </div>
                 </div>
               )}
             </section>
@@ -412,7 +414,7 @@ export default function TrainingOrganizationDetails() {
                   سيتم اعتماد «{organization.name}» وإتاحتها للطلبة للتقديم عليها.
                 </p>
                 {error && <p className="mb-3 text-[12px] text-red-600">{error}</p>}
-                <div className="flex flex-wrap justify-center gap-3">
+                <div className="btn-row mx-auto">
                   <button
                     disabled={saving}
                     onClick={decide}
@@ -448,7 +450,7 @@ export default function TrainingOrganizationDetails() {
                   className={`w-full resize-y rounded-lg border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`}
                 />
                 {error && <p className="mb-3 mt-1 text-[11px] text-red-600">{error}</p>}
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-4 btn-row mx-auto">
                   <button
                     disabled={saving}
                     onClick={decide}

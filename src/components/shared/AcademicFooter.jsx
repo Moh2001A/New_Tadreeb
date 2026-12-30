@@ -78,7 +78,7 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                   {guide.title}
                 </h2>
                 <p className="mt-3 text-[14px] leading-8 text-[#64748B]">{guide.description}</p>
-                <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <div className="mt-7 btn-row mx-auto">
                   {/* TODO (University): Add the university-approved PDF to public/ and enable download. */}
                   <button
                     type="button"

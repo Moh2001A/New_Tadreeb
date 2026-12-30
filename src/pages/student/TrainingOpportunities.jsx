@@ -414,22 +414,32 @@ function ProposalModal({ onClose, organization }) {
                   {error}
                 </p>
               )}
-              <footer className="flex flex-wrap justify-center gap-3 border-t border-[#EDF0F5] pt-5">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <Send size={15} />{" "}
-                  {saving ? "جارٍ الإرسال..." : editing ? "إعادة إرسال الطلب بعد التعديل" : "إرسال طلب الاعتماد"}
-                </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="h-[44px] rounded-lg border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
-                >
-                  إلغاء
-                </button>
+              <footer className="border-t border-[#EDF0F5] pt-5">
+                <div className="btn-row mx-auto">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Send size={15} />{" "}
+                    {saving ? (
+                      "جارٍ الإرسال..."
+                    ) : editing ? (
+                      <span>
+                        إعادة إرسال الطلب<span className="max-sm:hidden"> بعد التعديل</span>
+                      </span>
+                    ) : (
+                      "إرسال طلب الاعتماد"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="h-[44px] rounded-lg border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
+                  >
+                    إلغاء
+                  </button>
+                </div>
               </footer>
             </form>
           </>
@@ -907,7 +917,7 @@ export default function TrainingOpportunities() {
                     )}
                   </div>
                 </div>
-                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+                <div className="btn-row">
                   <button
                     type="button"
                     onClick={() => navigate(`${browsePath()}/suggested`)}
@@ -923,11 +933,16 @@ export default function TrainingOpportunities() {
                     className="flex h-[38px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78] disabled:cursor-not-allowed disabled:bg-[#E5EAF1] disabled:text-[#98A2B1] disabled:hover:bg-[#E5EAF1]"
                   >
                     <span className="text-[18px] leading-none">+</span>
-                    {currentApplication
-                      ? "الاقتراح غير متاح"
-                      : activeKind() === "workshop"
-                        ? "اقتراح ورشة"
-                        : "طلب اعتماد فرصة تدريب خارجية"}
+                    {currentApplication ? (
+                      "الاقتراح غير متاح"
+                    ) : activeKind() === "workshop" ? (
+                      "اقتراح ورشة"
+                    ) : (
+                      <>
+                        <span className="sm:hidden">اقتراح فرصة خارجية</span>
+                        <span className="max-sm:hidden">طلب اعتماد فرصة تدريب خارجية</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </section>

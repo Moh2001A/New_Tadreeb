@@ -82,7 +82,7 @@ export default function Dashboard() {
                       : `لم تُضف أي ${pick("فرصة تدريب", "ورشة", "فرصة تدريب أو ورشة")} بعد.`}
                   </p>
                 </div>
-                <div className="flex flex-wrap justify-center gap-2">
+                <div className="btn-row mx-auto">
                   {offers.map((kind) => (
                     <button
                       key={kind}
@@ -214,7 +214,7 @@ export default function Dashboard() {
                 <p className="my-3 text-[13px] text-[#64748B]">
                   أنشئ {pick("فرصة", "ورشة", "فرصة أو ورشة")} جديدة أو انتقل إلى إدارة الطلاب والمشرفين.
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="btn-row btn-grid btn-grid-always btn-grid-lead">
                   {offers.map((kind) => (
                     <button
                       key={kind}

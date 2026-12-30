@@ -153,7 +153,7 @@ export default function Settings() {
               {error}
             </p>
           )}
-          <div className="mt-6 flex justify-center gap-2">
+          <div className="mt-6 btn-row mx-auto">
             <button className={primary} onClick={save}>
               حفظ التفضيلات
             </button>
@@ -189,7 +189,7 @@ export default function Settings() {
                 {error}
               </p>
             )}
-            <div className="flex justify-center gap-2">
+            <div className="btn-row mx-auto">
               <button className={primary} type="submit">
                 تحديث كلمة المرور
               </button>

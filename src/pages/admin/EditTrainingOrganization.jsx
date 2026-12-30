@@ -445,15 +445,7 @@ export default function EditTrainingOrganization() {
               )}
 
               {/* ACTIONS */}
-              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="h-[44px] rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:bg-[#F8FAFC]"
-                >
-                  إلغاء
-                </button>
-
+              <div className="mt-6 btn-row">
                 <button
                   type="submit"
                   disabled={saving}
@@ -461,6 +453,14 @@ export default function EditTrainingOrganization() {
                 >
                   <Save size={16} />
                   {saving ? "جاري الحفظ..." : "حفظ التغييرات"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={goBack}
+                  className="h-[44px] rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:bg-[#F8FAFC]"
+                >
+                  إلغاء
                 </button>
               </div>
             </form>

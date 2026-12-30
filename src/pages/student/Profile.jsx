@@ -56,11 +56,11 @@ export default function Profile() {
                   role="tab"
                   aria-selected={tab === id}
                   onClick={() => setParams({ tab: id }, { replace: true })}
-                  className={`inline-flex h-9 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#103B9B] px-1.5 text-[11px] font-semibold sm:h-10 sm:flex-none sm:gap-2 sm:px-4 sm:text-[12px] ${
+                  className={`inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#103B9B] px-0.5 text-[11px] font-semibold sm:h-10 sm:flex-none sm:gap-2 sm:px-4 sm:text-[12px] ${
                     tab === id ? "bg-[#103B9B] text-white" : "bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
                   }`}
                 >
-                  <Icon className="hidden h-3.5 w-3.5 shrink-0 min-[350px]:block sm:h-4 sm:w-4" aria-hidden="true" />
+                  <Icon className="hidden h-3.5 w-3.5 shrink-0 min-[375px]:block sm:h-4 sm:w-4" aria-hidden="true" />
                   {label}
                 </button>
               ))}
@@ -304,19 +304,21 @@ function EditableRow({ label, initial, hint, clean, check, save, savedMessage, .
               inputProps.type === "tel" ? "w-[150px]" : "w-full max-w-[300px]"
             } ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
           />
-          <button
-            type="submit"
-            className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
-          >
-            حفظ
-          </button>
-          <button
-            type="button"
-            onClick={() => setDraft(null)}
-            className="h-10 rounded-lg border border-[#D7DFEB] bg-white px-4 text-[12px] text-[#334155] hover:bg-[#F8FAFC]"
-          >
-            إلغاء
-          </button>
+          <div className="btn-row !w-auto">
+            <button
+              type="submit"
+              className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+            >
+              حفظ
+            </button>
+            <button
+              type="button"
+              onClick={() => setDraft(null)}
+              className="h-10 rounded-lg border border-[#D7DFEB] bg-white px-4 text-[12px] text-[#334155] hover:bg-[#F8FAFC]"
+            >
+              إلغاء
+            </button>
+          </div>
         </form>
         {(error || hint) && (
           <p

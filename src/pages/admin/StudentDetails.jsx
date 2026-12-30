@@ -88,7 +88,7 @@ export default function StudentDetails() {
           تفاصيل الطالب
         </h1>
         {s && (
-          <div className="flex flex-wrap gap-2">
+          <div className="btn-row">
             <button
               className={buttonClass}
               onClick={() => navigate(`/admin/messages?to=${encodeURIComponent(`student:${s.id}`)}`)}

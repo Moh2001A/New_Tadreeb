@@ -195,24 +195,26 @@ function WheelDialog({ label, value, initial, format, onSet, onClear, onClose })
           </div>
         </div>
 
-        <footer className="flex items-center gap-2 border-t border-slate-100 px-4 py-3">
-          <button type="button" onClick={onClear} className={`${action} ml-auto text-[#64748B] hover:bg-slate-100`}>
-            محو
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className={`${action} border border-[#103B9B] text-[#103B9B] hover:bg-[#EAF0FC]`}
-          >
-            إلغاء
-          </button>
-          <button
-            type="button"
-            onClick={() => onSet(formatTime(time, format))}
-            className={`${action} bg-[#103B9B] text-white hover:bg-[#0A2C78]`}
-          >
-            تعيين
-          </button>
+        <footer className="border-t border-slate-100 px-4 py-3">
+          <div className="btn-row !w-full">
+            <button type="button" onClick={onClear} className={`${action} ml-auto text-[#64748B] hover:bg-slate-100`}>
+              محو
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`${action} border border-[#103B9B] text-[#103B9B] hover:bg-[#EAF0FC]`}
+            >
+              إلغاء
+            </button>
+            <button
+              type="button"
+              onClick={() => onSet(formatTime(time, format))}
+              className={`${action} bg-[#103B9B] text-white hover:bg-[#0A2C78]`}
+            >
+              تعيين
+            </button>
+          </div>
         </footer>
       </section>
     </div>,
