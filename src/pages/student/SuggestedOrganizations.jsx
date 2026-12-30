@@ -41,7 +41,7 @@ export default function SuggestedOrganizations() {
   const shown = organizations.filter(
     (item) =>
       (source === "all" || item.source === source) &&
-      [item.name, item.type, item.location, item.field].join(" ").toLocaleLowerCase().includes(text),
+      [item.name, item.type, item.location, ...item.specializations].join(" ").toLocaleLowerCase().includes(text),
   );
   const count = (key) => organizations.filter((item) => item.source === key).length;
 
@@ -111,7 +111,7 @@ export default function SuggestedOrganizations() {
                           {item.name}
                         </h2>
                         <p className="m-0 mt-0.5 text-[12px] text-[#64748B]">
-                          {[item.type, item.field].filter(Boolean).join(" · ") || "—"}
+                          {[item.type, item.specializations.join("، ") || "كل التخصصات"].filter(Boolean).join(" · ")}
                         </p>
                       </div>
                     </div>
