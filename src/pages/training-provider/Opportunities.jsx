@@ -514,9 +514,16 @@ function DemoOpportunities({ kind }) {
               {shown.map((o) => (
                 <tr key={o.id} className="border-b border-slate-100">
                   <td className="p-4">
-                    <div className="flex items-center justify-center gap-3">
-                      {o.image && <img src={o.image} alt="" className="h-12 w-16 rounded-lg object-cover" />}
-                      <div>
+                    {/* One width for every row, so the pictures and names line up under each other. */}
+                    <div className="mx-auto flex w-[270px] max-w-full lg:w-[340px] items-center gap-3 text-right">
+                      {o.image ? (
+                        <img src={o.image} alt="" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
+                      ) : (
+                        <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-[#EEF3FF] text-[#103B9B]">
+                          <BriefcaseBusiness size={18} aria-hidden="true" />
+                        </span>
+                      )}
+                      <div className="min-w-0">
                         <b>{o.title || "مسودة بدون عنوان"}</b>
                         <p className="m-0 text-[12px] text-slate-500">{o.specialization_name}</p>
                       </div>
