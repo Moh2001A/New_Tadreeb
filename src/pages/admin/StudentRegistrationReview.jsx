@@ -152,7 +152,7 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
 
         {r.status === "pending" && (
           <footer className="border-t border-slate-100 px-5 py-4">
-            <div className="btn-row mx-auto">
+            <div className="btn-row">
               {rejecting ? (
                 <>
                   <button

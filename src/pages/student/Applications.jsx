@@ -455,7 +455,7 @@ export default function Applications() {
               )}
             </div>
             <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
-              <div className="btn-row mx-auto">
+              <div className="btn-row">
                 <button
                   data-tadreeb-motion="button"
                   type="button"

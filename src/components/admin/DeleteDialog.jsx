@@ -52,7 +52,7 @@ export default function DeleteDialog({ title, confirmLabel, busyLabel, onConfirm
             {error}
           </p>
         )}
-        <div className="btn-row mx-auto">
+        <div className="btn-row">
           <button
             type="button"
             disabled={deleting}

@@ -145,7 +145,7 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
           {error}
         </p>
       )}
-      <div className="btn-row mx-auto">
+      <div className="btn-row">
         <button
           type="button"
           disabled={busy}

@@ -755,7 +755,7 @@ function DemoOpportunities({ kind }) {
                   </label>
                 ))}
               </div>
-              <div className="mt-5 btn-row btn-grid mx-auto">
+              <div className="mt-5 btn-row btn-grid">
                 <button
                   className={primary}
                   onClick={() => {
@@ -783,7 +783,7 @@ function DemoOpportunities({ kind }) {
           ) : modal === "detail" || modal === "preview" ? (
             <>
               {details}
-              <div className="btn-row mx-auto mt-5">
+              <div className="btn-row mt-5">
                 {modal === "preview" ? (
                   <>
                     <button
@@ -857,7 +857,7 @@ function DemoOpportunities({ kind }) {
                     تتحول حالتهم إلى «قيد التدريب»، وتُفتح لهم متابعة التدريب ورفع الاستمارة فوراً، ويصل كل طالب إشعار.
                     {early ? ` وسيُعتمد تاريخ اليوم بداية للتدريب بدلاً من ${formatArabicDate(form.start_date)}.` : ""}
                   </p>
-                  <div className="btn-row mx-auto">
+                  <div className="btn-row">
                     <button className={primary} disabled={saving} onClick={() => once(startTraining)}>
                       {tx("تأكيد بدء التدريب ")}
                     </button>
@@ -896,7 +896,7 @@ function DemoOpportunities({ kind }) {
               <p className="rounded-lg bg-orange-50 p-3 text-[12px] text-orange-800">
                 الطلاب الذين بدأ تدريبهم فعلاً لا تتغيّر مواعيدهم.
               </p>
-              <div className="btn-row mx-auto">
+              <div className="btn-row">
                 <button className={primary} disabled={saving} onClick={() => once(() => save(dateImpact.status, true))}>
                   تأكيد وتحديث المواعيد
                 </button>
@@ -918,7 +918,7 @@ function DemoOpportunities({ kind }) {
                   ? tx("هل تريد حذف الفرصة؟ لا يمكن التراجع عن الحذف.")
                   : tx("ستصبح الفرصة متاحة للطلاب للتقديم عليها.")}
               </p>
-              <div className="mt-5 btn-row mx-auto">
+              <div className="mt-5 btn-row">
                 <button
                   className={modal === "delete" ? danger : primary}
                   disabled={saving}

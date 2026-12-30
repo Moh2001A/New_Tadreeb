@@ -326,7 +326,7 @@ export default function AdminWorkshops() {
                 />
               </label>
             </div>
-            <div className="mt-6 btn-row mx-auto">
+            <div className="mt-6 btn-row">
               <button
                 onClick={() => save(false)}
                 className="h-10 rounded-lg border border-[#DCE4F1] px-5 text-sm text-[#334155] hover:bg-slate-50"

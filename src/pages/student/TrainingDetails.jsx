@@ -468,7 +468,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
           </p>
         )}
         <div className="mt-5 border-t border-[#D8DEE8] pt-5">
-          <div className="btn-row mx-auto">
+          <div className="btn-row">
             <button
               data-tadreeb-motion="button"
               type="button"

@@ -415,7 +415,7 @@ function ProposalModal({ onClose, organization }) {
                 </p>
               )}
               <footer className="border-t border-[#EDF0F5] pt-5">
-                <div className="btn-row mx-auto">
+                <div className="btn-row">
                   <button
                     type="submit"
                     disabled={saving}

@@ -308,7 +308,7 @@ export default function Supervisors() {
               هل تريد حذف المشرف <strong>{selected.name}</strong>؟ لا يمكن التراجع عن الحذف.
             </p>
           )}
-          <div className="mt-5 btn-row mx-auto">
+          <div className="mt-5 btn-row">
             {!err && (
               <button className={danger} disabled={saving} onClick={() => once(remove)}>
                 تأكيد الحذف
@@ -413,7 +413,7 @@ export default function Supervisors() {
                 {err}
               </p>
             )}
-            <div className="mt-5 btn-row mx-auto">
+            <div className="mt-5 btn-row">
               <button className={primary} type="submit">
                 {id ? "حفظ التعديلات" : "إضافة المشرف"}
               </button>
@@ -489,7 +489,7 @@ export default function Supervisors() {
       {mode === "success" && (
         <Overlay width="520px" title="تمت العملية بنجاح" close={close}>
           <p className="rounded-lg bg-green-100 p-3 text-sm font-semibold">{notice}</p>
-          <div className="mt-5 flex justify-center">
+          <div className="mt-5 flex justify-center sm:justify-start">
             <button className={btn + " min-w-[120px]"} onClick={close}>
               تم
             </button>

@@ -78,7 +78,7 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                   {guide.title}
                 </h2>
                 <p className="mt-3 text-[14px] leading-8 text-[#64748B]">{guide.description}</p>
-                <div className="mt-7 btn-row mx-auto">
+                <div className="mt-7 btn-row">
                   {/* TODO (University): Add the university-approved PDF to public/ and enable download. */}
                   <button
                     type="button"
@@ -124,7 +124,7 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                     <dd className="mt-1 font-semibold">{CONTACT.hours}</dd>
                   </div>
                 </dl>
-                <div className="mt-7 flex justify-center">
+                <div className="mt-7 flex justify-center sm:justify-start">
                   <button
                     type="button"
                     onClick={() => setActive(null)}

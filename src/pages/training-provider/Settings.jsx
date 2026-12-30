@@ -153,7 +153,7 @@ export default function Settings() {
               {error}
             </p>
           )}
-          <div className="mt-6 btn-row mx-auto">
+          <div className="mt-6 btn-row">
             <button className={primary} onClick={save}>
               حفظ التفضيلات
             </button>
@@ -189,7 +189,7 @@ export default function Settings() {
                 {error}
               </p>
             )}
-            <div className="btn-row mx-auto">
+            <div className="btn-row">
               <button className={primary} type="submit">
                 تحديث كلمة المرور
               </button>
@@ -203,7 +203,7 @@ export default function Settings() {
       {modal === "saved" && (
         <Modal title="تمت العملية بنجاح" onClose={close}>
           <p className="bg-green-100 text-green-800 rounded-lg p-3">تم حفظ تفضيلات الإشعارات محليًا.</p>
-          <div className="mt-5 text-center">
+          <div className="mt-5 text-center sm:text-right">
             <button className={btn} onClick={close}>
               تم
             </button>

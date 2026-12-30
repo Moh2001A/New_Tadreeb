@@ -267,7 +267,7 @@ export default function ImageCropModal({
         </div>
 
         <footer className="border-t border-slate-100 px-5 py-4">
-          <div className="btn-row mx-auto">
+          <div className="btn-row">
             <button
               type="button"
               disabled={!natural || failed}

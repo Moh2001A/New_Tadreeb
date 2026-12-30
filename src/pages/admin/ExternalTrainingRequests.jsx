@@ -397,7 +397,7 @@ export default function ExternalTrainingRequests() {
               )}
               {!["approved", "rejected", "withdrawn"].includes(selected.status) && (
                 <div className="border-t border-[#E8EDF4] pt-4">
-                  <div className="btn-row btn-grid mx-auto">
+                  <div className="btn-row btn-grid">
                     <button
                       type="button"
                       disabled={saving}

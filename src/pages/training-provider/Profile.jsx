@@ -111,7 +111,7 @@ function Dialog({ children, onClose, width = "max-w-[720px]" }) {
 }
 function ActionModalFooter({ onClose, onSubmit, action, icon: Icon = Check, danger = false }) {
   return (
-    <div className="mt-6 btn-row mx-auto">
+    <div className="mt-6 btn-row">
       <button
         type="button"
         onClick={onSubmit}
@@ -610,7 +610,7 @@ export default function Profile() {
       {modal === "saved" && (
         <Modal title="تمت العملية بنجاح" onClose={() => setModal(null)}>
           <p className="rounded-lg bg-green-100 p-3 text-green-800">تم حفظ بيانات الجهة بنجاح.</p>
-          <div className="mt-5 text-center">
+          <div className="mt-5 text-center sm:text-right">
             <button className={btn} onClick={() => setModal(null)}>
               تم
             </button>
