@@ -1,11 +1,13 @@
 import AcademicFooter from "../shared/AcademicFooter";
 import Header from "./Header";
 
+import { Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 
-export default function AdminPageLayout({ children, breadcrumb, className = "" }) {
+/** `parents` are the pages between the dashboard and this one in the path: [label, address] pairs. */
+export default function AdminPageLayout({ children, breadcrumb, parents = [], className = "" }) {
   const navigate = useNavigate();
 
   return (
@@ -27,14 +29,18 @@ export default function AdminPageLayout({ children, breadcrumb, className = "" }
                     <span className="font-bold text-[#103B9B]">لوحة التحكم</span>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => navigate("/admin/dashboard")}
-                        className="font-medium text-[#64748B] transition-colors hover:text-[#103B9B]"
-                      >
-                        لوحة التحكم
-                      </button>
-                      <span className="text-[#94A3B8]">›</span>
+                      {[["لوحة التحكم", "/admin/dashboard"], ...parents].map(([label, address]) => (
+                        <Fragment key={address}>
+                          <button
+                            type="button"
+                            onClick={() => navigate(address)}
+                            className="font-medium text-[#64748B] transition-colors hover:text-[#103B9B]"
+                          >
+                            {label}
+                          </button>
+                          <span className="text-[#94A3B8]">›</span>
+                        </Fragment>
+                      ))}
                       <span className="font-bold text-[#103B9B]">{breadcrumb}</span>
                     </>
                   )}

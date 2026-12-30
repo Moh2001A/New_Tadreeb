@@ -1,17 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Clock3,
-  Download,
-  ExternalLink,
-  FileText,
-  Pencil,
-  RotateCcw,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, Clock3, Download, ExternalLink, FileText, Pencil, RotateCcw, XCircle } from "lucide-react";
 import { EXTERNAL_TRAINING_REQUESTS_EVENT } from "../../services/externalTrainingRequestsStore";
 import { getEvaluationFormRows, gradeTraining, returnForm } from "../../services/externalFormsQueue";
 import { FileLink } from "../../components/shared/StoredFile";
@@ -131,7 +121,19 @@ export default function IncomingForms() {
     "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition hover:-translate-y-px hover:shadow-sm";
 
   return (
-    <AdminPageLayout breadcrumb={id ? "تقييم استمارة" : "الاستمارات"}>
+    <AdminPageLayout
+      breadcrumb={id ? "تقييم استمارة" : "الاستمارات"}
+      parents={
+        !id
+          ? []
+          : backToStudent
+            ? [
+                ["الطلاب", "/admin/students"],
+                ["تفاصيل الطالب", backToStudent],
+              ]
+            : [["الاستمارات", "/admin/incoming-forms"]]
+      }
+    >
       <div dir="rtl" className="space-y-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -143,14 +145,6 @@ export default function IncomingForms() {
               التدريب الخارجي. يراجعها المشرف الأكاديمي ويقيّم الطالب، وباعتماد النتيجة ينتهي التدريب.
             </p>
           </div>
-          {id && (
-            <button
-              className={`${button} border-slate-200 text-[#103B9B]`}
-              onClick={() => navigate(backToStudent || "/admin/incoming-forms")}
-            >
-              <ArrowRight size={15} /> {backToStudent ? "العودة لتفاصيل الطالب" : "العودة للاستمارات"}
-            </button>
-          )}
         </header>
 
         {id ? (
@@ -258,21 +252,21 @@ export default function IncomingForms() {
                 )}
                 {row.kind === "external" ? (
                   <button
-                    className={`${button} mt-5 border-[#103B9B] text-[#103B9B]`}
+                    className={`${button} !flex mx-auto mt-6 !min-h-12 w-full max-w-[260px] border-[#103B9B] font-semibold text-[#103B9B]`}
                     onClick={() => navigate("/admin/external-training-requests")}
                   >
-                    <ExternalLink size={14} /> طلب الاعتماد الخارجي
+                    <ExternalLink size={17} /> طلب الاعتماد الخارجي
                   </button>
                 ) : (
                   <button
-                    className={`${button} mt-5 border-[#103B9B] text-[#103B9B]`}
+                    className={`${button} !flex mx-auto mt-6 !min-h-12 w-full max-w-[260px] border-[#103B9B] font-semibold text-[#103B9B]`}
                     onClick={() =>
                       navigate(
                         `/admin/students/${encodeURIComponent(row.studentId)}?course=${encodeURIComponent(row.course)}`,
                       )
                     }
                   >
-                    <ExternalLink size={14} /> تفاصيل الطالب
+                    <ExternalLink size={17} /> عرض تفاصيل الطالب
                   </button>
                 )}
               </section>
