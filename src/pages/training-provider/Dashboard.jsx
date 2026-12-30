@@ -192,7 +192,7 @@ export default function Dashboard() {
                 <p className="m-0 px-4 py-3 text-[11px] text-[#64748B]">عدد السجلات المعروضة: {recent.length}</p>
               </div>
             </section>
-            <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
+            <div className="mt-5 grid gap-4 lg:grid-cols-2">
               <section className={`${panel} p-5`}>
                 <h2 className="m-0 mb-4 text-[16px] font-bold text-[#0A2C78]">آخر النشاطات والإشعارات</h2>
                 {notifications.slice(0, 3).map((n) => (
