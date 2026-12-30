@@ -416,7 +416,7 @@ function DemoRequests() {
                   يبدأ تدريب الطالب عند الضغط على «بدء التدريب» من تفاصيل الفرصة أو الورشة، أو تلقائياً في موعد البدء.
                 </p>
               ) : null}
-              <div className="btn-row btn-grid btn-grid-always">
+              <div className="btn-row !w-full">
                 {selected.state === "new" ? (
                   <>
                     <button className={primary} onClick={() => open("accept")}>
@@ -451,9 +451,6 @@ function DemoRequests() {
                     مراسلة الطالب
                   </button>
                 )}
-                <button className={btn} onClick={close}>
-                  إغلاق
-                </button>
               </div>
             </div>
           </div>
