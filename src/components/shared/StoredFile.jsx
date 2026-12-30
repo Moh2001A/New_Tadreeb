@@ -39,8 +39,12 @@ export function PersonPhoto({ path, initials }) {
   );
 }
 
-/** A picture kept as a private file. */
-export function FileImage({ path, alt, className }) {
+/** A picture kept as a private file. `onError` runs when the browser cannot show it. */
+export function FileImage({ path, alt, className, onError }) {
   const url = useFileUrl(path);
-  return url ? <img src={url} alt={alt} className={className} /> : <span className="block h-24 w-32" />;
+  return url ? (
+    <img src={url} alt={alt} className={className} onError={onError} />
+  ) : (
+    <span className="block h-24 w-32" />
+  );
 }

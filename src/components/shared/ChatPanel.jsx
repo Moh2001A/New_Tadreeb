@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -135,25 +136,70 @@ function MessageMenu({
 const sizeLabel = (bytes) =>
   bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} م.ب` : `${Math.max(1, Math.round(bytes / 1024))} ك.ب`;
 
-/** The files of one message: images as thumbnails, other files as a row; both download on click. */
+// Some phones send a picture without its type, so its name is checked too.
+const isPicture = (file) =>
+  String(file.type || "").startsWith("image/") || /\.(jpe?g|png|webp|gif|bmp|avif|hei[cf])$/i.test(file.name || "");
+
+/** A picture of the conversation opened over the page. */
+function PictureViewer({ file, onClose }) {
+  useEffect(() => {
+    const closeOnEscape = (event) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="عرض الصورة"
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0F172A]/90 px-3 py-16 sm:px-16"
+    >
+      <button
+        type="button"
+        autoFocus
+        aria-label="إغلاق الصورة"
+        className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+      >
+        <X size={20} />
+      </button>
+      <span className="contents" onClick={(event) => event.stopPropagation()}>
+        <FileImage
+          path={file.path}
+          alt={file.name}
+          className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+        />
+      </span>
+    </div>,
+    document.body,
+  );
+}
+
+/** The files of one message: pictures are shown and open large on click, other files are saved on click. */
 function Attachments({ files, mine }) {
+  const [open, setOpen] = useState(null);
+  const [unreadable, setUnreadable] = useState([]); // pictures this browser cannot show: saved like a file
+  const close = useCallback(() => setOpen(null), []);
+
   return (
     <div className="mt-1.5 space-y-1.5">
       {files.map((file, index) =>
-        String(file.type || "").startsWith("image/") ? (
-          <FileLink
+        isPicture(file) && !unreadable.includes(file.path) ? (
+          <button
             key={index}
-            path={file.path}
-            download={file.name}
-            title={`تنزيل ${file.name}`}
-            className="block overflow-hidden rounded-lg"
+            type="button"
+            onClick={() => setOpen(file)}
+            aria-label={`عرض الصورة ${file.name}`}
+            className="block cursor-zoom-in overflow-hidden rounded-lg"
           >
             <FileImage
               path={file.path}
               alt={file.name}
-              className="max-h-48 w-auto max-w-full rounded-lg object-cover"
+              className="max-h-64 w-auto max-w-full rounded-lg object-cover"
+              onError={() => setUnreadable((paths) => [...paths, file.path])}
             />
-          </FileLink>
+          </button>
         ) : (
           <FileLink
             key={index}
@@ -174,6 +220,7 @@ function Attachments({ files, mine }) {
           </FileLink>
         ),
       )}
+      {open && <PictureViewer file={open} onClose={close} />}
     </div>
   );
 }
