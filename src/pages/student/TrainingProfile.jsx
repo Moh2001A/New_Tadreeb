@@ -1,6 +1,6 @@
 import { activeKind, browsePath, formOwner, getActiveCourse, tx } from "../../services/studentCourses";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Award,
@@ -12,7 +12,6 @@ import {
   Download,
   FileText,
   Hourglass,
-  Info,
   Mail,
   MapPin,
   Printer,
@@ -20,7 +19,6 @@ import {
   Trash2,
   UploadCloud,
   UserRound,
-  X,
   XCircle,
 } from "lucide-react";
 import Header from "../../components/student/Header";
@@ -28,7 +26,7 @@ import Sidebar from "../../components/student/Sidebar";
 import WithdrawTraining from "../../components/student/WithdrawTraining";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getCoursePlan } from "./trainingCoursePlan";
-import { FORMS_EVENT, evaluationPassed, evaluatorLabel } from "../../services/trainingEvaluation";
+import { FORMS_EVENT, evaluationPassed } from "../../services/trainingEvaluation";
 import {
   getStudentExternalTrainingRequest,
   removeStudentForm,
@@ -103,12 +101,6 @@ function getSpecialty(training, profile) {
   );
 }
 
-function getEvaluationKind(course, training) {
-  const source = `${course} ${training?.major || ""} ${training?.opportunity || ""}`.toLowerCase();
-  if (source.includes("تصميم") || source.includes("مونتاج")) return "pass";
-  return "score";
-}
-
 function getEvaluationScore(evaluation) {
   const raw =
     evaluation?.score ??
@@ -120,16 +112,8 @@ function getEvaluationScore(evaluation) {
   return Number.isFinite(number) && raw !== null && raw !== "" ? Math.max(0, Math.min(100, number)) : null;
 }
 
-function getEvaluationResult(evaluation) {
-  const result = String(evaluation?.result || evaluation?.decision || evaluation?.status || "").toLowerCase();
-  if (["pass", "passed", "نجاح", "ناجح", "ناجحة"].includes(result)) return "ناجح";
-  if (["fail", "failed", "راسب", "راسبة"].includes(result)) return "راسب";
-  return "";
-}
-
 export default function TrainingProfile() {
   const navigate = useNavigate();
-  const location = useLocation();
   const profileState = useApi(fetchProfile, []);
   const liveState = useApi(fetchCurrentTraining, []);
   const applicationState = useApi(fetchMyApplication, [], null);
@@ -140,10 +124,6 @@ export default function TrainingProfile() {
   // This page shows the active course only; its uploaded forms are kept apart from the other course's.
   const activeCourse = getActiveCourse();
   const formsKey = formOwner(studentId, activeCourse);
-  const query = new URLSearchParams(location.search);
-  const requestedTab = query.get("tab");
-
-  const [activeTab, setActiveTab] = useState(requestedTab === "evaluation" ? "evaluation" : "questionnaire");
   const [questionnaire, setQuestionnaire] = useState(() => getQuestionnaire(formsKey));
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -165,12 +145,6 @@ export default function TrainingProfile() {
   useEffect(() => {
     setQuestionnaire(getQuestionnaire(formsKey));
   }, [formsKey, formsVersion]);
-
-  useEffect(() => {
-    if (requestedTab === "evaluation" || requestedTab === "questionnaire") {
-      setActiveTab(requestedTab);
-    }
-  }, [requestedTab]);
 
   const completed = Number(training?.completedHours ?? training?.confirmedHours ?? 0) || 0;
   const required = Number(training?.requiredHours ?? training?.required_hours ?? 120) || 120;
@@ -215,12 +189,8 @@ export default function TrainingProfile() {
   const courseName = namedCourse !== "—" ? namedCourse : plan.codes.join(" / ");
   const organization = training?.organization || training?.organizationName || training?.providerName || "—";
   const evaluation = training?.evaluation || training?.providerEvaluation || training?.finalEvaluation || null;
-  const evaluationKind = plan.kind || getEvaluationKind(`${courseName} ${specialty}`, training);
-  // Weekly reports are no longer used.
-  const isWorkshop = false;
   const inWorkshop = activeKind() === "workshop";
   const workshopName = `${String(training?.opportunity || "").replace("ورشة مقترحة — ", "")} — ${organization}`;
-  const firstTabLabel = isWorkshop ? "التقارير" : "رفع الاستمارة";
   const isExternal = Boolean(training?.isExternal);
   // The provider has an account only on a provider opportunity; otherwise the academic supervisor is the contact.
   const contactLink = () =>
@@ -233,35 +203,15 @@ export default function TrainingProfile() {
         مراسلة المشرف<span className="max-sm:hidden"> الأكاديمي</span>
       </span>
     );
-  const evaluatorName = "المشرف الأكاديمي";
   const passed = evaluationPassed(evaluation);
-  // External trainees upload the paper form; provider trainees are graded by the provider directly.
-  const trainingTabs = isExternal
-    ? [
-        ["questionnaire", "رفع الاستمارة"],
-        ["evaluation", "التقييم"],
-      ]
-    : isWorkshop
-      ? [
-          ["questionnaire", "التقارير"],
-          ["evaluation", "التقييم"],
-        ]
-      : [["evaluation", "التقييم"]];
   const evaluationScore = getEvaluationScore(evaluation);
-  const evaluationResult = getEvaluationResult(evaluation);
-  const evaluationNote =
-    evaluation?.note ||
-    evaluation?.notes ||
-    evaluation?.comment ||
-    evaluation?.feedback ||
-    "لا توجد ملاحظات إضافية من جهة التدريب.";
-
-  const setTab = (tab) => {
-    setActiveTab(tab);
-    navigate(`/student/training-profile?tab=${tab}`, { replace: true });
-    setNotice("");
-    setError("");
-  };
+  // The mark and the supervisor's note, shown with the result when the training ends.
+  const resultDetails = (evaluationScore !== null || evaluation?.note) && (
+    <p className="mt-1 text-[12px] leading-6 [overflow-wrap:anywhere]">
+      {evaluationScore !== null && <span className="block">العلامة: {evaluationScore} من 100</span>}
+      {evaluation?.note && <span className="block">الملاحظات: {evaluation.note}</span>}
+    </p>
+  );
 
   const validateForm = (file) => {
     const extension = file.name.split(".").pop()?.toLowerCase();
@@ -308,71 +258,10 @@ export default function TrainingProfile() {
   const downloadForm = (code) => downloadEvaluationForm(formOptions(code));
   const printForm = (code) => printEvaluationForm(formOptions(code));
 
-  // Two-stage courses keep one uploaded form per course code.
-  const [stageForms, setStageForms] = useState({});
-  useEffect(() => {
-    const next = {};
-    (plan.stages || []).forEach(({ code }) => {
-      next[code] = getQuestionnaire(`${formsKey}:${code}`);
-    });
-    setStageForms(next);
-  }, [formsKey, plan.stages?.length, formsVersion]);
   // Once an evaluation form is sent the training is being graded, so leaving it is closed.
   const canLeave =
-    Boolean(training) &&
-    !finished &&
-    !evaluation &&
-    !training.providerFormStatus &&
-    !(isExternal && (questionnaire || Object.values(stageForms).some(Boolean)));
-  const stageInput = useRef(null);
-  const [stageTarget, setStageTarget] = useState("");
+    Boolean(training) && !finished && !evaluation && !training.providerFormStatus && !(isExternal && questionnaire);
   const requestId = () => getStudentExternalTrainingRequest(studentId, activeCourse)?.id;
-  const uploadStage = async (file) => {
-    setError("");
-    setNotice("");
-    if (!file || !stageTarget) return;
-    const problem = validateForm(file);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    try {
-      await submitStudentForm(requestId(), file, stageTarget);
-      setNotice(`تم رفع استمارة ${stageTarget} وهي بانتظار مراجعة المشرف.`);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-  const stageResult = (code) => {
-    const entry = evaluation?.stages?.[code] || evaluation?.[code];
-    const result = getEvaluationResult(entry);
-    if (result)
-      return {
-        label: result,
-        tone: result === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700",
-        note: `${evaluation?.by === "admin" ? "اعتمد المشرف الأكاديمي" : "اعتمدت جهة التدريب"} النتيجة.`,
-      };
-    if (!training?.isExternal)
-      return {
-        label: "بانتظار التقييم",
-        tone: "bg-slate-100 text-slate-600",
-        note: "يعتمد المشرف الأكاديمي النتيجة من استمارة جهة التدريب.",
-      };
-    if (stageForms[code]?.status === "returned")
-      return {
-        label: "مطلوب تعديل",
-        tone: "bg-rose-100 text-rose-700",
-        note: `أُعيدت الاستمارة: ${stageForms[code].returnNote}. ارفع نسخة صحيحة.`,
-      };
-    if (stageForms[code])
-      return { label: "قيد المراجعة", tone: "bg-cyan-50 text-cyan-700", note: "النتيجة بانتظار الاعتماد." };
-    return {
-      label: "لم تُرفع بعد",
-      tone: "bg-slate-100 text-slate-600",
-      note: "حمّل الاستمارة واطبعها ثم ارفعها موقّعة.",
-    };
-  };
-
   const handleUpload = async () => {
     if (!selectedFile) {
       setError("اختر ملف الاستمارة أولاً.");
@@ -435,11 +324,9 @@ export default function TrainingProfile() {
                 تدريبي
               </h1>
               <p className="m-0 mt-[2px] text-[13px] leading-[22px] text-[#64748B] sm:text-[14px]">
-                {training && !training.isExternal && !isWorkshop && !notStarted
-                  ? tx("تابع تدريبك وتقييمك في مكان واحد")
-                  : isWorkshop || notStarted
-                    ? "تابع حضورك وتقاريرك وتقييمك في مكان واحد"
-                    : "تابع حضورك ورفع استمارتك وتقييمك في مكان واحد"}
+                {training && isExternal && !notStarted && !finished
+                  ? "تابع تدريبك وارفع استمارة التقييم في مكان واحد"
+                  : tx("تابع تدريبك في مكان واحد")}
               </p>
             </header>
 
@@ -717,6 +604,7 @@ export default function TrainingProfile() {
                             : "قيّمتك جهة التدريب واعتمدت نتيجتك"}
                           ؛ شهادتك جاهزة للاستعراض والتحميل.
                         </p>
+                        {resultDetails}
                       </div>
                     </div>
                     <button
@@ -735,10 +623,9 @@ export default function TrainingProfile() {
                     <div>
                       <h2 className="text-[16px] font-bold">{tx("انتهى تدريبك — لم تجتز التقييم")}</h2>
                       <p className="mt-1 text-[12px] leading-6">
-                        لم تصدر شهادة إنجاز التدريب. راجع ملاحظات{" "}
-                        {evaluation?.by === "admin" ? "المشرف الأكاديمي" : "جهة التدريب"} أدناه، وتواصل مع إدارة التدريب
-                        الميداني لمعرفة الخطوات التالية.
+                        لم تصدر شهادة إنجاز التدريب. تواصل مع إدارة التدريب الميداني لمعرفة الخطوات التالية.
                       </p>
+                      {resultDetails}
                     </div>
                   </section>
                 )}
@@ -794,392 +681,120 @@ export default function TrainingProfile() {
                   </div>
                 </section>
 
-                {(() => {
-                  const tabs = finished ? [["evaluation", "التقييم"]] : trainingTabs;
-                  const currentTab = tabs.some(([key]) => key === activeTab) ? activeTab : tabs[0][0];
-                  return (
-                    <>
-                      {tabs.length > 1 ? (
-                        <div className="mb-5 flex w-fit max-w-full gap-1 rounded-xl max-sm:w-full border border-[#E1E6ED] bg-white p-1">
-                          {tabs.map(([key, label]) => (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => setTab(key)}
-                              className={`min-h-[43px] cursor-pointer border-b-[3px] px-5 max-sm:flex-1 text-[12px] transition ${currentTab === key ? "border-[#103B9B] font-bold text-[#103B9B]" : "border-transparent text-[#7A8494] hover:text-[#103B9B]"}`}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <h2 className="mb-4 text-[16px] font-bold text-[#172033]">
-                          {finished ? "النتيجة النهائية" : `التقييم — ${evaluatorName}`}
-                        </h2>
-                      )}
-
-                      {currentTab === "questionnaire" && !isWorkshop && (
-                        <section>
-                          <h2 className="text-[16px] font-bold text-[#172033]">استمارة التقييم الورقية</h2>
-                          <p className="mt-2 text-[12px] leading-6 text-[#7A8494]">
-                            حمّل الاستمارة واطبعها، سلّمها للشركة لتعبئتها وتوقيعها وختمها، ثم ارفع النسخة الموقّعة
-                            للمراجعة.
-                          </p>
-                          {plan.stages ? (
-                            <p className="mt-3 rounded-lg bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#103B9B]">
-                              <Info size={14} className="ml-1 inline" />
-                              مادتك على مرحلتين ({plan.codes.join(" و ")})، ولكل مرحلة استمارة مستقلة. ارفع كل استمارة
-                              من تبويب «التقييم».
-                            </p>
-                          ) : (
-                            <div className="mt-4 btn-row">
-                              <button
-                                type="button"
-                                onClick={() => downloadForm(plan.codes[0])}
-                                className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
+                {isExternal && !finished && (
+                  <section>
+                    <h2 className="text-[16px] font-bold text-[#172033]">استمارة التقييم الورقية</h2>
+                    <p className="mt-2 text-[12px] leading-6 text-[#7A8494]">
+                      حمّل الاستمارة واطبعها، سلّمها للشركة لتعبئتها وتوقيعها وختمها، ثم ارفع النسخة الموقّعة للمراجعة.
+                    </p>
+                    <div className="mt-4 btn-row">
+                      <button
+                        type="button"
+                        onClick={() => downloadForm(plan.codes[0])}
+                        className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
+                      >
+                        <Download size={15} />
+                        تحميل الاستمارة
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => printForm(plan.codes[0])}
+                        className="inline-flex h-[36px] items-center gap-2 rounded-full border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                      >
+                        <Printer size={15} />
+                        طباعة الاستمارة
+                      </button>
+                    </div>
+                    <label
+                      htmlFor="training-questionnaire-file"
+                      {...dropProps}
+                      className={`mt-4 flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-8 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CA8B8] bg-transparent hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}
+                    >
+                      <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-xl bg-[#EEF3FF] text-[#103B9B]">
+                        <UploadCloud size={27} />
+                      </span>
+                      <strong className="text-[13px] font-bold text-[#172033]">
+                        {dragging
+                          ? "أفلت الملف هنا"
+                          : selectedFile
+                            ? selectedFile.name
+                            : "اسحب الاستمارة الموقّعة والمختومة هنا أو اخترها من جهازك"}
+                      </strong>
+                      <span className="mt-2 text-[11px] text-[#7A8494]">PDF · حتى 10 MB</span>
+                      <input
+                        ref={fileInput}
+                        id="training-questionnaire-file"
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        className="sr-only"
+                        onChange={(event) => {
+                          handleChooseFile(event.target.files?.[0]);
+                          event.target.value = "";
+                        }}
+                      />
+                    </label>
+                    {error && (
+                      <p role="alert" className="mt-3 text-[12px] text-rose-700">
+                        {error}
+                      </p>
+                    )}
+                    {notice && (
+                      <p role="status" className="mt-3 text-[12px] text-emerald-700">
+                        {notice}
+                      </p>
+                    )}
+                    <div className="mt-4 flex justify-start">
+                      <button
+                        type="button"
+                        disabled={uploading || !selectedFile}
+                        onClick={handleUpload}
+                        className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <UploadCloud size={15} />
+                        {uploading ? "جارٍ الرفع..." : "رفع الاستمارة الموقّعة"}
+                      </button>
+                    </div>
+                    {questionnaire && (
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E1E6ED] bg-white px-5 py-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg bg-[#EEF3FF] text-[#103B9B]">
+                            <FileText size={22} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="break-all text-[12px] font-bold text-[#172033]">
+                              <span dir="auto">{questionnaire.name}</span>{" "}
+                              <span
+                                className={`font-semibold ${questionnaire.status === "approved" ? "text-[#087B56]" : questionnaire.status === "returned" ? "text-rose-600" : "text-[#B7791F]"}`}
                               >
-                                <Download size={15} />
-                                تحميل الاستمارة
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => printForm(plan.codes[0])}
-                                className="inline-flex h-[36px] items-center gap-2 rounded-full border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"
-                              >
-                                <Printer size={15} />
-                                طباعة الاستمارة
-                              </button>
-                            </div>
-                          )}
-                          {!plan.stages && (
-                            <>
-                              <label
-                                htmlFor="training-questionnaire-file"
-                                {...dropProps}
-                                className={`mt-4 flex min-h-[208px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-8 text-center transition ${dragging ? "border-[#103B9B] bg-[#EEF3FF]" : "border-[#9CA8B8] bg-transparent hover:border-[#103B9B] hover:bg-[#F8FAFF]"}`}
-                              >
-                                <span className="mb-4 flex h-[49px] w-[49px] items-center justify-center rounded-xl bg-[#EEF3FF] text-[#103B9B]">
-                                  <UploadCloud size={27} />
-                                </span>
-                                <strong className="text-[13px] font-bold text-[#172033]">
-                                  {dragging
-                                    ? "أفلت الملف هنا"
-                                    : selectedFile
-                                      ? selectedFile.name
-                                      : "اسحب الاستمارة الموقّعة والمختومة هنا أو اخترها من جهازك"}
-                                </strong>
-                                <span className="mt-2 text-[11px] text-[#7A8494]">PDF · حتى 10 MB</span>
-                                <input
-                                  ref={fileInput}
-                                  id="training-questionnaire-file"
-                                  type="file"
-                                  accept=".pdf,application/pdf"
-                                  className="sr-only"
-                                  onChange={(event) => {
-                                    handleChooseFile(event.target.files?.[0]);
-                                    event.target.value = "";
-                                  }}
-                                />
-                              </label>
-                              {error && (
-                                <p role="alert" className="mt-3 text-[12px] text-rose-700">
-                                  {error}
-                                </p>
-                              )}
-                              {notice && (
-                                <p role="status" className="mt-3 text-[12px] text-emerald-700">
-                                  {notice}
-                                </p>
-                              )}
-                              <div className="mt-4 flex justify-start">
-                                <button
-                                  type="button"
-                                  disabled={uploading || !selectedFile}
-                                  onClick={handleUpload}
-                                  className="inline-flex h-[43px] cursor-pointer items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-bold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.20)] disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                  <UploadCloud size={15} />
-                                  {uploading ? "جارٍ الرفع..." : "رفع الاستمارة الموقّعة"}
-                                </button>
-                              </div>
-                              {questionnaire && (
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E1E6ED] bg-white px-5 py-3">
-                                  <div className="flex min-w-0 items-center gap-3">
-                                    <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg bg-[#EEF3FF] text-[#103B9B]">
-                                      <FileText size={22} />
-                                    </span>
-                                    <div className="min-w-0">
-                                      <p className="break-all text-[12px] font-bold text-[#172033]">
-                                        <span dir="auto">{questionnaire.name}</span>{" "}
-                                        <span
-                                          className={`font-semibold ${questionnaire.status === "approved" ? "text-[#087B56]" : questionnaire.status === "returned" ? "text-rose-600" : "text-[#B7791F]"}`}
-                                        >
-                                          ·{" "}
-                                          {questionnaire.status === "approved"
-                                            ? "معتمدة"
-                                            : questionnaire.status === "returned"
-                                              ? "أُعيدت للتعديل"
-                                              : "بانتظار مراجعة المشرف"}
-                                        </span>
-                                      </p>
-                                      {questionnaire.status === "returned" && (
-                                        <p className="mt-1 text-[11px] leading-5 text-rose-600">
-                                          سبب الإعادة: {questionnaire.returnNote}. ارفع نسخة صحيحة بدلاً منها.
-                                        </p>
-                                      )}
-                                      <p className="mt-1 text-[11px] text-[#8993A2]">
-                                        {formatSize(questionnaire.size)}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    disabled={uploading}
-                                    onClick={removeQuestionnaire}
-                                    aria-label="حذف الاستمارة"
-                                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"
-                                  >
-                                    <Trash2 size={17} />
-                                  </button>
-                                </div>
-                              )}
-                            </>
-                          )}
-                        </section>
-                      )}
-
-                      {currentTab === "evaluation" && plan.stages && (
-                        <section>
-                          <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">
-                            {isExternal
-                              ? "لكل مرحلة استمارة ونتيجة مستقلتان (ناجح / راسب)."
-                              : "لكل مرحلة نتيجة مستقلة (ناجح / راسب) يعتمدها المشرف الأكاديمي."}{" "}
-                            {plan.credit}.
-                          </p>
-                          <input
-                            ref={stageInput}
-                            type="file"
-                            accept=".pdf,application/pdf"
-                            className="sr-only"
-                            onChange={(event) => {
-                              uploadStage(event.target.files?.[0]);
-                              event.target.value = "";
-                            }}
-                          />
-                          <div className="grid gap-4 md:grid-cols-2">
-                            {plan.stages.map(({ code, label }) => {
-                              const result = stageResult(code);
-                              return (
-                                <article key={code} className="rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                                  <div className="flex flex-wrap items-center gap-3">
-                                    <h3 className="text-[16px] font-bold text-[#172033]">{code}</h3>
-                                    <span
-                                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${result.tone}`}
-                                    >
-                                      {result.label === "ناجح" && <Check size={13} />}
-                                      {result.label}
-                                    </span>
-                                  </div>
-                                  <p className="mt-3 text-[12px] text-[#7A8494]">
-                                    {label} · ساعة معتمدة · {result.note}
-                                  </p>
-                                  {isExternal && (
-                                    <p className="mt-3 break-all text-[12px] text-[#172033]">
-                                      الاستمارة المرفوعة: <span dir="auto">{stageForms[code]?.name || "—"}</span>
-                                    </p>
-                                  )}
-                                  {isExternal && !finished && (
-                                    <div className="mt-5 btn-row btn-grid">
-                                      <button
-                                        type="button"
-                                        onClick={() => downloadForm(code)}
-                                        className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
-                                      >
-                                        <Download size={15} />
-                                        تحميل
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => printForm(code)}
-                                        className="inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"
-                                      >
-                                        <Printer size={15} />
-                                        طباعة
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setStageTarget(code);
-                                          requestAnimationFrame(() => stageInput.current?.click());
-                                        }}
-                                        className="inline-flex h-[40px] items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
-                                      >
-                                        <UploadCloud size={15} />
-                                        {stageForms[code] ? "استبدال الاستمارة" : "رفع الاستمارة"}
-                                      </button>
-                                    </div>
-                                  )}
-                                </article>
-                              );
-                            })}
-                          </div>
-                          {error && (
-                            <p role="alert" className="mt-3 text-[12px] text-rose-700">
-                              {error}
-                            </p>
-                          )}
-                          {notice && (
-                            <p role="status" className="mt-3 text-[12px] text-emerald-700">
-                              {notice}
-                            </p>
-                          )}
-                          {!finished && (
-                            <div className="mt-5 flex items-start gap-2 rounded-lg bg-[#EEF2FF] px-5 py-3 text-[12px] leading-7 text-[#103B9B]">
-                              <Info size={15} className="mt-1.5 shrink-0" />
-                              {isExternal
-                                ? "عبّئ الاستمارة لدى الشركة ثم ارفعها بعد توقيعها وختمها. يعتمد المشرف الأكاديمي نتيجة كل مرحلة على حدة."
-                                : tx(
-                                    "في نهاية التدريب ترسل جهة التدريب استمارة تقييمك، ويعتمد المشرف الأكاديمي نتيجة كل مرحلة.",
-                                  )}
-                            </div>
-                          )}
-                          {evaluation?.note && (
-                            <p className="mt-4 rounded-lg bg-[#F8FAFC] px-4 py-3 text-[12px] leading-7 text-[#475569]">
-                              ملاحظات {evaluation.by === "admin" ? "المشرف الأكاديمي" : "جهة التدريب"}:{" "}
-                              {evaluation.note}
-                            </p>
-                          )}
-                        </section>
-                      )}
-
-                      {currentTab === "evaluation" && !plan.stages && (
-                        <section>
-                          <p className="mb-5 text-[12px] leading-7 text-[#7A8494]">
-                            {courseName} · {plan.credit} ·{" "}
-                            {evaluationKind === "pass"
-                              ? isExternal
-                                ? "النتيجة ناجح أو راسب في الاستمارة الورقية."
-                                : "النتيجة ناجح أو راسب يعتمدها المشرف الأكاديمي من استمارة جهة التدريب."
-                              : isExternal
-                                ? "علامة من 100 في الاستمارة الورقية."
-                                : "علامة من 100 يعتمدها المشرف الأكاديمي من استمارة جهة التدريب."}
-                          </p>
-                          {!evaluation ? (
-                            <div className="max-w-[530px] rounded-xl border border-[#E1E6ED] bg-white px-5 py-10 text-center">
-                              <Clock3 size={27} className="mx-auto text-[#94A3B8]" />
-                              <h3
-                                className={`mt-3 text-[14px] font-bold ${questionnaire?.status === "returned" ? "text-rose-600" : "text-[#172033]"}`}
-                              >
-                                {!isExternal
-                                  ? "بانتظار استمارة التقييم من جهة التدريب"
-                                  : questionnaire?.status === "returned"
-                                    ? "أُعيدت استمارتك للتعديل"
-                                    : questionnaire
-                                      ? "الاستمارة قيد مراجعة المشرف"
-                                      : "بانتظار رفع الاستمارة الموقّعة"}
-                              </h3>
-                              <p className="mt-2 text-[12px] text-[#8993A2]">
-                                {!isExternal
-                                  ? tx(
-                                      "في نهاية التدريب ترسل جهة التدريب استمارة تقييمك للكلية، ويراجعها المشرف الأكاديمي ويعتمد نتيجتك، فتظهر هنا مع شهادتك.",
-                                    )
-                                  : questionnaire?.status === "returned"
-                                    ? `السبب: ${questionnaire.returnNote}. ارفع نسخة صحيحة من تبويب «رفع الاستمارة».`
-                                    : questionnaire
-                                      ? "ستظهر النتيجة هنا بعد أن يعتمدها المشرف الأكاديمي."
-                                      : "ارفع الاستمارة الموقّعة والمختومة من تبويب «رفع الاستمارة»، وستظهر النتيجة هنا بعد اعتمادها."}
-                              </p>
-                              {isExternal && (!questionnaire || questionnaire.status === "returned") && (
-                                <button
-                                  type="button"
-                                  onClick={() => setTab("questionnaire")}
-                                  className="mt-4 inline-flex h-[40px] items-center rounded-lg border border-[#103B9B] px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
-                                >
-                                  الذهاب لرفع الاستمارة
-                                </button>
-                              )}
-                            </div>
-                          ) : evaluationKind === "pass" ? (
-                            <div className="max-w-[530px] rounded-xl border border-[#E1E6ED] bg-white p-6">
-                              <div className="flex flex-wrap items-center gap-3">
-                                <h3 className="text-[16px] font-bold text-[#172033]">{courseName}</h3>
-                                <span
-                                  className={`inline-flex items-center gap-1 rounded-lg px-4 py-2 text-[11px] font-bold ${evaluationResult === "راسب" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}
-                                >
-                                  {evaluationResult === "راسب" ? <X size={13} /> : <Check size={13} />}
-                                  {evaluationResult || "تم التقييم"}
-                                </span>
-                              </div>
-                              <p className="mt-4 text-[12px] text-[#7A8494]">
-                                {evaluation.by === "admin"
-                                  ? "النتيجة المسجلة في الاستمارة الورقية الموقّعة والمختومة."
-                                  : "النتيجة المعتمدة من استمارة التقييم."}
-                              </p>
-                              <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700">
-                                <Check size={12} />
-                                {evaluatorLabel(evaluation)}
+                                ·{" "}
+                                {questionnaire.status === "approved"
+                                  ? "معتمدة"
+                                  : questionnaire.status === "returned"
+                                    ? "أُعيدت للتعديل"
+                                    : "بانتظار مراجعة المشرف"}
                               </span>
-                              {evaluation.note && (
-                                <p className="mt-4 text-[12px] leading-7 text-[#475569]">
-                                  الملاحظات: {evaluation.note}
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            <div className="max-w-[530px] rounded-xl border border-[#E1E6ED] bg-white p-5 sm:p-6">
-                              <div className="flex flex-wrap items-baseline gap-2">
-                                <h3 className="text-[16px] font-bold text-[#172033]">{courseName}</h3>
-                                {evaluationScore !== null && (
-                                  <p className="text-[12px] text-[#7A8494]">
-                                    <span className="mx-1">100 /</span>
-                                    <strong
-                                      className={`text-[28px] ${passed === false ? "text-rose-600" : "text-[#103B9B]"}`}
-                                    >
-                                      {evaluationScore}
-                                    </strong>
-                                  </p>
-                                )}
-                                {passed !== null && (
-                                  <span
-                                    className={`rounded-lg px-3 py-1 text-[11px] font-bold ${passed ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}
-                                  >
-                                    {passed ? "ناجح" : "راسب"}
-                                  </span>
-                                )}
-                              </div>
-                              {evaluationScore !== null && (
-                                <div className="mt-5 h-[8px] overflow-hidden rounded-full bg-[#E6EAF0]">
-                                  <div
-                                    className={`h-full rounded-full ${passed === false ? "bg-rose-500" : "bg-[#103B9B]"}`}
-                                    style={{ width: `${evaluationScore}%` }}
-                                  />
-                                </div>
-                              )}
-                              <p className="mt-5 text-[12px] text-[#7A8494]">
-                                {evaluationScore === null
-                                  ? "تم تسجيل التقييم، ولم تُسجّل علامة رقمية للعرض."
-                                  : evaluation.by === "admin"
-                                    ? "العلامة المسجلة في الاستمارة الورقية الموقّعة والمختومة."
-                                    : "العلامة المعتمدة من استمارة التقييم."}
+                            </p>
+                            {questionnaire.status === "returned" && (
+                              <p className="mt-1 text-[11px] leading-5 text-rose-600">
+                                سبب الإعادة: {questionnaire.returnNote}. ارفع نسخة صحيحة بدلاً منها.
                               </p>
-                              {evaluationScore !== null && (
-                                <span className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-2 text-[11px] font-bold text-emerald-700">
-                                  <Check size={12} />
-                                  {evaluatorLabel(evaluation)}
-                                </span>
-                              )}
-                              {evaluation.note && (
-                                <p className="mt-4 text-[12px] leading-7 text-[#475569]">
-                                  الملاحظات: {evaluation.note}
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </section>
-                      )}
-                    </>
-                  );
-                })()}
+                            )}
+                            <p className="mt-1 text-[11px] text-[#8993A2]">{formatSize(questionnaire.size)}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={uploading}
+                          onClick={removeQuestionnaire}
+                          aria-label="حذف الاستمارة"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                    )}
+                  </section>
+                )}
               </>
             )}
             <AcademicFooter audience="student" />
