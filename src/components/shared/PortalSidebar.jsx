@@ -312,8 +312,8 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
 
         {/* Navigation */}
         <div className="sidebar-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <nav aria-label="القائمة الرئيسية" className="px-[9px] pb-4 pt-[20px] [@media(max-height:680px)]:py-2">
-            <div className="flex flex-col gap-[4px] [@media(max-height:680px)]:gap-[2px]">
+          <nav aria-label="القائمة الرئيسية" className="px-[9px] pb-4 pt-[20px]">
+            <div className="flex flex-col gap-[4px]">
               {items.map(([label, path, Icon]) => {
                 const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
 
@@ -332,7 +332,7 @@ export default function PortalSidebar({ role = "student", open, onClose, onLogou
                       close();
                     }}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex h-[44px] w-full items-center gap-[12px] [@media(max-height:680px)]:h-[40px] rounded-lg px-[16px] text-[14px] leading-[20px] transition-all duration-200 ${
+                    className={`relative flex h-[44px] w-full items-center gap-[12px] rounded-lg px-[16px] text-[14px] leading-[20px] transition-all duration-200 ${
                       active
                         ? "bg-white font-bold text-[#103B9B] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
                         : "bg-transparent font-medium text-white/90 hover:bg-white/10 hover:text-white"
