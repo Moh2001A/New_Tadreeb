@@ -182,7 +182,7 @@ export default function ExternalTrainingRequests() {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="m-0 text-[14px] font-bold text-[#172033]">{item.organizationName}</h2>
+                      <h2 className="m-0 text-[14px] font-bold text-[#172033]">{item.studentName}</h2>
                       <span className="rounded-full bg-[#EAF0FC] px-2.5 py-1 text-[11px] font-semibold text-[#103B9B] max-sm:hidden">
                         {item.kind === "workshop" ? "ورشة" : "فرصة تدريب"}
                       </span>
@@ -204,13 +204,14 @@ export default function ExternalTrainingRequests() {
                     </div>
                     {/* Phones show who asked and for what; the rest is in the request itself. */}
                     <p className="mt-2 text-[12px] text-[#64748B] sm:hidden">
-                      {item.studentName} · {item.kind === "workshop" ? "ورشة" : "فرصة تدريب"}
+                      {item.organizationName} · {item.kind === "workshop" ? "ورشة" : "فرصة تدريب"}
                     </p>
                     <p className="mt-2 text-[11px] text-[#64748B] max-sm:hidden">
-                      {item.studentName} · {item.studentId} · {item.specialization}
+                      {item.studentId} · {item.specialization}
                     </p>
                     <p className="mt-1 text-[11px] text-[#94A3B8] max-sm:hidden">
-                      {item.organizationType} · {item.department} · تاريخ الإرسال: {formatDate(item.createdAt)}
+                      {[item.organizationName, item.organizationType, item.department].filter(Boolean).join(" · ")} ·
+                      تاريخ الإرسال: {formatDate(item.createdAt)}
                     </p>
                   </div>
                   <button
