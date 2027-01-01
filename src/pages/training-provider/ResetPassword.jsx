@@ -103,25 +103,30 @@ export default function ResetPassword() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="provider-password-success-title"
-              className="w-full max-w-[520px] rounded-2xl bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10"
+              dir="rtl"
+              className="w-full max-w-[480px] rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6"
             >
-              <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#15803D] text-white">
-                <Check size={38} />
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white">
+                  <Check size={25} />
+                </div>
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  <h2
+                    id="provider-password-success-title"
+                    className="m-0 text-[18px] font-bold leading-7 text-[#172033]"
+                  >
+                    تم تغيير كلمة المرور
+                  </h2>
+                  <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
+                    يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
+                  </p>
+                </div>
               </div>
-              <h2
-                id="provider-password-success-title"
-                className="mt-6 text-[24px] font-bold text-[#172338] sm:text-[28px]"
-              >
-                تم تغيير كلمة المرور
-              </h2>
-              <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-                يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
-              </p>
               <button
                 type="button"
                 onClick={() => navigate("/training-provider/login", { replace: true })}
                 data-tadreeb-motion="button"
-                className="mt-6 h-11 w-full rounded-lg bg-[#103B9B] text-[14px] font-bold text-white transition hover:bg-[#0A2C78]"
+                className="ms-auto mt-5 block h-11 w-full sm:w-fit rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
               >
                 تسجيل الدخول
               </button>

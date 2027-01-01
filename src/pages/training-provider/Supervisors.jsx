@@ -277,11 +277,11 @@ export default function Supervisors() {
               />
             </section>
             <div className="mt-auto pt-6 btn-row">
-              <button className={primary} onClick={() => edit(selected)}>
-                تعديل المشرف
-              </button>
               <button className={btn} onClick={() => M("assigned")}>
                 الطلاب المسندون
+              </button>
+              <button className={primary} onClick={() => edit(selected)}>
+                تعديل المشرف
               </button>
               <button
                 className={danger}
@@ -309,11 +309,6 @@ export default function Supervisors() {
             </p>
           )}
           <div className="mt-5 btn-row">
-            {!err && (
-              <button className={danger} disabled={saving} onClick={() => once(remove)}>
-                تأكيد الحذف
-              </button>
-            )}
             <button
               className={btn}
               onClick={() => {
@@ -323,6 +318,11 @@ export default function Supervisors() {
             >
               رجوع
             </button>
+            {!err && (
+              <button className={danger} disabled={saving} onClick={() => once(remove)}>
+                تأكيد الحذف
+              </button>
+            )}
           </div>
         </Overlay>
       )}
@@ -414,11 +414,11 @@ export default function Supervisors() {
               </p>
             )}
             <div className="mt-5 btn-row">
-              <button className={primary} type="submit">
-                {id ? "حفظ التعديلات" : "إضافة المشرف"}
-              </button>
               <button className={btn} type="button" onClick={close}>
                 إلغاء
+              </button>
+              <button className={primary} type="submit">
+                {id ? "حفظ التعديلات" : "إضافة المشرف"}
               </button>
             </div>
           </form>
@@ -489,7 +489,7 @@ export default function Supervisors() {
       {mode === "success" && (
         <Overlay width="520px" title="تمت العملية بنجاح" close={close}>
           <p className="rounded-lg bg-green-100 p-3 text-sm font-semibold">{notice}</p>
-          <div className="mt-5 flex justify-center sm:justify-start">
+          <div className="mt-5 flex justify-center sm:justify-end">
             <button className={btn + " min-w-[120px]"} onClick={close}>
               تم
             </button>

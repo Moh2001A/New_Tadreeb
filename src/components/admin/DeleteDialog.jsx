@@ -55,21 +55,21 @@ export default function DeleteDialog({ title, confirmLabel, busyLabel, onConfirm
         <div className="btn-row">
           <button
             type="button"
-            disabled={deleting}
-            onClick={() => once(confirm)}
-            className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#B91C1C] px-5 text-[12px] font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-60"
-          >
-            <Trash2 size={15} />
-            {deleting ? busyLabel : confirmLabel}
-          </button>
-          <button
-            type="button"
             autoFocus
             disabled={deleting}
             onClick={onClose}
             className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155] disabled:opacity-60"
           >
             إلغاء
+          </button>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => once(confirm)}
+            className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#B91C1C] px-5 text-[12px] font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-60"
+          >
+            <Trash2 size={15} />
+            {deleting ? busyLabel : confirmLabel}
           </button>
         </div>
       </section>

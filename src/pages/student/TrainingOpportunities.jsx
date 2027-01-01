@@ -166,6 +166,11 @@ function ProposalModal({ onClose, organization }) {
     };
   }, [studentId]);
 
+  // A short message instead of the form: the proposal was sent, or one is already open.
+  const noticeOnly =
+    Boolean(sentRequest) ||
+    Boolean(existingRequest && !["needs_changes", "rejected", "withdrawn"].includes(existingRequest.status));
+
   const submit = async (event) => {
     event.preventDefault();
     setError("");
@@ -219,20 +224,26 @@ function ProposalModal({ onClose, organization }) {
     >
       <section
         dir="rtl"
-        className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-2xl bg-white shadow-2xl ${noticeOnly ? "max-w-[520px]" : "max-w-[760px]"}`}
       >
         {sentRequest ? (
-          <div className="px-6 py-12 text-center sm:px-12">
-            <div className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
-              <CheckCircle2 size={40} />
-            </div>
-            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">{tx("تم إرسال طلب اعتماد فرصة التدريب")}</h2>
-            <p className="mx-auto mt-3 max-w-[500px] text-[12px] leading-7 text-[#64748B]">
-              وصل طلبك إلى الإدارة للمراجعة.{" "}
-              {activeKind() === "workshop" ? "لا تعتبر الورشة معتمدة" : "لا يعتبر التدريب معتمداً"} إلا بعد صدور قرار
-              الإدارة.
-            </p>
-            <div className="mx-auto mt-5 max-w-[500px] rounded-lg bg-[#F8FAFC] p-4 text-right text-[12px]">
+          <div className="p-5 text-right sm:p-6">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
+                <CheckCircle2 size={25} />
+              </div>
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <h2 className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
+                  {tx("تم إرسال طلب اعتماد فرصة التدريب")}
+                </h2>
+                <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
+                  وصل طلبك إلى الإدارة للمراجعة.{" "}
+                  {activeKind() === "workshop" ? "لا تعتبر الورشة معتمدة" : "لا يعتبر التدريب معتمداً"} إلا بعد صدور قرار
+                  الإدارة.{" "}
+                </p>
+              </div>
+            </div>{" "}
+            <div className="mt-5 rounded-lg bg-[#F8FAFC] p-4 text-right text-[12px]">
               <div className="flex justify-between gap-3 py-2">
                 <span className="text-[#64748B]">رقم الطلب</span>
                 <strong dir="ltr">{sentRequest.id}</strong>
@@ -251,26 +262,32 @@ function ProposalModal({ onClose, organization }) {
             <button
               type="button"
               onClick={() => onClose(true)}
-              className="mt-7 inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+              className="ms-auto mt-5 flex h-[44px] w-full sm:w-fit items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
             >
-              <ArrowLeft size={16} /> {tx("العودة إلى فرص التدريب")}
+              {tx("العودة إلى فرص التدريب")} <ArrowLeft size={16} />
             </button>
           </div>
-        ) : existingRequest && !["needs_changes", "rejected", "withdrawn"].includes(existingRequest.status) ? (
-          <div className="px-6 py-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
-              <FileText size={28} />
+        ) : noticeOnly ? (
+          <div className="p-5 text-right sm:p-6">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
+                <FileText size={24} />
+              </div>
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <h2 className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
+                  {activeKind() === "workshop" ? "لديك اقتراح ورشة قائم" : "لديك طلب تدريب خارجي قائم"}
+                </h2>
+                <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
+                  {" "}
+                  طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}
+                  .{" "}
+                </p>
+              </div>
             </div>
-            <h2 className="mt-5 text-[20px] font-bold text-[#172033]">
-              {activeKind() === "workshop" ? "لديك اقتراح ورشة قائم" : "لديك طلب تدريب خارجي قائم"}
-            </h2>
-            <p className="mt-3 text-[12px] leading-7 text-[#64748B]">
-              طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.
-            </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 h-[43px] rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
+              className="ms-auto mt-5 block h-[43px] w-full sm:w-fit rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
             >
               إغلاق
             </button>
@@ -446,6 +463,13 @@ function ProposalModal({ onClose, organization }) {
                 )}
                 <div className="btn-row">
                   <button
+                    type="button"
+                    onClick={onClose}
+                    className="h-[44px] rounded-lg border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
+                  >
+                    إلغاء
+                  </button>
+                  <button
                     type="submit"
                     disabled={saving || unchanged}
                     aria-describedby={unchanged ? "proposal-unchanged" : undefined}
@@ -461,13 +485,6 @@ function ProposalModal({ onClose, organization }) {
                     ) : (
                       "إرسال طلب الاعتماد"
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="h-[44px] rounded-lg border border-[#103B9B] px-6 text-[12px] text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
-                  >
-                    إلغاء
                   </button>
                 </div>
               </footer>

@@ -344,7 +344,7 @@ export default function Certificate() {
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-3">
+                <div className="mt-4 flex justify-end">
                   <button
                     data-tadreeb-motion="button"
                     type="button"
@@ -422,18 +422,18 @@ export default function Certificate() {
                   <div className="btn-row mt-5 !w-full">
                     <button
                       data-tadreeb-motion="button"
+                      onClick={handlePrint}
+                      className="flex h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
+                    >
+                      <Printer size={17} /> طباعة
+                    </button>
+                    <button
+                      data-tadreeb-motion="button"
                       onClick={handleDownload}
                       disabled={downloading}
                       className="flex h-[44px] disabled:cursor-wait disabled:opacity-70 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
                     >
                       <Download size={17} /> {downloading ? "جارٍ التحميل..." : "تحميل PDF"}
-                    </button>
-                    <button
-                      data-tadreeb-motion="button"
-                      onClick={handlePrint}
-                      className="flex h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_6px_16px_rgba(9,55,154,.12)]"
-                    >
-                      <Printer size={17} /> طباعة
                     </button>
                   </div>
                 </aside>

@@ -207,31 +207,28 @@ export default function Login() {
             aria-modal="true"
             aria-labelledby="not-registered-title"
             aria-describedby="not-registered-description"
-            className="w-full max-w-[560px] rounded-2xl border border-[#E2E8F0] bg-white px-6 py-8 text-center shadow-2xl sm:px-10 sm:py-10"
+            className="w-full max-w-[480px] rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6"
           >
-            <div className="mx-auto flex h-[84px] w-[84px] items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309]">
-              <LockKeyhole size={39} strokeWidth={1.8} />
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309]">
+                <LockKeyhole size={23} />
+              </div>
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <h2 id="not-registered-title" className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
+                  غير مسجّل في مساق التدريب
+                </h2>
+
+                <p id="not-registered-description" className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
+                  موقع التدريب الميداني متاح فقط للمسجلين في مساق التدريب في بوابتك الجامعية.{" "}
+                </p>
+              </div>
             </div>
-
-            <h2
-              id="not-registered-title"
-              className="mt-6 text-[24px] font-bold leading-tight text-[#1F2937] sm:text-[24px]"
-            >
-              غير مسجّل في مساق التدريب
-            </h2>
-
-            <p
-              id="not-registered-description"
-              className="mx-auto mt-5 max-w-[460px] text-[14px] leading-7 text-[#64748B]"
-            >
-              موقع التدريب الميداني متاح فقط للمسجلين في مساق التدريب في بوابتك الجامعية.
-            </p>
 
             <button
               data-tadreeb-motion="button"
               type="button"
               onClick={returnToUniversity}
-              className="mt-6 inline-flex h-12 min-w-[215px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[14px] font-semibold text-white transition hover:bg-[#0A2C78] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"
+              className="ms-auto mt-5 flex h-11 w-full sm:w-fit items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"
             >
               العودة لبوابة الجامعة
               <ArrowLeft size={17} />

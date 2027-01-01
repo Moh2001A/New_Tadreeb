@@ -252,14 +252,14 @@ export default function IncomingForms() {
                 )}
                 {row.kind === "external" ? (
                   <button
-                    className={`${button} !flex mx-auto mt-6 !min-h-12 w-full max-w-[260px] border-[#103B9B] font-semibold text-[#103B9B]`}
+                    className={`${button} !flex ms-auto mt-6 w-fit border-[#103B9B] font-semibold text-[#103B9B]`}
                     onClick={() => navigate("/admin/external-training-requests")}
                   >
                     <ExternalLink size={17} /> طلب الاعتماد الخارجي
                   </button>
                 ) : (
                   <button
-                    className={`${button} !flex mx-auto mt-6 !min-h-12 w-full max-w-[260px] border-[#103B9B] font-semibold text-[#103B9B]`}
+                    className={`${button} !flex ms-auto mt-6 w-fit border-[#103B9B] font-semibold text-[#103B9B]`}
                     onClick={() =>
                       navigate(
                         `/admin/students/${encodeURIComponent(row.studentId)}?course=${encodeURIComponent(row.course)}`,
@@ -310,7 +310,7 @@ export default function IncomingForms() {
                         {row.evaluation?.note && <p className="mt-1">الملاحظات: {row.evaluation.note}</p>}
                       </div>
                       <button
-                        className={`${button} mt-4 border-[#103B9B] text-[#103B9B]`}
+                        className={`${button} !flex ms-auto mt-4 w-fit border-[#103B9B] text-[#103B9B]`}
                         onClick={() => {
                           setMode("edit");
                           setDone("");
@@ -348,14 +348,6 @@ export default function IncomingForms() {
                     </label>
                     <div className="btn-row">
                       <button
-                        className={`${button} border-orange-600 bg-orange-600 text-white`}
-                        disabled={saving}
-                        onClick={sendBack}
-                      >
-                        <RotateCcw size={14} />{" "}
-                        {row.kind === "internal" ? "تأكيد الإعادة لجهة التدريب" : "تأكيد الإعادة للطالب"}
-                      </button>
-                      <button
                         className={`${button} border-slate-200 text-slate-700`}
                         onClick={() => {
                           setMode("");
@@ -363,6 +355,14 @@ export default function IncomingForms() {
                         }}
                       >
                         إلغاء
+                      </button>
+                      <button
+                        className={`${button} border-orange-600 bg-orange-600 text-white`}
+                        disabled={saving}
+                        onClick={sendBack}
+                      >
+                        <RotateCcw size={14} />{" "}
+                        {row.kind === "internal" ? "تأكيد الإعادة لجهة التدريب" : "تأكيد الإعادة للطالب"}
                       </button>
                     </div>
                   </div>
@@ -376,7 +376,7 @@ export default function IncomingForms() {
                     <div className="mt-4 border-t border-slate-100 pt-4">
                       <p className="mb-2 text-xs text-slate-500">الاستمارة غير واضحة أو ناقصة توقيع أو ختم؟</p>
                       <button
-                        className={`${button} border-orange-500 text-orange-700`}
+                        className={`${button} !flex ms-auto w-fit border-orange-500 text-orange-700`}
                         onClick={() => {
                           setMode("return");
                           setDone("");

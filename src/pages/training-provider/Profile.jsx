@@ -114,18 +114,18 @@ function ActionModalFooter({ onClose, onSubmit, action, icon: Icon = Check, dang
     <div className="mt-6 btn-row">
       <button
         type="button"
+        onClick={onClose}
+        className="h-[44px] rounded-lg border border-[#E0E7F2] px-5 text-[13px] hover:bg-[#F8FAFC]"
+      >
+        إلغاء
+      </button>
+      <button
+        type="button"
         onClick={onSubmit}
         className={`flex h-[44px] items-center gap-2 rounded-lg px-5 text-[13px] font-semibold text-white ${danger ? "bg-[#C91C1C]" : "bg-[#103B9B]"}`}
       >
         <Icon size={17} />
         {action}
-      </button>
-      <button
-        type="button"
-        onClick={onClose}
-        className="h-[44px] rounded-lg border border-[#E0E7F2] px-5 text-[13px] hover:bg-[#F8FAFC]"
-      >
-        إلغاء
       </button>
     </div>
   );
@@ -597,7 +597,7 @@ export default function Profile() {
       {modal === "saved" && (
         <Modal title="تمت العملية بنجاح" onClose={() => setModal(null)}>
           <p className="rounded-lg bg-green-100 p-3 text-green-800">تم حفظ بيانات الجهة بنجاح.</p>
-          <div className="mt-5 text-center sm:text-right">
+          <div className="mt-5 flex justify-center sm:justify-end">
             <button className={btn} onClick={() => setModal(null)}>
               تم
             </button>

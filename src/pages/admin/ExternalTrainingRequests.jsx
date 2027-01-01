@@ -387,7 +387,7 @@ export default function ExternalTrainingRequests() {
                           onClick={() =>
                             navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.number}`)}`)
                           }
-                          className="mx-auto flex h-[40px] w-fit items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+                          className="ms-auto flex h-[40px] w-fit items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
                         >
                           <CheckCircle2 size={14} /> فتح الاستمارة للتقييم
                         </button>
@@ -398,7 +398,7 @@ export default function ExternalTrainingRequests() {
                           onClick={() =>
                             navigate(`/admin/incoming-forms/${encodeURIComponent(`EXT:${selected.number}`)}`)
                           }
-                          className="mx-auto mt-3 flex h-[36px] w-fit items-center gap-2 rounded-lg border border-[#103B9B] px-3 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
+                          className="ms-auto mt-3 flex h-[36px] w-fit items-center gap-2 rounded-lg border border-[#103B9B] px-3 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
                         >
                           عرض أو تعديل النتيجة في الاستمارات
                         </button>
@@ -433,18 +433,18 @@ export default function ExternalTrainingRequests() {
                     <button
                       type="button"
                       disabled={saving}
-                      onClick={() => once(() => act("approved"))}
-                      className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#07865B] px-1 sm:px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"
-                    >
-                      <CheckCircle2 size={14} /> {selected.kind === "workshop" ? "اعتماد الورشة" : "اعتماد التدريب"}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
                       onClick={() => once(() => act("rejected"))}
                       className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#B91C1C] px-1 sm:px-4 text-[11px] font-semibold text-white hover:bg-[#991B1B]"
                     >
                       <XCircle size={14} /> رفض الطلب
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => once(() => act("approved"))}
+                      className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#07865B] px-1 sm:px-4 text-[11px] font-semibold text-white hover:bg-[#06734E]"
+                    >
+                      <CheckCircle2 size={14} /> {selected.kind === "workshop" ? "اعتماد الورشة" : "اعتماد التدريب"}
                     </button>
                   </div>
                 </div>
@@ -513,7 +513,7 @@ export default function ExternalTrainingRequests() {
                     ملاحظتك: {done.note}
                   </p>
                 )}
-                <div className="mt-5 flex">
+                <div className="mt-5 flex justify-end">
                   <button
                     type="button"
                     onClick={() => setDone(null)}

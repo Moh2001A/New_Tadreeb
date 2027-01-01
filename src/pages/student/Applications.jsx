@@ -350,6 +350,17 @@ export default function Applications() {
                   }
                 >
                   <div className="btn-row">
+                    <button
+                      data-tadreeb-motion="button"
+                      type="button"
+                      onClick={() => {
+                        selectOpportunity(application.opportunityId);
+                        navigate(`${browsePath()}/details`);
+                      }}
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-4 py-2 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none"
+                    >
+                      {tx("عرض تفاصيل الفرصة ")}
+                    </button>
                     {accepted && (
                       <button
                         data-tadreeb-motion="button"
@@ -368,17 +379,6 @@ export default function Applications() {
                         {tx("استعراض فرص أخرى")} <ArrowLeft size={16} />
                       </button>
                     )}
-                    <button
-                      data-tadreeb-motion="button"
-                      type="button"
-                      onClick={() => {
-                        selectOpportunity(application.opportunityId);
-                        navigate(`${browsePath()}/details`);
-                      }}
-                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-4 py-2 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none"
-                    >
-                      {tx("عرض تفاصيل الفرصة ")}
-                    </button>
                     {canWithdraw && (
                       <WithdrawButton
                         onClick={() => askWithdraw({ id: application.id, organization: application.organizationName })}
@@ -503,19 +503,19 @@ export default function Applications() {
                   data-tadreeb-motion="button"
                   type="button"
                   disabled={withdrawing}
-                  onClick={confirmWithdraw}
-                  className="tadreeb-withdraw-confirm inline-flex min-h-11 w-auto min-w-[150px] flex-none shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#991B1B] hover:shadow-[0_6px_16px_rgba(185,28,28,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
+                  onClick={() => setWithdrawTarget(null)}
+                  className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] disabled:opacity-60 motion-reduce:transform-none"
                 >
-                  {withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}
+                  إلغاء
                 </button>
                 <button
                   data-tadreeb-motion="button"
                   type="button"
                   disabled={withdrawing}
-                  onClick={() => setWithdrawTarget(null)}
-                  className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] disabled:opacity-60 motion-reduce:transform-none"
+                  onClick={confirmWithdraw}
+                  className="tadreeb-withdraw-confirm inline-flex min-h-11 w-auto min-w-[150px] flex-none shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#991B1B] hover:shadow-[0_6px_16px_rgba(185,28,28,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
                 >
-                  إلغاء
+                  {withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}
                 </button>
               </div>
             </div>

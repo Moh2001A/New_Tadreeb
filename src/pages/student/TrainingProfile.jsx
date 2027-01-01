@@ -390,6 +390,16 @@ export default function TrainingProfile() {
                   </ol>
                 )}
                 <div className="mt-6 btn-row mx-auto">
+                  {requestStage !== "none" && (
+                    <button
+                      data-tadreeb-motion="button"
+                      type="button"
+                      onClick={() => navigate("/student/applications")}
+                      className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-lg border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF]"
+                    >
+                      عرض حالة طلبي
+                    </button>
+                  )}
                   {requestStage !== "review" && (
                     <button
                       data-tadreeb-motion="button"
@@ -399,16 +409,6 @@ export default function TrainingProfile() {
                     >
                       <Search size={16} />
                       {requestStage === "draft" ? tx("إكمال التقديم على فرصة") : tx("التقدم لفرصة تدريب")}
-                    </button>
-                  )}
-                  {requestStage !== "none" && (
-                    <button
-                      data-tadreeb-motion="button"
-                      type="button"
-                      onClick={() => navigate("/student/applications")}
-                      className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-lg border border-[#103B9B] bg-white px-6 text-[13px] font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[#F0F4FF]"
-                    >
-                      عرض حالة طلبي
                     </button>
                   )}
                 </div>
@@ -553,19 +553,19 @@ export default function TrainingProfile() {
                             <span className="btn-row !w-auto">
                               <button
                                 type="button"
-                                onClick={() => downloadForm(code)}
-                                className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-[11px] font-bold text-white hover:bg-[#0A2C78]"
-                              >
-                                <Download size={14} />
-                                تحميل
-                              </button>
-                              <button
-                                type="button"
                                 onClick={() => printForm(code)}
                                 className="inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-[#103B9B] bg-white px-3 text-[11px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
                               >
                                 <Printer size={14} />
                                 طباعة
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => downloadForm(code)}
+                                className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-[#103B9B] px-3 text-[11px] font-bold text-white hover:bg-[#0A2C78]"
+                              >
+                                <Download size={14} />
+                                تحميل
                               </button>
                             </span>
                           </div>
@@ -659,7 +659,7 @@ export default function TrainingProfile() {
                       }
                     />
                   </div>
-                  <div className="mt-5 flex justify-center border-t border-[#E8EDF4] pt-4">
+                  <div className="mt-5 border-t border-[#E8EDF4] pt-4">
                     <div className="btn-row">
                       <button
                         type="button"
@@ -689,19 +689,19 @@ export default function TrainingProfile() {
                     <div className="mt-4 btn-row">
                       <button
                         type="button"
-                        onClick={() => downloadForm(plan.codes[0])}
-                        className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
-                      >
-                        <Download size={15} />
-                        تحميل الاستمارة
-                      </button>
-                      <button
-                        type="button"
                         onClick={() => printForm(plan.codes[0])}
                         className="inline-flex h-[36px] items-center gap-2 rounded-full border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] transition hover:bg-[#F0F4FF]"
                       >
                         <Printer size={15} />
                         طباعة الاستمارة
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => downloadForm(plan.codes[0])}
+                        className="inline-flex h-[36px] items-center gap-2 rounded-full bg-[#103B9B] px-4 text-[12px] font-bold text-white transition hover:bg-[#0A2C78]"
+                      >
+                        <Download size={15} />
+                        تحميل الاستمارة
                       </button>
                     </div>
                     <label
@@ -742,7 +742,7 @@ export default function TrainingProfile() {
                         {notice}
                       </p>
                     )}
-                    <div className="mt-4 flex justify-start">
+                    <div className="mt-4 flex justify-end">
                       <button
                         type="button"
                         disabled={uploading || !selectedFile}

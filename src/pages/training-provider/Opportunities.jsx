@@ -756,13 +756,11 @@ function DemoOpportunities({ kind }) {
                 ))}
               </div>
               <div className="mt-5 btn-row btn-grid">
-                <button
-                  className={primary}
-                  onClick={() => {
-                    if (valid()) M("publish");
-                  }}
-                >
-                  {tx("نشر الفرصة ")}
+                <button className={btn} onClick={close}>
+                  إلغاء
+                </button>
+                <button className={btn} disabled={saving} onClick={() => once(() => save("draft"))}>
+                  حفظ كمسودة
                 </button>
                 <button
                   className={btn}
@@ -772,11 +770,13 @@ function DemoOpportunities({ kind }) {
                 >
                   معاينة قبل النشر
                 </button>
-                <button className={btn} disabled={saving} onClick={() => once(() => save("draft"))}>
-                  حفظ كمسودة
-                </button>
-                <button className={btn} onClick={close}>
-                  إلغاء
+                <button
+                  className={primary}
+                  onClick={() => {
+                    if (valid()) M("publish");
+                  }}
+                >
+                  {tx("نشر الفرصة ")}
                 </button>
               </div>
             </>
@@ -786,6 +786,9 @@ function DemoOpportunities({ kind }) {
               <div className="btn-row mt-5">
                 {modal === "preview" ? (
                   <>
+                    <button className={btn} onClick={() => M("edit")}>
+                      العودة للتعديل
+                    </button>
                     <button
                       className={primary}
                       onClick={() => {
@@ -794,26 +797,9 @@ function DemoOpportunities({ kind }) {
                     >
                       {tx("نشر الفرصة ")}
                     </button>
-                    <button className={btn} onClick={() => M("edit")}>
-                      العودة للتعديل
-                    </button>
                   </>
                 ) : (
                   <>
-                    {(() => {
-                      const waiting = linkedStudents(readDemoDb(), form.id).length;
-                      return waiting ? (
-                        <button
-                          className={`${primary} btn-lead-main`}
-                          onClick={() => {
-                            E("");
-                            M("start");
-                          }}
-                        >
-                          {tx("بدء التدريب")} ({waiting})
-                        </button>
-                      ) : null;
-                    })()}
                     {["published", "closed"].includes(status(form)) && (
                       <button
                         className={btn}
@@ -829,6 +815,20 @@ function DemoOpportunities({ kind }) {
                     <button className={danger} onClick={() => M("delete")}>
                       {tx("حذف الفرصة ")}
                     </button>
+                    {(() => {
+                      const waiting = linkedStudents(readDemoDb(), form.id).length;
+                      return waiting ? (
+                        <button
+                          className={`${primary} btn-lead-main`}
+                          onClick={() => {
+                            E("");
+                            M("start");
+                          }}
+                        >
+                          {tx("بدء التدريب")} ({waiting})
+                        </button>
+                      ) : null;
+                    })()}
                   </>
                 )}
               </div>
@@ -858,11 +858,11 @@ function DemoOpportunities({ kind }) {
                     {early ? ` وسيُعتمد تاريخ اليوم بداية للتدريب بدلاً من ${formatArabicDate(form.start_date)}.` : ""}
                   </p>
                   <div className="btn-row">
-                    <button className={primary} disabled={saving} onClick={() => once(startTraining)}>
-                      {tx("تأكيد بدء التدريب ")}
-                    </button>
                     <button className={btn} onClick={() => M("detail")}>
                       إلغاء
+                    </button>
+                    <button className={primary} disabled={saving} onClick={() => once(startTraining)}>
+                      {tx("تأكيد بدء التدريب ")}
                     </button>
                   </div>
                 </div>
@@ -897,9 +897,6 @@ function DemoOpportunities({ kind }) {
                 الطلاب الذين بدأ تدريبهم فعلاً لا تتغيّر مواعيدهم.
               </p>
               <div className="btn-row">
-                <button className={primary} disabled={saving} onClick={() => once(() => save(dateImpact.status, true))}>
-                  تأكيد وتحديث المواعيد
-                </button>
                 <button
                   className={btn}
                   onClick={() => {
@@ -908,6 +905,9 @@ function DemoOpportunities({ kind }) {
                   }}
                 >
                   العودة للتعديل
+                </button>
+                <button className={primary} disabled={saving} onClick={() => once(() => save(dateImpact.status, true))}>
+                  تأكيد وتحديث المواعيد
                 </button>
               </div>
             </div>
@@ -919,15 +919,15 @@ function DemoOpportunities({ kind }) {
                   : tx("ستصبح الفرصة متاحة للطلاب للتقديم عليها.")}
               </p>
               <div className="mt-5 btn-row">
+                <button className={btn} onClick={() => M(modal === "delete" ? "detail" : "edit")}>
+                  إلغاء
+                </button>
                 <button
                   className={modal === "delete" ? danger : primary}
                   disabled={saving}
                   onClick={() => once(() => (modal === "delete" ? remove() : save("published")))}
                 >
                   {modal === "delete" ? tx("حذف الفرصة") : "تأكيد النشر"}
-                </button>
-                <button className={btn} onClick={() => M(modal === "delete" ? "detail" : "edit")}>
-                  إلغاء
                 </button>
               </div>
             </>

@@ -111,18 +111,18 @@ export default function MergeOrganizationDialog({ item, onClose }) {
       <div className="mt-5 btn-row">
         <button
           type="button"
+          onClick={onClose}
+          className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
           disabled={!target || saving}
           onClick={() => once(merge)}
           className="h-[42px] rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78] disabled:opacity-50"
         >
           {saving ? "جارٍ الدمج..." : "تأكيد الدمج"}
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
-        >
-          إلغاء
         </button>
       </div>
     </Dialog>

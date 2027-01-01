@@ -79,6 +79,13 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                 </h2>
                 <p className="mt-3 text-[14px] leading-8 text-[#64748B]">{guide.description}</p>
                 <div className="mt-7 btn-row">
+                  <button
+                    type="button"
+                    onClick={() => setActive(null)}
+                    className="h-[44px] rounded-lg border border-[#E0E7F2] px-5 text-[13px]"
+                  >
+                    إغلاق
+                  </button>
                   {/* TODO (University): Add the university-approved PDF to public/ and enable download. */}
                   <button
                     type="button"
@@ -87,13 +94,6 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                     className="flex h-[44px] cursor-not-allowed items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white opacity-60"
                   >
                     <Download size={17} /> تحميل الدليل (PDF)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActive(null)}
-                    className="h-[44px] rounded-lg border border-[#E0E7F2] px-5 text-[13px]"
-                  >
-                    إغلاق
                   </button>
                 </div>
                 <p className="mt-3 text-[11px] text-[#64748B]">سيُفعّل التحميل بعد إضافة الدليل الرسمي المعتمد.</p>
@@ -124,7 +124,7 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                     <dd className="mt-1 font-semibold">{CONTACT.hours}</dd>
                   </div>
                 </dl>
-                <div className="mt-7 flex justify-center sm:justify-start">
+                <div className="mt-7 flex justify-center sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setActive(null)}

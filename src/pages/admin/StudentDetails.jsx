@@ -211,7 +211,10 @@ export default function StudentDetails() {
               )}
 
               {external && (
-                <button className={buttonClass + " mt-5"} onClick={() => navigate("/admin/external-training-requests")}>
+                <button
+                  className={buttonClass + " !flex ms-auto mt-5 w-fit"}
+                  onClick={() => navigate("/admin/external-training-requests")}
+                >
                   <ExternalLink size={14} className="ml-2" />
                   فتح طلب الاعتماد الخارجي
                 </button>
@@ -244,7 +247,7 @@ export default function StudentDetails() {
                     </div>
                   </div>
                   {s.stage === "active" && s.formKey && (
-                    <div className="mt-4 flex justify-center">
+                    <div className="mt-4 flex justify-end">
                       <button className={buttonClass} onClick={openForm}>
                         {s.forms.some((f) => f.status !== "returned")
                           ? "تقييم الطالب وإنهاء التدريب"
@@ -270,7 +273,7 @@ export default function StudentDetails() {
                     {ev.note && <div>الملاحظات: {ev.note}</div>}
                   </dl>
                   {s.formKey && (
-                    <div className="mt-4 flex justify-center">
+                    <div className="mt-4 flex justify-end">
                       <button className={buttonClass} onClick={openForm}>
                         عرض أو تعديل النتيجة
                       </button>

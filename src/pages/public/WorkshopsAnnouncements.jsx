@@ -273,7 +273,7 @@ export default function WorkshopsAnnouncements() {
           <div className="mb-5 flex items-start justify-between gap-4"><div><span className="rounded-lg bg-blue-50 px-3 py-1 text-xs text-[#103B9B]">{selected.tag}</span><h2 id="event-title" className="mt-3 text-xl font-bold">{selected.title}</h2></div><button onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="إغلاق"><X size={20}/></button></div>
           <p className="text-sm leading-8 text-[#64748B]">{selected.description}</p>
           <div className="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm text-[#64748B]"><p className="flex items-center gap-2"><CalendarDays size={17}/>{dateLabel(selected.date)} - {selected.time}</p><p className="flex items-center gap-2"><MapPin size={17}/>{selected.location}</p><p className="flex items-center gap-2"><UserRound size={17}/>الفئة المستهدفة: {selected.audience}</p></div>
-          <div className="mt-6 flex justify-center sm:justify-start"><button onClick={() => setSelected(null)} className="rounded-xl bg-[#103B9B] px-5 py-2.5 text-sm font-bold text-white">إغلاق</button></div>
+          <div className="mt-6 flex justify-center sm:justify-end"><button onClick={() => setSelected(null)} className="rounded-xl bg-[#103B9B] px-5 py-2.5 text-sm font-bold text-white">إغلاق</button></div>
         </div>
       </div>}
     </div>

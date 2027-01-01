@@ -166,15 +166,6 @@ export default function EvaluationForm({
         </p>
       )}
       <div className="btn-row">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={submit}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
-        >
-          <Check size={16} />
-          {submitLabel}
-        </button>
         {onCancel && (
           <button
             type="button"
@@ -184,6 +175,15 @@ export default function EvaluationForm({
             إلغاء
           </button>
         )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={submit}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
+        >
+          <Check size={16} />
+          {submitLabel}
+        </button>
       </div>
     </div>
   );

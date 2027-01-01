@@ -9,6 +9,9 @@ import { toast } from "../../services/toast";
 const defaults = { newRequests: true, messages: true, email: false };
 const key = () => `cis-provider-settings-v1:${getActiveProviderOrganizationId()}`;
 const read = () => ({ ...defaults, ...readJson(key(), {}, { accept: isRecord }) });
+// A card's own button stands at its left end.
+const cardButton = btn + " !flex ms-auto w-fit";
+
 function Card({ title, children }) {
   return (
     <section className={panel + " p-5 space-y-4"}>
@@ -89,13 +92,16 @@ export default function Settings() {
                   <option value="ar">العربية</option>
                 </select>
               </label>
-              <button className={btn} onClick={() => navigate("/training-provider/profile", { state: { edit: true } })}>
+              <button
+                className={cardButton}
+                onClick={() => navigate("/training-provider/profile", { state: { edit: true } })}
+              >
                 تعديل ملف الشركة
               </button>
             </Card>
             <Card title="تغيير كلمة المرور">
               <p className="text-sm text-slate-500">حدّث كلمة مرور حساب جهة التدريب للحفاظ على أمانه.</p>
-              <button className={btn} onClick={() => setModal("password")}>
+              <button className={cardButton} onClick={() => setModal("password")}>
                 تغيير كلمة المرور
               </button>
             </Card>
@@ -104,7 +110,7 @@ export default function Settings() {
             <Card title="تفضيلات الإشعارات">
               <p className="text-sm text-slate-500">إدارة تنبيهات الطلبات الجديدة والرسائل والبريد الإلكتروني.</p>
               <button
-                className={btn}
+                className={cardButton}
                 onClick={() => {
                   setDraft({ ...prefs });
                   setModal("prefs");
@@ -154,11 +160,11 @@ export default function Settings() {
             </p>
           )}
           <div className="mt-6 btn-row">
-            <button className={primary} onClick={save}>
-              حفظ التفضيلات
-            </button>
             <button className={btn} onClick={close}>
               إلغاء
+            </button>
+            <button className={primary} onClick={save}>
+              حفظ التفضيلات
             </button>
           </div>
         </Modal>
@@ -190,11 +196,11 @@ export default function Settings() {
               </p>
             )}
             <div className="btn-row">
-              <button className={primary} type="submit">
-                تحديث كلمة المرور
-              </button>
               <button className={btn} type="button" onClick={close}>
                 إلغاء
+              </button>
+              <button className={primary} type="submit">
+                تحديث كلمة المرور
               </button>
             </div>
           </form>
@@ -203,7 +209,7 @@ export default function Settings() {
       {modal === "saved" && (
         <Modal title="تمت العملية بنجاح" onClose={close}>
           <p className="bg-green-100 text-green-800 rounded-lg p-3">تم حفظ تفضيلات الإشعارات محليًا.</p>
-          <div className="mt-5 text-center sm:text-right">
+          <div className="mt-5 flex justify-center sm:justify-end">
             <button className={btn} onClick={close}>
               تم
             </button>

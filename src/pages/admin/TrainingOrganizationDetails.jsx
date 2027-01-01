@@ -359,16 +359,6 @@ export default function TrainingOrganizationDetails() {
                     <button
                       type="button"
                       onClick={() => {
-                        setModal("approve");
-                        setError("");
-                      }}
-                      className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
-                    >
-                      <Check size={16} /> اعتماد الجهة
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
                         setModal("reject");
                         setReason("");
                         setError("");
@@ -376,6 +366,16 @@ export default function TrainingOrganizationDetails() {
                       className="inline-flex h-[44px] items-center gap-2 rounded-lg border border-[#DC2626] bg-white px-5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
                     >
                       <X size={16} /> رفض الجهة
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModal("approve");
+                        setError("");
+                      }}
+                      className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#066B4B]"
+                    >
+                      <Check size={16} /> اعتماد الجهة
                     </button>
                   </div>
                 </div>
@@ -414,18 +414,18 @@ export default function TrainingOrganizationDetails() {
                 <div className="btn-row">
                   <button
                     disabled={saving}
+                    onClick={() => setModal("")}
+                    className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    disabled={saving}
                     onClick={decide}
                     className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-[#07845B] px-5 text-[12px] font-semibold text-white disabled:opacity-60"
                   >
                     <Check size={15} />
                     {saving ? "جارٍ الحفظ..." : "تأكيد الاعتماد"}
-                  </button>
-                  <button
-                    disabled={saving}
-                    onClick={() => setModal("")}
-                    className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
-                  >
-                    إلغاء
                   </button>
                 </div>
               </>
@@ -450,17 +450,17 @@ export default function TrainingOrganizationDetails() {
                 <div className="mt-4 btn-row">
                   <button
                     disabled={saving}
-                    onClick={decide}
-                    className="h-[42px] rounded-lg border border-[#DC2626] px-5 text-[12px] font-semibold text-[#B91C1C] disabled:opacity-60"
-                  >
-                    {saving ? "جارٍ الحفظ..." : "تأكيد الرفض"}
-                  </button>
-                  <button
-                    disabled={saving}
                     onClick={() => setModal("")}
                     className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
                   >
                     إلغاء
+                  </button>
+                  <button
+                    disabled={saving}
+                    onClick={decide}
+                    className="h-[42px] rounded-lg border border-[#DC2626] px-5 text-[12px] font-semibold text-[#B91C1C] disabled:opacity-60"
+                  >
+                    {saving ? "جارٍ الحفظ..." : "تأكيد الرفض"}
                   </button>
                 </div>
               </>

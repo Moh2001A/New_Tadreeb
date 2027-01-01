@@ -332,6 +332,14 @@ export default function TrainingDetails() {
                 <div className="btn-row !w-full">
                   <button
                     data-tadreeb-motion="button"
+                    type="button"
+                    onClick={() => navigate(browsePath())}
+                    className="flex h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F1F5FF]"
+                  >
+                    <ArrowRight size={17} /> العودة إلى القائمة
+                  </button>
+                  <button
+                    data-tadreeb-motion="button"
                     data-tadreeb-color-fix="primary"
                     type="button"
                     onClick={handleApply}
@@ -340,14 +348,6 @@ export default function TrainingDetails() {
                   >
                     <ApplicationIcon size={17} />
                     {currentApplicationState.text}
-                  </button>
-                  <button
-                    data-tadreeb-motion="button"
-                    type="button"
-                    onClick={() => navigate(browsePath())}
-                    className="flex h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#103B9B] bg-white text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F1F5FF]"
-                  >
-                    <ArrowRight size={17} /> العودة إلى القائمة
                   </button>
                 </div>
 
@@ -476,20 +476,20 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
               data-tadreeb-motion="button"
               type="button"
               disabled={submitting}
-              onClick={onConfirm}
-              className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60"
+              onClick={onClose}
+              className="h-[46px] rounded-lg border border-[#103B9B] px-7 text-[13px] text-[#103B9B]"
             >
-              <Send size={16} />
-              {submitting ? "جارٍ إرسال الطلب..." : "تقديم الطلب"}
+              إلغاء
             </button>
             <button
               data-tadreeb-motion="button"
               type="button"
               disabled={submitting}
-              onClick={onClose}
-              className="h-[46px] rounded-lg border border-[#103B9B] px-7 text-[13px] text-[#103B9B]"
+              onClick={onConfirm}
+              className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white disabled:opacity-60"
             >
-              إلغاء
+              <Send size={16} />
+              {submitting ? "جارٍ إرسال الطلب..." : "تقديم الطلب"}
             </button>
           </div>
         </div>
@@ -515,25 +515,28 @@ function ApplicationSuccessModal({ opportunity, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="application-success-title"
-        className="w-full max-w-[600px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-center shadow-2xl"
+        className="w-full max-w-[480px] overflow-hidden rounded-2xl bg-white text-right shadow-2xl"
       >
-        <div className="px-6 pb-6 pt-8 sm:px-10 sm:pt-10">
-          <div className="tadreeb-success-badge mx-auto flex h-[82px] w-[82px] items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
-            <CheckCircle2 size={43} aria-hidden="true" />
+        <div className="flex items-start gap-4 px-5 py-6 sm:px-6">
+          <div className="tadreeb-success-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
+            <CheckCircle2 size={25} aria-hidden="true" />
           </div>
-          <h2 id="application-success-title" className="mt-6 text-[24px] font-bold text-[#172033]">
-            تم إرسال طلبك
-          </h2>
-          <p className="mx-auto mt-3 max-w-[450px] text-[12px] leading-7 text-[#64748B]">
-            وصل طلبك إلى {opportunity?.organizationName || "جهة التدريب"}، وسيصلك إشعار عند صدور القرار.
-          </p>
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <h2 id="application-success-title" className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
+              {" "}
+              تم إرسال طلبك
+            </h2>
+            <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
+              وصل طلبك إلى {opportunity?.organizationName || "جهة التدريب"}، وسيصلك إشعار عند صدور القرار.{" "}
+            </p>
+          </div>
         </div>
         <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:px-6">
           <button
             data-tadreeb-motion="button"
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none motion-reduce:transition-none"
+            className="ms-auto flex min-h-11 w-full sm:w-fit items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none motion-reduce:transition-none"
           >
             متابعة حالة الطلب
           </button>

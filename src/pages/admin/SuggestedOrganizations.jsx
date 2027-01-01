@@ -245,18 +245,18 @@ function SuggestionEditor({ item, onClose, onSaved, onExisting }) {
         )}
         <div className="mt-6 btn-row">
           <button
-            type="submit"
-            disabled={saving}
-            className="h-[42px] rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
-          >
-            {!item ? "إضافة الجهة" : item.state === "pending" ? "حفظ وإظهار للطلاب" : "حفظ التعديل"}
-          </button>
-          <button
             type="button"
             onClick={onClose}
             className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
           >
             إلغاء
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="h-[42px] rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
+          >
+            {!item ? "إضافة الجهة" : item.state === "pending" ? "حفظ وإظهار للطلاب" : "حفظ التعديل"}
           </button>
         </div>
       </form>
@@ -504,6 +504,13 @@ export default function SuggestedOrganizations() {
           <div className="mt-5 btn-row">
             <button
               type="button"
+              onClick={() => setRemoving(null)}
+              className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
+            >
+              إلغاء
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 deleteSuggestedOrganization(removing).catch(notSaved);
                 setRemoving(null);
@@ -511,13 +518,6 @@ export default function SuggestedOrganizations() {
               className="h-[42px] rounded-lg bg-[#B91C1C] px-5 text-[12px] font-semibold text-white hover:bg-[#991B1B]"
             >
               تأكيد الحذف
-            </button>
-            <button
-              type="button"
-              onClick={() => setRemoving(null)}
-              className="h-[42px] rounded-lg border border-[#D7DFEA] px-5 text-[12px] text-[#334155]"
-            >
-              إلغاء
             </button>
           </div>
         </Dialog>

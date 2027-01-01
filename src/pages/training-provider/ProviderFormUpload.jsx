@@ -58,19 +58,19 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
       <div className="btn-row">
         <button
           type="button"
-          onClick={() => downloadEvaluationForm(formOptions)}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white hover:bg-[#0A2C78]"
-        >
-          <Download size={15} />
-          تحميل الاستمارة
-        </button>
-        <button
-          type="button"
           onClick={() => printEvaluationForm(formOptions)}
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[12px] font-bold text-[#103B9B] hover:bg-[#F0F4FF]"
         >
           <Printer size={15} />
           طباعة الاستمارة
+        </button>
+        <button
+          type="button"
+          onClick={() => downloadEvaluationForm(formOptions)}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#103B9B] px-4 text-[12px] font-bold text-white hover:bg-[#0A2C78]"
+        >
+          <Download size={15} />
+          تحميل الاستمارة
         </button>
       </div>
 
@@ -148,19 +148,19 @@ export default function ProviderFormUpload({ student, plan, onSubmit, onCancel }
       <div className="btn-row">
         <button
           type="button"
+          onClick={onCancel}
+          className="inline-flex h-11 items-center rounded-lg border border-[#DCE3EC] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
           disabled={busy}
           onClick={submit}
           className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-bold text-white transition hover:bg-[#0A2C78] disabled:opacity-60"
         >
           <Send size={16} />
           إرسال الاستمارة للإدارة
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex h-11 items-center rounded-lg border border-[#DCE3EC] px-5 text-[13px] font-semibold text-[#334155] hover:bg-slate-50"
-        >
-          إلغاء
         </button>
       </div>
     </div>

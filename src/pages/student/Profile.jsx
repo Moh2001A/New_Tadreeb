@@ -304,19 +304,19 @@ function EditableRow({ label, initial, hint, clean, check, save, savedMessage, .
               inputProps.type === "tel" ? "w-[150px]" : "w-full max-w-[300px]"
             } ${error ? "border-red-500" : "border-[#CBD5E1]"}`}
           />
-          <div className="btn-row !w-auto">
-            <button
-              type="submit"
-              className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
-            >
-              حفظ
-            </button>
+          <div className="btn-row !w-auto sm:!ms-0">
             <button
               type="button"
               onClick={() => setDraft(null)}
               className="h-10 rounded-lg border border-[#D7DFEB] bg-white px-4 text-[12px] text-[#334155] hover:bg-[#F8FAFC]"
             >
               إلغاء
+            </button>
+            <button
+              type="submit"
+              className="h-10 rounded-lg bg-[#103B9B] px-4 text-[12px] font-semibold text-white hover:bg-[#0A2C78]"
+            >
+              حفظ
             </button>
           </div>
         </form>
@@ -418,7 +418,7 @@ function PasswordSettings() {
         {saved && <Message ok>تم تغيير كلمة المرور. استخدم الجديدة في المرة القادمة.</Message>}
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78]"
+          className="ms-auto flex h-11 w-fit items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78]"
         >
           حفظ كلمة المرور
         </button>

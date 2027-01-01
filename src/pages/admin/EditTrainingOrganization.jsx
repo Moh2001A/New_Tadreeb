@@ -334,20 +334,19 @@ export default function EditTrainingOrganization() {
               {/* ACTIONS */}
               <div className="mt-6 btn-row">
                 <button
+                  type="button"
+                  onClick={goBack}
+                  className="h-[44px] rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:bg-[#F8FAFC]"
+                >
+                  إلغاء
+                </button>
+                <button
                   type="submit"
                   disabled={saving}
                   className="inline-flex h-[44px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[11px] font-bold text-white transition hover:bg-[#072F86] disabled:opacity-60"
                 >
                   <Save size={16} />
                   {saving ? "جاري الحفظ..." : "حفظ التغييرات"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="h-[44px] rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:bg-[#F8FAFC]"
-                >
-                  إلغاء
                 </button>
               </div>
             </form>

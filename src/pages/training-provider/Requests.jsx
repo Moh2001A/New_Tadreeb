@@ -417,30 +417,6 @@ function DemoRequests() {
                 </p>
               ) : null}
               <div className="btn-row !w-full">
-                {selected.state === "new" ? (
-                  <>
-                    <button className={primary} onClick={() => open("accept")}>
-                      قبول الطلب
-                    </button>
-                    <button className={danger} onClick={() => open("reject")}>
-                      رفض الطلب
-                    </button>
-                  </>
-                ) : null}
-                {selected.state === "active" ? (
-                  <button className={primary} onClick={() => open("form")}>
-                    {!selected.provider_form
-                      ? "رفع استمارة تقييم الطالب"
-                      : selected.provider_form.status === "returned"
-                        ? "إعادة رفع الاستمارة"
-                        : "استبدال الاستمارة المرسلة"}
-                  </button>
-                ) : null}
-                {["accepted", "active"].includes(selected.state) && !selected.provider_form && (
-                  <button className={danger} onClick={() => open("end")}>
-                    {selected.state === "active" ? textFor(selected.kind)("إنهاء التدريب") : "إلغاء القبول"}
-                  </button>
-                )}
                 {selected.studentId && (
                   <button
                     className={btn}
@@ -451,6 +427,30 @@ function DemoRequests() {
                     مراسلة الطالب
                   </button>
                 )}
+                {["accepted", "active"].includes(selected.state) && !selected.provider_form && (
+                  <button className={danger} onClick={() => open("end")}>
+                    {selected.state === "active" ? textFor(selected.kind)("إنهاء التدريب") : "إلغاء القبول"}
+                  </button>
+                )}
+                {selected.state === "active" ? (
+                  <button className={primary} onClick={() => open("form")}>
+                    {!selected.provider_form
+                      ? "رفع استمارة تقييم الطالب"
+                      : selected.provider_form.status === "returned"
+                        ? "إعادة رفع الاستمارة"
+                        : "استبدال الاستمارة المرسلة"}
+                  </button>
+                ) : null}
+                {selected.state === "new" ? (
+                  <>
+                    <button className={danger} onClick={() => open("reject")}>
+                      رفض الطلب
+                    </button>
+                    <button className={primary} onClick={() => open("accept")}>
+                      قبول الطلب
+                    </button>
+                  </>
+                ) : null}
               </div>
             </div>
           </div>
@@ -495,11 +495,11 @@ function DemoRequests() {
           </p>
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
           <div className="mt-5 btn-row">
-            <button className={danger} disabled={saving} onClick={() => once(endTraining)}>
-              {selected.state === "active" ? textFor(selected.kind)("تأكيد إنهاء التدريب") : "تأكيد إلغاء القبول"}
-            </button>
             <button className={btn} onClick={() => M("student")}>
               رجوع
+            </button>
+            <button className={danger} disabled={saving} onClick={() => once(endTraining)}>
+              {selected.state === "active" ? textFor(selected.kind)("تأكيد إنهاء التدريب") : "تأكيد إلغاء القبول"}
             </button>
           </div>
         </Modal>
@@ -559,19 +559,19 @@ function DemoRequests() {
           )}
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
           <div className="mt-5 btn-row">
-            <button className={modal === "reject" ? danger : primary} disabled={saving} onClick={() => once(decide)}>
-              {modal === "accept" ? "تأكيد القبول" : "تأكيد الرفض"}
-            </button>
             <button className={btn} onClick={() => M("student")}>
               إلغاء
+            </button>
+            <button className={modal === "reject" ? danger : primary} disabled={saving} onClick={() => once(decide)}>
+              {modal === "accept" ? "تأكيد القبول" : "تأكيد الرفض"}
             </button>
           </div>
         </Modal>
       )}
       {notice && (
         <Modal title="تمت العملية بنجاح" onClose={() => N("")}>
-          <p className="mb-5 rounded-lg bg-green-50 p-3 text-center text-green-800">{notice}</p>
-          <div className="flex justify-center">
+          <p className="mb-5 rounded-lg bg-green-50 p-3 text-green-800">{notice}</p>
+          <div className="flex justify-center sm:justify-end">
             <button className={btn + " min-w-[120px]"} onClick={() => N("")}>
               تم
             </button>

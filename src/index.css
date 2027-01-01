@@ -492,7 +492,8 @@ main:has(footer) footer {
 }
 
 /* Action buttons that stand together share one row and one width: the width of the widest on a computer,
-   the full width of their box on a phone. Use "mx-auto" to centre the row.
+   the full width of their box on a phone. The row stands at the left end, where reading ends: put the
+   cancelling button first and the main one last, so the main one is on the far left. "mx-auto" centres the row.
    btn-grid: for three buttons or more, two to a row on phones; an odd one takes a whole row
    (the last one, or the first one with btn-grid-lead). */
 .btn-row {
@@ -502,6 +503,7 @@ main:has(footer) footer {
   gap: 8px;
   width: fit-content;
   max-width: 100%;
+  margin-inline-start: auto;
 }
 .btn-row > :is(button, a) {
   justify-content: center;
@@ -532,7 +534,7 @@ main:has(footer) footer {
   }
 }
 @media (max-width: 639px) {
-  /* btn-lead-main: takes a whole row above the others. */
+  /* btn-lead-main: takes a whole row of its own. */
   .btn-row:has(> .btn-lead-main) {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
