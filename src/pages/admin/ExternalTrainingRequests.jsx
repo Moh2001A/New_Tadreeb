@@ -178,12 +178,12 @@ export default function ExternalTrainingRequests() {
               {filtered.map((item) => (
                 <article
                   key={item.id}
-                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                  className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:justify-between sm:px-5"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="m-0 text-[14px] font-bold text-[#172033]">{item.organizationName}</h2>
-                      <span className="rounded-full bg-[#EAF0FC] px-2.5 py-1 text-[11px] font-semibold text-[#103B9B]">
+                      <span className="rounded-full bg-[#EAF0FC] px-2.5 py-1 text-[11px] font-semibold text-[#103B9B] max-sm:hidden">
                         {item.kind === "workshop" ? "ورشة" : "فرصة تدريب"}
                       </span>
                       <span
@@ -192,20 +192,24 @@ export default function ExternalTrainingRequests() {
                         {item.trainingCompleted ? "منتهٍ" : item.status === "approved" ? "معتمد" : item.statusLabel}
                       </span>
                       {trainingPhase(item) === "active" && (
-                        <span className="rounded-full bg-[#FFF4D6] px-2.5 py-1 text-[11px] font-semibold text-[#9A6700]">
+                        <span className="rounded-full bg-[#FFF4D6] px-2.5 py-1 text-[11px] font-semibold text-[#9A6700] max-sm:hidden">
                           قيد التدريب · بانتظار التقييم
                         </span>
                       )}
                       {trainingPhase(item) === "waiting" && (
-                        <span className="rounded-full bg-[#F1F4F8] px-2.5 py-1 text-[11px] font-semibold text-[#64748B]">
+                        <span className="rounded-full bg-[#F1F4F8] px-2.5 py-1 text-[11px] font-semibold text-[#64748B] max-sm:hidden">
                           يبدأ {item.startDate}
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 text-[11px] text-[#64748B]">
+                    {/* Phones show who asked and for what; the rest is in the request itself. */}
+                    <p className="mt-2 text-[12px] text-[#64748B] sm:hidden">
+                      {item.studentName} · {item.kind === "workshop" ? "ورشة" : "فرصة تدريب"}
+                    </p>
+                    <p className="mt-2 text-[11px] text-[#64748B] max-sm:hidden">
                       {item.studentName} · {item.studentId} · {item.specialization}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#94A3B8]">
+                    <p className="mt-1 text-[11px] text-[#94A3B8] max-sm:hidden">
                       {item.organizationType} · {item.department} · تاريخ الإرسال: {formatDate(item.createdAt)}
                     </p>
                   </div>
@@ -256,8 +260,9 @@ export default function ExternalTrainingRequests() {
                   ["الموقع", selected.location],
                   ["مسؤول التواصل", selected.contactPerson || "—"],
                   ["رقم التواصل", selected.contactPhone || "—"],
-                ].map(([label, value]) => (
-                  <div key={label}>
+                  ["تاريخ الإرسال", formatDate(selected.createdAt), "sm:hidden"],
+                ].map(([label, value, className]) => (
+                  <div key={label} className={className}>
                     <p className="text-[11px] text-[#94A3B8]">{label}</p>
                     <p className="mt-1 break-words text-[12px] font-semibold text-[#172033]">{value || "—"}</p>
                   </div>

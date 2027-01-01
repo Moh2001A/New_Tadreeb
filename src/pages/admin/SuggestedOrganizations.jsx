@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Building2, Eye, EyeOff, Merge, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, ChevronDown, Eye, EyeOff, Merge, Pencil, Plus, Trash2 } from "lucide-react";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import Dialog from "../../components/admin/Dialog";
 import MergeOrganizationDialog from "../../components/admin/MergeOrganizationDialog";
@@ -282,6 +282,9 @@ const notSaved = (error) => toast({ title: "تعذّر حفظ التغيير", m
 function SuggestionRow({ item, onEdit, onMerge, onRemove }) {
   const [label, tone] = STATES[item.state];
   const [saving, once] = useOneAtATime();
+  // Phones show the name, the state and the type; the details and the buttons open on demand.
+  const [open, setOpen] = useState(false);
+  const more = open ? "" : "max-md:hidden";
   const change = (action) => once(() => action().catch(notSaved));
   // Only while deciding: an organization already in the list was checked once.
   const similar = item.state === "pending" && !item.knownId ? mergeTargets(item).filter((row) => row.why) : [];
@@ -289,55 +292,72 @@ function SuggestionRow({ item, onEdit, onMerge, onRemove }) {
   return (
     <article className="flex flex-col gap-4 border-b border-[#EEF1F6] p-4 last:border-0 sm:p-5 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="m-0 text-[15px] font-bold text-[#172033]">{item.name}</h2>
-          <span className={`rounded-lg px-2 py-0.5 text-[11px] ${tone}`}>{label}</span>
-          <span className="rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F]">{SOURCES[item.source]}</span>
-          {item.hasAccount && (
-            <span className="rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F]">مسجّلة في البوابة</span>
-          )}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h2 className="m-0 min-w-0 text-[15px] font-bold text-[#172033] [overflow-wrap:anywhere]">{item.name}</h2>
+            <span className={`rounded-lg px-2 py-0.5 text-[11px] ${tone}`}>{label}</span>
+            <span className={`rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F] ${more}`}>
+              {SOURCES[item.source]}
+            </span>
+            {item.hasAccount && (
+              <span className={`rounded-lg bg-[#EEF4FF] px-2 py-0.5 text-[11px] text-[#16438F] ${more}`}>
+                مسجّلة في البوابة
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={`تفاصيل ${item.name}`}
+            onClick={() => setOpen((value) => !value)}
+            className="-my-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#DCE4F1] px-2.5 text-[12px] font-semibold text-[#103B9B] md:hidden"
+          >
+            التفاصيل <ChevronDown size={15} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
         </div>
         <p className="m-0 mt-1.5 text-[12px] leading-6 text-[#64748B]">
           {[item.type, item.location, offersText(item.offers)].filter(Boolean).join(" · ")}
         </p>
-        <p className="m-0 text-[12px] leading-6 text-[#64748B]">{item.specializations.join("، ") || "كل التخصصات"}</p>
-        {contact.length > 0 && (
-          <p className="m-0 text-[12px] leading-6 text-[#64748B]">
-            التواصل:{" "}
-            {contact.map((value, index) => (
-              <span key={value}>
-                {index > 0 && " · "}
-                <bdi>{value}</bdi>
-              </span>
-            ))}
-          </p>
-        )}
-        {item.students?.length > 0 && (
-          <p className="m-0 text-[12px] leading-6 text-[#64748B]">اقترحها: {item.students.join("، ")}</p>
-        )}
-        {item.aliases?.length > 0 && (
-          <p className="m-0 text-[12px] leading-6 text-[#64748B]">أسماء أخرى: {item.aliases.join("، ")}</p>
-        )}
-        {similar.length > 0 && (
-          <p className="m-0 text-[12px] leading-6 text-[#A16207]">
-            قد تكون نفس جهة:{" "}
-            {similar
-              .map(
-                (row) =>
-                  row.name +
-                  (row.why === "phone" ? " (نفس رقم التواصل)" : "") +
-                  (row.state === "registered" ? " (مسجّلة في البوابة)" : ""),
-              )
-              .join("، ")}
-          </p>
-        )}
-        {item.knownId && (
-          <p className="m-0 text-[12px] leading-6 text-[#A16207]">
-            الجهة موجودة عندك، وهذا اقتراح لإضافة التخصص أو النوع المذكور إليها.
-          </p>
-        )}
+        <div className={more}>
+          <p className="m-0 text-[12px] leading-6 text-[#64748B]">{item.specializations.join("، ") || "كل التخصصات"}</p>
+          {contact.length > 0 && (
+            <p className="m-0 text-[12px] leading-6 text-[#64748B]">
+              التواصل:{" "}
+              {contact.map((value, index) => (
+                <span key={value}>
+                  {index > 0 && " · "}
+                  <bdi>{value}</bdi>
+                </span>
+              ))}
+            </p>
+          )}
+          {item.students?.length > 0 && (
+            <p className="m-0 text-[12px] leading-6 text-[#64748B]">اقترحها: {item.students.join("، ")}</p>
+          )}
+          {item.aliases?.length > 0 && (
+            <p className="m-0 text-[12px] leading-6 text-[#64748B]">أسماء أخرى: {item.aliases.join("، ")}</p>
+          )}
+          {similar.length > 0 && (
+            <p className="m-0 text-[12px] leading-6 text-[#A16207]">
+              قد تكون نفس جهة:{" "}
+              {similar
+                .map(
+                  (row) =>
+                    row.name +
+                    (row.why === "phone" ? " (نفس رقم التواصل)" : "") +
+                    (row.state === "registered" ? " (مسجّلة في البوابة)" : ""),
+                )
+                .join("، ")}
+            </p>
+          )}
+          {item.knownId && (
+            <p className="m-0 text-[12px] leading-6 text-[#A16207]">
+              الجهة موجودة عندك، وهذا اقتراح لإضافة التخصص أو النوع المذكور إليها.
+            </p>
+          )}
+        </div>
       </div>
-      <div className="grid shrink-0 auto-cols-fr grid-flow-col gap-2 max-sm:gap-1.5 md:auto-cols-[106px]">
+      <div className={`grid shrink-0 auto-cols-fr grid-flow-col gap-2 max-sm:gap-1.5 md:auto-cols-[106px] ${more}`}>
         {item.state === "shown" ? (
           <button
             type="button"
