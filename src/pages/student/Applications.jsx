@@ -3,6 +3,7 @@ import { getCurrentUser } from "../../api/auth";
 import {
   getStudentExternalTrainingRequest,
   EXTERNAL_TRAINING_REQUESTS_EVENT,
+  withdrawExternalTraining,
 } from "../../services/externalTrainingRequestsStore";
 import { browsePath, getActiveCourse, tx } from "../../services/studentCourses";
 import { selectOpportunity } from "./studentApplicationDraft";
@@ -81,6 +82,19 @@ function Progress({ status }) {
   );
 }
 
+function WithdrawButton({ onClick }) {
+  return (
+    <button
+      data-tadreeb-motion="button"
+      type="button"
+      onClick={onClick}
+      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#B91C1C] bg-white px-5 py-3 text-sm font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
+    >
+      سحب الطلب
+    </button>
+  );
+}
+
 export default function Applications() {
   const navigate = useNavigate();
   const user = getCurrentUser() || {};
@@ -100,7 +114,8 @@ export default function Applications() {
     };
   }, [studentId]);
   const { data, loading, error } = useApi(fetchMyApplications, [], []);
-  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  // What the open confirmation withdraws: { id, organization, external }.
+  const [withdrawTarget, setWithdrawTarget] = useState(null);
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawError, setWithdrawError] = useState("");
   const [withdrawnApplicationId, setWithdrawnApplicationId] = useState(null);
@@ -137,14 +152,22 @@ export default function Applications() {
   // applications keep their existing actions; backend validation remains authoritative.
   const canWithdraw = Boolean(application && pending);
 
+  const askWithdraw = (target) => {
+    setWithdrawError("");
+    setWithdrawTarget(target);
+  };
+
   const confirmWithdraw = async () => {
-    if (!application || withdrawing) return;
+    if (!withdrawTarget || withdrawing) return;
     setWithdrawing(true);
     setWithdrawError("");
     try {
-      await withdrawApplication(application.id);
-      setWithdrawnApplicationId(application.id);
-      setShowWithdrawModal(false);
+      if (withdrawTarget.external) await withdrawExternalTraining(withdrawTarget.id);
+      else {
+        await withdrawApplication(withdrawTarget.id);
+        setWithdrawnApplicationId(withdrawTarget.id);
+      }
+      setWithdrawTarget(null);
     } catch (err) {
       setWithdrawError(err?.message || "تعذر سحب الطلب، يرجى المحاولة مرة أخرى.");
     } finally {
@@ -222,19 +245,33 @@ export default function Applications() {
                     {tx("لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.")}
                   </p>
                 )}
-                {["needs_changes", "rejected", "withdrawn"].includes(external.status) && (
-                  <button
-                    onClick={() =>
-                      navigate(
-                        external.status === "needs_changes"
-                          ? `${browsePath()}?propose=edit`
-                          : `${browsePath()}?propose=new`,
-                      )
-                    }
-                    className="mt-4 rounded-lg border border-[#103B9B] px-4 py-2 text-sm text-[#103B9B]"
-                  >
-                    {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : tx("اقتراح فرصة أخرى")}
-                  </button>
+                {external.status !== "approved" && (
+                  <div className="mt-6 border-t border-[#E2E8F0] pt-5">
+                    <div className="btn-row">
+                      {["needs_changes", "rejected"].includes(external.status) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              external.status === "needs_changes"
+                                ? `${browsePath()}?propose=edit`
+                                : `${browsePath()}?propose=new`,
+                            )
+                          }
+                          className="inline-flex min-h-11 items-center rounded-lg border border-[#103B9B] bg-white px-5 py-3 text-sm font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                        >
+                          {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : tx("اقتراح فرصة أخرى")}
+                        </button>
+                      )}
+                      {external.status !== "rejected" && (
+                        <WithdrawButton
+                          onClick={() =>
+                            askWithdraw({ id: external.id, organization: external.organizationName, external: true })
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
                 )}
               </section>
             )}
@@ -374,17 +411,9 @@ export default function Applications() {
                       </button>
                     )}
                     {canWithdraw && (
-                      <button
-                        data-tadreeb-motion="button"
-                        type="button"
-                        onClick={() => {
-                          setWithdrawError("");
-                          setShowWithdrawModal(true);
-                        }}
-                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#B91C1C] bg-white px-5 py-3 text-sm font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
-                      >
-                        سحب الطلب
-                      </button>
+                      <WithdrawButton
+                        onClick={() => askWithdraw({ id: application.id, organization: application.organizationName })}
+                      />
                     )}
                     <button
                       data-tadreeb-motion="button"
@@ -406,11 +435,11 @@ export default function Applications() {
         </main>
       </div>
 
-      {showWithdrawModal && application && (
+      {withdrawTarget && (
         <div
           className="fixed inset-0 z-[150] flex items-center justify-center bg-[#07152F]/60 p-4 backdrop-blur-[2px]"
           onClick={(event) => {
-            if (event.target === event.currentTarget && !withdrawing) setShowWithdrawModal(false);
+            if (event.target === event.currentTarget && !withdrawing) setWithdrawTarget(null);
           }}
         >
           <section
@@ -430,8 +459,10 @@ export default function Applications() {
                     سحب الطلب؟
                   </h2>
                   <p className="mt-2 text-sm leading-7 text-[#64748B]">
-                    سيتم سحب طلبك لدى {application.organizationName || "جهة التدريب"}، وبعدها تستطيع التقديم على جهة
-                    أخرى.
+                    سيتم سحب طلبك لدى {withdrawTarget.organization || "جهة التدريب"}، وبعدها تستطيع{" "}
+                    {withdrawTarget.external
+                      ? tx("التقديم على فرصة أخرى أو إرسال اقتراح جديد.")
+                      : "التقديم على جهة أخرى."}
                   </p>
                 </div>
                 <button
@@ -439,7 +470,7 @@ export default function Applications() {
                   type="button"
                   aria-label="إغلاق"
                   disabled={withdrawing}
-                  onClick={() => setShowWithdrawModal(false)}
+                  onClick={() => setWithdrawTarget(null)}
                   className="rounded-lg p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50"
                 >
                   <X size={19} />
@@ -469,7 +500,7 @@ export default function Applications() {
                   data-tadreeb-motion="button"
                   type="button"
                   disabled={withdrawing}
-                  onClick={() => setShowWithdrawModal(false)}
+                  onClick={() => setWithdrawTarget(null)}
                   className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] disabled:opacity-60 motion-reduce:transform-none"
                 >
                   إلغاء
