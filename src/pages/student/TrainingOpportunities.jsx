@@ -36,6 +36,12 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 
 const TYPE_FILTERS = ["الكل", "حضوري", "عن بعد"];
+// An opportunity whose seats are all taken stays in the list as a closed one.
+const STATE_FILTERS = [
+  ["all", "الكل"],
+  ["open", "المفتوحة"],
+  ["closed", "المغلقة"],
+];
 // After a mode is chosen the student narrows it by shift: حضوري صباحي، عن بعد مسائي...
 const PERIOD_FILTERS = [
   ["الكل", ""],
@@ -475,6 +481,7 @@ export default function TrainingOpportunities() {
   const navigate = useNavigate();
   const proposeTo = useLocation().state?.proposeTo;
   const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
+  const [activeState, setActiveState] = useState("all");
   const [activeType, setActiveType] = useState("الكل");
   const [activePeriod, setActivePeriod] = useState("");
   const chooseType = (type) => {
@@ -503,7 +510,6 @@ export default function TrainingOpportunities() {
     currentDemoUser?.specialization_name || currentDemoUser?.specialization || "",
   );
   const opportunities = (providerOpportunities || [])
-    .filter((opportunity) => ["published", "open"].includes(opportunity.status))
     .filter((opportunity) => {
       const targetSpecialty = normalizeTrainingSpecialty(
         opportunity.specialty || opportunity.specialization_name || "",
@@ -523,7 +529,11 @@ export default function TrainingOpportunities() {
       hours: opportunity.requiredHours || opportunity.hours || opportunity.durationHours || "—",
       freeSeats: opportunity.freeSeats ?? opportunity.free_seats,
       image: opportunity.imageUrl || opportunity.image || opportunity.organizationImage || "",
+      // Full, or chosen in the student's other course.
+      closed: opportunity.status === "closed" || Boolean(eligibility?.takenIn?.[String(opportunity.id)]),
     }));
+  const stateCount = (key) =>
+    opportunities.filter((opportunity) => key === "all" || opportunity.closed === (key === "closed")).length;
 
   const currentApplication = eligibility?.application || null;
   const currentPreferences = currentApplication?.preferences || [];
@@ -537,7 +547,7 @@ export default function TrainingOpportunities() {
   const filteredOpportunities = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase();
 
-    return opportunities.filter((opportunity) => {
+    const matching = opportunities.filter((opportunity) => {
       const matchesSearch =
         !query ||
         [opportunity.title, opportunity.category, opportunity.location, opportunity.organization].some((value) =>
@@ -548,9 +558,12 @@ export default function TrainingOpportunities() {
 
       const matchesType = activeType === "الكل" || opportunity.mode === activeType;
       const matchesPeriod = !activePeriod || opportunity.period === activePeriod;
-      return matchesSearch && matchesType && matchesPeriod;
+      const matchesState = activeState === "all" || opportunity.closed === (activeState === "closed");
+      return matchesSearch && matchesType && matchesPeriod && matchesState;
     });
-  }, [opportunities, searchTerm, activeType, activePeriod]);
+    // The open ones come first.
+    return [...matching.filter((item) => !item.closed), ...matching.filter((item) => item.closed)];
+  }, [opportunities, searchTerm, activeState, activeType, activePeriod]);
 
   const openDetails = (opportunity) => {
     selectOpportunity(opportunity.id);
@@ -662,6 +675,25 @@ export default function TrainingOpportunities() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-start gap-[6px] sm:mt-4">
+                <span className="ml-1 text-[11px] text-[#64748B]">الحالة:</span>
+                {STATE_FILTERS.map(([key, label]) => (
+                  <button
+                    type="button"
+                    key={key}
+                    onClick={() => setActiveState(key)}
+                    aria-pressed={activeState === key}
+                    className={`tadreeb-filter min-h-[34px] rounded-lg border px-3 text-[11px] font-medium transition sm:px-4 ${
+                      activeState === key
+                        ? "border-[#103B9B] bg-[#103B9B] text-white"
+                        : "border-[#103B9B] bg-white text-[#103B9B] hover:bg-[#F0F4FF]"
+                    }`}
+                  >
+                    {label} ({stateCount(key)})
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-start gap-[6px]">
                 <span className="ml-1 text-[11px] text-[#64748B]">النوع:</span>
                 {TYPE_FILTERS.map((filter) => (
                   <button
@@ -739,6 +771,7 @@ export default function TrainingOpportunities() {
                     type="button"
                     onClick={() => {
                       setSearchTerm("");
+                      setActiveState("all");
                       setActiveType("الكل");
                       setActivePeriod("");
                     }}
@@ -753,7 +786,7 @@ export default function TrainingOpportunities() {
             <>
               <div className="mb-3 mt-4 flex items-center justify-between">
                 <p className="text-[11px] text-[#64748B]">
-                  {tx("الفرص المتاحة:")} <strong className="text-[#172033]">{filteredOpportunities.length}</strong>
+                  {tx("عدد الفرص:")} <strong className="text-[#172033]">{filteredOpportunities.length}</strong>
                 </p>
               </div>
 
@@ -792,7 +825,7 @@ export default function TrainingOpportunities() {
                                   طلبك القائم
                                 </span>
                               )}
-                              {(opportunity.status === "closed" || takenIn) && (
+                              {opportunity.closed && !currentOpportunity && (
                                 <span className="rounded-lg bg-[#F1F4F8] px-2 py-1 text-[11px] font-semibold text-[#64748B]">
                                   مغلقة
                                 </span>
@@ -832,7 +865,9 @@ export default function TrainingOpportunities() {
                               {opportunity.freeSeats !== undefined && opportunity.freeSeats !== null && (
                                 <span className="flex items-center gap-1">
                                   <Building2 size={13} />
-                                  {opportunity.freeSeats} مقاعد متاحة
+                                  {opportunity.freeSeats > 0
+                                    ? `${opportunity.freeSeats} مقاعد متاحة`
+                                    : "المقاعد ممتلئة"}
                                 </span>
                               )}
                             </div>
@@ -895,6 +930,7 @@ export default function TrainingOpportunities() {
                       type="button"
                       onClick={() => {
                         setSearchTerm("");
+                        setActiveState("all");
                         setActiveType("الكل");
                         setActivePeriod("");
                       }}

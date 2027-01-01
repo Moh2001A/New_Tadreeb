@@ -316,7 +316,10 @@ export default function TrainingDetails() {
                     {[
                       ["المشرف الميداني (جهة التدريب)", selectedOpportunity?.supervisor_name || "يُحدَّد من جهة التدريب"],
                       ["المشرف الأكاديمي", "إدارة التدريب الميداني"],
-                      ["عدد المقاعد", Number.isFinite(freeSeats) ? `${freeSeats} مقاعد متاحة` : "—"],
+                      [
+                        "عدد المقاعد",
+                        !Number.isFinite(freeSeats) ? "—" : seatsFull ? "المقاعد ممتلئة" : `${freeSeats} مقاعد متاحة`,
+                      ],
                     ].map(([label, value]) => (
                       <div key={label} className="py-3 first:pt-0 last:pb-0">
                         <dt className="text-[12px] text-[#64748B]">{label}</dt>
