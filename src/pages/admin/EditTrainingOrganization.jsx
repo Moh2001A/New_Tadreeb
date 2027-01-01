@@ -1,12 +1,11 @@
 import AcademicFooter from "../../components/shared/AcademicFooter";
-import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
 import { ACADEMIC_PROGRAMS } from "../../constants/academicPrograms";
 import { getOrganization as getSharedOrganization, saveOrganization } from "./trainingOrganizationsStore";
 import AdminHeader from "../../components/admin/Header";
 
 import { useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { ChevronLeft, ArrowRight, MapPin, Phone, Mail, Upload, Save, X, AlertCircle } from "lucide-react";
+import { ChevronLeft, ArrowRight, MapPin, Phone, Mail, Save, AlertCircle } from "lucide-react";
 
 import Sidebar from "../../components/admin/Sidebar";
 
@@ -48,14 +47,12 @@ export default function EditTrainingOrganization() {
     supervisor: originalOrganization?.supervisor || originalOrganization?.supervisorName || "",
     phone: originalOrganization?.phone || "",
     email: originalOrganization?.email || "",
-    agreementEndDate: originalOrganization?.agreementExpiry || originalOrganization?.agreementEndDate || "",
   }));
 
   const [selectedSpecializations, setSelectedSpecializations] = useState(() =>
     Array.isArray(originalOrganization?.specializations) ? originalOrganization.specializations : [],
   );
 
-  const [agreementFile, setAgreementFile] = useState(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -80,27 +77,6 @@ export default function EditTrainingOrganization() {
         ? previous.filter((item) => item !== specialization)
         : [...previous, specialization],
     );
-  };
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setError("يسمح برفع ملف PDF فقط.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setError("حجم الملف يجب ألا يتجاوز 5MB.");
-      event.target.value = "";
-      return;
-    }
-
-    setAgreementFile(file);
-    setError("");
   };
 
   // Return to details of the SAME organization
@@ -165,16 +141,7 @@ export default function EditTrainingOrganization() {
       supervisorName: form.supervisor.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
-      agreementExpiry: form.agreementEndDate,
-      agreementEndDate: form.agreementEndDate,
-      renewalDate: form.agreementEndDate ? form.agreementEndDate.slice(0, 7) : originalOrganization.renewalDate || "—",
       specializations: [...selectedSpecializations],
-      ...(agreementFile
-        ? {
-            agreementFileName: agreementFile.name,
-            agreementFileSize: agreementFile.size,
-          }
-        : {}),
     };
 
     setSaving(true);
@@ -326,18 +293,6 @@ export default function EditTrainingOrganization() {
                   icon={Mail}
                   required
                 />
-
-                <div className="min-w-0 md:col-span-2">
-                  <label htmlFor="agreement-end-date" className="mb-2 block text-[11px] font-medium text-[#334155]">
-                    تاريخ انتهاء الاتفاقية
-                  </label>
-                  <ArabicDatePicker
-                    id="agreement-end-date"
-                    value={form.agreementEndDate}
-                    onChange={(value) => setForm((previous) => ({ ...previous, agreementEndDate: value }))}
-                    placeholder="اختر تاريخ انتهاء الاتفاقية"
-                  />
-                </div>
               </div>
 
               {/* SPECIALIZATIONS */}
@@ -363,52 +318,6 @@ export default function EditTrainingOrganization() {
                     );
                   })}
                 </div>
-              </div>
-
-              {/* AGREEMENT UPLOAD */}
-              <div className="mt-6 rounded-lg border border-dashed border-[#D7E1F0] px-5 py-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-[44px] w-[44px] items-center justify-center rounded-lg bg-[#E7EEFC] text-[#103B9B]">
-                      <Upload size={19} />
-                    </div>
-
-                    <div>
-                      <p className="m-0 text-[12px] font-bold">رفع اتفاقية التعاون</p>
-                      <p className="m-0 mt-1 text-[11px] text-[#64748B]">PDF حتى 5MB</p>
-
-                      {agreementFile ? (
-                        <p className="m-0 mt-1 max-w-[280px] truncate text-[11px] font-semibold text-[#103B9B]">
-                          {agreementFile.name}
-                        </p>
-                      ) : originalOrganization.agreementFileName ? (
-                        <p className="m-0 mt-1 text-[11px] text-[#64748B]">
-                          الملف المسجل: {originalOrganization.agreementFileName}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <label className="inline-flex h-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#E0E7F2] bg-white px-5 text-[11px] font-semibold hover:border-[#103B9B] hover:text-[#103B9B]">
-                    اختيار ملف
-                    <input type="file" accept=".pdf,application/pdf" onChange={handleFileChange} className="hidden" />
-                  </label>
-                </div>
-
-                {agreementFile && (
-                  <button
-                    type="button"
-                    onClick={() => setAgreementFile(null)}
-                    className="mt-3 inline-flex items-center gap-1 text-[11px] text-[#DC2626]"
-                  >
-                    <X size={14} />
-                    إلغاء اختيار الملف
-                  </button>
-                )}
-
-                <p className="mb-0 mt-3 text-[11px] leading-5 text-[#64748B]">
-                  في النسخة التجريبية يُحفظ اسم الملف فقط. رفع الاتفاقية فعليًا يحتاج ربط خدمة تخزين الملفات.
-                </p>
               </div>
 
               {/* ERROR */}
@@ -451,7 +360,7 @@ export default function EditTrainingOrganization() {
   );
 }
 
-function TextField({ label, name, value, onChange, type = "text", icon: Icon, min, required = false }) {
+function TextField({ label, name, value, onChange, type = "text", icon: Icon, required = false }) {
   return (
     <label className="block min-w-0">
       <span className="mb-2 block text-[11px] font-medium text-[#334155]">
@@ -467,7 +376,6 @@ function TextField({ label, name, value, onChange, type = "text", icon: Icon, mi
         <input
           type={type}
           name={name}
-          min={min}
           required={required}
           value={value}
           onChange={onChange}
