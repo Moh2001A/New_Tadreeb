@@ -22,6 +22,7 @@ import Sidebar from "../../components/admin/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { getOrganization, reviewOrganization, ORGANIZATIONS_EVENT } from "./trainingOrganizationsStore";
 import { getProviderRegistrationDocument } from "../../services/providerOrganization";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const statusConfig = {
   pending: { label: "بانتظار الاعتماد", cls: "bg-[#FFF3C4] text-[#A16207]" },
@@ -400,18 +401,21 @@ export default function TrainingOrganizationDetails() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="decision-title"
-            className="w-full max-w-[480px] rounded-xl bg-white p-6 shadow-2xl"
+            className="w-full max-w-[480px] rounded-2xl bg-white p-5 sm:p-6 text-right shadow-2xl"
           >
             {modal === "approve" ? (
               <>
-                <h2 id="decision-title" className="m-0 text-[18px] font-bold">
-                  اعتماد جهة التدريب
-                </h2>
-                <p className="mb-6 mt-3 text-[13px] leading-7 text-[#64748B]">
+                <DialogHeading
+                  id="decision-title"
+                  title="اعتماد جهة التدريب"
+                  onClose={() => setModal("")}
+                  closeDisabled={saving}
+                />
+                <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
                   سيتم اعتماد «{organization.name}» وإتاحتها للطلبة للتقديم عليها.
                 </p>
-                {error && <p className="mb-3 text-[12px] text-red-600">{error}</p>}
-                <div className="btn-row">
+                {error && <p className="m-0 mt-3 text-[12px] text-red-600">{error}</p>}
+                <div className="btn-row mt-6">
                   <button
                     disabled={saving}
                     onClick={() => setModal("")}
@@ -431,10 +435,13 @@ export default function TrainingOrganizationDetails() {
               </>
             ) : (
               <>
-                <h2 id="decision-title" className="m-0 text-[18px] font-bold">
-                  رفض جهة التدريب
-                </h2>
-                <p className="mb-4 mt-2 text-[13px] text-[#64748B]">اكتب سبب الرفض، وهو حقل إلزامي.</p>
+                <DialogHeading
+                  id="decision-title"
+                  title="رفض جهة التدريب"
+                  onClose={() => setModal("")}
+                  closeDisabled={saving}
+                />
+                <p className="m-0 mb-3 mt-4 text-[13px] leading-7 text-[#64748B]">اكتب سبب الرفض، وهو حقل إلزامي.</p>
                 <label htmlFor="rejection-reason" className="mb-2 block text-[12px] font-semibold">
                   سبب الرفض *
                 </label>
@@ -446,8 +453,8 @@ export default function TrainingOrganizationDetails() {
                   placeholder="اكتب السبب..."
                   className={`w-full resize-y rounded-lg border ${error ? "border-red-500" : "border-[#CBD5E1]"} p-3 text-[12px] outline-none focus:border-[#103B9B]`}
                 />
-                {error && <p className="mb-3 mt-1 text-[11px] text-red-600">{error}</p>}
-                <div className="mt-4 btn-row">
+                {error && <p className="m-0 mt-1 text-[11px] text-red-600">{error}</p>}
+                <div className="mt-6 btn-row">
                   <button
                     disabled={saving}
                     onClick={() => setModal("")}

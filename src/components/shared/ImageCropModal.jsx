@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Crop, Move, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Crop, Move, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import DialogHeading from "./DialogHeading";
 
 const VIEW_WIDTH = 340;
 
@@ -132,33 +133,24 @@ export default function ImageCropModal({
         aria-label={title}
         className="flex max-h-[94dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl bg-white font-['Cairo'] shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
-              <Crop size={19} />
-            </span>
-            <div>
-              <h2 className="m-0 text-[16px] font-bold text-[#0A2C78]">{title}</h2>
-              <p className="m-0 mt-0.5 text-[11px] text-[#64748B]">
+        <header className="border-b border-slate-100 px-5 py-4 sm:px-6">
+          <DialogHeading
+            icon={Crop}
+            title={title}
+            subtitle={
+              <>
                 الأبعاد النهائية:{" "}
                 <span dir="ltr" className="font-bold text-[#334155]">
                   {outW} × {outH}
                 </span>{" "}
                 بكسل
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="إغلاق"
-            onClick={onCancel}
-            className="rounded-lg bg-slate-50 p-2 text-[#103B9B] hover:bg-slate-100"
-          >
-            <X size={18} />
-          </button>
+              </>
+            }
+            onClose={onCancel}
+          />
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
           <div className="mx-auto w-full" style={{ maxWidth: viewW }}>
             <div
               dir="ltr"
@@ -266,7 +258,7 @@ export default function ImageCropModal({
           </div>
         </div>
 
-        <footer className="border-t border-slate-100 px-5 py-4">
+        <footer className="border-t border-slate-100 px-5 py-4 sm:px-6">
           <div className="btn-row">
             <button
               type="button"

@@ -1,8 +1,9 @@
 // Review window for a student's self-registration request (approve / reject with a reason).
 // Used by the administration's Students page, under the "طلبات التسجيل" filter.
 import { useEffect, useState } from "react";
-import { AlertCircle, Check, CheckCircle2, Clock3, UserPlus, X, XCircle } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Clock3, UserPlus, XCircle } from "lucide-react";
 import { approveStudentRegistration, rejectStudentRegistration } from "../../services/studentRegistrations";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const STATUS = {
   pending: ["جديد", "bg-amber-50 text-amber-700", Clock3],
@@ -78,31 +79,17 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
         aria-labelledby="registration-title"
         className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-white font-['Cairo'] shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FC] text-[#103B9B]">
-              <UserPlus size={20} />
-            </span>
-            <div className="min-w-0">
-              <h2 id="registration-title" className="m-0 truncate text-[16px] font-bold text-[#0A2C78]">
-                طلب تسجيل طالب
-              </h2>
-              <div className="mt-1">
-                <RegistrationStatusBadge status={r.status} />
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="إغلاق"
-            onClick={onClose}
-            className="rounded-lg bg-slate-50 p-2 text-[#103B9B] hover:bg-slate-100"
-          >
-            <X size={18} />
-          </button>
+        <header className="border-b border-slate-100 px-5 py-4 sm:px-6">
+          <DialogHeading
+            icon={UserPlus}
+            id="registration-title"
+            title="طلب تسجيل طالب"
+            subtitle={<RegistrationStatusBadge status={r.status} />}
+            onClose={onClose}
+          />
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
           <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
             {fields.map(([label, value, dir]) => (
               <div key={label} className="min-w-0">
@@ -151,7 +138,7 @@ export default function RegistrationReviewModal({ registration: r, onClose }) {
         </div>
 
         {r.status === "pending" && (
-          <footer className="border-t border-slate-100 px-5 py-4">
+          <footer className="border-t border-slate-100 px-5 py-4 sm:px-6">
             <div className="btn-row">
               {rejecting ? (
                 <>

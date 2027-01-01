@@ -6,6 +6,7 @@ import DeleteDialog from "../../components/admin/DeleteDialog";
 import TimeWheelPicker from "../../components/shared/TimeWheelPicker";
 import ArabicDatePicker from "../../components/shared/ArabicDatePicker";
 import { deleteWorkshopEvent, getWorkshopEvents, saveWorkshopEvent, WORKSHOPS_EVENT } from "./workshopsStore";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 // Workshops and announcements shown on the public home pages. The workshops students train in are
 // published by the training providers or proposed by the students.
@@ -235,18 +236,13 @@ export default function AdminWorkshops() {
             dir="rtl"
             role="dialog"
             aria-modal="true"
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 shadow-2xl"
           >
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#172033]">
-                {editor.mode === "edit" ? "تعديل الورشة / الإعلان" : "إضافة ورشة / إعلان"}
-              </h2>
-              <button
-                onClick={() => setEditor(null)}
-                className="rounded-lg px-3 py-1 text-xl text-slate-400 hover:bg-slate-100"
-              >
-                ×
-              </button>
+            <div className="mb-5">
+              <DialogHeading
+                title={editor.mode === "edit" ? "تعديل الورشة / الإعلان" : "إضافة ورشة / إعلان"}
+                onClose={() => setEditor(null)}
+              />
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#475569]">

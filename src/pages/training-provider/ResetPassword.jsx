@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { LockKeyhole, Eye, EyeOff, Check, AlertCircle } from "lucide-react";
 import { saveNewPassword } from "../../api/auth";
 import AuthLayout from "./AuthLayout";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -106,27 +107,20 @@ export default function ResetPassword() {
               dir="rtl"
               className="w-full max-w-[480px] rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6"
             >
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white">
-                  <Check size={25} />
-                </div>
-                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  <h2
-                    id="provider-password-success-title"
-                    className="m-0 text-[18px] font-bold leading-7 text-[#172033]"
-                  >
-                    تم تغيير كلمة المرور
-                  </h2>
-                  <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
-                    يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
-                  </p>
-                </div>
-              </div>
+              <DialogHeading
+                icon={Check}
+                tone="bg-[#15803D] text-white"
+                id="provider-password-success-title"
+                title="تم تغيير كلمة المرور"
+              />
+              <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
+                يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.
+              </p>
               <button
                 type="button"
                 onClick={() => navigate("/training-provider/login", { replace: true })}
                 data-tadreeb-motion="button"
-                className="ms-auto mt-5 block h-11 w-full sm:w-fit rounded-lg bg-[#103B9B] px-7 text-[13px] font-bold text-white transition hover:bg-[#0A2C78]"
+                className="ms-auto mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] sm:w-fit sm:min-w-[120px]"
               >
                 تسجيل الدخول
               </button>

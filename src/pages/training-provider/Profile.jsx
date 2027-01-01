@@ -29,6 +29,7 @@ import SpecialtyChips from "../../components/shared/SpecialtyChips";
 import FileDropZone from "../../components/shared/FileDropZone";
 import ImageCropModal from "../../components/shared/ImageCropModal";
 import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobile } from "../../utils/formValidation";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const inputStyle =
   "h-[47px] w-full rounded-lg border border-[#E0E7F2] bg-white px-4 text-[13px] outline-none focus:border-[#103B9B] focus:ring-2 focus:ring-[#103B9B]/10";
@@ -102,7 +103,7 @@ function Dialog({ children, onClose, width = "max-w-[720px]" }) {
         role="dialog"
         aria-modal="true"
         dir="rtl"
-        className={`${width} max-h-[94dvh] w-full overflow-y-auto rounded-xl bg-white p-6 text-right shadow-2xl sm:p-8`}
+        className={`${width} max-h-[94dvh] w-full overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 text-right shadow-2xl`}
       >
         {children}
       </div>
@@ -220,11 +221,12 @@ function EditModal({ profile, onClose, onSaved }) {
   };
   return (
     <Modal title="تعديل ملف الجهة" wide onClose={onClose}>
-      <span className="mb-4 flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
-        <Building2 size={24} />
-      </span>
-
-      <p className="mt-2 text-[13px] text-[#64748B]">ستظهر هذه البيانات للطلاب عند الاطلاع على فرص جهتكم.</p>
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
+          <Building2 size={22} />
+        </span>
+        <p className="m-0 text-[13px] leading-6 text-[#64748B]">ستظهر هذه البيانات للطلاب عند الاطلاع على فرص جهتكم.</p>
+      </div>
       <form onSubmit={submit} noValidate className="mt-6 space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="اسم الجهة" field="name" required value={draft.name} onChange={update} error={errors.name} />
@@ -427,12 +429,9 @@ function EditModal({ profile, onClose, onSaved }) {
 }
 function LogoutModal({ onClose, onConfirm }) {
   return (
-    <Dialog onClose={onClose} width="max-w-[520px]">
-      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFE5DA] text-[#B93813]">
-        <LockKeyhole size={25} />
-      </span>
-      <h2 className="text-[16px] font-bold">تسجيل الخروج</h2>
-      <p className="mt-3 text-[13px] leading-7 text-[#64748B]">هل تريد تسجيل الخروج من بوابة جهة التدريب؟</p>
+    <Dialog onClose={onClose} width="max-w-[480px]">
+      <DialogHeading icon={LockKeyhole} tone="bg-[#FFE5DA] text-[#B93813]" title="تسجيل الخروج" />
+      <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">هل تريد تسجيل الخروج من بوابة جهة التدريب؟</p>
       <ActionModalFooter onClose={onClose} onSubmit={onConfirm} action="تسجيل الخروج" danger />
     </Dialog>
   );

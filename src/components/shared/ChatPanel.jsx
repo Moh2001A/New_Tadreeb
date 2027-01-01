@@ -50,6 +50,7 @@ import { syncMessages } from "../../api/accountSync";
 import { toast } from "../../services/toast";
 import { useOneAtATime } from "../../utils/useOneAtATime";
 import { FileImage, FileLink, PersonPhoto } from "./StoredFile";
+import DialogHeading from "./DialogHeading";
 
 const REFRESH_MS = 8000;
 
@@ -920,18 +921,10 @@ export default function ChatPanel() {
             aria-modal="true"
             className="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
-              <h2 className="text-[16px] font-bold text-[#172033]">محادثة جديدة</h2>
-              <button
-                type="button"
-                onClick={() => setPicker(false)}
-                aria-label="إغلاق"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100"
-              >
-                <X size={18} />
-              </button>
+            <div className="border-b border-[#E2E8F0] px-5 py-4">
+              <DialogHeading title="محادثة جديدة" onClose={() => setPicker(false)} />
             </div>
-            <div className="p-4">
+            <div className="px-5 py-4">
               <label className="flex h-10 items-center gap-2 rounded-lg border border-[#E2E8F0] px-3">
                 <Search size={15} className="text-[#94A3B8]" />
                 <input

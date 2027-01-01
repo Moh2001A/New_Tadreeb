@@ -108,7 +108,7 @@ export default function MergeOrganizationDialog({ item, onClose }) {
           {error}
         </p>
       )}
-      <div className="mt-5 btn-row">
+      <div className="mt-6 btn-row">
         <button
           type="button"
           onClick={onClose}

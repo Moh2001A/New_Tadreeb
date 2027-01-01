@@ -3,9 +3,10 @@ import { getWorkshopEvents, refreshWorkshopEvents, WORKSHOPS_EVENT } from "../ad
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, CalendarDays, MapPin, Globe2, UserRound,
-  Star, X, UserPlus, ChevronDown, GraduationCap, Building2
+  Star, UserPlus, ChevronDown, GraduationCap, Building2
 } from "lucide-react";
 import AcademicFooter from "../../components/shared/AcademicFooter";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const dateLabel = (value) => new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(`${value}T12:00:00`));
 
@@ -269,11 +270,11 @@ export default function WorkshopsAnnouncements() {
       <AcademicFooter audience="provider" variant="public" />
 
       {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setSelected(null)}>
-        <div dir="rtl" role="dialog" aria-modal="true" aria-labelledby="event-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
-          <div className="mb-5 flex items-start justify-between gap-4"><div><span className="rounded-lg bg-blue-50 px-3 py-1 text-xs text-[#103B9B]">{selected.tag}</span><h2 id="event-title" className="mt-3 text-xl font-bold">{selected.title}</h2></div><button onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="إغلاق"><X size={20}/></button></div>
-          <p className="text-sm leading-8 text-[#64748B]">{selected.description}</p>
-          <div className="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm text-[#64748B]"><p className="flex items-center gap-2"><CalendarDays size={17}/>{dateLabel(selected.date)} - {selected.time}</p><p className="flex items-center gap-2"><MapPin size={17}/>{selected.location}</p><p className="flex items-center gap-2"><UserRound size={17}/>الفئة المستهدفة: {selected.audience}</p></div>
-          <div className="mt-6 flex justify-center sm:justify-end"><button onClick={() => setSelected(null)} className="rounded-xl bg-[#103B9B] px-5 py-2.5 text-sm font-bold text-white">إغلاق</button></div>
+        <div dir="rtl" role="dialog" aria-modal="true" aria-labelledby="event-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-[560px] rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6">
+          <DialogHeading id="event-title" title={selected.title} subtitle={selected.tag} onClose={() => setSelected(null)} />
+          <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">{selected.description}</p>
+          <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-[13px] text-[#64748B]"><p className="flex items-center gap-2"><CalendarDays size={17}/>{dateLabel(selected.date)} - {selected.time}</p><p className="flex items-center gap-2"><MapPin size={17}/>{selected.location}</p><p className="flex items-center gap-2"><UserRound size={17}/>الفئة المستهدفة: {selected.audience}</p></div>
+          <div className="mt-6 flex justify-center sm:justify-end"><button onClick={() => setSelected(null)} className="h-11 w-full rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white sm:w-fit sm:min-w-[120px]">إغلاق</button></div>
         </div>
       </div>}
     </div>

@@ -14,6 +14,7 @@ import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
 import AcademicFooter from "../../components/shared/AcademicFooter";
 import { ArrowLeft, Check, CheckCircle2, FileText, Info, X, AlertTriangle, Hourglass } from "lucide-react";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const ACCEPTED = ["accepted", "assigned", "in_training", "completed", "approved", "certified"];
 const REJECTED = ["rejected", "withdrawn"];
@@ -459,65 +460,48 @@ export default function Applications() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="withdraw-title"
-            className="w-full max-w-[480px] overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="w-full max-w-[480px] rounded-2xl bg-white p-5 sm:p-6 text-right shadow-2xl"
           >
-            <div className="px-6 pb-5 pt-6">
-              <div className="flex items-start gap-4">
-                <div className="tadreeb-withdraw-warning-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B7791F]">
-                  <AlertTriangle size={23} />
-                </div>
-                <div className="min-w-0 flex-1 text-right">
-                  <h2 id="withdraw-title" className="text-lg font-bold text-[#172033]">
-                    سحب الطلب؟
-                  </h2>
-                  <p className="mt-2 text-sm leading-7 text-[#64748B]">
-                    سيتم سحب طلبك لدى {withdrawTarget.organization || "جهة التدريب"}، وبعدها تستطيع{" "}
-                    {withdrawTarget.external
-                      ? tx("التقديم على فرصة أخرى أو إرسال اقتراح جديد.")
-                      : "التقديم على جهة أخرى."}
-                  </p>
-                </div>
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  aria-label="إغلاق"
-                  disabled={withdrawing}
-                  onClick={() => setWithdrawTarget(null)}
-                  className="rounded-lg p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50"
-                >
-                  <X size={19} />
-                </button>
-              </div>
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#F2DC85] bg-[#FEF3C7] p-3 text-sm text-[#996515]">
-                <Info size={18} className="shrink-0" /> لا يمكن التراجع عن هذا الإجراء بعد تأكيده.
-              </div>
-              {withdrawError && (
-                <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-[#B91C1C]">
-                  {withdrawError}
-                </p>
-              )}
+            <DialogHeading
+              icon={AlertTriangle}
+              tone="bg-[#FEF3C7] text-[#B7791F]"
+              id="withdraw-title"
+              title="سحب الطلب؟"
+              onClose={() => setWithdrawTarget(null)}
+              closeDisabled={withdrawing}
+            />
+            <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
+              سيتم سحب طلبك لدى {withdrawTarget.organization || "جهة التدريب"}، وبعدها تستطيع{" "}
+              {withdrawTarget.external ? tx("التقديم على فرصة أخرى أو إرسال اقتراح جديد.") : "التقديم على جهة أخرى."}
+            </p>
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#F2DC85] bg-[#FEF3C7] p-3 text-[13px] leading-6 text-[#996515]">
+              <Info size={18} className="shrink-0" /> لا يمكن التراجع عن هذا الإجراء بعد تأكيده.
             </div>
-            <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
-              <div className="btn-row">
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  disabled={withdrawing}
-                  onClick={() => setWithdrawTarget(null)}
-                  className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-xl border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] disabled:opacity-60 motion-reduce:transform-none"
-                >
-                  إلغاء
-                </button>
-                <button
-                  data-tadreeb-motion="button"
-                  type="button"
-                  disabled={withdrawing}
-                  onClick={confirmWithdraw}
-                  className="tadreeb-withdraw-confirm inline-flex min-h-11 w-auto min-w-[150px] flex-none shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-[#B91C1C] px-5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#991B1B] hover:shadow-[0_6px_16px_rgba(185,28,28,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
-                >
-                  {withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}
-                </button>
-              </div>
+            {withdrawError && (
+              <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-[#B91C1C]">
+                {withdrawError}
+              </p>
+            )}
+
+            <div className="btn-row mt-6">
+              <button
+                data-tadreeb-motion="button"
+                type="button"
+                disabled={withdrawing}
+                onClick={() => setWithdrawTarget(null)}
+                className="tadreeb-withdraw-cancel inline-flex min-h-11 items-center justify-center rounded-lg border border-[#103B9B] bg-white px-5 text-sm font-semibold text-[#103B9B] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] disabled:opacity-60 motion-reduce:transform-none"
+              >
+                إلغاء
+              </button>
+              <button
+                data-tadreeb-motion="button"
+                type="button"
+                disabled={withdrawing}
+                onClick={confirmWithdraw}
+                className="tadreeb-withdraw-confirm inline-flex min-h-11 w-auto min-w-[150px] flex-none shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#B91C1C] px-5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#991B1B] hover:shadow-[0_6px_16px_rgba(185,28,28,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
+              >
+                {withdrawing ? "جارٍ سحب الطلب..." : "نعم، اسحب الطلب"}
+              </button>
             </div>
           </section>
         </div>

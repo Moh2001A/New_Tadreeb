@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { X, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Sidebar from "../../components/training-provider/Sidebar";
 import Header from "../../components/training-provider/Header";
 import ProviderFooter from "../../components/training-provider/ProviderFooter";
+import DialogHeading from "../../components/shared/DialogHeading";
 export { default as SearchFilterBox } from "../../components/shared/SearchFilterBox";
 export const btn =
   "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#EEF3FF] hover:shadow-sm motion-safe:hover:-translate-y-px disabled:opacity-50 disabled:pointer-events-none";
@@ -120,20 +121,13 @@ export function Modal({ title, onClose, children, wide = false, drawer = false }
           "flex w-full flex-col bg-white shadow-2xl " +
           (drawer
             ? "h-full max-w-[560px] md:mr-[280px]"
-            : "max-h-[90dvh] rounded-xl " + (wide ? "max-w-[850px]" : "max-w-[500px]"))
+            : "max-h-[90dvh] overflow-hidden rounded-2xl " + (wide ? "max-w-[850px]" : "max-w-[500px]"))
         }
       >
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 p-5">
-          <h2 className="m-0 text-[18px] font-bold text-[#0A2C78]">{title}</h2>
-          <button
-            aria-label="إغلاق"
-            onClick={onClose}
-            className="rounded-lg bg-slate-50 p-2 text-[#103B9B] hover:bg-slate-100"
-          >
-            <X size={18} />
-          </button>
+        <header className="shrink-0 border-b border-slate-100 px-5 py-4 sm:px-6">
+          <DialogHeading title={title} onClose={onClose} />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
       </section>
     </div>,
     document.body,

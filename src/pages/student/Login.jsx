@@ -6,6 +6,7 @@ import { getUniversityStudentRecord } from "../../services/universityStudentServ
 import { HOME_BY_ROLE, login, logout } from "../../api/auth";
 import UnifiedAuthLayout from "../../components/auth/UnifiedAuthLayout";
 import { readText, removeKey, writeText } from "../../services/storage";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const REMEMBERED_ID_KEY = "tadreeb-student-remembered-id";
 
@@ -209,26 +210,21 @@ export default function Login() {
             aria-describedby="not-registered-description"
             className="w-full max-w-[480px] rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6"
           >
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309]">
-                <LockKeyhole size={23} />
-              </div>
-              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <h2 id="not-registered-title" className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
-                  غير مسجّل في مساق التدريب
-                </h2>
-
-                <p id="not-registered-description" className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
-                  موقع التدريب الميداني متاح فقط للمسجلين في مساق التدريب في بوابتك الجامعية.{" "}
-                </p>
-              </div>
-            </div>
+            <DialogHeading
+              icon={LockKeyhole}
+              tone="bg-[#FEF3C7] text-[#B45309]"
+              id="not-registered-title"
+              title="غير مسجّل في مساق التدريب"
+            />
+            <p id="not-registered-description" className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
+              موقع التدريب الميداني متاح فقط للمسجلين في مساق التدريب في بوابتك الجامعية.
+            </p>
 
             <button
               data-tadreeb-motion="button"
               type="button"
               onClick={returnToUniversity}
-              className="ms-auto mt-5 flex h-11 w-full sm:w-fit items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] focus:outline-none focus:ring-4 focus:ring-[#103B9B]/20"
+              className="ms-auto mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] sm:w-fit sm:min-w-[120px]"
             >
               العودة لبوابة الجامعة
               <ArrowLeft size={17} />

@@ -513,6 +513,18 @@ main:has(footer) footer {
   text-align: center;
   white-space: nowrap;
 }
+/* In a dialog every button has one size, whatever the dialog is. */
+:is([role="dialog"], [role="alertdialog"]) .btn-row > :is(button, a) {
+  height: auto;
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+@media (min-width: 640px) {
+  :is([role="dialog"], [role="alertdialog"]) .btn-row > :is(button, a) {
+    min-width: 120px;
+  }
+}
 /* Always two to a row, for narrow side panels. */
 .btn-row.btn-grid-always {
   grid-auto-flow: row;

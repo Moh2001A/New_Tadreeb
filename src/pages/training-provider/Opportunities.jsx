@@ -755,7 +755,7 @@ function DemoOpportunities({ kind }) {
                   </label>
                 ))}
               </div>
-              <div className="mt-5 btn-row btn-grid">
+              <div className="mt-6 btn-row btn-grid">
                 <button className={btn} onClick={close}>
                   إلغاء
                 </button>
@@ -783,7 +783,7 @@ function DemoOpportunities({ kind }) {
           ) : modal === "detail" || modal === "preview" ? (
             <>
               {details}
-              <div className="btn-row mt-5">
+              <div className="btn-row mt-6">
                 {modal === "preview" ? (
                   <>
                     <button className={btn} onClick={() => M("edit")}>
@@ -918,7 +918,7 @@ function DemoOpportunities({ kind }) {
                   ? tx("هل تريد حذف الفرصة؟ لا يمكن التراجع عن الحذف.")
                   : tx("ستصبح الفرصة متاحة للطلاب للتقديم عليها.")}
               </p>
-              <div className="mt-5 btn-row">
+              <div className="mt-6 btn-row">
                 <button className={btn} onClick={() => M(modal === "delete" ? "detail" : "edit")}>
                   إلغاء
                 </button>

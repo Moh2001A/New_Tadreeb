@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, Download, Headset, Mail, MapPin, Phone, X } from "lucide-react";
+import { BookOpen, Download, Headset, Mail, MapPin, Phone } from "lucide-react";
+import DialogHeading from "./DialogHeading";
 
 // TODO (Backend/University): Replace with approved contacts and role-specific official guides.
 const CONTACT = {
@@ -58,27 +59,19 @@ export default function AcademicFooter({ audience = "student", compact = false, 
             role="dialog"
             aria-modal="true"
             aria-labelledby="academic-footer-dialog-title"
-            className="relative max-h-[calc(100dvh-32px)] w-full max-w-[520px] overflow-y-auto rounded-xl bg-white p-7 text-right font-['Cairo'] text-[#172033] shadow-2xl sm:p-9"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-[520px] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 text-right font-['Cairo'] text-[#172033] shadow-2xl"
           >
-            <button
-              type="button"
-              aria-label="إغلاق النافذة"
-              onClick={() => setActive(null)}
-              className="absolute left-4 top-4 rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
-            >
-              <X size={18} />
-            </button>
-            <span className="mb-5 flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[#E7EDF8] text-[#103B9B]">
-              {active === "guide" ? <BookOpen size={27} strokeWidth={1.8} /> : <Headset size={27} strokeWidth={1.8} />}
-            </span>
+            <DialogHeading
+              icon={active === "guide" ? BookOpen : Headset}
+              id="academic-footer-dialog-title"
+              title={active === "guide" ? guide.title : "الدعم الفني والأكاديمي"}
+              onClose={() => setActive(null)}
+            />
 
             {active === "guide" ? (
               <>
-                <h2 id="academic-footer-dialog-title" className="text-[20px] font-bold">
-                  {guide.title}
-                </h2>
-                <p className="mt-3 text-[14px] leading-8 text-[#64748B]">{guide.description}</p>
-                <div className="mt-7 btn-row">
+                <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">{guide.description}</p>
+                <div className="mt-6 btn-row">
                   <button
                     type="button"
                     onClick={() => setActive(null)}
@@ -100,13 +93,10 @@ export default function AcademicFooter({ audience = "student", compact = false, 
               </>
             ) : (
               <>
-                <h2 id="academic-footer-dialog-title" className="text-[20px] font-bold">
-                  الدعم الفني والأكاديمي
-                </h2>
-                <p className="mt-3 text-[14px] leading-8 text-[#64748B]">
+                <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
                   لأي استفسار تواصل مع مكتب التدريب الميداني في الكلية.
                 </p>
-                <dl className="mt-5 space-y-4 text-[13px]">
+                <dl className="mt-4 space-y-4 text-[13px]">
                   <div>
                     <dt className="text-[#64748B]">البريد الإلكتروني</dt>
                     <dd dir="ltr" className="mt-1 text-right font-semibold">
@@ -124,7 +114,7 @@ export default function AcademicFooter({ audience = "student", compact = false, 
                     <dd className="mt-1 font-semibold">{CONTACT.hours}</dd>
                   </div>
                 </dl>
-                <div className="mt-7 flex justify-center sm:justify-end">
+                <div className="mt-6 flex justify-center sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setActive(null)}

@@ -34,6 +34,7 @@ import { knownOrganizations } from "../../services/suggestedOrganizations";
 import OrganizationNameInput from "../../components/student/OrganizationNameInput";
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const TYPE_FILTERS = ["الكل", "حضوري", "عن بعد"];
 // An opportunity whose seats are all taken stays in the list as a closed one.
@@ -224,35 +225,32 @@ function ProposalModal({ onClose, organization }) {
     >
       <section
         dir="rtl"
+        role="dialog"
+        aria-modal="true"
         className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-2xl bg-white shadow-2xl ${noticeOnly ? "max-w-[520px]" : "max-w-[760px]"}`}
       >
         {sentRequest ? (
           <div className="p-5 text-right sm:p-6">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
-                <CheckCircle2 size={25} />
-              </div>
-              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <h2 className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
-                  {tx("تم إرسال طلب اعتماد فرصة التدريب")}
-                </h2>
-                <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
-                  وصل طلبك إلى الإدارة للمراجعة.{" "}
-                  {activeKind() === "workshop" ? "لا تعتبر الورشة معتمدة" : "لا يعتبر التدريب معتمداً"} إلا بعد صدور قرار
-                  الإدارة.{" "}
-                </p>
-              </div>
-            </div>{" "}
-            <div className="mt-5 rounded-lg bg-[#F8FAFC] p-4 text-right text-[12px]">
-              <div className="flex justify-between gap-3 py-2">
+            <DialogHeading
+              icon={CheckCircle2}
+              tone="bg-[#DDF8EC] text-[#07845B]"
+              title={tx("تم إرسال طلب اعتماد فرصة التدريب")}
+            />
+            <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
+              وصل طلبك إلى الإدارة للمراجعة.{" "}
+              {activeKind() === "workshop" ? "لا تعتبر الورشة معتمدة" : "لا يعتبر التدريب معتمداً"} إلا بعد صدور قرار
+              الإدارة.
+            </p>
+            <div className="mt-4 rounded-lg bg-[#F8FAFC] px-4 py-2 text-right text-[12px]">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-[#64748B]">رقم الطلب</span>
                 <strong dir="ltr">{sentRequest.id}</strong>
               </div>
-              <div className="flex justify-between gap-3 py-2">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-[#64748B]">جهة التدريب</span>
                 <strong>{sentRequest.organizationName}</strong>
               </div>
-              <div className="flex justify-between gap-3 py-2">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-[#64748B]">الحالة</span>
                 <span className="rounded-lg bg-[#FFF2C7] px-2 py-1 text-[11px] font-semibold text-[#9A6500]">
                   جديد - بانتظار المراجعة
@@ -262,64 +260,49 @@ function ProposalModal({ onClose, organization }) {
             <button
               type="button"
               onClick={() => onClose(true)}
-              className="ms-auto mt-5 flex h-[44px] w-full sm:w-fit items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)]"
+              className="ms-auto mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] sm:w-fit sm:min-w-[120px]"
             >
               {tx("العودة إلى فرص التدريب")} <ArrowLeft size={16} />
             </button>
           </div>
         ) : noticeOnly ? (
           <div className="p-5 text-right sm:p-6">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-[#103B9B]">
-                <FileText size={24} />
-              </div>
-              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <h2 className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
-                  {activeKind() === "workshop" ? "لديك اقتراح ورشة قائم" : "لديك طلب تدريب خارجي قائم"}
-                </h2>
-                <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
-                  {" "}
-                  طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}
-                  .{" "}
-                </p>
-              </div>
-            </div>
+            <DialogHeading
+              icon={FileText}
+              tone="bg-[#EEF3FF] text-[#103B9B]"
+              title={activeKind() === "workshop" ? "لديك اقتراح ورشة قائم" : "لديك طلب تدريب خارجي قائم"}
+            />
+            <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
+              {" "}
+              طلبك لدى {existingRequest.organizationName} حالته: {existingRequest.statusLabel || "قيد المراجعة"}.{" "}
+            </p>
             <button
               type="button"
               onClick={onClose}
-              className="ms-auto mt-5 block h-[43px] w-full sm:w-fit rounded-lg bg-[#103B9B] px-7 text-[12px] font-semibold text-white"
+              className="ms-auto mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] sm:w-fit sm:min-w-[120px]"
             >
               إغلاق
             </button>
           </div>
         ) : (
           <>
-            <header className="flex items-start justify-between gap-4 border-b border-[#EDF0F5] px-5 py-5 sm:px-8">
-              <div>
-                <h2 className="text-[20px] font-bold text-[#202B3C]">
-                  {editing ? tx("تعديل طلب اعتماد الفرصة الخارجية") : tx("طلب اعتماد فرصة تدريب خارجية")}
-                </h2>
-                {editing?.adminNote && (
-                  <p className="mt-2 rounded-lg bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">
-                    ملاحظة المشرف: {editing.adminNote}
-                  </p>
-                )}
-                <p className="mt-2 text-[11px] leading-6 text-[#7A8493]">
-                  إذا اتفقت مع جهة تدريب خارجية، أرسل {activeKind() === "workshop" ? "بيانات الورشة" : "بيانات التدريب"}{" "}
-                  لمراجعتها من قبل الإدارة.
+            <header className="border-b border-[#EDF0F5] px-5 py-4 sm:px-6">
+              <DialogHeading
+                title={editing ? tx("تعديل طلب اعتماد الفرصة الخارجية") : tx("طلب اعتماد فرصة تدريب خارجية")}
+                onClose={onClose}
+              />
+              {editing?.adminNote && (
+                <p className="m-0 mt-3 rounded-lg bg-[#FFF7ED] px-3 py-2 text-[12px] leading-6 text-[#B45309]">
+                  ملاحظة المشرف: {editing.adminNote}
                 </p>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="إغلاق"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"
-              >
-                <X size={18} />
-              </button>
+              )}
+              <p className="m-0 mt-3 text-[12px] leading-6 text-[#64748B]">
+                إذا اتفقت مع جهة تدريب خارجية، أرسل {activeKind() === "workshop" ? "بيانات الورشة" : "بيانات التدريب"}{" "}
+                لمراجعتها من قبل الإدارة.
+              </p>
             </header>
 
-            <form onSubmit={submit} className="space-y-5 px-5 py-6 sm:px-8">
+            <form onSubmit={submit} className="space-y-5 p-5 sm:p-6">
               <div className="rounded-lg bg-[#F8FAFC] p-3 text-[11px] leading-6 text-[#475569]">
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
                   <span>

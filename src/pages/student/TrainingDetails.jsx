@@ -7,10 +7,11 @@ import AcademicFooter from "../../components/shared/AcademicFooter";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { ArrowRight, CalendarDays, CheckCircle2, Clock3, MapPin, Send, XCircle, Info, X } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, MapPin, Send, XCircle, Info } from "lucide-react";
 
 import Header from "../../components/student/Header";
 import Sidebar from "../../components/student/Sidebar";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 export default function TrainingDetails() {
   const navigate = useNavigate();
@@ -438,25 +439,19 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
     >
       <section
         dir="rtl"
-        className="relative max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-8 lg:p-10"
+        role="dialog"
+        aria-modal="true"
+        aria-label="تأكيد التقديم"
+        className="max-h-[92dvh] w-full max-w-[860px] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 shadow-2xl"
       >
-        <button
-          data-tadreeb-motion="button"
-          type="button"
-          onClick={onClose}
-          aria-label="إغلاق"
-          className="absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B] hover:bg-[#E7ECF3]"
-        >
-          <X size={18} />
-        </button>
-        <h2 className="m-0 text-[20px] font-bold text-[#202B3C] sm:text-[24px]">تأكيد التقديم</h2>
+        <DialogHeading title="تأكيد التقديم" onClose={onClose} />
         <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#EEF2FF] px-4 py-3 text-[12px] text-[#244A9B]">
           <Info size={17} className="shrink-0" />
           يمكنك التقديم على جهة تدريب واحدة فقط لكل مساق.
         </div>
-        <section className="mt-5 rounded-2xl border border-[#E1E6ED] p-5 sm:p-7">
-          <h3 className="m-0 text-[18px] font-bold text-[#202B3C] sm:text-[20px]">{opportunity?.title}</h3>
-          <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-5 rounded-xl border border-[#E1E6ED] p-4 sm:p-5">
+          <h3 className="m-0 text-[16px] font-bold text-[#172033]">{opportunity?.title}</h3>
+          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <ConfirmField label="الاسم الرباعي" value={student.studentName} />
             <ConfirmField label="رقم الطالب" value={student.studentNumber} />
             <ConfirmField label="التخصص" value={student.studentMajor} />
@@ -470,7 +465,7 @@ function ApplicationConfirmationModal({ opportunity, student, submitting, error,
             {error}
           </p>
         )}
-        <div className="mt-5 border-t border-[#D8DEE8] pt-5">
+        <div className="mt-6">
           <div className="btn-row">
             <button
               data-tadreeb-motion="button"
@@ -502,7 +497,7 @@ function ConfirmField({ label, value }) {
   return (
     <div className="min-w-0">
       <p className="m-0 text-[11px] text-[#94A3B8]">{label}</p>
-      <p className="m-0 mt-2 break-words text-[14px] font-bold text-[#172033]">{value || "—"}</p>
+      <p className="m-0 mt-1 break-words text-[13px] font-bold text-[#172033]">{value || "—"}</p>
     </div>
   );
 }
@@ -515,32 +510,25 @@ function ApplicationSuccessModal({ opportunity, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="application-success-title"
-        className="w-full max-w-[480px] overflow-hidden rounded-2xl bg-white text-right shadow-2xl"
+        className="w-full max-w-[480px] rounded-2xl bg-white p-5 sm:p-6 text-right shadow-2xl"
       >
-        <div className="flex items-start gap-4 px-5 py-6 sm:px-6">
-          <div className="tadreeb-success-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DDF8EC] text-[#07845B]">
-            <CheckCircle2 size={25} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-            <h2 id="application-success-title" className="m-0 text-[18px] font-bold leading-7 text-[#172033]">
-              {" "}
-              تم إرسال طلبك
-            </h2>
-            <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
-              وصل طلبك إلى {opportunity?.organizationName || "جهة التدريب"}، وسيصلك إشعار عند صدور القرار.{" "}
-            </p>
-          </div>
-        </div>
-        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:px-6">
-          <button
-            data-tadreeb-motion="button"
-            type="button"
-            onClick={onClose}
-            className="ms-auto flex min-h-11 w-full sm:w-fit items-center justify-center rounded-lg bg-[#103B9B] px-6 text-[13px] font-bold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[#103B9B] hover:shadow-[0_6px_16px_rgba(9,55,154,0.28)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103B9B] motion-reduce:transform-none motion-reduce:transition-none"
-          >
-            متابعة حالة الطلب
-          </button>
-        </div>
+        <DialogHeading
+          icon={CheckCircle2}
+          tone="tadreeb-success-badge bg-[#DDF8EC] text-[#07845B]"
+          id="application-success-title"
+          title="تم إرسال طلبك"
+        />
+        <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B]">
+          وصل طلبك إلى {opportunity?.organizationName || "جهة التدريب"}، وسيصلك إشعار عند صدور القرار.
+        </p>
+        <button
+          data-tadreeb-motion="button"
+          type="button"
+          onClick={onClose}
+          className="ms-auto mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] sm:w-fit sm:min-w-[120px]"
+        >
+          متابعة حالة الطلب
+        </button>
       </section>
     </div>
   );

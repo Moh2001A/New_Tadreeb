@@ -494,7 +494,7 @@ function DemoRequests() {
             لن يظهر الطالب عندكم بعد التأكيد، ويعود مقعده متاحاً، ويصل السبب إلى الطالب والمشرف الأكاديمي.
           </p>
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-          <div className="mt-5 btn-row">
+          <div className="mt-6 btn-row">
             <button className={btn} onClick={() => M("student")}>
               رجوع
             </button>
@@ -558,7 +558,7 @@ function DemoRequests() {
             </>
           )}
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-          <div className="mt-5 btn-row">
+          <div className="mt-6 btn-row">
             <button className={btn} onClick={() => M("student")}>
               إلغاء
             </button>

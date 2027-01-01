@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Eye, Info as InfoIcon, Plus, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, Info as InfoIcon, Plus } from "lucide-react";
 import { Page, SearchBox, Badge, Info, btn, btnSm, primary, danger, control, panel } from "./ProviderPageUI";
 import {
   currentTrainees,
@@ -14,6 +14,7 @@ import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobil
 import { createPortal } from "react-dom";
 import MobileRows from "../../components/shared/MobileRows";
 import { useOneAtATime } from "../../utils/useOneAtATime";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 const blank = { name: "", title: "", department: "", email: "", phone: "", capacity: 100 };
 
@@ -42,18 +43,12 @@ function Overlay({ title, subtitle, drawer = false, width = "720px", close, chil
         aria-label={title}
         style={{ maxWidth: width }}
         className={
-          "flex w-full flex-col bg-white p-6 shadow-xl motion-safe:transition " +
+          "flex w-full flex-col bg-white p-5 sm:p-6 shadow-xl motion-safe:transition " +
           (drawer ? "h-full" : "max-h-[92dvh] rounded-2xl")
         }
       >
-        <header className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-[20px] font-bold text-[#103B9B]">{title}</h2>
-            {subtitle && <p className="mt-2 text-[13px] text-slate-500">{subtitle}</p>}
-          </div>
-          <button aria-label="إغلاق" onClick={close} className="rounded-lg p-2 text-[#103B9B] hover:bg-slate-100">
-            <X size={18} />
-          </button>
+        <header className="mb-5">
+          <DialogHeading title={title} subtitle={subtitle} onClose={close} />
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       </section>
@@ -304,11 +299,11 @@ export default function Supervisors() {
               {err}
             </p>
           ) : (
-            <p className="text-[13px] leading-6 text-slate-600">
+            <p className="text-[13px] leading-7 text-[#64748B]">
               هل تريد حذف المشرف <strong>{selected.name}</strong>؟ لا يمكن التراجع عن الحذف.
             </p>
           )}
-          <div className="mt-5 btn-row">
+          <div className="mt-6 btn-row">
             <button
               className={btn}
               onClick={() => {
@@ -413,7 +408,7 @@ export default function Supervisors() {
                 {err}
               </p>
             )}
-            <div className="mt-5 btn-row">
+            <div className="mt-6 btn-row">
               <button className={btn} type="button" onClick={close}>
                 إلغاء
               </button>

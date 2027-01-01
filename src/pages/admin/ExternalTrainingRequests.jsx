@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { FileLink } from "../../components/shared/StoredFile";
 import { useOneAtATime } from "../../utils/useOneAtATime";
-import { FileText, Eye, CheckCircle2, XCircle, Clock3, Download, X } from "lucide-react";
+import { FileText, Eye, CheckCircle2, XCircle, Clock3, Download } from "lucide-react";
 import {
   courseOfRequest,
   getExternalTrainingRequests,
@@ -14,6 +14,7 @@ import { formOwner } from "../../services/studentCourses";
 import { getCoursePlan } from "../student/trainingCoursePlan";
 import { evaluationPassed, getStudentForms, localDate, localToday } from "../../services/trainingEvaluation";
 import SearchFilterBox from "../../components/shared/SearchFilterBox";
+import DialogHeading from "../../components/shared/DialogHeading";
 
 function trainingPhase(item) {
   if (item.status !== "approved") return "";
@@ -231,24 +232,18 @@ export default function ExternalTrainingRequests() {
         >
           <section
             dir="rtl"
+            role="dialog"
+            aria-modal="true"
             className="max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-2xl bg-white shadow-2xl"
           >
-            <header className="sticky top-0 flex items-center justify-between border-b border-[#E8EDF4] bg-white px-5 py-4">
-              <div>
-                <h2 className="text-[18px] font-bold text-[#172033]">
-                  {selected.kind === "workshop" ? "مراجعة طلب اعتماد ورشة" : "مراجعة طلب اعتماد فرصة خارجية"}
-                </h2>
-                <p className="mt-1 text-[11px] text-[#94A3B8]">{selected.id}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F1F4F8] text-[#64748B]"
-              >
-                <X size={18} />
-              </button>
+            <header className="sticky top-0 z-10 border-b border-[#E8EDF4] bg-white px-5 py-4 sm:px-6">
+              <DialogHeading
+                title={selected.kind === "workshop" ? "مراجعة طلب اعتماد ورشة" : "مراجعة طلب اعتماد فرصة خارجية"}
+                subtitle={selected.id}
+                onClose={() => setSelected(null)}
+              />
             </header>
-            <div className="space-y-5 p-5">
+            <div className="space-y-5 p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-4 rounded-lg bg-[#F8FAFC] p-4 sm:grid-cols-2">
                 {[
                   ["اسم الطالب", selected.studentName],
@@ -496,32 +491,26 @@ export default function ExternalTrainingRequests() {
                 aria-modal="true"
                 className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6"
               >
-                <div className="flex items-start gap-4">
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${info.tone}`}>
-                    <Icon size={24} />
-                  </span>
-                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <h2 className="m-0 text-[18px] font-bold leading-7 text-[#172033]">{info.title}</h2>
-                    <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
-                      {done.student} — {done.organization}
-                    </p>
-                    <p className="m-0 mt-1 text-[12px] leading-6 text-[#64748B]">{info.text}</p>
-                  </div>
-                </div>
+                <DialogHeading icon={Icon} tone={info.tone} title={info.title} />
+                <p className="m-0 mt-4 text-[13px] leading-7 text-[#64748B] [overflow-wrap:anywhere]">
+                  <b className="font-semibold text-[#172033]">
+                    {done.student} — {done.organization}
+                  </b>
+                  <br />
+                  {info.text}
+                </p>
                 {done.note && (
                   <p className="m-0 mt-4 rounded-lg bg-[#F8FAFC] p-3 text-[12px] leading-6 text-[#334155] [overflow-wrap:anywhere]">
                     ملاحظتك: {done.note}
                   </p>
                 )}
-                <div className="mt-5 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setDone(null)}
-                    className="h-[42px] w-full rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white hover:bg-[#0A2C78] sm:w-[120px]"
-                  >
-                    تم
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setDone(null)}
+                  className="ms-auto mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78] sm:w-fit sm:min-w-[120px]"
+                >
+                  تم
+                </button>
               </section>
             </div>
           );
