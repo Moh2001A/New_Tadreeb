@@ -222,20 +222,14 @@ export default function Applications() {
                     </span>
                   }
                 >
-                  {["needs_changes", "rejected"].includes(external.status) && (
+                  {external.status === "rejected" && (
                     <div className="btn-row">
                       <button
                         type="button"
-                        onClick={() =>
-                          navigate(
-                            external.status === "needs_changes"
-                              ? `${browsePath()}?propose=edit`
-                              : `${browsePath()}?propose=new`,
-                          )
-                        }
+                        onClick={() => navigate(`${browsePath()}?propose=new`)}
                         className="inline-flex min-h-10 items-center rounded-lg border border-[#103B9B] bg-white px-4 py-2 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
                       >
-                        {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : tx("اقتراح فرصة أخرى")}
+                        {tx("اقتراح فرصة أخرى")}
                       </button>
                     </div>
                   )}
@@ -280,12 +274,23 @@ export default function Applications() {
                   </p>
                 )}
                 {!["approved", "rejected"].includes(external.status) && (
-                  <div className="mt-5 flex justify-end border-t border-[#E2E8F0] pt-4">
-                    <WithdrawButton
-                      onClick={() =>
-                        askWithdraw({ id: external.id, organization: external.organizationName, external: true })
-                      }
-                    />
+                  <div className="mt-5 border-t border-[#E2E8F0] pt-4">
+                    <div className="btn-row">
+                      <WithdrawButton
+                        onClick={() =>
+                          askWithdraw({ id: external.id, organization: external.organizationName, external: true })
+                        }
+                      />
+                      {external.status === "needs_changes" && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`${browsePath()}?propose=edit`)}
+                          className="inline-flex min-h-10 items-center rounded-lg bg-[#103B9B] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#0A2C78]"
+                        >
+                          تعديل وإعادة إرسال الاقتراح
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
               </section>
