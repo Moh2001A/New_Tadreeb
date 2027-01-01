@@ -525,11 +525,15 @@ main:has(footer) footer {
     min-width: 120px;
   }
 }
-/* The first button (cancel) is only as wide as its word; the main one keeps its size. */
+/* One button (cancel, withdraw) is only as wide as its word; the main one keeps its size. */
 .btn-row.btn-small-first {
   grid-template-columns: auto minmax(0, 1fr);
 }
-:is([role="dialog"], [role="alertdialog"]) .btn-row.btn-small-first > :first-child {
+.btn-row.btn-small-last {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.btn-row.btn-small-first > :first-child,
+.btn-row.btn-small-last > :last-child {
   min-width: 0;
   padding-inline: 16px;
 }

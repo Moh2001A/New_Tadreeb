@@ -275,12 +275,7 @@ export default function Applications() {
                 )}
                 {!["approved", "rejected"].includes(external.status) && (
                   <div className="mt-5 border-t border-[#E2E8F0] pt-4">
-                    <div className="btn-row">
-                      <WithdrawButton
-                        onClick={() =>
-                          askWithdraw({ id: external.id, organization: external.organizationName, external: true })
-                        }
-                      />
+                    <div className={`btn-row ${external.status === "needs_changes" ? "btn-small-last" : ""}`}>
                       {external.status === "needs_changes" && (
                         <button
                           type="button"
@@ -290,6 +285,11 @@ export default function Applications() {
                           تعديل وإعادة إرسال الاقتراح
                         </button>
                       )}
+                      <WithdrawButton
+                        onClick={() =>
+                          askWithdraw({ id: external.id, organization: external.organizationName, external: true })
+                        }
+                      />
                     </div>
                   </div>
                 )}
