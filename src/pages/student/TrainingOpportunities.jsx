@@ -332,7 +332,7 @@ function ProposalModal({ onClose, organization }) {
                     required
                     value={form.organizationType}
                     onChange={(e) => setForm({ ...form, organizationType: e.target.value })}
-                    className="select-arrow mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
+                    className="mt-2 h-[44px] w-full rounded-lg border border-[#DCE3EC] bg-white px-4 text-[12px] font-normal outline-none focus:border-[#103B9B]"
                   >
                     {PROPOSAL_ORGANIZATION_TYPES.map((type) => (
                       <option key={type} value={type}>
