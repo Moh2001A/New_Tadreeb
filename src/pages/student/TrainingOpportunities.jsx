@@ -77,6 +77,20 @@ function splitOrganizationType(value) {
     : { organizationType: "أخرى", organizationTypeOther: type };
 }
 
+// What the supervisor reads of a proposal, without spaces: typing a space or retyping the same text changes nothing.
+const proposalText = (form) =>
+  [
+    form.organizationName,
+    form.organizationType === "أخرى" ? form.organizationTypeOther : form.organizationType,
+    form.department,
+    form.location,
+    form.contactPerson,
+    form.contactPhone,
+    form.notes,
+  ]
+    .map((value) => String(value || "").replace(/\s+/g, ""))
+    .join("\n");
+
 function ProposalModal({ onClose, organization }) {
   const user = getCurrentUser() || {};
   const studentId = String(user.university_id || user.username || user.student_id || user.studentId || "");
@@ -109,6 +123,9 @@ function ProposalModal({ onClose, organization }) {
           notes: "",
         },
   );
+  // A proposal returned for a change is sent again only after something in it changed.
+  const [returnedText] = useState(() => (editing ? proposalText(form) : null));
+  const unchanged = returnedText !== null && proposalText(form) === returnedText;
   const [studentInfo, setStudentInfo] = useState({
     studentName: user.full_name || user.fullName || user.name || "",
     studentId,
@@ -152,6 +169,7 @@ function ProposalModal({ onClose, organization }) {
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+    if (unchanged) return;
     if (!studentId) {
       setError("تعذر تحديد الرقم الجامعي للطالب. يرجى تسجيل الدخول مجدداً.");
       return;
@@ -421,10 +439,16 @@ function ProposalModal({ onClose, organization }) {
                 </p>
               )}
               <footer className="border-t border-[#EDF0F5] pt-5">
+                {unchanged && (
+                  <p id="proposal-unchanged" className="mb-3 text-[12px] leading-6 text-[#B45309]">
+                    يُفتح زر الإرسال بعد تعديل البيانات المطلوبة في ملاحظة المشرف.
+                  </p>
+                )}
                 <div className="btn-row">
                   <button
                     type="submit"
-                    disabled={saving}
+                    disabled={saving || unchanged}
+                    aria-describedby={unchanged ? "proposal-unchanged" : undefined}
                     className="inline-flex h-[44px] items-center gap-2 rounded-lg bg-[#103B9B] px-6 text-[12px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#0A2C78] hover:shadow-[0_6px_16px_rgba(9,55,154,.22)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Send size={15} />{" "}
