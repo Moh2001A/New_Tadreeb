@@ -525,6 +525,22 @@ main:has(footer) footer {
     min-width: 120px;
   }
 }
+/* The first button (cancel) is only as wide as its word; the main one keeps its size. */
+.btn-row.btn-small-first {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+:is([role="dialog"], [role="alertdialog"]) .btn-row.btn-small-first > :first-child {
+  min-width: 0;
+  padding-inline: 16px;
+}
+/* A list box whose arrow stands inside it, as far from the edge as the text is from the other. */
+select.select-arrow {
+  appearance: none;
+  padding-left: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: left 16px center;
+  background-repeat: no-repeat;
+}
 /* Always two to a row, for narrow side panels. */
 .btn-row.btn-grid-always {
   grid-auto-flow: row;

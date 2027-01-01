@@ -83,7 +83,7 @@ function Progress({ status }) {
   );
 }
 
-/** The top of a request card: the title with its status, and the actions on the left (below them on phones). */
+/** The top of a request card: the title with its status, and what leads onward on the left (below them on phones). Withdrawing is at the bottom. */
 function CardTop({ title, badge, children }) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-[#E2E8F0] pb-4">
@@ -102,7 +102,7 @@ function WithdrawButton({ onClick }) {
       data-tadreeb-motion="button"
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#B91C1C] bg-white px-4 py-2 text-[13px] font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
+      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#B91C1C] max-sm:w-full bg-white px-4 py-2 text-[13px] font-semibold text-[#B91C1C] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--color-brand-faint,#EFF4FF)] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] motion-reduce:transform-none"
     >
       سحب الطلب
     </button>
@@ -222,30 +222,21 @@ export default function Applications() {
                     </span>
                   }
                 >
-                  {external.status !== "approved" && (
+                  {["needs_changes", "rejected"].includes(external.status) && (
                     <div className="btn-row">
-                      {["needs_changes", "rejected"].includes(external.status) && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(
-                              external.status === "needs_changes"
-                                ? `${browsePath()}?propose=edit`
-                                : `${browsePath()}?propose=new`,
-                            )
-                          }
-                          className="inline-flex min-h-10 items-center rounded-lg border border-[#103B9B] bg-white px-4 py-2 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
-                        >
-                          {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : tx("اقتراح فرصة أخرى")}
-                        </button>
-                      )}
-                      {external.status !== "rejected" && (
-                        <WithdrawButton
-                          onClick={() =>
-                            askWithdraw({ id: external.id, organization: external.organizationName, external: true })
-                          }
-                        />
-                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            external.status === "needs_changes"
+                              ? `${browsePath()}?propose=edit`
+                              : `${browsePath()}?propose=new`,
+                          )
+                        }
+                        className="inline-flex min-h-10 items-center rounded-lg border border-[#103B9B] bg-white px-4 py-2 text-[13px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                      >
+                        {external.status === "needs_changes" ? "تعديل وإعادة إرسال الاقتراح" : tx("اقتراح فرصة أخرى")}
+                      </button>
                     </div>
                   )}
                 </CardTop>
@@ -287,6 +278,15 @@ export default function Applications() {
                   <p className="mt-4 text-sm text-[#64748B]">
                     {tx("لا يمكنك التقديم على فرص أخرى أثناء مراجعة اقتراحك.")}
                   </p>
+                )}
+                {!["approved", "rejected"].includes(external.status) && (
+                  <div className="mt-5 flex justify-end border-t border-[#E2E8F0] pt-4">
+                    <WithdrawButton
+                      onClick={() =>
+                        askWithdraw({ id: external.id, organization: external.organizationName, external: true })
+                      }
+                    />
+                  </div>
                 )}
               </section>
             )}
@@ -380,11 +380,6 @@ export default function Applications() {
                         {tx("استعراض فرص أخرى")} <ArrowLeft size={16} />
                       </button>
                     )}
-                    {canWithdraw && (
-                      <WithdrawButton
-                        onClick={() => askWithdraw({ id: application.id, organization: application.organizationName })}
-                      />
-                    )}
                   </div>
                 </CardTop>
 
@@ -441,6 +436,13 @@ export default function Applications() {
                   <Detail label={tx("بداية التدريب")} value={startDate ? formatDate(startDate) : "تُحدد عند القبول"} />
                   <Detail label="الموقع" value={application.location || "غير محدد"} />
                 </div>
+                {canWithdraw && (
+                  <div className="mt-5 flex justify-end border-t border-[#E2E8F0] pt-4">
+                    <WithdrawButton
+                      onClick={() => askWithdraw({ id: application.id, organization: application.organizationName })}
+                    />
+                  </div>
+                )}
               </section>
             )}
             <AcademicFooter audience="student" />

@@ -71,7 +71,7 @@ export default function WithdrawTraining({ training, onDone, className = "" }) {
                 </p>
               )}
 
-              <div className="btn-row mt-6">
+              <div className="btn-row btn-small-first mt-6">
                 <button
                   type="button"
                   disabled={saving}

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { FileLink } from "../../components/shared/StoredFile";
 import { useOneAtATime } from "../../utils/useOneAtATime";
-import { FileText, Eye, CheckCircle2, XCircle, Clock3, Download } from "lucide-react";
+import { FileText, Eye, CheckCircle2, XCircle, Clock3, Download, RotateCcw } from "lucide-react";
 import {
   courseOfRequest,
   getExternalTrainingRequests,
@@ -412,18 +412,10 @@ export default function ExternalTrainingRequests() {
                     <button
                       type="button"
                       disabled={saving}
-                      onClick={() => once(() => act("under_review"))}
-                      className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#103B9B] px-1 sm:px-4 text-[11px] font-semibold text-[#103B9B] hover:bg-[#EEF3FF]"
-                    >
-                      <Clock3 size={14} /> قيد المراجعة
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
                       onClick={() => once(() => act("needs_changes"))}
                       className="inline-flex h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#B45309] px-1 sm:px-4 text-[11px] font-semibold text-[#B45309] hover:bg-[#FFF7ED]"
                     >
-                      إعادة للطالب للتعديل
+                      <RotateCcw size={14} /> إعادة للطالب للتعديل
                     </button>
                     <button
                       type="button"
@@ -452,12 +444,6 @@ export default function ExternalTrainingRequests() {
       {done &&
         (() => {
           const info = {
-            under_review: {
-              tone: "bg-[#EAF1FF] text-[#103B9B]",
-              Icon: Clock3,
-              title: "تم تحويل الطلب إلى قيد المراجعة",
-              text: "يرى الطالب أن طلبه قيد المراجعة.",
-            },
             needs_changes: {
               tone: "bg-[#FFF0E5] text-[#B45309]",
               Icon: Clock3,

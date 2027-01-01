@@ -99,7 +99,7 @@ export default function PortalHeader({
           onClick={() => setPanel((v) => (v === "user" ? "" : "user"))}
           aria-expanded={panel === "user"}
           aria-label="قائمة الحساب"
-          className="flex min-w-0 shrink-0 items-center text-left"
+          className="flex min-w-0 shrink-0 items-center text-left sm:flex-row-reverse"
         >
           {role === "provider" ? (
             <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#103B9B]/15 bg-[#103B9B]/10 text-[#103B9B]">
@@ -122,7 +122,7 @@ export default function PortalHeader({
               panel === "user" ? "rotate-180" : ""
             }`}
           />
-          <span dir="rtl" className="ml-[16px] mr-0 min-w-0 shrink-0 text-right font-['Cairo'] max-sm:hidden">
+          <span dir="rtl" className="mr-[12px] min-w-0 shrink-0 text-right font-['Cairo'] max-sm:hidden">
             <span className="block whitespace-nowrap text-[14px] font-semibold leading-[18px] text-[#172033]">
               {name}
             </span>

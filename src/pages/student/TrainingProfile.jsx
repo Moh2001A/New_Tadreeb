@@ -522,7 +522,7 @@ export default function TrainingProfile() {
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
-                          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
                         >
                           <Mail size={15} />
                           {contactLabel}
@@ -575,7 +575,7 @@ export default function TrainingProfile() {
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
-                          className="inline-flex h-[42px] flex-auto items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-3 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                          className="inline-flex h-[42px] flex-auto items-center justify-center gap-2 rounded-lg bg-[#103B9B] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
                         >
                           <Mail size={15} />
                           {contactLabel}
@@ -664,7 +664,7 @@ export default function TrainingProfile() {
                       <button
                         type="button"
                         onClick={() => navigate(contactLink())}
-                        className="inline-flex h-[40px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
+                        className="inline-flex h-[40px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#103B9B] px-5 text-[12px] font-semibold text-white transition hover:bg-[#0A2C78]"
                       >
                         <Mail size={14} />
                         {contactLabel}
