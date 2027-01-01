@@ -1,16 +1,137 @@
-# React + Vite
+<div dir="rtl">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# بوابة التدريب الميداني (تدريب)
 
-Currently, two official plugins are available:
+بوابة إلكترونية لإدارة التدريب الميداني والورشات لطلبة كلية الدراسات المتوسطة في جامعة الأزهر بغزة: من تقديم الطلب حتى التقييم والشهادة.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**الموقع:** https://ftp-sandy.vercel.app
 
-## React Compiler
+## البوابات
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| البوابة | صفحة الدخول | أهم ما فيها |
+|---|---|---|
+| الطالب | `/student/login` | فرص التدريب والورشات حسب التخصص، تقديم الطلب وسحبه، اقتراح جهة خارجية، متابعة التدريب، رفع استمارة التقييم، الشهادة |
+| جهة التدريب | `/training-provider/login` | نشر الفرص والورشات، قبول الطلبة أو رفضهم، المشرفون، تقييم المتدربين |
+| المشرف الأكاديمي | `/admin/login` | اعتماد تسجيل الطلبة والجهات، مراجعة الفرص الخارجية والجهات المقترحة، الاستمارات، الورشات |
 
-## Expanding the ESLint configuration
+في البوابات الثلاث رسائل وإشعارات. الصفحة الرئيسية `/` مفتوحة للجميع وتعرض الورشات المعلنة.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## التقنيات
+
+- **الواجهة:** React 19 وVite 8 وTailwind CSS 4 (عربية، من اليمين إلى اليسار)
+- **الحسابات وقاعدة البيانات والملفات:** Supabase
+- **رسائل البريد:** Google Apps Script
+- **النشر:** Vercel
+
+## التشغيل على جهازك
+
+يلزم Node.js إصدار 20.19 أو أحدث من سلسلة 20، أو 22.12 فما فوق.
+
+</div>
+
+```bash
+git clone https://github.com/Moh2001A/New_Tadreeb.git
+cd New_Tadreeb
+npm install
+npm run dev
+```
+
+<div dir="rtl">
+
+ثم افتح الرابط الذي يظهر في الشاشة، وهو عادةً `http://localhost:5173`.
+
+> **تنبيه:** بدون ملف `.env` تتصل النسخة المحلية بقاعدة بيانات الموقع الحقيقي، وأي تعديل فيها يظهر للجميع. للتجربة بأمان استخدم مشروع Supabase منفصلاً.
+
+لاستخدام مشروع Supabase آخر، أنشئ ملف `.env` بجانب `package.json`:
+
+</div>
+
+```bash
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+<div dir="rtl">
+
+المفتاح العام (publishable) يظهر في المتصفح بطبيعته، والحماية من صلاحيات قاعدة البيانات. أما المفتاح السري (`secret` أو `service_role`) فلا يوضع في المشروع أبداً.
+
+## الأوامر
+
+| الأمر | الوظيفة |
+|---|---|
+| `npm run dev` | تشغيل الموقع أثناء التطوير |
+| `npm run build` | تجهيز نسخة النشر في مجلد `dist` |
+| `npm run preview` | معاينة نسخة النشر |
+| `npm run lint` | فحص الكود |
+| `npm run format` | تنسيق الكود |
+
+## المجلدات
+
+| المجلد | المحتوى |
+|---|---|
+| `src/pages` | صفحات كل بوابة: `student` و`training-provider` و`admin` و`public` |
+| `src/components` | العناصر المشتركة بين الصفحات |
+| `src/api` | الاتصال بـSupabase |
+| `src/services` | منطق الطلبات والتقييم والرسائل والإشعارات |
+| `src/constants` | التخصصات وأنواع الجهات والتدريب |
+| `public` | الصور والشعارات واستمارات التقييم |
+| `supabase` | ملفات قاعدة البيانات ورسائل البريد |
+
+## تجهيز قاعدة بيانات جديدة
+
+هذه الخطوات لمشروع Supabase جديد فقط، فقاعدة الموقع الحالي جاهزة. شغّل الملفات من **SQL Editor** بهذا الترتيب:
+
+| الملف | الوظيفة |
+|---|---|
+| `01_tables_and_permissions.sql` | الجداول والصلاحيات |
+| `02_login_by_number.sql` | الدخول بالرقم الجامعي أو الوظيفي |
+| `03_accounts.sql` | تعديلات الحساب |
+| `04_training.sql` | الطلبات والاستمارات والتقييم والرسائل |
+| `05_status_emails.sql` | رسائل حالة التسجيل |
+| `08_delete_student.sql` | حذف الطالب من المشرف |
+| `09_account_emails.sql` | رسائل استعادة كلمة المرور وتغيير البريد |
+| `10_merge_suggestions.sql` | دمج الجهات المقترحة المكررة |
+| `11_password_changed_email.sql` | رسالة تغيير كلمة المرور |
+| `12_email_design.sql` | تصميم الرسائل. يُعاد تشغيله بعد أي تشغيل جديد للملف 05 أو 09 |
+| `13_withdraw_proposal.sql` | سحب اقتراح الفرصة الخارجية قبل اعتماده |
+
+الرقمان 06 و07 غير موجودين هنا عمداً: 06 إعداد خاص فيه السر الذي يربط البريد، و07 فحص له.
+
+### إعدادات Supabase
+
+1. من **Authentication**، أوقف **Confirm email**: اعتماد الطالب يتم من المشرف.
+2. من **Authentication > URL Configuration**، أضف رابط الموقع ليعمل رابط استعادة كلمة المرور.
+3. أنشئ حساب المشرف من **Authentication > Users > Add user**، ثم شغّل في SQL Editor:
+
+</div>
+
+```sql
+select private.make_admin('you@example.com', 'اسم المشرف');
+```
+
+<div dir="rtl">
+
+### رسائل البريد
+
+1. أنشئ مشروعاً في Google Apps Script بحساب Gmail المرسِل، وانسخ إليه `supabase/status_emails.gs`.
+2. ضع مكان `SECRET` نصاً عشوائياً من 32 حرفاً على الأقل. لا ترفعه إلى GitHub.
+3. شغّل الدالة `authorize` مرة واحدة، ثم انشر المشروع كـWeb app: التنفيذ باسمك (Me) والوصول للجميع (Anyone).
+4. اربطه بقاعدة البيانات من SQL Editor:
+
+</div>
+
+```sql
+select private.set_mail('رابط الـ Web app', 'نفس قيمة SECRET');
+```
+
+<div dir="rtl">
+
+5. من **Authentication > Hooks > Send Email hook**، اختر Postgres ثم الدالة `public.send_account_email`.
+
+إذا تغيّر رابط الموقع، عدّل رابط الشعار في `12_email_design.sql` وشغّله مرة أخرى.
+
+## النشر
+
+كل تعديل يصل إلى فرع `main` ينشره Vercel تلقائياً. التعديلات تُجهّز على فرع `supabase-backend` ثم تُنقل إلى `main`. تعديلات ملفات SQL لا تُنشر تلقائياً، بل تُشغّل يدوياً من SQL Editor.
+
+</div>
