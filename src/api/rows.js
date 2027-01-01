@@ -75,12 +75,17 @@ export const toOrganization = (row) => ({
   source: "self-registration",
 });
 
+// Before 14_supervisor_specialties.sql a supervisor had one specialty.
+const specialtiesOf = (row) => (row.specializations?.length ? row.specializations : [row.specialization]);
+
 export const toSupervisor = (row) => ({
   id: String(row.id),
   organizationId: String(row.organization_id),
   name: row.name,
   title: row.title,
-  department: row.specialization,
+  // Every specialty the supervisor covers; `department` is the same as one text, for display.
+  specialties: specialtiesOf(row),
+  department: specialtiesOf(row).join("، "),
   email: row.email,
   phone: row.phone,
   capacity: 100,

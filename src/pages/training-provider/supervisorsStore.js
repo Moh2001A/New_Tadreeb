@@ -8,11 +8,17 @@ import { isList, readJson, replaceJson } from "../../services/storage";
 
 const KEY = "cis-provider-supervisors-v1";
 const EVENT = "cis-provider-supervisors-updated";
+// The code of the database service for a column that the table does not have.
+const UNKNOWN_COLUMN = "PGRST204";
 const hasWindow = () => typeof window !== "undefined";
 const getAllSupervisors = () => readJson(KEY, [], { accept: isList });
 
 /** Replace this browser's copy with the database's rows (api/accountSync.js). */
 export const setSupervisors = (rows) => replaceJson(KEY, rows, { events: [EVENT] });
+
+// A copy this browser saved earlier has `department` only.
+export const specialtiesOf = (supervisor) =>
+  supervisor.specialties || [supervisor.department].filter(Boolean).map(canonicalSpecialty);
 
 export function getSupervisors() {
   const active = String(getActiveProviderOrganizationId());
@@ -33,7 +39,7 @@ export function subscribeSupervisors(fn) {
 /** Supervisors of the current organization who cover this specialty. */
 export function getSupervisorsForSpecialty(specialty) {
   if (!specialty) return [];
-  return getSupervisors().filter((s) => sameSpecialty(s.department, specialty));
+  return getSupervisors().filter((s) => specialtiesOf(s).some((item) => sameSpecialty(item, specialty)));
 }
 export function getSupervisorById(id) {
   if (!id) return null;
@@ -69,12 +75,12 @@ export function currentTrainees() {
 
 export function validateSupervisor(data, existingId = null) {
   const errors = {};
-  ["name", "title", "department"].forEach((k) => {
+  ["name", "title"].forEach((k) => {
     if (!String(data[k] ?? "").trim()) errors[k] = "هذا الحقل مطلوب";
   });
   if (!errors.name && String(data.name).trim().length < 3) errors.name = "أدخل الاسم الكامل (3 أحرف على الأقل)";
-  if (!errors.department && !PROVIDER_SPECIALTIES.some((item) => sameSpecialty(item, data.department)))
-    errors.department = "اختر التخصص من القائمة";
+  if (!data.specialties?.length || !data.specialties.every((item) => PROVIDER_SPECIALTIES.includes(item)))
+    errors.specialties = "اختر التخصص من القائمة";
   const emailProblem = emailError(data.email);
   if (emailProblem) errors.email = emailProblem;
   const phoneProblem = mobileError(data.phone);
@@ -120,23 +126,33 @@ export async function saveSupervisor(data, existingId = null) {
   const row = {
     name: data.name.trim(),
     title: data.title.trim(),
-    specialization: canonicalSpecialty(data.department),
+    specialization: data.specialties[0],
+    specializations: data.specialties,
     email: data.email.trim().toLowerCase(),
     phone: sanitizeMobile(data.phone),
   };
-  const table = supabase.from("field_supervisors");
-  return commit(
-    existingId
-      ? table.update(row).eq("id", existingId)
-      : table.insert({ ...row, organization_id: Number(getActiveProviderOrganizationId()) }),
-  );
+  const send = (values) => {
+    const table = supabase.from("field_supervisors");
+    return commit(
+      existingId
+        ? table.update(values).eq("id", existingId)
+        : table.insert({ ...values, organization_id: Number(getActiveProviderOrganizationId()) }),
+    );
+  };
+  const result = await send(row);
+  if (result.code !== UNKNOWN_COLUMN) return result;
+  // The database has not had 14_supervisor_specialties.sql yet: it keeps one specialty only.
+  if (row.specializations.length > 1)
+    return { ok: false, message: "اختيار أكثر من تخصص غير مفعّل بعد. اختر تخصصاً واحداً حالياً." };
+  delete row.specializations;
+  return send(row);
 }
 
 async function commit(change) {
   try {
     await must(change);
   } catch (error) {
-    return { ok: false, message: error.message };
+    return { ok: false, message: error.message, code: error.code };
   }
   await refreshAfterSaving();
   return { ok: true };

@@ -6,6 +6,7 @@ import {
   deleteSupervisor,
   getSupervisors,
   saveSupervisor,
+  specialtiesOf,
   subscribeSupervisors,
   supervisorDeleteProblem,
 } from "./supervisorsStore";
@@ -14,9 +15,10 @@ import { emailError, mobileError, MOBILE_HINT, MOBILE_PLACEHOLDER, sanitizeMobil
 import { createPortal } from "react-dom";
 import MobileRows from "../../components/shared/MobileRows";
 import { useOneAtATime } from "../../utils/useOneAtATime";
+import CheckListSelect from "../../components/shared/CheckListSelect";
 import DialogHeading from "../../components/shared/DialogHeading";
 
-const blank = { name: "", title: "", department: "", email: "", phone: "", capacity: 100 };
+const blank = { name: "", title: "", specialties: [], email: "", phone: "", capacity: 100 };
 
 function Overlay({ title, subtitle, drawer = false, width = "720px", close, children }) {
   useEffect(() => {
@@ -107,7 +109,7 @@ export default function Supervisors() {
   };
   const edit = (s) => {
     I(s?.id || null);
-    F(s ? { ...blank, ...s } : blank);
+    F(s ? { ...blank, ...s, specialties: specialtiesOf(s) } : blank);
     E("");
     setErrors({});
     M("form");
@@ -127,7 +129,7 @@ export default function Supervisors() {
     ["name", "title"].forEach((k) => {
       if (!String(form[k] || "").trim()) next[k] = "هذا الحقل مطلوب";
     });
-    if (!form.department) next.department = "اختر التخصص";
+    if (!form.specialties.length) next.specialties = "اختر تخصصاً واحداً على الأقل";
     const emailProblem = emailError(form.email);
     if (emailProblem) next.email = emailProblem;
     const phoneProblem = mobileError(form.phone);
@@ -328,23 +330,19 @@ export default function Supervisors() {
             <div className="grid gap-4 sm:grid-cols-2">
               {field("name", "الاسم الكامل *", { autoComplete: "name" })}
               {field("title", "المسمى الوظيفي *")}
-              <label className="block text-[13px] sm:col-span-2">
+              <div className="text-[13px] sm:col-span-2">
                 التخصص *
-                <select
-                  aria-invalid={!!errors.department}
-                  className={inputClass("department")}
-                  value={form.department}
-                  onChange={(e) => set("department", e.target.value)}
-                >
-                  <option value="">اختر التخصص</option>
-                  {PROVIDER_SPECIALTIES.map((x) => (
-                    <option key={x} value={x}>
-                      {x}
-                    </option>
-                  ))}
-                </select>
-                <FieldError>{errors.department}</FieldError>
-              </label>
+                <CheckListSelect
+                  label="التخصص"
+                  value={form.specialties}
+                  options={PROVIDER_SPECIALTIES}
+                  onChange={(list) => set("specialties", list)}
+                  placeholder="اختر تخصصاً أو أكثر"
+                  error={errors.specialties}
+                  className={inputClass("specialties")}
+                />
+                <FieldError>{errors.specialties}</FieldError>
+              </div>
               <label className="block text-[13px]">
                 البريد الإلكتروني *
                 <div className="relative">
