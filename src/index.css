@@ -86,6 +86,11 @@ body {
   text-align: right;
 }
 
+/* The page area scrolls by itself: hidden file boxes inside it must not stretch the window too. */
+main.overflow-y-auto {
+  position: relative;
+}
+
 /* Tadreeb: use a left-side vertical scrollbar across Arabic portal content.
    The document direction is also set on <html dir="rtl"> in index.html,
    so the browser's root scrollport follows the same direction.
