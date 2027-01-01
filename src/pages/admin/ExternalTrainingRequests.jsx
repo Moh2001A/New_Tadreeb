@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AdminPageLayout from "../../components/admin/AdminPageLayout";
 import { FileLink } from "../../components/shared/StoredFile";
 import { useOneAtATime } from "../../utils/useOneAtATime";
-import { FileText, Eye, CheckCircle2, XCircle, Clock3, Download, RotateCcw } from "lucide-react";
+import { FileText, FileSearch, CheckCircle2, XCircle, Clock3, Download, RotateCcw } from "lucide-react";
 import {
   courseOfRequest,
   getExternalTrainingRequests,
@@ -214,7 +214,7 @@ export default function ExternalTrainingRequests() {
                     onClick={() => openRequest(item)}
                     className="inline-flex h-[39px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[#103B9B] bg-white px-4 text-[11px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#EEF3FF]"
                   >
-                    <Eye size={15} /> مراجعة الطلب
+                    <FileSearch size={18} /> مراجعة الطلب
                   </button>
                 </article>
               ))}
