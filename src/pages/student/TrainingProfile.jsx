@@ -47,9 +47,11 @@ function getQuestionnaire(studentId) {
 
 function InfoField({ label, value }) {
   return (
-    <div className="min-w-0">
-      <p className="mb-2 text-[11px] text-[#7A8494]">{label}</p>
-      <p className="break-words text-[13px] font-semibold leading-6 text-[#172033]">{value || "—"}</p>
+    <div className="flex min-w-0 flex-col items-center px-3 text-center">
+      <p className="mb-1.5 text-[11px] text-[#7A8494]">{label}</p>
+      <div className="flex min-h-[30px] max-w-full items-center justify-center text-[13px] font-semibold leading-6 text-[#172033] [overflow-wrap:anywhere]">
+        {value || "—"}
+      </div>
     </div>
   );
 }
@@ -630,53 +632,50 @@ export default function TrainingProfile() {
                   </section>
                 )}
 
-                <section className="mb-5 rounded-xl border border-[#E1E6ED] bg-white px-5 py-5 sm:px-6">
-                  <div className="grid items-center gap-5 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_.8fr_1.2fr_auto_auto]">
+                <section className="mb-5 rounded-xl border border-[#E1E6ED] bg-white px-3 py-5 sm:px-6">
+                  {/* Equal centred cells: one row on laptops, two to a row below (an odd last one fills its row). */}
+                  <div className="grid grid-cols-2 gap-y-5 max-lg:[&>:last-child:nth-child(odd)]:col-span-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:divide-x lg:divide-[#E8EDF4]">
                     <InfoField
                       label={inWorkshop ? "الورشة" : "الجهة"}
                       value={inWorkshop ? workshopName : organization}
                     />
                     <InfoField label="التخصص" value={specialty} />
                     <InfoField label="المادة" value={courseName} />
+                    {training?.startDate && (
+                      <InfoField
+                        label={tx("فترة التدريب")}
+                        value={`${formatDate(training.startDate)} – ${formatDate(training.endDate)}`}
+                      />
+                    )}
                     <InfoField
-                      label={tx("فترة التدريب")}
+                      label="حالة التدريب"
                       value={
-                        training?.startDate
-                          ? `${formatDate(training.startDate)} – ${formatDate(training.endDate)}`
-                          : "—"
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-lg px-3 py-0.5 text-[12px] font-bold ${finished ? "bg-emerald-100 text-emerald-700" : "bg-cyan-50 text-cyan-700"}`}
+                        >
+                          {finished ? <Check size={13} /> : <Clock3 size={13} />}
+                          {finished ? "منتهٍ" : "جارٍ"}
+                        </span>
                       }
                     />
-                    <div>
-                      <p className="mb-2 text-[11px] text-[#7A8494]">حالة التدريب</p>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[11px] font-bold ${finished ? "bg-emerald-100 text-emerald-700" : "bg-cyan-50 text-cyan-700"}`}
+                  </div>
+                  <div className="mt-5 flex justify-center border-t border-[#E8EDF4] pt-4">
+                    <div className="btn-row">
+                      <button
+                        type="button"
+                        onClick={() => navigate(contactLink())}
+                        className="inline-flex h-[40px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#103B9B] bg-white px-5 text-[12px] font-semibold text-[#103B9B] transition hover:bg-[#F0F4FF]"
                       >
-                        {finished ? <Check size={13} /> : <Clock3 size={13} />}
-                        {finished ? "منتهٍ" : "جارٍ"}
-                      </span>
-                    </div>
-                    {/* Built like the status cell (label space + 33px control) so the button lines up with the status badge. */}
-                    <div>
-                      <p className="invisible mb-2 text-[11px]" aria-hidden="true">
-                        .
-                      </p>
-                      <div className="btn-row">
-                        <button
-                          type="button"
-                          onClick={() => navigate(contactLink())}
-                          className="inline-flex h-[33px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#103B9B] bg-white whitespace-nowrap px-3.5 text-[12px] font-semibold text-[#103B9B] transition hover:-translate-y-px hover:bg-[#F0F4FF] hover:shadow-[0_5px_14px_rgba(9,55,154,.10)]"
-                        >
-                          <Mail size={14} />
-                          {contactLabel}
-                        </button>
-                        {canLeave && (
-                          <WithdrawTraining
-                            training={training}
-                            onDone={() => setLeftOrganization(organization)}
-                            className="h-[33px] px-3.5"
-                          />
-                        )}
-                      </div>
+                        <Mail size={14} />
+                        {contactLabel}
+                      </button>
+                      {canLeave && (
+                        <WithdrawTraining
+                          training={training}
+                          onDone={() => setLeftOrganization(organization)}
+                          className="h-[40px] px-5"
+                        />
+                      )}
                     </div>
                   </div>
                 </section>
