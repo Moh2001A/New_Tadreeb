@@ -18,6 +18,9 @@ import { useOneAtATime } from "../../utils/useOneAtATime";
 import CheckListSelect from "../../components/shared/CheckListSelect";
 import DialogHeading from "../../components/shared/DialogHeading";
 
+const specialtiesSummary = (count) =>
+  count === PROVIDER_SPECIALTIES.length ? "كل التخصصات" : count === 2 ? "تخصصان مختاران" : `${count} تخصصات مختارة`;
+
 const blank = { name: "", title: "", specialties: [], email: "", phone: "", capacity: 100 };
 
 function Overlay({ title, subtitle, drawer = false, width = "720px", close, children }) {
@@ -337,6 +340,7 @@ export default function Supervisors() {
                   value={form.specialties}
                   options={PROVIDER_SPECIALTIES}
                   onChange={(list) => set("specialties", list)}
+                  summary={specialtiesSummary}
                   placeholder="اختر تخصصاً أو أكثر"
                   error={errors.specialties}
                   className={inputClass("specialties")}

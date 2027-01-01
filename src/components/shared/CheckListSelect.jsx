@@ -6,10 +6,21 @@ const GAP = 6;
 const EDGE = 8;
 
 /**
- * A list box for several choices: it opens a list of checkboxes and shows the chosen ones, in the list's order.
+ * A list box for several choices: it opens a list of checkboxes. The field stays one line: it names up to two
+ * choices (one on phones), then says how many. `summary(count)`: that text, for two choices or more.
  * The list is drawn over the page, so a scrolling dialog does not cut it.
  */
-export default function CheckListSelect({ id, label, value, options, onChange, placeholder, error, className = "" }) {
+export default function CheckListSelect({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+  summary,
+  placeholder,
+  error,
+  className = "",
+}) {
   const triggerRef = useRef(null);
   const listRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -32,10 +43,9 @@ export default function CheckListSelect({ id, label, value, options, onChange, p
     if (focusTrigger) triggerRef.current?.focus();
   }, []);
 
-  // The field grows with its choices, so the list follows it.
   useLayoutEffect(() => {
     if (open) place();
-  }, [open, value, place]);
+  }, [open, place]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -78,8 +88,17 @@ export default function CheckListSelect({ id, label, value, options, onChange, p
         onClick={() => setOpen((now) => !now)}
         className={`flex items-center justify-between gap-3 text-right ${className}`}
       >
-        <span className={`min-w-0 leading-6 ${value.length ? "" : "text-slate-500"}`}>
-          {value.join("، ") || placeholder}
+        <span className={`min-w-0 truncate leading-6 ${value.length ? "" : "text-slate-500"}`}>
+          {value.length === 2 ? (
+            <>
+              <span className="max-sm:hidden">{value.join("، ")}</span>
+              <span className="sm:hidden">{summary(2)}</span>
+            </>
+          ) : value.length > 2 ? (
+            summary(value.length)
+          ) : (
+            value[0] || placeholder
+          )}
         </span>
         <ChevronDown
           size={16}
