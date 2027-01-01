@@ -494,24 +494,30 @@ export default function ExternalTrainingRequests() {
                 dir="rtl"
                 role="dialog"
                 aria-modal="true"
-                className="w-full max-w-[440px] rounded-2xl bg-white p-6 text-center shadow-2xl"
+                className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-2xl bg-white p-5 text-right shadow-2xl sm:p-6"
               >
-                <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${info.tone}`}>
-                  <Icon size={28} />
-                </span>
-                <h2 className="mt-4 text-[18px] font-bold text-[#172033]">{info.title}</h2>
-                <p className="mt-2 text-[13px] leading-7 text-[#64748B]">
-                  {done.student} — {done.organization}
-                </p>
-                <p className="mt-1 text-[12px] leading-6 text-[#64748B]">{info.text}</p>
+                <div className="flex items-start gap-4">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${info.tone}`}>
+                    <Icon size={24} />
+                  </span>
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <h2 className="m-0 text-[18px] font-bold leading-7 text-[#172033]">{info.title}</h2>
+                    <p className="m-0 mt-1 text-[13px] leading-7 text-[#64748B]">
+                      {done.student} — {done.organization}
+                    </p>
+                    <p className="m-0 mt-1 text-[12px] leading-6 text-[#64748B]">{info.text}</p>
+                  </div>
+                </div>
                 {done.note && (
-                  <p className="mt-3 rounded-lg bg-[#F8FAFC] p-3 text-[12px] text-[#334155]">ملاحظتك: {done.note}</p>
+                  <p className="m-0 mt-4 rounded-lg bg-[#F8FAFC] p-3 text-[12px] leading-6 text-[#334155] [overflow-wrap:anywhere]">
+                    ملاحظتك: {done.note}
+                  </p>
                 )}
-                <div className="mt-5 flex justify-center">
+                <div className="mt-5 flex">
                   <button
                     type="button"
                     onClick={() => setDone(null)}
-                    className="h-[42px] min-w-[120px] rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white hover:bg-[#0A2C78]"
+                    className="h-[42px] w-full rounded-lg bg-[#103B9B] px-6 text-[13px] font-semibold text-white hover:bg-[#0A2C78] sm:w-[120px]"
                   >
                     تم
                   </button>
