@@ -197,14 +197,7 @@ export default function TrainingProfile() {
   // The provider has an account only on a provider opportunity; otherwise the academic supervisor is the contact.
   const contactLink = () =>
     `/student/messages?to=${encodeURIComponent(training?.providerId && !training?.isExternal ? `provider:${training.providerId}` : "admin")}`;
-  const contactLabel =
-    training?.providerId && !training?.isExternal ? (
-      "مراسلة الجهة"
-    ) : (
-      <span>
-        مراسلة المشرف<span className="max-sm:hidden"> الأكاديمي</span>
-      </span>
-    );
+  const contactLabel = training?.providerId && !training?.isExternal ? "مراسلة الجهة" : "مراسلة المشرف";
   const passed = evaluationPassed(evaluation);
   const evaluationScore = getEvaluationScore(evaluation);
   // The mark and the supervisor's note, shown with the result when the training ends.
@@ -518,7 +511,7 @@ export default function TrainingProfile() {
                       ))}
                     </ol>
                     {!training.isExternal && (
-                      <div className="mt-5 btn-row">
+                      <div className={`mt-5 btn-row ${canLeave ? "btn-small-first" : ""}`}>
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
@@ -571,7 +564,7 @@ export default function TrainingProfile() {
                           </div>
                         ))}
                       </div>
-                      <div className="mt-4 btn-row">
+                      <div className={`mt-4 btn-row ${canLeave ? "btn-small-first" : ""}`}>
                         <button
                           type="button"
                           onClick={() => navigate(contactLink())}
@@ -660,7 +653,7 @@ export default function TrainingProfile() {
                     />
                   </div>
                   <div className="mt-5 border-t border-[#E8EDF4] pt-4">
-                    <div className="btn-row">
+                    <div className={`btn-row ${canLeave ? "btn-small-first" : ""}`}>
                       <button
                         type="button"
                         onClick={() => navigate(contactLink())}
