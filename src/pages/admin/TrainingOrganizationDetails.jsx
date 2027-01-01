@@ -8,7 +8,6 @@ import {
   X,
   Clock3,
   CalendarDays,
-  Users,
   BookOpen,
   FileCheck2,
   BriefcaseBusiness,
@@ -92,7 +91,6 @@ export default function TrainingOrganizationDetails() {
 
   const details = useMemo(() => {
     if (!organization) return [];
-    const seats = Number(organization.seats ?? organization.capacity) || 0;
     // The registration form only asks for the name, type, location, description and contact details.
     // Anything else (added later from the provider's profile) is shown only once it has a value.
     return [
@@ -133,7 +131,6 @@ export default function TrainingOrganizationDetails() {
         ),
         Icon: Clock3,
       },
-      { label: "عدد المقاعد", value: seats > 0 ? seats : "—", Icon: Users },
       {
         label: "تاريخ الطلب",
         value: valueOrDash(organization.requestDate || organization.created_at?.slice?.(0, 10)),

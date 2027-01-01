@@ -45,9 +45,6 @@ export default function EditTrainingOrganization() {
     name: originalOrganization?.name || "",
     type: originalOrganization?.type || "",
     location: originalOrganization?.location || "",
-    seats: String(
-      originalOrganization?.seats ?? originalOrganization?.capacity ?? originalOrganization?.availableSeats ?? 0,
-    ),
     supervisor: originalOrganization?.supervisor || originalOrganization?.supervisorName || "",
     phone: originalOrganization?.phone || "",
     email: originalOrganization?.email || "",
@@ -158,21 +155,12 @@ export default function EditTrainingOrganization() {
       return;
     }
 
-    const seats = Number(form.seats);
-
-    if (!Number.isInteger(seats) || seats < 0) {
-      setError("يرجى إدخال عدد مقاعد صحيح.");
-      return;
-    }
-
     const updatedOrganization = {
       ...originalOrganization,
       id: originalOrganization.id,
       name: form.name.trim(),
       type: form.type,
       location: form.location.trim(),
-      seats,
-      capacity: seats,
       supervisor: form.supervisor.trim(),
       supervisorName: form.supervisor.trim(),
       phone: form.phone.trim(),
@@ -312,16 +300,6 @@ export default function EditTrainingOrganization() {
                 />
 
                 <TextField
-                  label="عدد المقاعد"
-                  name="seats"
-                  type="number"
-                  min="0"
-                  value={form.seats}
-                  onChange={handleChange}
-                  required
-                />
-
-                <TextField
                   label="اسم المشرف الميداني"
                   name="supervisor"
                   value={form.supervisor}
@@ -349,7 +327,7 @@ export default function EditTrainingOrganization() {
                   required
                 />
 
-                <div className="min-w-0">
+                <div className="min-w-0 md:col-span-2">
                   <label htmlFor="agreement-end-date" className="mb-2 block text-[11px] font-medium text-[#334155]">
                     تاريخ انتهاء الاتفاقية
                   </label>

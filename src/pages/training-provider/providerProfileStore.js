@@ -15,7 +15,7 @@ export const SPECIALTIES = [
   "البرمجيات وقواعد البيانات",
 ];
 
-// The organization file: name, activity type, location, email, phone, available seats,
+// The organization file: name, activity type, location, email, phone,
 // description and accepted specialties. A new organization starts empty (no sample data).
 const EMPTY_PROFILE = {
   name: "",
@@ -23,7 +23,6 @@ const EMPTY_PROFILE = {
   location: "",
   email: "",
   phone: "",
-  capacity: 0,
   bio: "",
   specialties: [],
   offers: offersOf(null),
@@ -41,7 +40,6 @@ export function getProviderProfile() {
         location: organization.location || organization.city || "",
         email: organization.email || "",
         phone: organization.phone || organization.contact_phone || "",
-        capacity: Number(organization.capacity ?? organization.seats ?? 0) || 0,
         approvalStatus: organization.status || "pending",
         reviewNote: organization.reviewNote || "",
         bio: organization.bio ?? organization.description ?? "",
@@ -55,7 +53,6 @@ export function getProviderProfile() {
   return {
     ...profile,
     specialties: [...(profile.specialties || [])].filter((x) => SPECIALTIES.includes(x)),
-    capacity: Number(profile.capacity) > 0 ? Number(profile.capacity) : 0,
   };
 }
 
@@ -73,8 +70,6 @@ export async function saveProviderProfile(patch) {
     email: next.email,
     phone: next.phone,
     contact_phone: next.phone,
-    capacity: Number(next.capacity),
-    seats: Number(next.capacity),
     bio: next.bio,
     description: next.bio,
     specializations: next.specialties,

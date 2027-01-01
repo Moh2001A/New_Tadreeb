@@ -138,7 +138,6 @@ function EditModal({ profile, onClose, onSaved }) {
       ...profile,
       activityType: listed ? profile.activity : OTHER_ORGANIZATION_TYPE,
       activityOther: listed ? "" : profile.activity,
-      capacity: profile.capacity || "",
       specialties: [...profile.specialties],
       // Workshops need an engineering specialty; an older choice without one opens unticked.
       offers: profile.offers.filter(
@@ -194,8 +193,6 @@ function EditModal({ profile, onClose, onSaved }) {
     if (emailProblem) next.email = emailProblem;
     const phoneProblem = mobileError(draft.phone);
     if (phoneProblem) next.phone = phoneProblem;
-    if (!draft.capacity || !Number.isInteger(Number(draft.capacity)) || Number(draft.capacity) < 1)
-      next.capacity = "أدخل عددًا صحيحًا أكبر من صفر";
     if (!draft.specialties.length) next.specialties = "اختر تخصصًا واحدًا على الأقل";
     setErrors(next);
     const first = Object.keys(next)[0];
@@ -214,7 +211,6 @@ function EditModal({ profile, onClose, onSaved }) {
         location: draft.location.trim(),
         email: draft.email.trim().toLowerCase(),
         phone: sanitizeMobile(draft.phone),
-        capacity: Number(draft.capacity),
         bio: draft.bio.trim(),
       });
       onSaved(result, null);
@@ -288,33 +284,25 @@ function EditModal({ profile, onClose, onSaved }) {
             error={errors.email}
             valid={!!draft.email && !emailError(draft.email)}
           />
-          <Field
-            label="رقم التواصل"
-            field="phone"
-            required
-            type="tel"
-            dir="ltr"
-            inputMode="numeric"
-            maxLength={10}
-            placeholder={MOBILE_PLACEHOLDER}
-            value={draft.phone}
-            onChange={update}
-            onBlur={checkField("phone")}
-            error={errors.phone}
-            hint={MOBILE_HINT}
-            valid={!!draft.phone && !mobileError(draft.phone)}
-          />
-          <Field
-            label="المقاعد المتاحة"
-            field="capacity"
-            required
-            type="number"
-            min={1}
-            placeholder="عدد الطلبة الذين تستقبلهم الجهة"
-            value={draft.capacity}
-            onChange={update}
-            error={errors.capacity}
-          />
+          {/* Alone on the last row, so it fills it; beside "اكتب نوع النشاط" it takes half. */}
+          <div className={draft.activityType === OTHER_ORGANIZATION_TYPE ? "" : "sm:col-span-2"}>
+            <Field
+              label="رقم التواصل"
+              field="phone"
+              required
+              type="tel"
+              dir="ltr"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder={MOBILE_PLACEHOLDER}
+              value={draft.phone}
+              onChange={update}
+              onBlur={checkField("phone")}
+              error={errors.phone}
+              hint={MOBILE_HINT}
+              valid={!!draft.phone && !mobileError(draft.phone)}
+            />
+          </div>
         </div>
         <div id="profile-offers">
           <p className="mb-2 block text-[13px] font-semibold">
@@ -583,7 +571,6 @@ export default function Profile() {
               <Info label="البريد الإلكتروني" value={profile.email} ltr />
             </div>
             <Info label="رقم التواصل" value={profile.phone} ltr />
-            <Info label="المقاعد المتاحة" value={profile.capacity > 0 ? profile.capacity : ""} />
             <Info label="ما تقدّمه الجهة" value={offersText(profile.offers)} />
           </div>
           {profile.bio && (
