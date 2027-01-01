@@ -376,7 +376,7 @@ function SuggestionRow({ item, onEdit, onMerge, onRemove }) {
             onClick={() => onMerge(item)}
             className={`${smallButton} ${similar.length ? "border-[#E9C46A] text-[#A16207] hover:bg-[#FFFAEB]" : "border-[#DCE4F1] text-[#334155] hover:bg-slate-50"}`}
           >
-            <Merge size={15} /> دمج
+            <Merge size={15} className="rotate-90" /> دمج
           </button>
         )}
         <button
