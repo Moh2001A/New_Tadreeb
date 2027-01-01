@@ -129,6 +129,8 @@ export default function ExternalTrainingRequests() {
     }
   };
 
+  const canDecide = selected && !["approved", "rejected", "withdrawn"].includes(selected.status);
+
   const openRequest = (item) => {
     setSelected(item);
     setNote(item.adminNote || "");
@@ -272,18 +274,32 @@ export default function ExternalTrainingRequests() {
                   <p className="mt-2 whitespace-pre-wrap text-[12px] leading-6 text-[#64748B]">{selected.notes}</p>
                 </div>
               )}
-              <div>
-                <label className="mb-2 block text-[12px] font-semibold text-[#172033]">
-                  ملاحظة الإدارة / سبب الرفض
-                </label>
-                <textarea
-                  rows={3}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className="w-full rounded-lg border border-[#DCE3EC] p-3 text-[12px] outline-none focus:border-[#103B9B]"
-                  placeholder="اكتب ملاحظاتك للطالب..."
-                />
-              </div>
+              {/* The note goes with a decision: after it, only what was written is shown. */}
+              {canDecide ? (
+                <div>
+                  <label className="mb-2 block text-[12px] font-semibold text-[#172033]">
+                    ملاحظة الإدارة / سبب الرفض
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    className="w-full rounded-lg border border-[#DCE3EC] p-3 text-[12px] outline-none focus:border-[#103B9B]"
+                    placeholder="اكتب ملاحظاتك للطالب..."
+                  />
+                </div>
+              ) : (
+                selected.adminNote && (
+                  <div>
+                    <h3 className="text-[12px] font-bold">
+                      {selected.status === "rejected" ? "سبب الرفض" : "ملاحظة الإدارة"}
+                    </h3>
+                    <p className="mt-2 whitespace-pre-wrap text-[12px] leading-6 text-[#64748B] [overflow-wrap:anywhere]">
+                      {selected.adminNote}
+                    </p>
+                  </div>
+                )
+              )}
               {selected.status === "approved" &&
                 (() => {
                   const plan = getCoursePlan(selected.specialization, courseOfRequest(selected));
@@ -395,7 +411,7 @@ export default function ExternalTrainingRequests() {
                   {error}
                 </p>
               )}
-              {!["approved", "rejected", "withdrawn"].includes(selected.status) && (
+              {canDecide && (
                 <div className="border-t border-[#E8EDF4] pt-4">
                   <div className="btn-row btn-grid">
                     <button
