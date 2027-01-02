@@ -157,6 +157,16 @@ export default function Login() {
             </button>
           </div>
 
+          {error && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] leading-6 text-red-700"
+            >
+              <AlertCircle size={15} className="mt-1 shrink-0" />
+              {error}
+            </p>
+          )}
+
           <button
             data-tadreeb-motion="button"
             type="submit"
@@ -178,22 +188,6 @@ export default function Login() {
               تسجيل طالب جديد
             </button>
           </p>
-
-          {error && (
-            <div
-              role="alert"
-              aria-live="polite"
-              className="flex items-start gap-3 rounded-xl border border-[#F0C7C7] bg-[#FFF8F8] px-3.5 py-2.5 text-right animate-in fade-in slide-in-from-top-1 duration-200"
-            >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FCE8E8] text-[#B4232D]">
-                <AlertCircle size={17} strokeWidth={2} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-[12px] font-bold leading-5 text-[#B4232D]">تعذر تسجيل الدخول</h3>
-                <p className="mt-0.5 text-[11px] leading-5 text-[#64748B]">{error}</p>
-              </div>
-            </div>
-          )}
         </form>
       </UnifiedAuthLayout>
 

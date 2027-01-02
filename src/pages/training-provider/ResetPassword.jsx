@@ -151,13 +151,13 @@ function PasswordField({ label, value, onChange, visible, toggle, error, placeho
         />
         <LockKeyhole
           size={18}
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
         />
         <button
           type="button"
           onClick={toggle}
           aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
+          className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>

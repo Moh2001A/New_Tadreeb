@@ -647,14 +647,14 @@ function PasswordInput({ value, onChange, visible, toggle, placeholder, error })
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoComplete="new-password"
-        className={`${fieldClass(error)} pl-10 text-left`}
+        className={`${fieldClass(error)} pl-10 pr-10 text-right`}
       />
-      <LockKeyhole size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+      <LockKeyhole size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
       <button
         type="button"
         onClick={toggle}
         aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-        className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
+        className="absolute left-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9]"
       >
         {visible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>

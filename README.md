@@ -95,6 +95,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 | `12_email_design.sql` | تصميم الرسائل. يُعاد تشغيله بعد أي تشغيل جديد للملف 05 أو 09 |
 | `13_withdraw_proposal.sql` | سحب اقتراح الفرصة الخارجية قبل اعتماده |
 | `14_supervisor_specialties.sql` | أكثر من تخصص للمشرف الميداني |
+| `15_organization_emails.sql` | رسائل حالة تسجيل الجهة |
 
 الرقمان 06 و07 غير موجودين هنا عمداً: 06 إعداد خاص فيه السر الذي يربط البريد، و07 فحص له.
 
